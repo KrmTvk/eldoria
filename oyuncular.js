@@ -141,7 +141,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     if ((y?.k ?? null) !== Y.yer) {
       yolcuSil();
       Y.yer = y?.k ?? null;
-      const kac = [0, 3, 5][E.GameSettings.Quality] ?? 3;
+      const kac = [2, 4, 6][window.eldoria.ayar?.halk ?? 1];
       if (y) {
         const uygun = kadro(s.Data).filter((o) => { const v = hal(o).sv; return v >= y.sv[0] - 1 && v <= y.sv[1] + 4; });
         const bas = Math.floor(Math.random() * uygun.length);
@@ -189,7 +189,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
       k.v.transform.rotation = U.Quaternion.Euler(0, k.yaw, 0);
       k.v.player?.Play(kosar ? "Run" : "Idle", true, false, kosar ? k.hiz / 5.2 : 1);
       k.v.player?.Update(dt);
-      if (uzak < 20 && this.rig?.Camera) {
+      if (uzak < Math.min(20, window.eldoria.ayar?.isim ?? 20) && this.rig?.Camera) {
         const q = this.rig.Camera.WorldToViewportPoint(new U.Vector3(k.yer.X, y + 2.25, k.yer.Z));
         if (q.z > 1 && q.x > 0.03 && q.x < 0.97 && q.y > 0.2 && q.y < 0.93) {
           ad = true;

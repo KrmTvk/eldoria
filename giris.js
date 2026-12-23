@@ -145,6 +145,9 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["izgara", "Sade ekran", "Çanta, Karakter, Görevler, Sohbet, Buyruklar ve Menü altta kutucuklu tek çubukta. Yetenekler küçüldü, yazılar azaldı, sağ taraf boşaldı."],
+  ["gear", "Ayarlar haritanın köşesinde", "Netlik, gölge, çimen, görüş uzaklığı, isimler, düğme boyutu, solak düzeni ve daha fazlası tek pencerede."],
+  ["potion_mp", "Tek iksir düğmesi", "Hangisi gerekiyorsa onu içer: can mı azaldı, öz mü? İstersen Ayarlar'dan kendiliğinden içmesini aç."],
   ["simya", "Simya", "On Ejder Özü'nden bir taş çıkar. Altı yuvayı doldur, üç taşı birleştirip Ejder kademesine kadar yükselt."],
   ["donusum", "Dönüşüm küresi", "Kurt, golem ya da ejder ol: on dakika boyunca yaratığın gövdesini ve gücünü alırsın."],
   ["kostum", "Kostüm ve kuşak", "Dokuz kostüm, on kademeli kuşak. Kimi altınla alınır, kimi zindanda, köprüde ve hisarda kazanılır."],

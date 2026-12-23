@@ -74,6 +74,9 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   } else if (H.e) H.k = Math.min(1, H.k + dt * 0.16);
   const h = H.e, k = h ? H.k : 0;
   let sis = S.fogColor;
+  /* Ayarlar: görüş uzaklığı */
+  const uz = window.eldoria.ayar?.uzak ?? 1;
+  if (uz !== 1 && oyunda) (S.fogEndDistance *= uz), (S.fogStartDistance *= uz);
   if (h) {
     sis = new U.Color(kar2(sis.r, h.sis[0], k * 0.8), kar2(sis.g, h.sis[1], k * 0.8), kar2(sis.b, h.sis[2], k * 0.8), 1);
     S.fogEndDistance = kar2(S.fogEndDistance, h.uzak, k);
@@ -176,7 +179,7 @@ const TUR = {
 };
 const Y = { m: null, tur: "", t: 0 };
 const yagisKur = (d) => {
-  const n = Math.round([420, 1100, 1900][E.GameSettings.Quality] * d.n), g = new T.BufferGeometry();
+  const n = Math.round((window.eldoria.ayar?.hava === 0 ? 0 : [420, 1100, 1900][E.GameSettings.Quality]) * d.n), g = new T.BufferGeometry();
   const p = [], u = [], s = [], ix = [];
   for (let i = 0; i < n; i++) {
     const q = [Math.random(), Math.random(), Math.random()];
@@ -227,7 +230,7 @@ const sicratKur = (n) => {
   return o;
 };
 const sicrat = (acik, k, s, dt, odak, zone) => {
-  const n = [0, 70, 150][E.GameSettings.Quality];
+  const n = window.eldoria.ayar?.hava === 0 ? 0 : [0, 70, 150][E.GameSettings.Quality];
   if (D.q !== n) {
     if (D.m) (R.scene.remove(D.m), D.m.geometry.dispose(), D.m.material.dispose());
     D.m = n ? sicratKur(n) : null;
@@ -256,11 +259,12 @@ const yagis = (tur, k, gece, dt, odak, zone, havada) => {
   const isl = globalThis.$doku.islak;
   isl.value = yag ? Math.min(Math.max(isl.value, k * 0.35), 1) + (k - isl.value) * Math.min(1, dt * 0.12) : Math.max(0, isl.value - dt * 0.03);
   sicrat(yag && !havada, k, 1 - 0.55 * gece, dt, odak, zone);
-  if (Y.tur !== tur || Y.q !== E.GameSettings.Quality) {
+  const yq = E.GameSettings.Quality + (window.eldoria.ayar?.hava === 0 ? 9 : 0);
+  if (Y.tur !== tur || Y.q !== yq) {
     if (Y.m) (R.scene.remove(Y.m), Y.m.geometry.dispose(), Y.m.material.dispose());
-    Y.m = d ? yagisKur(d) : null;
+    Y.m = d && yq < 9 ? yagisKur(d) : null;
     Y.tur = tur;
-    Y.q = E.GameSettings.Quality;
+    Y.q = yq;
   }
   if (!Y.m) return;
   Y.m.visible = k > 0.02;

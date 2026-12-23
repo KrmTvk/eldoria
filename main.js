@@ -40,5 +40,6 @@ import "./ganimet.js";
 import "./giris.js";
 import "./klavye.js";
 import "./arayuz.js";
+import "./sade.js";
 import "./web.js";
 start();

@@ -93,7 +93,7 @@ yontem(E.CameraRig, "Snap", function (eski, y) {
 const ADLAR = ["Alper", "Ceren", "Kutlu", "Defne", "Toprak", "Ayça", "Sarp", "Mira", "Çağan", "Nil", "Ilgaz", "Ece", "Bora Han", "Şirin", "Atlas", "Pelin"];
 const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "yalaz", "soldier", "npc_trainer_k"];
 const HALKA = 7.4;
-const adet = () => [[6, 0], [6, 3], [6, 7]][E.GameSettings.Quality] ?? [6, 4];
+const adet = () => [6, [1, 4, 8][window.eldoria.ayar?.halk ?? 1]];
 let kalabalik = null;
 const sil = () => {
   if (!kalabalik) return;
@@ -218,7 +218,7 @@ export function yurut(dt, zone, kamera, ben) {
     k.v.player?.Update(dt * (k.t ? 0.8 + (k.faz % 0.4) : 1));
     if (!k.el) continue;
     let g = false;
-    if (kamera && ben && uzak < (k.t ? 17 : 15)) {
+    if (kamera && ben && uzak < Math.min(k.t ? 17 : 15, window.eldoria.ayar?.isim ?? 17)) {
       const on = k.t ? tezgahYeri(f, k.t, 1.0) : k.yer;
       const p = kamera.WorldToViewportPoint(new U.Vector3(on.X, y + (k.t ? 3.35 : 2.25), on.Z));
       if (p.z > 1 && p.x > 0.03 && p.x < 0.97 && p.y > 0.2 && p.y < 0.93) {
@@ -235,14 +235,14 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   const s = this.session, veri = s.Data, ben = s.SelfPos;
   const ev = veri.Zone.SafeZones.a.find((z) => z.Faction < 3 && E.Vec2.Distance(z.Center, ben) < 48);
   if (!ev) return void (kalabalik && sil());
-  if (!kalabalik || kalabalik.f !== ev.Faction || kalabalik.q !== E.GameSettings.Quality) {
+  if (!kalabalik || kalabalik.f !== ev.Faction || kalabalik.q !== (window.eldoria.ayar?.halk ?? 1)) {
     const kok = (this.$levhalar ??= (() => {
       const d = document.createElement("div");
       d.className = "levhalar";
       oyun().Hud.world.el.append(d);
       return d;
     })());
-    kur(ev.Faction, kok, this.transform).q = E.GameSettings.Quality;
+    kur(ev.Faction, kok, this.transform).q = window.eldoria.ayar?.halk ?? 1;
   }
   yurut(dt, veri.Zone, this.rig?.Camera, ben);
 });

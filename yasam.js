@@ -313,9 +313,9 @@ KOMUT.gvc = function (p) {
   }
   this.Ver(p, GUVEC, 1);
 };
-yontem(E.World, "UseItem", function (eski, p, i) {
+yontem(E.World, "UseItem", function (eski, p, i, ...a) {
   const s = p.C.Bag[i], once = s?.Count ?? 0, guvec = s?.Def.Id === GUVEC;
-  eski(p, i);
+  eski(p, i, ...a); // üçüncü değer "hp" ya da "mp": hangi iksirin içileceği
   if (!guvec || (p.C.Bag[i]?.Count ?? 0) >= once) return;
   p.C.$guvec = simdi() + 600;
   p.RefreshStats();
