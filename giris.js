@@ -145,6 +145,11 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["grup", "Grup", "Yapay zekâ oyunculardan üç kişi seninle yürür, dövüşür, seni iyileştirir. Menü'den Grup'u aç, Hızlı grup kur'a dokun."],
+  ["orumcek", "Örümcek Mağarası ve Ejder İni", "Dört odalı iki zindan. Yumurtaları çatlamadan kır, kozadakileri kurtar, mühürleri çöz. Sonda Kraliçe Bingöz ve Zifir bekliyor."],
+  ["kale", "Kara Hisar kuşatması", "Loncanla koçbaşını kapıya sür, avluyu ve tahtı al. Hisar sendeyken her gün vergi topla, sancağını savun."],
+  ["kopru", "Kızıl Köprü", "Her saat başı altıya altı savaş. Ortadaki sancağın çevresini tutan taraf puan toplar."],
+  ["pusula", "Düzenli menü", "Menü artık Savaş, Karakter, Dünya ve Topluluk diye öbeklere ayrılıyor. OTO zindanda ve kuşatmada da çalışıyor."],
   ["ruh_alp", "Ruh taşı", "Silahına ve zırhına yedi çeşit ruh taşı tak. Üç taş birleşince bir üst taş olur. Çantada eşyana dokun, Ruh taşı de."],
   ["beceri_kitabi", "Beceri kitabı", "Kitap okudukça yeteneğin Acemi'den Usta'ya, Büyük Usta'ya ve Kusursuz'a çıkar; daha sert vurur, daha çabuk dolar."],
   ["kazma", "Madencilik", "Haritadaki 43 damardan demir, gümüş, altın ve ay cevheri kaz; demircide eritip güçlendirme malzemesine çevir."],

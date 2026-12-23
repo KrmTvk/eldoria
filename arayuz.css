@@ -129,8 +129,8 @@
 
 /* ---- Listeler, menü, harita ---- */
 .menu-kare,.fiyat{border-radius:2px;background:linear-gradient(#33272b,#120d10);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #8a5f36aa}
-.menu-kare{height:94px}
-.menu-kare-ikon{width:54px;height:54px;filter:drop-shadow(0 2px 3px #000a)}
+.menu-kare{height:82px}
+.menu-kare-ikon{width:47px;height:47px;filter:drop-shadow(0 2px 3px #000a)}
 .menu-kare.uyari{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #ffd277,0 0 14px #ffaa3c99}
 .fiyat{background:linear-gradient(#6e4a22,#2c190b);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #e0b258}
 .diyar{border-radius:2px;box-shadow:0 0 0 1px #000,0 0 0 2px var(--tunc),0 0 0 3px #000}

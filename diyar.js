@@ -81,11 +81,14 @@ export const DIYARLAR = [
     dev: ["gk_ejder", "Aybars", "dragon", "ash_dragon", 24, 1.05, [2.6, 2.7, 3], "Göğün son ejderi", "ak"],
   }),
 ];
+/** Zindan, kale, köprü gibi ek yerler (yerler.js doldurur). Diyar gibi davranırlar ama kampları ve sürüleri yoktur. */
+export const EKYER = [];
 /** Bu nokta hangi diyarda? Ana haritadaysa null. */
 export const diyar = (p) => {
   const x = p.X ?? p.x, z = p.Z ?? p.z;
   if (x * x + z * z < 90000) return null;
   for (const d of DIYARLAR) if ((x - d.x) ** 2 + (z - d.z) ** 2 < 32400) return d;
+  for (const d of EKYER) if ((x - d.x) ** 2 + (z - d.z) ** 2 < 32400) return d;
   return null;
 };
 
@@ -273,7 +276,7 @@ const kay = (d, x, z) => {
 };
 yontem(E.Zone, "Height", function (eski, x, z) {
   const d = x * x + z * z > 90000 && diyar({ X: x, Z: z });
-  if (d) return kay(d, x - d.x, z - d.z);
+  if (d) return d.ek ? d.ek.yuk(x - d.x, z - d.z) : kay(d, x - d.x, z - d.z);
   const i = Math.sqrt(x * x + z * z) - (this.Bound + 2);
   return i > 0 ? eski(x, z) - i * i * 0.022 + sirt(x, z, i) : eski(x, z);
 });
@@ -288,6 +291,7 @@ yontem(E.Zone, "PropHeight", function (eski, p) {
 yontem(E.Zone, "Resolve", function (eski, t, e) {
   const d = diyar(t);
   if (!d) return eski(t, e);
+  if (d.ek) return d.ek.coz(this, t, e);
   const l = (d.$engel ??= this.colliders.a.filter((c) => (c.X - d.x) ** 2 + (c.Z - d.z) ** 2 < 14400));
   t = t.$c();
   const tut = { get v() { return t; }, set v(x) { t = x; } };
@@ -301,6 +305,7 @@ yontem(E.Zone, "Resolve", function (eski, t, e) {
 });
 yontem(E.Zone, "SafeAt", (eski, p) => {
   const d = diyar(p);
+  if (d?.ek) return null;
   return d ? (Math.hypot(p.X - d.x - KAMP.x, p.Z - d.z - KAMP.z) < KAMP.r ? { Faction: 99, Center: V(d.x + KAMP.x, d.z + KAMP.z), Radius: KAMP.r } : null) : eski(p);
 });
 yontem(E.Zone, "Influence", (eski, f, p) => (diyar(p) ? 0 : eski(f, p)));
@@ -334,7 +339,7 @@ yontem(E.PathFinder, "Find", function (eski, a, b) {
 });
 
 /* ---------- Yolculuk ---------- */
-const kampYeri = (d) => V(d.x + KAMP.x, d.z + KAMP.z + 1.5);
+const kampYeri = (d) => (d.ek ? V(d.x + d.ek.giris[0], d.z + d.ek.giris[1]) : V(d.x + KAMP.x, d.z + KAMP.z + 1.5));
 /** N 0: krallığına dön, 1-5: diyar. */
 KOMUT.gec = function (p, k) {
   const d = DIYARLAR[k.N - 1];
@@ -352,7 +357,7 @@ KOMUT.gec = function (p, k) {
 yontem(E.World, "Revive", function (eski, p, e) {
   const d = p.Dead ? diyar(p.Pos) : null;
   eski(p, e);
-  if (!d || p.Dead) return;
+  if (!d || p.Dead || (d.ek && !d.ek.canlan(this, p))) return;
   const y = kampYeri(d);
   this.Isinla(p, y.X, y.Z, 0);
 });
@@ -367,6 +372,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
 
 /* ---------- Görünüm: zemin, çimen, hava, küçük harita ---------- */
 const kurZemin = (d, zone) => {
+  if (d.ek?.zemin) return d.ek.zemin(d, zone);
   const n = 104, g = new T.PlaneGeometry(1, 1, n, n), p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) {
     const u = uv.getX(i), v = uv.getY(i), x = (u * 2 - 1) * YARI, z = (v * 2 - 1) * YARI;
@@ -402,6 +408,19 @@ const cimenKur = async (d) => {
   if (!c) return;
   c.$asil ??= { at: c.at, col: c.col, mask: c.mask };
   let k = c.$asil;
+  const sil = () => {
+    c.tiles.clear();
+    if (!c.mesh) return;
+    const n = c.mesh.count / c.per;
+    c.free = Array.from({ length: n }, (_, i) => n - 1 - i);
+    c.mesh.instanceMatrix.array.fill(0);
+    c.mesh.instanceMatrix.needsUpdate = true;
+  };
+  if (d && !d.$cim) { // haritası inene kadar ot çizilmesin
+    const bos = new Uint8ClampedArray([0, 0, 0, 255]);
+    Object.assign(c, { ic: () => false, at: () => 0, mask: bos, col: bos });
+    sil();
+  }
   if (d) {
     const b = 512;
     const [col, mask] = d.$cim ?? (d.$cim = [await pikseller("Textures/diyar_" + d.id, b), await pikseller(`Textures/diyar_${d.id}_mask`, b)]);
@@ -410,14 +429,8 @@ const cimenKur = async (d) => {
     k = { col, mask, at: (x, z) => (s((d.z + YARI - z) / (2 * YARI)) * b + s((x - d.x + YARI) / (2 * YARI))) * 4 };
   }
   Object.assign(c, k);
-  c.ic = d ? (x, z) => Math.hypot(x - d.x, z - d.z) < R0 + 5 : null;
-  c.tiles.clear();
-  if (c.mesh) {
-    const n = c.mesh.count / c.per;
-    c.free = Array.from({ length: n }, (_, i) => n - 1 - i);
-    c.mesh.instanceMatrix.array.fill(0);
-    c.mesh.instanceMatrix.needsUpdate = true;
-  }
+  c.ic = d ? (d.ek ? (x, z) => d.ek.ot(x - d.x, z - d.z) : (x, z) => Math.hypot(x - d.x, z - d.z) < R0 + 5) : null;
+  sil();
 };
 const S = { d: null, zemin: new Map(), hava: null };
 const gecis = (d, zone) => {
@@ -442,7 +455,8 @@ yontem(E.Atmosphere, "Tick", function (eski, p, zone, ...a) {
 });
 yontem(E.Atmosphere, "Emit", function (eski, fx, p) {
   const d = S.d, w = this.weight;
-  if (d) this.weight = d.id === "kor" ? [1, 0, 0, 0] : d.id === "gok" || d.id === "batak" ? [0, 0, 1, 0] : [0, 0, 0, 1];
+  if (d?.ek) this.weight = d.ek.zerre;
+  else if (d) this.weight = d.id === "kor" ? [1, 0, 0, 0] : d.id === "gok" || d.id === "batak" ? [0, 0, 1, 0] : [0, 0, 0, 1];
   eski(fx, p);
   this.weight = w;
 });
@@ -522,8 +536,8 @@ const diyarSatirlari = function (P) {
   DIYARLAR.forEach((d, i) => satir(i + 1, d.ad, d.sv, d.ac, d.yazi, d.id, su === d));
 };
 yontem(E.Panels, "Map", function (eski) {
-  diyarSatirlari(this);
   const d = diyar(this.s.SelfPos);
+  if (!d?.ek) diyarSatirlari(this);
   if (!d) {
     this.body.Add(Text("Üç Krallığın Sınırı", "section"));
     const once = this.s.Data.Zone.Spawns;
@@ -536,6 +550,7 @@ yontem(E.Panels, "Map", function (eski) {
     }
     return;
   }
+  if (d.ek) return d.ek.harita(this, d);
   this.nextMap = U.Time.unscaledTime + 1;
   this.title.text = "Harita";
   this.note.text = this.s.Data.Zone.RegionName(this.s.SelfPos);

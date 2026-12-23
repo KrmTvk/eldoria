@@ -17,11 +17,13 @@ const kar = (n) => {
   n = Math.imul(n ^ (n >>> 13), 3266489917);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
+export const ADLAR = AD.map((x) => [x.slice(0, -2), x.endsWith("k")]);
+export const sinifNo = (i) => Math.floor(kar(i * 7 + 3) * 6), sancakNo = (i) => Math.floor(kar(i * 13 + 5) * 3);
 let KADRO = null;
 export const kadro = (veri) =>
   (KADRO ??= AD.map((x, i) => {
-    const s = veri.Classes.a[Math.floor(kar(i * 7 + 3) * 6)];
-    return { no: i, ad: x.slice(0, -2), kadin: x.endsWith("k"), sinif: s, f: Math.floor(kar(i * 13 + 5) * 3), lonca: LONCA[Math.floor(kar(i * 17 + 1) * LONCA.length)], bas: 31 * Math.pow(1 - i / 62, 1.35) + 2.5 + kar(i * 29) * 1.6, hiz: 0.25 + kar(i * 31 + 9) * 0.55, kalite: 0.35 + kar(i * 37 + 2) * 0.6 };
+    const s = veri.Classes.a[sinifNo(i)];
+    return { no: i, ad: x.slice(0, -2), kadin: x.endsWith("k"), sinif: s, f: sancakNo(i), lonca: LONCA[Math.floor(kar(i * 17 + 1) * LONCA.length)], bas: 31 * Math.pow(1 - i / 62, 1.35) + 2.5 + kar(i * 29) * 1.6, hiz: 0.25 + kar(i * 31 + 9) * 0.55, kalite: 0.35 + kar(i * 37 + 2) * 0.6 };
   }));
 /** Bugünkü hâli: her gün biraz ilerler, gün içinde de kıpırdar. */
 export const hal = (o) => {
@@ -279,7 +281,7 @@ const CEVAP = [
   [/teşekkür|sağ ?ol|eyvallah|tşk/, () => [sec(["Rica ederim", "Ne demek", "Her zaman"])]],
   [/güle güle|görüşürüz|bay bay|iyi geceler|çıkıyorum/, (b) => [`Görüşürüz ${b}`, "Kahramanın dinlensin, dönünce ödülünü alırsın"]],
   [/tebrik|helal|bravo/, () => ["Sağ ol!"]],
-  [/\bgel(ir|sene|in)?\b|grup|parti|yardım/, () => [sec(["Birazdan yanındayım, önce iksir alayım", "Şimdilik uzaktayım ama yarığa girersen bağır", "Meydanda buluşalım"])]],
+  [/\bgel(ir|sene|in)?\b|grup|parti|yardım/, () => [sec(["Menü'den Grup'u aç, beni çağır; hemen gelirim", "Grup penceresinden çağırırsan birlikte dövüşürüz", "Grup kur, zindana birlikte girelim"])]],
 ];
 const GENEL = ["Haklısın", "Aynen öyle", "Olabilir, bir dene bakalım", "Ben de öyle düşünüyorum", "Hahaha", "İlginç, hiç aklıma gelmemişti", "Bunu loncada da konuşuyorduk"];
 const S = { sira: [], sonra: 0, son: [], susma: 0 };
@@ -301,7 +303,7 @@ const planla = (satirlar, ilk, kim) => {
   }
   S.sira.sort((a, b) => a.t - b.t);
 };
-const soyle = (s, ad, m) => s.Chat.Enqueue(Object.assign(new E.ChatLine(), { Id: 0, From: ad, Text: m }));
+export const soyle = (s, ad, m) => s.Chat.Enqueue(Object.assign(new E.ChatLine(), { Id: 0, From: ad, Text: m }));
 /** Oyuncunun yazdığı satıra yapay zekâların tepkisi. */
 const karsilik = (s, m) => {
   const q = norm(m), ben = s.Self.Name;

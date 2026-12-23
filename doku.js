@@ -321,6 +321,10 @@ const ZEMIN = {
   batak: { kaya: [0.15, 0.16, 0.13], kat: ["cim", "toprak", "cakil", "kar"], a: [0.235, 0.235, 0.195], b: [0.12, 0.155, 0.115] },
   col: { kaya: [0.36, 0.19, 0.115], kat: ["cim", "kum", "kaya", "kar"], a: [0.43, 0.345, 0.24], b: [0.26, 0.13, 0.085] },
   kor: { kaya: [0.10, 0.085, 0.08], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.165, 0.16], b: [0.24, 0.10, 0.055] },
+  magara: { kaya: [0.165, 0.155, 0.185], kat: ["cim", "toprak", "kaya", "cakil"], mey: [], a: [0.24, 0.23, 0.25], b: [0.16, 0.14, 0.17] },
+  in: { kaya: [0.135, 0.105, 0.10], kat: ["cim", "cakil", "kaya", "tas"], mey: [[-602, -543, 13.3, 0], [-633, -599, 8.4, 0], [0, 0, -99, 0]], a: [0.24, 0.20, 0.19], b: [0.26, 0.11, 0.06], lav: 1 },
+  kale: { kaya: [0.25, 0.235, 0.20], kat: ["cim", "toprak", "kesme", "kar"], boy: [2.6, 3.2, 3.3, 5], mey: [[600, 617, 10.7, 0], [600, 655, 12.7, 0], [0, 0, -99, 0]], a: [0.36, 0.33, 0.29], b: [0.21, 0.09, 0.07] },
+  kopru: { kaya: [0.20, 0.145, 0.125], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3, 5], mey: [[-1200, 0, 10.7, 0], [-1200, -46, 11.7, 0], [-1200, 46, 11.7, 0]], a: [0.33, 0.29, 0.26], b: [0.23, 0.09, 0.06] },
   gok: { kaya: [0.36, 0.36, 0.39], kat: ["cim", "toprak", "tas", "kar"], a: [0.40, 0.395, 0.42], b: [0.33, 0.25, 0.12] },
 };
 const bekle = new Set(); // resmi henüz inmemiş zeminler: siyah değil, düz toprak rengi görünsün
@@ -331,7 +335,7 @@ const yer = {}; // diyar -> merkez; diyar.js bildirir
 function zemin(ad) {
   const id = ad.includes("diyar_") ? ad.split("diyar_")[1] : "", z = ZEMIN[id];
   const mer = yer[id] ?? { x: 0, z: 0 };
-  const mey = z.mey ?? [[-mer.x, mer.z - 56, 10.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
+  const mey = z.mey?.length === 0 ? [[0, 0, -99, 0], [0, 0, -99, 0], [0, 0, -99, 0]] : z.mey ?? [[-mer.x, mer.z - 56, 10.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
   const uc = (q) => (Array.isArray(q[0]) ? v3(q) : v3([q, q, q]));
   const m = new T.MeshLambertMaterial({ map: R.texture(ad) }), mask = R.texture(ad + "_mask", { srgb: false }), hazir = { value: 0 };
   R.patch(m, {
@@ -344,7 +348,7 @@ function zemin(ad) {
       uA: { value: uc(z.a) }, uB: { value: uc(z.b) }, uC: { value: uc(z.c ?? z.a.map((v) => v * 1.22)) },
       uKol: { value: z.kol ?? 0 },
       uKaya: { value: new T.Vector3(...(z.kaya ?? [0.235, 0.215, 0.19])) },
-      uLav: { value: id === "kor" ? 1 : 0 },
+      uLav: { value: id === "kor" || z.lav ? 1 : 0 },
     },
     extraF: (s) =>
       parilti(s)

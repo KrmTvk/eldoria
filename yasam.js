@@ -6,7 +6,7 @@
 //   5. Sen yokken           en çok sekiz saatlik dinlenme kazancı
 //   6. Yarık ve Dünya Patronu
 //   7. Rehber ve toplu menü
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam } from "./yenilikler.js";
+import { OZEL, yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam } from "./yenilikler.js";
 import { baskinZaman } from "./nostalji.js";
 const { U, E, assets } = window.eldoria;
 const W = E.World.prototype;
@@ -57,6 +57,12 @@ window.eldoria.hazirla = (metin) => {
 
 /** Başka dosyaların menüye eklediği kareler [simge, ad, pencere ya da iş, uyarı] ve saat satırları. */
 export const MENU_EK = [];
+const MENU_BOLUM = [
+  ["Savaş", ["Grup", "Zindanlar", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı", "Lonca"]],
+  ["Karakter", ["Karakter", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
+  ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Madenler", "Balık", "Bilge", "Depo"]],
+  ["Topluluk", ["Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
+];
 export const MENU_SAAT = [];
 /* ---------- Kayıt ---------- */
 export const YOLDASLAR = [
@@ -335,7 +341,7 @@ ETKINLIK.yarik = {
   kur(burada, s) {
     const k = KURALLAR[s.dalgaKural ??= burada[0].$yrkKural ?? 0];
     const L = Math.max(...burada.map((p) => p.C.Level));
-    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && !/^(rakip_|baskin_|gok_|dev_)/.test(m.Id) && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
+    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && !OZEL.test(m.Id) && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
     const tur = uygun[this.rng.Int(0, uygun.length - 1)];
     const adet = k.adet + (burada.length - 1);
     for (let i = 0; i < adet; i++) this.EtkinlikDusmani(tur, { seviye: Math.max(2, L + s.dalga - 2), can: k.can * (1 + 0.12 * s.dalga), hasar: k.hasar * 0.85, xp: 0.45, aci: (360 / adet) * i + s.dalga * 33, uzak: AYAR.meydan.r - 4 });
@@ -810,12 +816,15 @@ export const PENCERE = {
   menu() {
     const c = this.s.Self, o = oyun();
     this.title.text = "Menü";
-    const izgara = Box("menu-izgara", []);
+    /* Kareler konularına göre dört öbekte durur */
+    const kutu = Object.fromEntries(MENU_BOLUM.map(([ad]) => [ad, Box("menu-izgara", [])]));
     const ekle = (ikon, ad, is, uyari) => {
       const b = Btn("", "menu-kare" + (uyari ? " uyari" : ""), is);
       b.Add(Icon(ikon, "menu-kare-ikon"));
       b.Add(Text(ad, "menu-kare-ad"));
-      izgara.Add(b);
+      const [bolum, sira] = MENU_BOLUM.map(([k, l]) => [k, l.indexOf(ad)]).find(([, i]) => i >= 0) ?? ["Topluluk", 99];
+      b.el.style.order = sira;
+      kutu[bolum].Add(b);
     };
     const git = (k) => () => this.Go(k);
     const menu = (k) => () => (this.Close(), o.Menu(k));
@@ -835,7 +844,10 @@ export const PENCERE = {
     ekle("guild", "Lonca", menu("lonca"));
     for (const [ikon, ad, is, uyari] of MENU_EK) ekle(ikon, ad, typeof is === "string" ? git(is) : () => (this.Close(), is(o)), !!uyari?.(c, this.s));
     ekle("gear", "Ayarlar", git("settings"));
-    this.body.Add(izgara);
+    MENU_BOLUM.forEach(([ad], i) => {
+      this.body.Add(Text(ad, "section" + (i ? "" : " first")));
+      this.body.Add(kutu[ad]);
+    });
     const b = baskinZaman(), d = patronZaman();
     this.body.Add(Text("Saatler", "section"));
     for (const f of MENU_SAAT) f.call(this);

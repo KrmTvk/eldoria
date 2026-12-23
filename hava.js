@@ -37,6 +37,7 @@ const bolgeKim = (zone, yer) => {
 export const havaNe = (zone, yer) => {
   if (gokte(yer)) return "firtina";
   if (window.eldoria.$hava !== undefined) return window.eldoria.$hava;
+  if (diyar(yer)?.ek) return diyar(yer).ek.yagis ?? "";
   const b = bolgeKim(zone, yer), blok = Math.floor(simdi() / BLOK), no = [...String(b)].reduce((t, c) => t * 31 + c.charCodeAt(0), 7);
   const l = BOLGE[b];
   return kar(blok * 131 + no) < 0.4 ? l[Math.floor(kar(blok * 57 + no * 3) * l.length)] : "";
@@ -63,7 +64,7 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   const S = U.RenderSettings, { gece: g0, alaca } = saat(), I = R.isik();
   const ne0 = gokte(yer);
   const oyunda = !!window.eldoria.root?.Session?.InWorld;
-  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.id === "kor" ? 0.55 : 1, g = g0 * ic; // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, g = g0 * ic; // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
   const ne = oyunda ? havaNe(zone, yer) : "";
   const simsek = window.eldoria.$simsek ?? 0;
   if (ne === "firtina" && H.tur !== ne) (H.tur = ne), (H.e = ETKI[ne]), (H.k = 1);
@@ -94,7 +95,9 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   }
   yagis(H.tur, k, g, dt, odak, zone, ne0);
   atesBocegi(fx, odak, zone, g * (1 - k), dt);
-  lambalar(odak, zone, Math.max(g, ne === "yagmur" || ne === "sis" ? 0.22 * k : 0), dt);
+  const ek = oyunda ? diyar(yer)?.ek : null;
+  if (ek) I.gunes.intensity *= ek.gunes;
+  lambalar(odak, zone, Math.max(g, ek?.lamba ?? 0, ne === "yagmur" || ne === "sis" ? 0.22 * k : 0), dt);
 });
 /* Giriş ekranı ve oyundan çıkış: gök yine gündüz olsun */
 export const gunduzYap = () => {
@@ -115,10 +118,10 @@ yontem(E.WorldRenderer, "End", function (eski) {
 
 /* ---------- Gece ışıkları ---------- */
 /* model: [yükseklik, yarıçap, güç, yana kayma, renk]; en yakın sekizi seçilir, dokuzuncuya yaklaşan söner ki ışık birden atlamasın */
-const SICAK = [1.32, 0.64, 0.23], MOR = [0.6, 0.32, 1.2], KIZIL = [1.4, 0.34, 0.07], GOKCE = [0.4, 0.68, 1.3];
+const SICAK = [1.32, 0.64, 0.23], MOR = [0.6, 0.32, 1.2], KIZIL = [1.4, 0.34, 0.07], GOKCE = [0.4, 0.68, 1.3], YESILCE = [0.42, 1.0, 0.62];
 const LAMBA = {
   torch: [2.05, 8.5, 1.5, 0, SICAK], brazier: [1.6, 10.5, 1.7, 0, SICAK], fener: [2.32, 9, 1.35, 0.62, SICAK], forge: [1.25, 8, 1.5, 0, KIZIL], gate_post: [4.6, 11, 1.7, 0, SICAK],
-  kule_sutun: [4.1, 12, 1.8, 0, SICAK, 0.75], gok_sutun: [5.1, 11, 1.3, 0, GOKCE], crystal: [0.9, 5.5, 1, 0, MOR], vent: [0.6, 6.5, 1.1, 0, KIZIL], lava_rock: [0.9, 5, 0.8, 0, KIZIL],
+  lav_gol: [0.5, 9.5, 1.35, 0, KIZIL], big_mushroom: [1.7, 6, 0.8, 0, YESILCE], muhur_tasi: [1.7, 7, 1.1, 0, GOKCE], ejder_yuva: [0.8, 6, 1.1, 0, KIZIL], hazine: [1.1, 5, 0.7, 0, SICAK], kule_sutun: [4.1, 12, 1.8, 0, SICAK, 0.75], gok_sutun: [5.1, 11, 1.3, 0, GOKCE], crystal: [0.9, 5.5, 1, 0, MOR], vent: [0.6, 6.5, 1.1, 0, KIZIL], lava_rock: [0.9, 5, 0.8, 0, KIZIL],
 };
 const L = { t: 0, l: [] };
 const lambalar = (odak, zone, g, dt) => {

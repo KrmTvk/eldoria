@@ -28,6 +28,8 @@ export const AYAR = {
   meydan: { x: -2, z: 69, r: 14 },
 };
 export const TOZ = "kadim_toz";
+/** Sınama ve yarıkların rastgele düşmanı olamayacak yaratıklar */
+export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|kale_|kopru_|ova_)/;
 const BINEK = 4096; // EntityFlags: bineğin üstünde
 const PARILTI = 8192; // EntityFlags: silahı +7 ve üstü
 
@@ -558,15 +560,17 @@ W.SinamaAdim = function () {
   const burada = [...this.players.Values].filter((p) => !p.Dead && icinde(p.Pos, tur.alan));
   for (const p of burada) s.kimler.add(p.Id);
   s.bos = burada.length ? 0 : s.bos + 0.05;
-  if (s.bos > 1.5) return this.SinamaBitir(false);
+  if (s.bos > (tur.sabir ?? 1.5)) return this.SinamaBitir(false);
+  tur.adim?.call(this, burada, s);
+  if (this.sinama !== s) return;
 
   for (const id of s.kalan) {
     const m = this.FindMonster(id);
     if (!m || m.Dead) s.kalan.delete(id);
   }
-  if (s.faz === "savas" && !s.kalan.size) {
+  if (s.faz === "savas" && !s.kalan.size && !tur.elle) {
     s.faz = "bekle";
-    s.sonra = this.Time + 6;
+    s.sonra = this.Time + (tur.ara ?? 6);
     const surer = tur.gecti.call(this, burada, s);
     for (const p of burada) this.Emit(olay({ T: "sin", Src: tur.no, S: "gecti", N: s.dalga, Flag: s.rekor?.has(p.Id) ? 1 : 0, OnlyFor: p.Id }));
     if (surer === false) return this.SinamaBitir(true);
@@ -580,7 +584,7 @@ W.SinamaAdim = function () {
   if (this.Tick % 100 === 0) this.SinamaSupur((m) => m.Dead && this.Time > m.StateUntil);
   if (this.Tick % 10 === 0)
     for (const p of burada)
-      this.Emit(olay({ T: "sin", Src: tur.no, S: s.faz, N: s.faz === "bekle" ? s.dalga + 1 : s.dalga, Flag: s.kalan.size, Dur: Math.max(0, s.sonra - this.Time), OnlyFor: p.Id }));
+      this.Emit(olay({ T: "sin", Src: tur.no, S: s.faz, N: s.faz === "bekle" ? s.dalga + 1 : s.dalga, Flag: tur.flag?.call(this, s, p) ?? s.kalan.size, Dur: s.faz === "savas" && tur.kalanSure ? tur.kalanSure.call(this, s) : Math.max(0, s.sonra - this.Time), OnlyFor: p.Id }));
 };
 W.SinamaSupur = function (hangi) {
   this.monsters.RemoveAll((m) => {
@@ -599,7 +603,7 @@ W.SinamaBitir = function (kazanildi) {
   for (const id of s.kimler) if (this.FindPlayer(id)) this.Emit(olay({ T: "sin", Src: tur.no, S: "son", N: gecilen, Flag: kazanildi ? 1 : 0, OnlyFor: id }));
 };
 /** Etkinliğe düşman koyar. Güç, asıl yaratığın seviyesinden istenen seviyeye ölçeklenir. */
-W.EtkinlikDusmani = function (asil, { seviye, can = 1, hasar = 1, xp = 0.35, aci = 0, uzak = 0, ozel = {} }) {
+W.EtkinlikDusmani = function (asil, { seviye, can = 1, hasar = 1, xp = 0.35, aci = 0, uzak = 0, yer = null, ozel = {} }) {
   const s = this.sinama;
   const { alan } = ETKINLIK[s.tur];
   const oran = seviye / asil.Level;
@@ -620,7 +624,7 @@ W.EtkinlikDusmani = function (asil, { seviye, can = 1, hasar = 1, xp = 0.35, aci
     ozel,
   );
   const yon = E.Vec2.FromYaw(aci);
-  const grup = Object.assign(new E.SpawnGroup(), { MonsterId: asil.Id, Center: V(alan.x + yon.X * uzak, alan.z + yon.Z * uzak), Radius: 0.4, Count: 1 });
+  const grup = Object.assign(new E.SpawnGroup(), { MonsterId: asil.Id, Center: yer ?? V(alan.x + yon.X * uzak, alan.z + yon.Z * uzak), Radius: 0.4, Count: 1 });
   const m = this.AddMonster(d, grup);
   m.Sinama = true;
   this.PlaceMonster(m);
@@ -648,7 +652,7 @@ ETKINLIK.sinama = {
     const guc = L + Math.floor((w - 1) / 2); // düşmanların seviyesi
     const artis = 1 + 0.06 * (w - 1);
     const patronlu = w % 5 === 0;
-    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && !m.Id.startsWith("rakip_") && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
+    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && !OZEL.test(m.Id) && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
     const patronlar = ["ruin_guardian", "bone_king", "spider_queen"].map((id) => this.Data.Monster(id));
     const sec = (l) => l[this.rng.Int(0, l.length - 1)];
     const turler = [sec(uygun), sec(uygun)];
@@ -858,8 +862,8 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const acik = !!d && U.Time.unscaledTime - d.an < 2.5 && !s.Latest.Dead;
   Show(sinama, acik);
   if (acik) {
-    const ad = etkinlikNo(d.tur).yazi.dalga(d.dalga);
-    yazi.text = d.faz === "bekle" ? `${ad} ${Math.ceil(Math.max(0, d.sure - (U.Time.unscaledTime - d.an)))} sn sonra` : `${ad} · ${d.kalan} düşman`;
+    const tur = etkinlikNo(d.tur), ad = tur.yazi.dalga(d.dalga);
+    yazi.text = d.faz === "savas" && tur.yazi.satir ? tur.yazi.satir(d, Math.max(0, d.sure - (U.Time.unscaledTime - d.an))) : d.faz === "bekle" ? `${ad} ${Math.ceil(Math.max(0, d.sure - (U.Time.unscaledTime - d.an)))} sn sonra` : `${ad} · ${d.kalan} düşman`;
   }
   if (!acik && d && !s.Latest.Dead) this.$sinama = null;
 });
@@ -1023,4 +1027,4 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "1.11.0";
+U.Application.version = "1.12.0";

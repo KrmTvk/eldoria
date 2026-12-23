@@ -44,12 +44,12 @@
 .takla .act-cd{background-color:rgba(6,8,12,.7)}
 .portrait .interact.olta{right:16px;bottom:240px}
 .olta.hidden{display:none}
-.menu-izgara{flex-direction:row;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
-.menu-kare{flex:1 0 28%;min-width:88px;height:88px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;background:linear-gradient(rgba(74,58,86,.92),rgba(30,23,38,.94));box-shadow:0 0 0 1.5px #b98a43,inset 0 1px 0 #ffffff2a}
+.menu-izgara{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2px 0 6px}
+.menu-kare{min-width:0;height:80px;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:13px;background:linear-gradient(rgba(74,58,86,.92),rgba(30,23,38,.94));box-shadow:0 0 0 1.5px #b98a43,inset 0 1px 0 #ffffff2a}
 .menu-kare:active{filter:brightness(1.25)}
 .menu-kare.uyari{box-shadow:0 0 0 2px #ffd277,0 0 14px #ffaa3caa}
-.menu-kare-ikon{width:46px;height:46px;margin:0}
-.menu-kare-ad{margin:0;padding:0;font:400 13px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#fff3d6}
+.menu-kare-ikon{width:42px;height:42px;margin:0}
+.menu-kare-ad{margin:0;padding:0;white-space:nowrap;font:400 12px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#fff3d6}
 .yoldas-ikon{width:58px;height:58px;margin:0 10px 0 0;flex-shrink:0}
 .yoldas-satir.secili{box-shadow:0 0 0 1.5px #ffd277,0 0 14px #ffaa3c55}
 .yoldas-satir.yok .yoldas-ikon{filter:grayscale(1) brightness(.45)}
