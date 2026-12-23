@@ -15,7 +15,7 @@ const DUZEY = [
 const TANIM = {
   net: [0, 3], golge: [2, 2], cim: [2, 3], uzak: [1, 2], parla: [1, 1], hava: [1, 1], halk: [1, 2],
   dugme: [1, 2], saydam: [0, 2], isim: [1, 2], sohbet: [1, 2], kazanc: [1, 2], hasar: [1, 1], gorev: [1, 1], kilitli: [0, 1], haber: [0, 1], kare: [0, 1],
-  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1],
+  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1], takip: [1, 1],
 };
 const DUZEN = [
   { isim: 1, sohbet: 1, kazanc: 1, hasar: 1, gorev: 1, kilitli: 0, haber: 0, iksir: 0 },
@@ -384,6 +384,7 @@ yontem(E.Panels, "Settings", function (eski) {
   } else {
     sec("Kamera hızı", ["Yavaş", "Orta", "Hızlı"], G.Look, (v) => (G.Look = v));
     ac("Ekran sarsıntısı", G.Shake, (v) => (G.Shake = v));
+    ac("Görevde kendiliğinden yürü", A.takip, Z("takip"), "Bitince teslime, yeni görevi alınca hedefe");
     ac("Kendiliğinden iksir", A.otoiksir, Z("otoiksir"), "Dövüşte canın ya da özün azalınca içer");
     sec("İksir düğmesi", ["Tek", "İki"], A.iksir, Z("iksir"), "Tek düğme gerekeni seçer");
     sec("Düğmelerin yeri", ["Sağda", "Solda"], A.solak, Z("solak"), "Solak oyuncu için");
@@ -393,6 +394,8 @@ yontem(E.Panels, "Settings", function (eski) {
 });
 
 /* ---------- Görünüş ---------- */
+/* Denemelerde sürekli dönen süsler durur (yazılımla çizilen ekranı yavaşlatıyor) */
+if (location.hash.startsWith("#test")) document.documentElement.classList.add("deneme");
 /* Vuruş düğmesinin çevresi: [düğme, çap, merkezden uzaklık, açı (0 sağ, 90 yukarı)] */
 const HALKA = [["attack", 82, 0, 0], ["skill-0", 49, 77, 196], ["skill-1", 49, 77, 152], ["skill-2", 49, 77, 108], ["skill-3", 49, 77, 64], ["skill-4", 49, 117, 87], ["takla", 41, 113, 174], ["potion-hp", 41, 113, 130], ["potion-mp", 41, 157, 118]];
 const yer = (yon) => HALKA.map(([ad, c, u, a]) => {
@@ -416,6 +419,9 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .altcubuk .kutu.alert{box-shadow:none}
 .altcubuk .kutu.alert::before{content:"";position:absolute;right:-1px;top:-2px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb09a,#d8321e 45%,#7a0f08);box-shadow:0 0 0 1px #2a0d06,0 0 0 2px #e0b060,0 1px 4px #000;z-index:1}
 .altcubuk .act.auto{position:relative;left:auto;right:auto;bottom:auto;flex:0 0 56px;width:56px;height:56px;margin:-9px 2px 0;border-radius:50%;box-shadow:0 0 0 2px #0a0709,0 3px 8px #000}
+.altcubuk .act.auto.on{box-shadow:0 0 0 2px #0a0709,0 0 0 4px #6fe8a0,0 0 17px 3px #3fe08a}
+.altcubuk .act.auto.on .act-icon{animation:oto 5s linear infinite}
+@keyframes oto{to{transform:rotate(360deg)}}
 .altcubuk .act.auto::after{background-image:url('assets/ui/halka.webp');inset:-3px}
 .altcubuk .auto .auto-text{bottom:7px;font:11px/11px 'AlegreyaSans-ExtraBold',sans-serif}
 
@@ -473,6 +479,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .kare-sayac{position:absolute;left:50%;top:2px;transform:translateX(-50%);font:11px/13px 'AlegreyaSans-ExtraBold',sans-serif;color:#b7f0a8;text-shadow:0 1px 2px #000,0 0 3px #000;display:none;pointer-events:none}
 .kare-var .kare-sayac{display:block}
 
+.deneme .altcubuk *,.deneme .takip-ok,.deneme .tracker{animation:none!important}
 /* Dövüş düğmeleri */
 .actions{width:calc(var(--k)*200px);height:calc(var(--k)*200px)}
 .portrait .actions{right:2px;bottom:calc(var(--ust) + 18px)}

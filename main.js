@@ -41,5 +41,6 @@ import "./giris.js";
 import "./klavye.js";
 import "./arayuz.js";
 import "./sade.js";
+import "./takip.js";
 import "./web.js";
 start();

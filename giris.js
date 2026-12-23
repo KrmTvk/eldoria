@@ -145,6 +145,8 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["scroll", "Göreve dokun, gitsin", "Görev kutusuna ya da Görevler penceresindeki bir göreve dokun: karakterin oraya yürür, gerekirse diyar değiştirir, varınca işe başlar."],
+  ["pusula", "Teslime kendisi yürür", "Görev bitince ganimeti toplar ve ödülünü verecek kişiye gider. İstemezsen Ayarlar, Kontrol'den kapat."],
   ["izgara", "Sade ekran", "Çanta, Karakter, Görevler, Sohbet, Buyruklar ve Menü altta kutucuklu tek çubukta. Yetenekler küçüldü, yazılar azaldı, sağ taraf boşaldı."],
   ["gear", "Ayarlar haritanın köşesinde", "Netlik, gölge, çimen, görüş uzaklığı, isimler, düğme boyutu, solak düzeni ve daha fazlası tek pencerede."],
   ["potion_mp", "Tek iksir düğmesi", "Hangisi gerekiyorsa onu içer: can mı azaldı, öz mü? İstersen Ayarlar'dan kendiliğinden içmesini aç."],

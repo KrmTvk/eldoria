@@ -216,7 +216,7 @@ const bosPuan = (c) => c.Ek.m - c.Ek.p.reduce((a, b) => a + b, 0);
 
 /* ---------- Günün buyrukları ---------- */
 /** Bugünün üç hedefi; aynı gün, aynı karakter için hep aynıdır. */
-function buyruklar(veri, c) {
+export function buyruklar(veri, c) {
   const g = c.Ek.g;
   if (!g) return [];
   const anahtar = g.t + g.l;
@@ -928,6 +928,7 @@ P.Etkinlik = function () {
   const liste = buyruklar(this.s.Data, c);
   const al = (i, hazir) => {
     if (g.o[i]) return Text("Alındı", "text muted alindi");
+    if (!hazir && i < 3) return Btn(liste[i].tip === "dalga" ? "Gir" : "Git", "btn small", () => oyun().$buyrugaGit(i));
     const b = Btn("Al", "btn small" + (hazir ? " primary" : ""), () => this.s.Request("gun", 0, i, ""));
     b.SetEnabled(hazir);
     return b;
@@ -1027,4 +1028,4 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "1.14.0";
+U.Application.version = "1.15.0";
