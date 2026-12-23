@@ -123,7 +123,7 @@ yontem(E.Hud, "$ctor", function (eski, kok) {
   const sol = document.createElement("div");
   sol.className = "sol-ust";
   h.append(sol);
-  for (const x of [".target", ".war", ".tracker", ".grup-cerceve", ".don-rozet"]) for (const e of kok.el.querySelectorAll(x)) sol.append(e);
+  for (const x of [".target", ".war", ".tracker", ".grup-cerceve", ".don-rozet", ".ek-cik"]) for (const e of kok.el.querySelectorAll(x)) sol.append(e);
   const soz = document.createElement("button");
   soz.type = "button";
   soz.className = "soz";

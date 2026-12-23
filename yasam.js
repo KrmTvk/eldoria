@@ -61,7 +61,7 @@ export const MENU_EK = [];
 export const KAYNAK = [];
 const MENU_BOLUM = [
   ["Savaş", ["Grup", "Zindanlar", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı", "Lonca"]],
-  ["Karakter", ["Karakter", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
+  ["Karakter", ["Karakter", "Hikâyem", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
   ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Madenler", "Balık", "Bilge", "Depo"]],
   ["Topluluk", ["Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
 ];

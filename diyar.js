@@ -433,6 +433,8 @@ const cimenKur = async (d) => {
   sil();
 };
 const S = { d: null, zemin: new Map(), hava: null };
+/** Aynı yerin havası değişince (gece, sabah) bir sonraki karede yeniden kurulur. */
+export const havaTazele = () => (S.d = undefined);
 const gecis = (d, zone) => {
   S.d = d;
   if (d && !S.zemin.has(d)) S.zemin.set(d, kurZemin(d, zone));

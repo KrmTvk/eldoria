@@ -42,5 +42,8 @@ import "./klavye.js";
 import "./arayuz.js";
 import "./sade.js";
 import "./takip.js";
+import "./sahne.js";
+import "./hikaye.js";
+import "./oyku.js";
 import "./web.js";
 start();

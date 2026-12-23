@@ -37,7 +37,7 @@ const yukseklik = (y) => (x, z) => {
   const n = 0.13 * Math.sin(x * 0.31 + 1) * Math.cos(z * 0.27) + 0.07 * Math.sin(x * 0.7 + z * 0.6);
   if (y.tur === "tepe") {
     const i = Math.max(0, dis(y, x, z));
-    return n * (Math.abs(x) < 26 && z > -8 ? 0.2 : 1) + yum(i / 34) * (y.h + 5 * Math.sin(x * 0.06 + 1) * Math.cos(z * 0.055) + 2 * Math.sin(x * 0.17 + z * 0.13)) + 0.1 * i;
+    return n * (Math.abs(x) < 26 && z > -8 ? 0.2 : 1) + yum(i / (y.egim ?? 34)) * (y.h + 5 * Math.sin(x * 0.06 + 1) * Math.cos(z * 0.055) + 2 * Math.sin(x * 0.17 + z * 0.13)) + 0.1 * i;
   }
   const d = alan(y, x, z);
   if (y.tur === "ucurum") return n * 0.6 + yum((d - 0.2) / 3) * (y.h + 2.4 * Math.sin(x * 0.21 + z * 0.17));
@@ -51,6 +51,7 @@ const YER = {
   in: { ad: "Ejder İni", hava: [[0.10, 0.045, 0.035], [0.50, 0.40, 0.40], [0.36, 0.20, 0.14], [1, 0.74, 0.58], 15, 78], gunes: 0.4, lamba: 1.25, gok: [0.006, 0.002, 0.0016], zerre: [1, 0, 0, 0] },
   kale: { ad: "Kara Hisar", hava: [[0.62, 0.58, 0.56], [0.62, 0.66, 0.78], [0.44, 0.40, 0.33], [1, 0.86, 0.66], 34, 260], gunes: 0.95, lamba: 0.35, gok: null, zerre: [0.25, 0, 0, 0.5], gece: 0.8 },
   ova: { ad: "Kızıl Ova", hava: [[0.52, 0.32, 0.27], [0.60, 0.50, 0.54], [0.48, 0.30, 0.22], [1, 0.72, 0.50], 30, 210], gunes: 0.9, lamba: 0.6, gok: [0.95, 0.52, 0.42], zerre: [0.6, 0, 0, 0.3], gece: 0.6 },
+  ani: { ad: "Sönen Gece", hava: [[0.05, 0.065, 0.1], [0.34, 0.42, 0.6], [0.17, 0.19, 0.25], [0.55, 0.66, 0.95], 16, 92], gunes: 0.4, lamba: 1.25, gok: [0.013, 0.019, 0.036], zerre: [0.25, 0, 0, 0.5] },
   kopru: { ad: "Kızıl Köprü", hava: [[0.40, 0.26, 0.24], [0.56, 0.48, 0.52], [0.46, 0.26, 0.18], [1, 0.76, 0.56], 26, 190], gunes: 0.8, lamba: 0.8, gok: [0.55, 0.36, 0.34], zerre: [1, 0, 0, 0], gece: 0.5 },
 };
 /** Odalar hangi aşamaya kadar açık? Zindan sürerken artar, yoksa her yer açıktır. */
@@ -63,6 +64,7 @@ for (const [id, o] of Object.entries(YER)) {
     yuk: yukseklik(y),
     /** Ölen burada mı kalkar? Süren mücadelede hakkı kadar; hakkı biterse köyünde kalkar. */
     canlan(w, p) {
+      if (id === "ani") return true; // hikaye.js yerini ayarlar
       const s = w.sinama, t = s && ETKINLIK[s.tur];
       if (t?.ek !== id) return false;
       const n = ((s.can ??= {})[p.Id] = (s.can[p.Id] ?? 0) + 1), hak = t.hak ?? 99;
@@ -70,7 +72,7 @@ for (const [id, o] of Object.entries(YER)) {
       if (hak < 99) w.Toast(p, n === hak ? "Son canlanma hakkını kullandın" : `Girişte kalktın. Kalan hakkın: ${hak - n}`, 0);
       return true;
     },
-    ot: (x, z) => (id === "kale" ? alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9) : id === "ova" && alan(y, x, z) < 14),
+    ot: (x, z) => (id === "kale" ? alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9) : (id === "ova" && alan(y, x, z) < 14) || (id === "ani" && alan(y, x, z) < 13)),
     coz(zone, t, e) {
       const k = zone.$asama?.[id] ?? 99, l = (d.$engel ??= zone.colliders.a.filter((c) => (c.X - y.x) ** 2 + (c.Z - y.z) ** 2 < 14400));
       t = t.$c();
@@ -125,11 +127,77 @@ export const odaYeri = (y, i) => (y.id === "kale" ? [[0, -14], [0, 17], [0, 55]]
 
 /* ---------- Süs ---------- */
 const tohum = (n) => () => ((n = Math.imul(n ^ (n >>> 15), 2246822519) + 2654435769), ((n ^ (n >>> 13)) >>> 0) / 4294967296);
+/* Altı hikâye yeri: her biri 17 m'lik açıklık. Ortası boş kalır, dövüş ve sahneler orada geçer. */
+const aniYeri = (y, r, ekle, dolu) => {
+  const O = y.daire.slice(1), oda = (i) => (m, x, w, don = r() * 360, s = 1, f = 3, yuk) => { ekle(m, O[i][0] + x, O[i][1] + w, don, s, f, yuk); dolu.push([O[i][0] + x, O[i][1] + w, 1.2 * s]); };
+  const cember = (koy, m, n, R, { bas = 0, s = [1, 1], f = 3, bak = 0, bosluk = () => false } = {}) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + bas; if (bosluk((a * 57.2958 + 720) % 360)) continue; koy(m, Math.sin(a) * R, Math.cos(a) * R, bak === null ? r() * 360 : a * 57.2958 + bak, s[0] + (s[1] - s[0]) * r(), f); } };
+  /* 1. Kartal Geçidi: iki kayalığın arasında kapı */
+  let k = oda(0);
+  k("gatehouse", 0, 11.2, 0, 1, 3);
+  for (const q of [-1, 1]) {
+    k("wall", q * 11.2, 11.2, 0, 1.05, 3); k("tower", q * 15.6, 10.8, 0, 1, 3);
+    k("cliff", q * 20.5, 2, q * 90, 1.5, 1); k("cliff", q * 21, -9, q * 84, 1.35, 1); k("rock_snow", q * 17.4, 6.4, 20, 1.1, 1); k("rock_snow", q * 16.8, -13.6, 80, 0.9, 1);
+    k("brazier", q * 6.4, 6.6, 0, 1.05, 3); k("barricade", q * 9.6, 5.6, q * 18, 1, 3); k("torch", q * 5.2, 8.9, 0, 1, 3);
+    k("kapi_kanat", q * 3.05, 8.35, 180 - q * 10, 0.98, 3);
+    k("crate", q * 13, -6.4, 20, 1, 3); k("barrel", q * 13.6, -4.8, 0, 1, 3);
+  }
+  k("tent", -11.4, -9.4, 60, 1, 1); k("cart", 11.6, -9.2, -40, 1, 3); k("fener", -7.2, -11.4, 90, 1, 3); k("log", -8.4, -6.6, 24, 0.9, 1);
+  /* 2. Kırk Raf: yıkık salonun yarım çemberi */
+  k = oda(1);
+  cember(k, "kitaplik", 9, 14.2, { bas: -1.16 * 1.5, bak: 180, s: [1, 1.04], bosluk: (a) => a > 122 && a < 238 });
+  cember(k, "column", 10, 16.4, { bas: 0.31, s: [1.05, 1.15] });
+  cember(k, "wall_ruin", 9, 17.8, { bas: 0.1, s: [1.2, 1.5] });
+  k("statue", 0, 12.2, 180, 1.05, 3);
+  for (const [x, w, a] of [[-9.4, -8.2, 34], [9.8, -7.6, -28]]) k("kitaplik", x, w, a, 0.98, 3);
+  for (const [x, w] of [[-6.6, -11.8], [6.6, -11.8], [-10.8, 3.2], [10.8, 3.2]]) k("fener", x, w, r() * 360, 1, 3);
+  for (let i = 0; i < 9; i++) k("rubble", r() * 26 - 13, r() * 26 - 13, r() * 360, 0.8 + r() * 0.5, 3);
+  /* 3. Kızılpınar: yakılmış küçük köy */
+  k = oda(2);
+  k("pervaz", 0, 9.4, 180, 1.05, 3); k("wall_ruin", -3.9, 11.6, 80, 1, 3); k("wall_ruin", 3.9, 11.8, 100, 1.05, 3); k("wall_ruin", 0.4, 14.2, 4, 1.2, 3);
+  k("house_a", -12.8, 6.4, 118, 0.95, 0); k("house_b", 13, 6, 242, 1, 0); k("house_b", -13.2, -6.6, 62, 0.92, 0); k("wall_ruin", 13.6, -5.2, 74, 1.25, 3); k("wall_ruin", 12.4, -9.6, 40, 1.1, 3);
+  k("well", 5.2, 1.6, 0, 1, 3); k("cart", -7.4, -9.4, 34, 1, 3); k("saman", 7.6, -10.8, 80, 1, 3); k("barrel", -8.8, 1.4, 0, 1, 3); k("barrel", -9.6, 0.6, 0, 0.92, 3); k("crate", 9.2, 3.6, 24, 1, 3); k("bank", -5.6, 5.4, 150, 1, 3);
+  k("fener", -3.6, -13.4, 0, 1, 3); k("fener", 8.4, -4.6, 200, 1, 3); k("fener", -8.2, 9.8, 40, 1, 3);
+  for (const [x, w] of [[6.4, 13.6], [-15.6, 0.6], [15.4, -1.4], [3.8, -15.4]]) k("dead_tree", x, w, r() * 360, 1 + r() * 0.3, 0);
+  /* 4. Ata Halkası: dört yel taşı, ortada davul */
+  k = oda(3);
+  k("davul", 0, 4.6, 180, 1.05, 3);
+  cember(k, "obelisk", 4, 12.6, { bas: 0.785, s: [1, 1.1], bak: 45 });
+  for (const a of [0, 90, 180, 270]) { const t = a * 0.01745; k("muhur_tasi", Math.sin(t) * 12.4, Math.cos(t) * 12.4, a + 180, 1.02, 3); }
+  cember(k, "brazier", 4, 7.6, { bas: 0.785, s: [1, 1.05] });
+  cember(k, "rock_c", 26, 10.4, { bak: null, s: [0.55, 0.9] });
+  cember(k, "shadow_tree", 7, 18.2, { bas: 0.4, bak: null, s: [1, 1.4], f: 2 });
+  k("skull", -9.6, 1.2, 110, 0.62, 3); k("bones", 8.4, 9, 40, 1, 3); k("big_mushroom", 14.6, 3.4, 0, 1, 2); k("big_mushroom", -14.8, -4, 0, 1.1, 2);
+  /* 5. Sessiz Koru: eski talim yeri */
+  k = oda(4);
+  for (const [x, w] of [[-13.4, 8.2], [12.8, 10.2], [15, -3.6], [-15.4, -7.6], [6.4, 15.4], [-5.6, 15.8]]) k("oak", x, w, r() * 360, 1 + r() * 0.3, 0);
+  k("tent", -10.8, -3.2, 80, 0.95, 0); k("brazier", -6.6, -5.4, 0, 0.9, 3); k("log", -5.2, -8, 70, 0.9, 0); k("stump", -8.6, -7.6, 0, 1, 0); k("stump", 9.4, -9.2, 0, 1.1, 0); k("fener", 3.8, -13.6, 0, 1, 3); k("fener", 11.4, 3, 90, 1, 3);
+  cember(k, "bush", 16, 15.6, { bas: 0.2, bak: null, s: [0.9, 1.4], f: 0 }); cember(k, "fern", 22, 13.6, { bas: 0.1, bak: null, s: [0.8, 1.3], f: 0 });
+  /* 6. Büyük Ocak */
+  k = oda(5);
+  k("ocak", 0, 8.4, 180, 1, 3);
+  k("el_duvari", -5.7, 7.7, 180, 1, 3);
+  cember(k, "kule_sutun", 8, 15, { bas: 0.3927, s: [0.92, 0.92], f: 0, bosluk: (a) => a > 335 || a < 25 });
+  k("statue", -7.4, 11.4, 150, 1, 3); k("statue", 7.4, 11.4, 210, 1, 3); k("bank", -8.6, 0, 100, 1, 3); k("bank", 8.6, 0, 260, 1, 3);
+  cember(k, "wall", 8, 18.4, { bas: 0.3927, s: [1, 1], bosluk: (a) => a > 150 && a < 210 });
+  /* Aradaki yamaçlar: her yerin kendi ormanı */
+  const AGAC = [["pine_snow", "rock_snow", "pine_a"], ["pine_a", "rock_b", "dead_tree"], ["dead_tree", "rock_b", "pine_b"], ["shadow_tree", "rock_b", "pine_b"], ["pine_a", "oak", "pine_b"], ["dead_tree", "rock_b", "pine_a"]];
+  for (let n = 0, i = 0; n < 190 && i < 9000; i++) {
+    const x = r() * 176 - 88, w = r() * 176 - 88, u = alan(y, x, w);
+    if (u < 2.2 || u > 26 || O.some(([a, b]) => Math.abs(x - a) < 6.5 && w < b - 15 && w > b - 27) || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < 2.5 + t)) continue;
+    let no = 0, en = 1e9;
+    O.forEach(([a, b], j) => { const m = Math.hypot(x - a, w - b); if (m < en) (en = m), (no = j); });
+    const m = AGAC[no][r() < 0.62 ? 0 : r() < 0.4 ? 1 : 2];
+    ekle(m, x, w, r() * 360, (m.startsWith("rock") ? 0.8 : 1.05) + r() * 0.6, no === 0 ? 1 : no === 3 ? 2 : 0);
+    dolu.push([x, w, 1]);
+    n++;
+  }
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.1; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 172, Math.cos(a) * 172, r() * 360, 0.85 + r() * 0.4, i % 3); }
+};
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const z = JSON.parse(metin["Data/zone"]), c = (a) => ({ t: "c", a, b: 0 });
-  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35) });
+  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35), kitaplik: { t: "b", a: 1.25, b: 0.34 }, davul: c(1.05), ocak: c(3.45), pervaz: { t: "b2", a: 0.78, b: 0.2 }, kapi_kanat: { t: "b", a: 1.1, b: 0.2 }, el_duvari: { t: "b", a: 1.75, b: 0.35 } });
   for (const id of Object.keys(YER)) {
     const y = PLAN[id], r = tohum(y.x * 3 + y.z * 7 + 11), dolu = [];
     const ekle = (m, x, w, don = r() * 360, s = 1, f = 3, yuk) => z.props.push({ m, x: +(y.x + x).toFixed(2), z: +(y.z + w).toFixed(2), r: +don.toFixed(1), s: +s.toFixed(2), f, ...(yuk !== undefined ? { y: +yuk.toFixed(2) } : {}) });
@@ -199,6 +267,8 @@ window.eldoria.hazirla = (metin) => {
       const tepe = (m, n, a, b, s, ara) => { for (let k = 0, i = 0; k < n && i < n * 80; i++) { const x = r() * 180 - 90, w = r() * 180 - 90, d = dis(y, x, w); if (d < a || d > b || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < ara + t)) continue; ekle(m, x, w, r() * 360, s[0] + (s[1] - s[0]) * r(), 2); dolu.push([x, w, ara * 0.5]); k++; } };
       tepe("pine_a", 34, 5, 34, [0.9, 1.5], 3.4); tepe("pine_b", 30, 5, 34, [0.9, 1.5], 3.4); tepe("rock_b", 20, 3, 30, [0.8, 1.7], 3.4); tepe("dead_tree", 12, 2, 20, [0.9, 1.3], 3);
       for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 178, Math.cos(a) * 178, r() * 360, 0.85 + r() * 0.35, 2); }
+    } else if (id === "ani") {
+      aniYeri(y, r, ekle, dolu);
     } else if (id === "ova") {
       ekle("monument", 0, 0, 20, 1.15, 3); dolu.push([0, 0, 4]);
       for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283 + 0.4, u = 12.4; ekle(i % 3 ? "column" : "column_broken", Math.sin(a) * u, Math.cos(a) * u, 0, 1, 3); dolu.push([Math.sin(a) * u, Math.cos(a) * u, 1]); }

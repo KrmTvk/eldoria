@@ -38,4 +38,12 @@ export const PLAN = {
     kapi: [],
     oda: [],
   },
+  /* 1.16.0: sınıf hikâyelerinin altı yeri. Aralarında yol yoktur, hikâye götürür. */
+  ani: {
+    x: 0, z: -1200, tur: "tepe", h: 9, egim: 15, giris: [0, 0, 0],
+    daire: [[0, 0, 5, 0], [0, 58, 17, 0], [50.2, 29, 17, 0], [50.2, -29, 17, 0], [0, -58, 17, 0], [-50.2, -29, 17, 0], [-50.2, 29, 17, 0]],
+    yol: [],
+    kapi: [],
+    oda: ["Kartal Geçidi", "Kırk Raf Kitaplığı", "Kızılpınar", "Ata Halkası", "Sessiz Koru", "Büyük Ocak"],
+  },
 };

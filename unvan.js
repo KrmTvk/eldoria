@@ -8,6 +8,8 @@ const bit = (n) => { let t = 0; for (n >>>= 0; n; n &= n - 1) t++; return t; };
 const patron = (c) => DEFTER.reduce((t, id, i) => t + (PATRONLAR.has(id) ? c.Ek.d?.[i] ?? 0 : 0), 0);
 const arti = (c) => Math.max(0, ...[...c.Equip, ...c.Bag].map((s) => (s?.Def.IsEquipment ? s.Plus : 0)));
 const av = (c) => (c.Ek.q?.length === 4 ? c.Ek.q[0] : 0);
+/** Kaç sınıfın hikâyesi bitti (hikaye.js: Ek.hk) */
+const bitenHikaye = (c) => Object.values(c.Ek.hk ?? {}).filter((x) => Array.isArray(x) && x[0] >= 6).length;
 /* [ad, ne istenir, simge, ölçü, hedef, altın, toz, unvan] — sıra kayıtta kullanılır, sonuna eklenir */
 export const BASARIM = [
   ["İlk Kan", "50 yaratık yen", "fang", (c) => c.Kills, 50, 100, 0],
@@ -48,6 +50,8 @@ export const BASARIM = [
   ["Simyacı", "Simyada altı yuvayı da doldur", "simya", (c) => c.Ek.sm?.t.filter(Boolean).length ?? 0, 6, 1200, 6, "Simyacı"],
   ["Dolu Dolap", "Beş kostüm topla", "kostum", (c) => bit(c.Ek.ko?.[0] ?? 0), 5, 1500, 5],
   ["Gönül Eri", "Nikâh kıy", "evlilik", (c) => c.Ek.ev?.[2] ?? 0, 1, 1000, 5, "Gönül Eri"],
+  ["Kendi Hikâyen", "Sınıfının hikâyesini bitir", "hikaye", (c) => bitenHikaye(c), 1, 1500, 6, "Sönen Gecenin Tanığı"],
+  ["Üç Kuş, Tek Yuva", "Altı sınıfın hikâyesini de bitir", "hikaye", (c) => bitenHikaye(c), 6, 8000, 20, "Dördüncü Sancağın Varisi"],
 ];
 const alindi = (c, i) => ((c.Ek.o?.[i < 30 ? 0 : 1] ?? 0) >> i % 30) & 1;
 const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];

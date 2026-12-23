@@ -145,6 +145,9 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["hikaye", "Her sınıfın kendi hikâyesi", "Altı sınıf, altı hikâye, otuz altı bölüm. İz sür, pusudan çık, ayin yap, fenerlere görünmeden geç, düello et. Sonunda kararı sen verirsin."],
+  ["yad_warrior", "Yadigârın", "Hikâyen ilerledikçe güçlenen bir yadigâr kazanırsın. Verdiğin karar ona ayrı bir güç katar."],
+  ["yad_mage", "Sönen Gece", "Bütün hikâyeler aynı geceye bağlı. Altısını da bitiren, o gece kimlerin arandığını öğrenir."],
   ["scroll", "Göreve dokun, gitsin", "Görev kutusuna ya da Görevler penceresindeki bir göreve dokun: karakterin oraya yürür, gerekirse diyar değiştirir, varınca işe başlar."],
   ["pusula", "Teslime kendisi yürür", "Görev bitince ganimeti toplar ve ödülünü verecek kişiye gider. İstemezsen Ayarlar, Kontrol'den kapat."],
   ["izgara", "Sade ekran", "Çanta, Karakter, Görevler, Sohbet, Buyruklar ve Menü altta kutucuklu tek çubukta. Yetenekler küçüldü, yazılar azaldı, sağ taraf boşaldı."],
