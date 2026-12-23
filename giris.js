@@ -145,6 +145,10 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["ruh_alp", "Ruh taşı", "Silahına ve zırhına yedi çeşit ruh taşı tak. Üç taş birleşince bir üst taş olur. Çantada eşyana dokun, Ruh taşı de."],
+  ["beceri_kitabi", "Beceri kitabı", "Kitap okudukça yeteneğin Acemi'den Usta'ya, Büyük Usta'ya ve Kusursuz'a çıkar; daha sert vurur, daha çabuk dolar."],
+  ["kazma", "Madencilik", "Haritadaki 43 damardan demir, gümüş, altın ve ay cevheri kaz; demircide eritip güçlendirme malzemesine çevir."],
+  ["bilge", "Bilge Akça, depo ve binek eğitimi", "Bilge Akça'nın on iki araştırması kalıcı güç verir. Depocu Rıza kırk eşyanı saklar. Bineğin de artık seviye atlıyor."],
   ["loot", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; destansı ve efsanevi olanın üstünden ışık yükseliyor."],
   ["shop", "Yeni pazar ve eşyalar", "Tezgâhlarda gerçek meyve, cam iksir, balık, çelik ve kumaş var. Sandık, mezar taşı, kristal, mantar, saman, lav kayası ve ejder kafatası da baştan yapıldı."],
   ["sword", "Gerçek hareketler", "Duruş, koşu ve vuruşların hepsi baştan yapıldı. Her sınıfın kendi kombosu, her yeteneğin kendi hareketi var; pelerin savruluyor, düşman darbeyle sarsılıyor. Kurtlar ve domuzlar da artık gerçekten koşup saldırıyor."],
