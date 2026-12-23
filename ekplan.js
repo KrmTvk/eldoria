@@ -31,4 +31,11 @@ export const PLAN = {
     kapi: [],
     oda: [],
   },
+  ova: {
+    x: -1200, z: 0, tur: "tepe", h: 11, giris: [0, -44, 0],
+    daire: [[0, 0, 50, 0]],
+    yol: [[0, -46, 0, 0, 8, 0]],
+    kapi: [],
+    oda: [],
+  },
 };

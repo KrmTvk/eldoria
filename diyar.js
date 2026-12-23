@@ -490,7 +490,9 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   for (const g of this.Views.a) {
     if (g.Snap.Kind !== 1) continue;
-    const p = PALET.get(this.session.Data.Monsters.a[g.Snap.Def].Id);
+    const kim = this.session.Data.Monsters.a[g.Snap.Def].Id;
+    /* Kuşatmada ve köprüde her er kendi tarafının rengini giyer */
+    const p = (S.d?.id === "kale" || S.d?.id === "kopru") && kim.startsWith("er_") ? (["fire", "ice", "shadow"][g.Snap.Faction] ?? PALET.get(kim)) : PALET.get(kim);
     if (p === undefined) continue;
     const v = this.Find(g.Snap.Id);
     if (v && v.$pal !== p) {

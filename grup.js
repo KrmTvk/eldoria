@@ -3,6 +3,7 @@ import { yontem, sar, olay, Box, Text, Btn, Icon, Show, KOMUT, oyun, tam } from 
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { kadro, hal, sinifNo, soyle } from "./oyuncular.js";
 import { ER, uz } from "./er.js";
+import { modelAdi } from "./kadin.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
 const SEVIYE = 3, YER = 3;
@@ -100,7 +101,7 @@ yontem(E.World, "StepPlayer", function (eski, p) {
   if (this.Tick % 10 === 7 && (p.Grup?.length || p.C.Ek.gr?.length)) this.GrupTut(p);
 });
 W.GrupTut = function (p) {
-  const c = p.C, l = uyelik(c), tekBasina = !!p.$gok || (this.sinama?.tur === "arena" && this.sinama.kimler.has(p.Id));
+  const c = p.C, l = uyelik(c), tekBasina = !!p.$gok || ((this.sinama?.tur === "arena" || this.sinama?.tur === "ova") && this.sinama.kimler.has(p.Id));
   p.Grup = (p.Grup ?? []).filter((g) => {
     const m = this.FindMonster(g.m);
     const kal = !tekBasina && l.includes(g.no) && m && !m.Dead && m.ExpireAt > this.Time;
@@ -235,6 +236,7 @@ PENCERE.grup = function () {
     this.body.Add(Text("Yoldaşların", "section first"));
     for (const no of l) {
       const o = kadro(D)[no], s = ER[o.sinif.Id];
+      modelAdi(o.sinif, o.kadin); // kaplaması önceden insin
       satir(o, `${o.sinif.Name} · ${s.rol} · ${UYUM[sinifNo(no)][0]}`, Btn("Çıkar", "btn small", () => this.s.Request("gck", 0, no, "")));
     }
     const sg = Box("seg", []);

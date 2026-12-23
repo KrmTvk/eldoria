@@ -77,7 +77,7 @@ const NPC = [
 const onceki = window.eldoria.hazirla;
 /** Kesede duran eşyalar: kimlik -> kayıt */
 export const KESE = new Map();
-const keseye = (o) => (KESE.set(o.id, o), { type: "material", level: 1, stack: 9999, ...o });
+export const keseye = (o) => (KESE.set(o.id, o), { type: "material", level: 1, stack: 9999, ...o });
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const oku = (ad) => JSON.parse(metin["Data/" + ad]), yaz = (ad, v) => (metin["Data/" + ad] = JSON.stringify(v));
@@ -225,7 +225,7 @@ yontem(E.Character, "ComputeStats", function (eski) {
 });
 yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   const t = p.C?.$rt;
-  if (t) n *= 1 + (m.Def.Faction >= 0 || /^(rakip_|arena_|baskin_|ova_)/.test(m.Def.Id) ? t.er : t.avci) / 100;
+  if (t) n *= 1 + (m.Def.Faction >= 0 || /^(rakip_|arena_|baskin_|ova_|er_|kale_)/.test(m.Def.Id) ? t.er : t.avci) / 100;
   if (p.$akin) {
     if (this.Time < p.$akin) {
       n *= 1 + 0.03 * binekSv(p.C.Ek.be ?? 0);

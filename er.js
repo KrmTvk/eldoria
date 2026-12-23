@@ -69,10 +69,15 @@ W.ErVur = function (m, h, guc) {
   if (h instanceof E.Player) return this.DamagePlayer(h, m, guc);
   this.ErYara(h, m, guc);
 };
+/* Oyuncudan darbe yiyen dövüşçü de yaralı sayılır, dövüşürken canı kendiliğinden dolmaz */
+yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
+  if (m.$er) m.$yara = this.Time;
+  return eski(p, m, n, i);
+});
 /** Yapay zekâ dövüşçü ya da bir hedef, başka bir yaratıktan hasar alır. */
 W.ErYara = function (h, m, guc) {
   if (!ayakta(h)) return;
-  const n = Math.min(h.Hp, Math.max(1, Math.round((m.Def.Atk * guc * (m.$er && h.$er ? 1.7 : 1) * this.rng.Range(0.9, 1.1) * 60) / (60 + h.Def.Def * 1.9))));
+  const n = Math.min(h.Hp, Math.max(1, Math.round((m.Def.Atk * guc * (m.$er && h.$er ? 1.7 * (m.$er.ic ?? 1) : 1) * this.rng.Range(0.9, 1.1) * 60) / (60 + h.Def.Def * 1.9))));
   h.Hp -= n;
   h.$yara = this.Time;
   this.Emit(olay({ T: "dmg", Src: m.Id, Dst: h.Id, N: n, Flag: 2, X: h.Pos.X, Z: h.Pos.Z }));
@@ -121,6 +126,8 @@ W.ErHedef = function (m, l) {
     const vurusur = this.Time < l.CombatUntil || l.IntentTarget !== 0 || l.AutoHunt;
     return onun && vurusur && uz(onun.Pos, l.Pos) < 20 ? (e.s.on && sana && this.rng.Chance(0.5) ? sana : onun) : sana;
   }
+  const av = e.av ? this.FindPlayer(e.av) : null; // ödül avcısı yalnız bir kişinin peşindedir
+  if (av && this.ErDusman(m, av) && uz(av.Pos, m.Pos) < 70) return av;
   let en = null, u = e.gor;
   for (const p of this.players.Values) if (this.ErDusman(m, p) && uz(p.Pos, m.Pos) < u) (u = uz(p.Pos, m.Pos)), (en = p);
   for (const i of this.monsters.a) {

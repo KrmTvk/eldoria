@@ -1292,6 +1292,32 @@ yontem(E.Effects, "Clear", function (eski) {
   for (const q of yerler) q.canli = q.o.visible = false;
   for (const m of [zMesh, yMesh, iMesh, ...Object.values(kMesh)]) if (m) m.visible = false;
 });
-window.eldoria.efekt = { izAyar, izVur, haleTak, S, RENK, zerre, yay, patlama, alevler, duman, halka, buzlar, kayalar, sutun, simsek, kure, yerIz, isik, kivilcim, kozler, sayi: () => canli.length };
+/** Havai fişek: yerden iz bırakarak çıkar, y yüksekliğinde açılır, ışığı yere vurur. */
+const fisek = (x, y, z, renk) => {
+  const y0 = yuk(x, z) + 0.4, ck = 0.42, ak = renk.map((c) => 0.45 + c * 0.55);
+  zerre(S.kivilcim, x, y0, z, { ...renkli([1, 0.86, 0.6], 1.4), vy: (y - y0) / ck, om: ck, b0: 0.13, b1: 0.1, en: 2, uzat: 0.07, mod: 1, gi: 0.02, ci: 0.1 });
+  parlaBekle(x, y, z, 3.4, renk, 0.42, ck);
+  zerre(S.yildiz, x, y, z, { ...renkli(ak, 1.3), om: 0.2, b0: 1.2, b1: 2.8, a: Math.random() * TAU, gi: 0.01, ci: 0.15, one: 0.5, bekle: ck });
+  for (let i = kac(84); i--; ) {
+    const a = Math.random() * TAU, u = Math.random() * 2 - 1, q = Math.sqrt(1 - u * u), h = i % 3 ? ara(7.4, 8.8) : ara(3.4, 5), r = i % 3 ? renk : ak;
+    zerre(S.kivilcim, x, y, z, { ...renkli(r, 1.5), vx: q * Math.cos(a) * h, vy: u * h + 0.8, vz: q * Math.sin(a) * h, g: 2.4, d: 2.1, om: ara(1, 1.7), b0: ara(0.16, 0.26), b1: 0.05, en: 2, uzat: 0.06, mod: 1, gi: 0.01, ci: 0.45, one: 0.2, bekle: ck });
+  }
+  isik(x, y, z, 15, renk, 2.4, 0.55, ck);
+};
+const parlaBekle = (x, y, z, b, renk, om, bekle) => zerre(S.isilti, x, y, z, { ...renkli(renk, 1), om, b0: b * 0.7, b1: b * 1.2, gi: 0.02, ci: 0.1, one: 0.5, bekle });
+/** Yukarıdan salınarak süzülen tek yaprak. */
+const suzulenYaprak = (x, y, z, renk) => {
+  const f = Math.random() * TAU, g = ara(0.4, 0.9);
+  zerre(S.yaprak, x, y, z, { ...renkli(renk, 0.85), vy: -ara(0.6, 0.95), om: 3.4, b0: ara(0.13, 0.2), b1: 0.13, a: f, da: ara(-2.4, 2.4), gi: 0.08, ci: 0.2, one: 0.2, bagli: (p, dt) => ((p.vx = Math.sin(p.t * 2.2 + f) * g), (p.vz = Math.cos(p.t * 1.7 + f) * g)) });
+};
+window.eldoria.efekt = { izAyar, fisek, suzulenYaprak, izVur, haleTak, S, RENK, zerre, yay, patlama, alevler, duman, halka, buzlar, kayalar, sutun, simsek, kure, yerIz, isik, kivilcim, kozler, sayi: () => canli.length };
 void sar;
 void V;
+
+/* Aynı anda gelen darbe sayıları üst üste binmesin: her biri bir öncekinin üstüne dizilir */
+yontem(E.Hud, "PopNumber", function (eski, yer, yazi, tur) {
+  let k = 0;
+  for (const s of this.numbers.a.slice(0, this.numbers.Count)) if (s.Age < 0.3 && Math.hypot(s.At.x - yer.x, s.At.z - yer.z) < 0.8 && Math.abs(s.At.y - yer.y) < 1.6) k++;
+  if (k) (yer = yer.$c()), (yer.y += 0.25 * Math.min(4, k));
+  eski(yer, yazi, tur);
+});

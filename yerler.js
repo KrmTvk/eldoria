@@ -31,6 +31,7 @@ const dis = (y, x, z) => { // kalenin çevresindeki tepeler surlardan uzakta ba�
   return d;
 };
 PLAN.in.cukur = [[21, 4.8, -5, 13.2, 9]];
+PLAN.ova.duz = [];
 PLAN.kale.duz = [[0, 34, 34, 48], [0, -40, 27, 34]];
 const yukseklik = (y) => (x, z) => {
   const n = 0.13 * Math.sin(x * 0.31 + 1) * Math.cos(z * 0.27) + 0.07 * Math.sin(x * 0.7 + z * 0.6);
@@ -49,6 +50,7 @@ const YER = {
   magara: { ad: "Örümcek Mağarası", hava: [[0.055, 0.06, 0.08], [0.40, 0.44, 0.56], [0.22, 0.21, 0.27], [0.62, 0.70, 0.95], 13, 62], gunes: 0.42, lamba: 1.25, gok: [0.002, 0.0025, 0.004], zerre: [0, 0, 1, 0] },
   in: { ad: "Ejder İni", hava: [[0.10, 0.045, 0.035], [0.50, 0.40, 0.40], [0.36, 0.20, 0.14], [1, 0.74, 0.58], 15, 78], gunes: 0.4, lamba: 1.25, gok: [0.006, 0.002, 0.0016], zerre: [1, 0, 0, 0] },
   kale: { ad: "Kara Hisar", hava: [[0.62, 0.58, 0.56], [0.62, 0.66, 0.78], [0.44, 0.40, 0.33], [1, 0.86, 0.66], 34, 260], gunes: 0.95, lamba: 0.35, gok: null, zerre: [0.25, 0, 0, 0.5], gece: 0.8 },
+  ova: { ad: "Kızıl Ova", hava: [[0.52, 0.32, 0.27], [0.60, 0.50, 0.54], [0.48, 0.30, 0.22], [1, 0.72, 0.50], 30, 210], gunes: 0.9, lamba: 0.6, gok: [0.95, 0.52, 0.42], zerre: [0.6, 0, 0, 0.3], gece: 0.6 },
   kopru: { ad: "Kızıl Köprü", hava: [[0.40, 0.26, 0.24], [0.56, 0.48, 0.52], [0.46, 0.26, 0.18], [1, 0.76, 0.56], 26, 190], gunes: 0.8, lamba: 0.8, gok: [0.55, 0.36, 0.34], zerre: [1, 0, 0, 0], gece: 0.5 },
 };
 /** Odalar hangi aşamaya kadar açık? Zindan sürerken artar, yoksa her yer açıktır. */
@@ -68,7 +70,7 @@ for (const [id, o] of Object.entries(YER)) {
       if (hak < 99) w.Toast(p, n === hak ? "Son canlanma hakkını kullandın" : `Girişte kalktın. Kalan hakkın: ${hak - n}`, 0);
       return true;
     },
-    ot: (x, z) => id === "kale" && alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9),
+    ot: (x, z) => (id === "kale" ? alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9) : id === "ova" && alan(y, x, z) < 14),
     coz(zone, t, e) {
       const k = zone.$asama?.[id] ?? 99, l = (d.$engel ??= zone.colliders.a.filter((c) => (c.X - y.x) ** 2 + (c.Z - y.z) ** 2 < 14400));
       t = t.$c();
@@ -197,6 +199,16 @@ window.eldoria.hazirla = (metin) => {
       const tepe = (m, n, a, b, s, ara) => { for (let k = 0, i = 0; k < n && i < n * 80; i++) { const x = r() * 180 - 90, w = r() * 180 - 90, d = dis(y, x, w); if (d < a || d > b || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < ara + t)) continue; ekle(m, x, w, r() * 360, s[0] + (s[1] - s[0]) * r(), 2); dolu.push([x, w, ara * 0.5]); k++; } };
       tepe("pine_a", 34, 5, 34, [0.9, 1.5], 3.4); tepe("pine_b", 30, 5, 34, [0.9, 1.5], 3.4); tepe("rock_b", 20, 3, 30, [0.8, 1.7], 3.4); tepe("dead_tree", 12, 2, 20, [0.9, 1.3], 3);
       for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 178, Math.cos(a) * 178, r() * 360, 0.85 + r() * 0.35, 2); }
+    } else if (id === "ova") {
+      ekle("monument", 0, 0, 20, 1.15, 3); dolu.push([0, 0, 4]);
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283 + 0.4, u = 12.4; ekle(i % 3 ? "column" : "column_broken", Math.sin(a) * u, Math.cos(a) * u, 0, 1, 3); dolu.push([Math.sin(a) * u, Math.cos(a) * u, 1]); }
+      for (const [x, w, don] of [[-24, -16, 30], [26, -20, -24], [-28, 18, 64], [22, 24, -50], [4, 34, 4], [-6, -31, 8]]) { ekle("wall_ruin", x, w, don, 1.3, 3); ekle("wall_ruin", x + 3.4 * Math.cos((don * Math.PI) / 180), w - 3.4 * Math.sin((don * Math.PI) / 180), don + 6, 1.1, 3); dolu.push([x, w, 4]); }
+      for (const [x, w, m, f] of [[-16, -33, "banner_fire", 0], [17, -34, "banner_ice", 1], [-37, 4, "banner_shadow", 2], [38, 6, "banner_fire", 0], [-14, 38, "banner_ice", 1], [16, 40, "banner_shadow", 2]]) { ekle(m, x, w, r() * 360, 1.15, f); dolu.push([x, w, 1]); }
+      ekle("ribs", 32, -4, 40, 1.4, 3); ekle("skull", -34, -10, 120, 1.1, 3); dolu.push([32, -4, 3], [-34, -10, 3]);
+      const sac = (m, n, a, b, s, ara, f = 3) => { for (let k = 0, i = 0; k < n && i < n * 90; i++) { const x = r() * 170 - 85, w = r() * 170 - 85, d = alan(y, x, w); if (d < a || d > b || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < ara + t)) continue; ekle(m, x, w, r() * 360, s[0] + (s[1] - s[0]) * r(), f); dolu.push([x, w, ara * 0.5]); k++; } };
+      sac("grave", 9, -44, -8, [0.9, 1.1], 3); sac("dead_tree", 12, -40, -4, [0.9, 1.3], 3.4, 0); sac("bones", 16, -46, -3, [0.8, 1.2], 1.6); sac("brazier", 6, -36, -16, [1, 1.1], 5); sac("rock_b", 9, -42, -5, [0.7, 1.1], 3.6, 0); sac("rock_c", 26, -46, -1, [0.8, 1.4], 1.4, 0); sac("statue", 3, -34, -14, [1, 1.1], 5);
+      sac("rock_b", 34, 0.5, 9, [1.3, 2.4], 3, 0); sac("dead_tree", 26, 4, 30, [1, 1.6], 3.4, 0);
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.2; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 176, Math.cos(a) * 176, r() * 360, 0.8 + r() * 0.4, 0); }
     } else {
       for (const [x, w, s] of [[-24, -30, 6], [26, -12, 6.5], [-28, 14, 6.5], [24, 34, 6], [-2, 72, 5], [2, -74, 5], [-52, -14, 6], [54, 14, 6]]) ekle("lav_gol", x, w, r() * 360, s, 0, 0.6);
       for (const k of [-1, 1]) {

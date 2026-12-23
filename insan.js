@@ -5,6 +5,10 @@ const T = R.THREE;
 
 const SANCAK = { fire: [0.6, 0.045, 0.035], ice: [0.055, 0.18, 0.52], shadow: [0.23, 0.07, 0.46], neutral: [0.3, 0.225, 0.14] };
 
+/** Kostüm: kumaşın rengi ve metalin tonu */
+const METAL = {};
+export const giysiEkle = (ad, renk, metal) => ((SANCAK[ad] = renk), (METAL[ad] = metal));
+
 /* Özel boyalı ejderler: Aybars ak, Boran fırtına rengi */
 const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] } };
 
@@ -50,7 +54,7 @@ const V = (s) =>
     .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMaske = color; vYer = position; vYon = normal;");
 const F = (s) =>
   s
-    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla;\nuniform float uAn;\nfloat dKat = 0.;")
+    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla, uMetal;\nuniform float uAn;\nfloat dKat = 0.;")
     .replace(
       "#include <map_fragment>",
       `#include <map_fragment>
@@ -58,7 +62,7 @@ const F = (s) =>
   /* güçlü renk verilen canavar (kar domuzu, ruh kurdu...): önce ağarır, sonra boyanır; gözü ve tamgası kendi renginde kalır */
   float bk = max( uBoz, smoothstep( 1.45, 2.1, max( diffuse.r, max( diffuse.g, diffuse.b ) ) ) ); vec3 tx = diffuseColor.rgb / max( diffuse, vec3( .001 ) ); float gr = dot( tx, vec3( .3, .59, .11 ) );
   diffuseColor.rgb = mix( mix( tx, uOzel * gr * uAgar / ( 1. + gr * uAgar * .75 ) * 1.25, bk * .92 ) * diffuse, tx * mix( vec3( 1. ), diffuse / max( diffuse.r, max( diffuse.g, diffuse.b ) ), .35 ), vMaske.y );
-  diffuseColor.rgb *= mix( vec3( 1. ), uSancak, vMaske.x * clamp( 1.4 - 3. * mt, 0., 1. ) );
+  diffuseColor.rgb *= mix( vec3( 1. ), uSancak, vMaske.x * clamp( 1.4 - 3. * mt, 0., 1. ) ); diffuseColor.rgb = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) * uMetal * 1.12, step( .001, uMetal.r ) * smoothstep( .35, .75, mt ) * ( 1. - vMaske.w ) * .88 );
   /* yakından bakınca metalde dövme izi, kumaşta dokuma */
   float yk = smoothstep( 5.5, 2.5, length( vViewPosition ) ) * ( 1. - vMaske.w ); vec3 an = abs( vYon ); vec2 u = an.x > an.y && an.x > an.z ? vYer.zy : an.y > an.z ? vYer.xz : vYer.xy; vec2 ux = dFdx( u ), uy = dFdy( u );
   if( yk > .01 ) dKat = ( mt > .5 ? textureGrad( uNorm, vec3( u * 1.6, 13. ), ux * 1.6, uy * 1.6 ).z * .55 : textureGrad( uNorm, vec3( u * 2.6, 14. ), ux * 2.6, uy * 2.6 ).z ) * yk;
@@ -102,7 +106,7 @@ export function malzeme(ad, sancak, parla = null) {
   });
   R.patch(m, {
     rim: 0.28, extraV: V, extraF: F,
-    uniforms: { ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[sancak] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN },
+    uniforms: { ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[sancak] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: { value: new T.Vector3(...(METAL[sancak] ?? [0, 0, 0])) } },
   });
   m.name = "Gercek";
   if (!parla) kap.set(k, m);
@@ -204,6 +208,7 @@ assets.spawn = (ad, ...a) => {
   o.$changed = () => {
     sancak = o.mats[0]?.name?.split("_")[1] ?? "neutral";
     o.own = false;
+    if (o.$kos) sancak = o.$kos;
     kur(o.$parla ? malzeme(ad, sancak, o.$parla) : malzeme(ad, sancak));
     if (o.$parla) o.own = true;
     o.$tint();
@@ -224,6 +229,10 @@ assets.spawn = (ad, ...a) => {
   /* Güçlü silah ışıltısı: renk verilirse yalnız bu karakterin malzemesi ayrılır */
   o.$isilti = (renk) => {
     o.$parla = renk;
+    o.$changed();
+  };
+  o.$giysi = (k) => {
+    o.$kos = k;
     o.$changed();
   };
   /* Karakter seçme ekranı: yüz ve zırh daha aydınlık dursun */

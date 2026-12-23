@@ -38,6 +38,16 @@ export const BASARIM = [
   ["Göklerin Hâkimi", "Gök Avı'nı 20 kez bitir", "gokavi", av, 20, 3000, 10, "Göklerin Hâkimi"],
   ["Meraklı", "Defterde 20 tür tanı", "defter", (c) => (c.Ek.d ?? []).filter(Boolean).length, 20, 500, 3, "Gezgin"],
   ["Sancaktar", "Loncanı 5. seviyeye çıkar", "guild", (c) => c.Ek.l?.v ?? 0, 5, 1000, 5, "Sancaktar"],
+  ["Ağ Yırtan", "Örümcek Mağarası'nı bitir", "orumcek", (c) => c.Ek.zn?.[5] ?? 0, 1, 500, 3],
+  ["Ejder Avcısı", "Ejder İni'ni 5 kez bitir", "ejder_ini", (c) => c.Ek.zn?.[6] ?? 0, 5, 3000, 10, "Ejder Avcısı"],
+  ["Hisar Fatihi", "Kara Hisar'ı fethet", "kale", (c) => c.Ek.kl?.[4] ?? 0, 1, 1200, 6, "Hisar Fatihi"],
+  ["Sancak Bekçisi", "Kara Hisar'ı 5 kez savun", "kale", (c) => c.Ek.kl?.[5] ?? 0, 5, 2500, 8, "Sancak Bekçisi"],
+  ["Köprüyü Tutan", "Kızıl Köprü'de 10 savaş kazan", "kopru", (c) => c.Ek.kp?.[3] ?? 0, 10, 1500, 6, "Köprü Muhafızı"],
+  ["Ovanın Adı", "Kızıl Ova'da 100 kişi devir", "ova", (c) => c.Ek.ov?.[3] ?? 0, 100, 2500, 8, "Kızıl Kılıç"],
+  ["Damar Damar", "200 cevher çıkar", "kazma", (c) => c.Ek.md?.[1] ?? 0, 200, 1200, 6, "Madenci"],
+  ["Simyacı", "Simyada altı yuvayı da doldur", "simya", (c) => c.Ek.sm?.t.filter(Boolean).length ?? 0, 6, 1200, 6, "Simyacı"],
+  ["Dolu Dolap", "Beş kostüm topla", "kostum", (c) => bit(c.Ek.ko?.[0] ?? 0), 5, 1500, 5],
+  ["Gönül Eri", "Nikâh kıy", "evlilik", (c) => c.Ek.ev?.[2] ?? 0, 1, 1000, 5, "Gönül Eri"],
 ];
 const alindi = (c, i) => ((c.Ek.o?.[i < 30 ? 0 : 1] ?? 0) >> i % 30) & 1;
 const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];

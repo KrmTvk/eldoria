@@ -57,6 +57,8 @@ window.eldoria.hazirla = (metin) => {
 
 /** Başka dosyaların menüye eklediği kareler [simge, ad, pencere ya da iş, uyarı] ve saat satırları. */
 export const MENU_EK = [];
+/** Rehber'de aranan eşyanın nereden geldiği: [kimlik deseni, yazı] */
+export const KAYNAK = [];
 const MENU_BOLUM = [
   ["Savaş", ["Grup", "Zindanlar", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı", "Lonca"]],
   ["Karakter", ["Karakter", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
@@ -974,7 +976,7 @@ export const PENCERE = {
       if (!esya.length) sonuc.Add(Text("Böyle bir eşya bulamadım.", "text muted"));
       for (const i of esya) {
         const l = [...new Set((kaynak.get(i.Id) ?? []).map((m) => m.Name))].slice(0, 4);
-        const ek = { [YUMURTA]: "Dünya Patronu, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, patronlar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden şerefle" : "");
+        const ek = { [YUMURTA]: "Dünya Patronu, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, patronlar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden şerefle" : "");
         sonuc.Add(this.Row(i, i.Name + (i.IsEquipment ? " · Sv " + i.Level : ""), [l.join(", "), ek].filter(Boolean).join(" · ") || "Tüccar ve pazar", Text("", "text")));
       }
     };

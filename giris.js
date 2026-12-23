@@ -145,6 +145,12 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["simya", "Simya", "On Ejder Özü'nden bir taş çıkar. Altı yuvayı doldur, üç taşı birleştirip Ejder kademesine kadar yükselt."],
+  ["donusum", "Dönüşüm küresi", "Kurt, golem ya da ejder ol: on dakika boyunca yaratığın gövdesini ve gücünü alırsın."],
+  ["kostum", "Kostüm ve kuşak", "Dokuz kostüm, on kademeli kuşak. Kimi altınla alınır, kimi zindanda, köprüde ve hisarda kazanılır."],
+  ["ova", "Kızıl Ova", "Herkesin herkese karşı olduğu serbest dövüş yeri. Serin beşe varınca başına ödül konur, peşine avcı düşer."],
+  ["takas", "Takas ve gönül bağı", "Yapay zekâ oyuncularla mal değiş tokuş et. Biriyle yakınlaş, çeşme başında nikâh kıy, eşin yanında dövüşsün."],
+  ["pusula", "Bugün listesi", "Rehber artık o gün yapabileceklerini tek listede gösteriyor. On yeni başarım ve sekiz yeni unvan da geldi."],
   ["grup", "Grup", "Yapay zekâ oyunculardan üç kişi seninle yürür, dövüşür, seni iyileştirir. Menü'den Grup'u aç, Hızlı grup kur'a dokun."],
   ["orumcek", "Örümcek Mağarası ve Ejder İni", "Dört odalı iki zindan. Yumurtaları çatlamadan kır, kozadakileri kurtar, mühürleri çöz. Sonda Kraliçe Bingöz ve Zifir bekliyor."],
   ["kale", "Kara Hisar kuşatması", "Loncanla koçbaşını kapıya sür, avluyu ve tahtı al. Hisar sendeyken her gün vergi topla, sancağını savun."],
@@ -165,25 +171,6 @@ export const HABERLER = [
   ["izgara", "Yeni arayüz", "Yüzden fazla simge baştan çizildi. Sol üstte karakterinin yüzü, çantada kuşandıklarıyla kendisi duruyor; parmağınla çevir."],
   ["wolf", "Yeni canavarlar", "Kürklü kurtlar, dev örümcekler, yaylı iskeletler, tamgalı taş devler ve pullu Vorath. Hepsi baştan yapıldı."],
   ["class_warrior", "Yeni zırhlar ve silahlar", "Altı sınıfın kadını da erkeği de işlemeli zırh, büyük omuzluk ve süslü silah kuşandı. Askerler ve köylüler de yenilendi."],
-  ["map", "Yeni görünüm", "Taş kaleler, kiremit çatılar, gerçek çimen, ağaçlar ve karlı dağlar. Yerdeki taşlar artık net."],
-  ["scroll", "Yitik Sancak", "Beş diyarda yirmi görevlik yeni hikâye. Kamptaki anlatıcıyla konuşarak başla."],
-  ["arena", "Arena", "Yapay zekâ oyuncularla bire bir dövüş, Bronz'dan Efsane'ye yüksel."],
-  ["gokavi", "Gök Avı", "Fırtınanın içinde binek sırtında hava savaşı. Sonunda savaş ejderi Boran."],
-  ["basarim", "Başarımlar ve unvanlar", "28 hedef, 19 unvan. Seçtiğin unvan adının altında görünür."],
-  ["ay", "Gece, gündüz ve hava", "Güneş batar, yıldızlar çıkar; yağmur, kar ve kum fırtınası gelir."],
-  ["ejder", "Uçan binekler", "Kuzgun, kartal, anka kuşu ve ejderha. Diyarlarda düşür; her gün birini ücretsiz dene."],
-  ["map", "Beş yeni diyar", "Altın Bozkır'dan Göksel Harabeler'e, seviyene göre açılır. 25 yeni canavar, 5 patron."],
-  ["sohbet", "Sohbet", "Yapay zekâ oyuncular aralarında konuşur, sorunca cevap verir."],
-  ["kupa", "Oyuncu sıralaması", "Altmış yapay zekâ oyuncuyla güç, seviye ve avda yarış."],
-  ["person", "Kadın ya da erkek", "Altı sınıfın hepsinde seç; sonradan Karakter penceresinden değişir."],
-  ["pazar", "Pazar kuruldu", "Altı tezgâhtan al, kendi tezgâhını aç; sen yokken de satar."],
-  ["yoldas", "Yoldaşlar avda düşer", "Tilki, baykuş, kurt ve ejder yavrusunun tılsımını düşür; yanında gezer, güç verir."],
-  ["takla", "Takla", "Kırmızı işaret görünce düğmeye bas, darbeden kaç."],
-  ["balik", "Balık tutma", "Göllerdeki iskelelerde olta at, tuttuğunu sat ya da pişir."],
-  ["yarik", "Yarıklar ve Dünya Patronu", "Avlanırken yarık açılabilir; yarım saatte bir dev bir patron iner."],
-  ["defter", "Canavar Defteri", "Yendiğin her tür kalıcı küçük güç bırakır."],
-  ["kum", "Sen yokken", "Dönünce, dinlenirken kazandıklarının raporu seni bekler."],
-  ["pusula", "Rehber", "Ne yapmalıyım, hangi eşya nereden düşer? Hepsi bir arada."],
 ];
 const kutucuk = (b, ikon, yazi) => {
   b.el.className = "giris-kutu";

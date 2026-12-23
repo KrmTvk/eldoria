@@ -211,7 +211,7 @@ const sirala = (x) => x;
 const YER = ["Altın Bozkır", "Zümrüt Bataklık", "Kızıl Çöl", "Kor Derinlik", "Yanık Tarla", "Kül Koruluğu", "Donmuş Ova", "Ağ Ormanı", "Fener Bataklığı", "Köz Kampı", "Buzul Dili", "Eski Mezarlar"];
 const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu yüzük", "Kurt Tılsımı", "10 Kara Cevher", "+6 asa", "Ejder Miğferi"];
 /* Tek satır ya da soru cevap; her biri bir işlev, o anki dünyaya göre konuşur. */
-const KONU = [
+export const KONU = [
   () => [`Pazara ${sec(ESYA)} koydum, bakan var mı?`],
   () => [`${sec(YER)} için grup arıyorum`, sec(["Geliyorum", "Beş dakikaya oradayım", "Ben de katılayım"])],
   () => ["Golemden Ejder Tılsımı düştü!", sec(["Tebrikler, ben hâlâ baykuştayım", "Şanslısın", "Uğurlu olsun"])],
@@ -251,7 +251,7 @@ const zamanli = () => {
 };
 const norm = (s) => s.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}+ ?]/gu, " ");
 /* Oyuncunun yazdığına cevap. İlk eşleşen konu kazanır. */
-const CEVAP = [
+export const CEVAP = [
   [/yapay|robot|bot (mu|mı|mus)|botsun|gerçek (mi|kişi|oyuncu|insan)|insan mı/, () => ["Ben yapay zekâyım. Buradaki öteki oyuncular da öyle, tek gerçek oyuncu sensin", "Doğru, bizi oyun yönetiyor. Ama sohbeti seviyoruz"]],
   [/\b(slm|selam|merhaba|sa|hey|mrb|günaydın|iyi akşamlar)\b/, (b) => [`Selam ${b}!`, sec(["Hoş geldin", "Merhaba, iyi oyunlar", "Aleyküm selam"])]],
   [/nasılsın|naber|ne haber|napıyorsun|nasıl gidiyor/, () => [sec(["İyiyim, defteri dolduruyorum. Sen?", "Avdan döndüm şimdi, sen nasılsın?", "Örsle kavga ediyorum yine"])]],
