@@ -1,6 +1,6 @@
 // ELDORIA 1.16.0: her sınıfın kendi hikâyesi. Altı bölüm; iz sürme, pusu, ayin, sessiz geçiş, düello, karar. Yazılar hikaye_metin.js'te.
 //   Kayıt: Ek.hk = { sınıf: [bölüm, adım, ilerleme, karar], g: açılış izlendi }
-import { yontem, sar, V, olay, tam, Text, Btn, KOMUT, TOZ, oyun } from "./yenilikler.js";
+import { yontem, sar, V, olay, tam, Text, Btn, KOMUT, TOZ, oyun, xpTaban, tasiGuc } from "./yenilikler.js";
 import { PENCERE, MENU_EK } from "./yasam.js";
 import { yerlestir } from "./sehir.js";
 import { DIYARLAR, EKYER, diyar } from "./diyar.js";
@@ -143,7 +143,7 @@ W.HkBolumBitti = function (p, q) {
   const k = kayit(p.C), [oran, altin, seref, esya] = ODUL[q.b], L = p.C.Level;
   k[0] = q.b + 1;
   k[1] = 0;
-  this.Odullendir(p, { altin, seref, esya, xp: Math.round(L < 20 ? E.GameData.XpForNext(L) * oran : 3000 * oran) });
+  this.Odullendir(p, { altin, seref, esya, xp: Math.round(xpTaban(L) * oran) });
   p.RefreshStats();
   this.Dinlendir(p, 1, 1);
   this.Emit(olay({ T: "hkb", N: q.b, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
@@ -161,10 +161,10 @@ W.HkTemizle = function (p) {
   });
 };
 W.HkKoy = function (p, id, yer, { can = 1, hasar = 1, ozel = {} } = {}) {
-  const asil = this.Data.Monster("hk_" + id), L = Math.max(2, p.C.Level), k = L / 10, ol = p.$hkOl, kolay = Math.min(1, 0.62 + L * 0.03) * (ol && ol.a === hikaye(p.C).anahtar ? Math.max(0.4, 1 - 0.16 * ol.n) : 1); // aynı dövüşte her düşüş düşmanı biraz yumuşatır
+  const asil = this.Data.Monster("hk_" + id), L = Math.max(2, p.C.Level), k = L / 10, gc = L > 20 ? tasiGuc(10, L) : { hp: Math.pow(k, 1.5), atk: Math.pow(k, 0.9), def: Math.pow(k, 0.6), xp: k }, ol = p.$hkOl, kolay = Math.min(1, 0.62 + L * 0.03) * (ol && ol.a === hikaye(p.C).anahtar ? Math.max(0.4, 1 - 0.16 * ol.n) : 1); // aynı dövüşte her düşüş düşmanı biraz yumuşatır
   const kalabalik = (1 + 0.25 * (p.Grup?.length ?? 0)) * (SERT[p.C.Class.Id] ?? 1);
   const d = Object.assign(Object.create(Object.getPrototypeOf(asil)), asil, {
-    Level: L, Hp: Math.max(12, Math.round(Math.min(65000, asil.Hp * Math.pow(k, 1.5) * can * kolay * kalabalik))), Atk: Math.round(asil.Atk * Math.pow(k, 0.9) * hasar * kolay), Def: Math.round(asil.Def * Math.pow(k, 0.6)), Xp: Math.round(asil.Xp * k * 0.35), Drops: [],
+    Level: L, Hp: Math.max(12, Math.round(asil.Hp * gc.hp * can * kolay * kalabalik)), Atk: Math.round(asil.Atk * gc.atk * hasar * kolay), Def: Math.round(asil.Def * gc.def), Xp: Math.round(asil.Xp * gc.xp * 0.35), Drops: [],
   }, ozel);
   const m = this.AddMonster(d, Object.assign(new E.SpawnGroup(), { MonsterId: asil.Id, Center: yer, Radius: 0.4, Count: 1 }));
   this.PlaceMonster(m);

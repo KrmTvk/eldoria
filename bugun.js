@@ -36,6 +36,7 @@ const liste = (c) => {
     l.push(["arena", "Arena", `${Math.min(5, n)}/5 tam ödüllü maç`, n >= 5, "arena"]);
   }
   if (L >= 10) { const n = c.Ek.ov?.[0] === gunNo() ? c.Ek.ov[1] : 0; l.push(["ova", "Kızıl Ova", `${Math.min(40, n)}/40 devirme`, n >= 40, "ova"]); }
+  if (L >= 8) { const n = c.Ek.dz?.s?.[0] === gunNo() ? c.Ek.dz.s[1] : 0; l.push(["gemi", "Deniz seferi", `${Math.min(4, n)}/4 tam ödüllü sefer`, n >= 4, "deniz"]); }
   const ev = evDurum(c);
   if (ev) l.push(["evlilik", "Hediye", `${ev[4]}/3 hediye`, ev[4] >= 3, "evlilik"]);
   return l;

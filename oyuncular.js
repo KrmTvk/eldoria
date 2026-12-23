@@ -1,10 +1,10 @@
 // ELDORIA 0.9.0: yapay zekâ oyuncular. Sıralamada yarışır, sohbette konuşur, başkentte ve yollarda gezerler.
 // Hepsi yapay zekâdır ve sorulunca bunu söylerler; gerçek bir oyuncuyu taklit etmezler.
-import { yontem, sar, V, Box, Text, Btn, Icon, oyun, tam } from "./yenilikler.js";
+import { yontem, sar, V, Box, Text, Btn, Icon, oyun, tam, AYAR } from "./yenilikler.js";
 import { PENCERE, patronZaman, sureYaz, simdi } from "./yasam.js";
 import { baskinZaman, isikVer } from "./nostalji.js";
 import { modelAdi } from "./kadin.js";
-import { diyar, HALKA_YOL } from "./diyar.js";
+import { diyar, halkaYolu } from "./diyar.js";
 import { yuru } from "./sehir.js";
 const { U, E, R, assets } = window.eldoria;
 
@@ -29,33 +29,35 @@ export const kadro = (veri) =>
 export const hal = (o) => {
   const g = Math.max(0, (simdi() - DEVIR) / 86400);
   const p = Math.min(56, o.bas + o.hiz * Math.pow(g, 0.8) + 0.12 * Math.sin(g * 9 + o.no));
-  const sv = Math.max(2, Math.min(20, Math.floor(p)));
-  return { sv, usta: p > 20 ? Math.min(40, Math.floor(p - 20)) : 0, av: Math.round(p * p * (14 + o.kalite * 16)) };
+  /* Yeni başlayanlar 2-14 arasında, gerisi 80'e kadar yayılır */
+  const sv = Math.max(2, Math.min(AYAR.tavan, Math.floor(p <= 14 ? p : 14 + (p - 14) * 3.2)));
+  return { sv, usta: Math.max(0, Math.min(AYAR.ustaTavan, sv - AYAR.ustaSeviye)), av: Math.round(p * p * (14 + o.kalite * 16)) };
 };
 /** Silahının ışıltısı: gücüyle gelir (+7, +9, zirvedekilerde +11) */
 export const yzIsik = (o) => {
-  const h = hal(o), a = o.kalite * (2 + h.sv * 0.4);
-  return h.usta >= 24 ? 3 : a >= 8.5 ? 2 : a >= 6 ? 1 : 0;
+  const h = hal(o), a = o.kalite * (2 + Math.min(20, h.sv) * 0.4);
+  return h.sv >= 70 ? 3 : a >= 8.5 ? 2 : a >= 6 ? 1 : 0;
 };
 export const gucPuani = (s) => Math.round(s.Atk * 6 + s.Hp * 0.55 + s.Def * 4 + s.Crit * 500);
 const gucKap = new Map();
 /* Yapay zekâ oyuncunun gücü, aynı seviyede gerçekten kuşanılabilecek eşyadan hesaplanır. */
 export const yzDurum = (veri, o, h = hal(o)) => {
-  const arti = Math.min(9, Math.round(o.kalite * (2 + h.sv * 0.4)));
+  const arti = Math.min(9, Math.round(o.kalite * (2 + Math.min(20, h.sv) * 0.4)));
   const k = `${o.sinif.Id}|${h.sv}|${arti}|${h.usta}`;
   if (!gucKap.has(k)) {
     const c = E.Character.Create(veri, "x", ["fire", "ice", "shadow"][o.f], o.sinif.Id);
     c.Level = h.sv;
+    const nit = o.kalite > 0.8 ? 2 : o.kalite > 0.5 ? 1 : 0;
     for (const d of veri.Items.Values)
-      if (d.IsEquipment && !d.Honor && d.Level <= h.sv && (!d.ClassId || d.ClassId === o.sinif.Id) && (!c.Equip[d.Type] || d.Level > c.Equip[d.Type].Def.Level)) c.Equip[d.Type] = new E.ItemStack().$ctor(d, 1, arti);
-    if (h.usta) c.Ek.p = [0, 1, 2, 3].map((i) => Math.min(10, Math.floor((h.usta + i) / 4)));
+      if (d.IsEquipment && !d.Honor && !d.Efsane && d.Level <= h.sv && (!d.ClassId || d.ClassId === o.sinif.Id) && (!c.Equip[d.Type] || d.Level > c.Equip[d.Type].Def.Level)) c.Equip[d.Type] = new E.ItemStack().$ctor(window.eldoria.nitelikli(veri, d, nit), 1, arti);
+    if (h.usta) c.Ek.p = [0, 1, 2, 3].map((i) => Math.min(AYAR.dalTavan, Math.floor((h.usta + i) / 4)));
     gucKap.set(k, c.ComputeStats());
   }
   return gucKap.get(k);
 };
 const yzGuc = (veri, o, h) => gucPuani(yzDurum(veri, o, h));
 /* ---------- Arena puanı: güçten gelir, her gün biraz oynar ---------- */
-export const guctenPuan = (g) => Math.round(700 + 1250 * Math.pow(Math.min(1.25, g / 3300), 0.9));
+export const guctenPuan = (g) => Math.round(700 + 1250 * Math.pow(Math.min(1.25, g / 3300), 0.9) + Math.max(0, g - 4125) * 0.12);
 export const yzPuan = (veri, o) => guctenPuan(yzGuc(veri, o, hal(o))) + Math.round((kar(Math.floor(simdi() / 86400) * 61 + o.no * 7) - 0.5) * 90);
 export const siralama = (veri, ben) => {
   const l = kadro(veri).map((o) => {
@@ -66,7 +68,7 @@ export const siralama = (veri, ben) => {
   return l;
 };
 const OLCU = [["guc", "Güç"], ["sv", "Seviye"], ["av", "Av"], ["arena", "Arena"]];
-const deg = (x, k) => (k === "sv" ? x.sv * 1000 + x.usta * 20 + x.guc / 1e5 : x[k]);
+const deg = (x, k) => (k === "sv" ? x.sv * 1000 + x.guc / 1e5 : x[k]);
 PENCERE.siralama = function () {
   const k = this.$olcu ?? "guc", l = siralama(this.s.Data, this.s.Self).sort((a, b) => deg(b, k) - deg(a, k));
   this.title.text = "Sıralama";
@@ -80,9 +82,9 @@ PENCERE.siralama = function () {
     d.className = "sira" + (x.ben ? " ben" : "") + (i < 3 ? " ilk" + i : "");
     const b = document.createElement("div");
     b.className = "sira-ad";
-    b.append(Object.assign(document.createElement("b"), { textContent: x.ad }), Object.assign(document.createElement("span"), { textContent: `Sv ${x.sv}${x.usta ? "+" + x.usta : ""} ${x.sinif.Name}${x.lonca ? " · " + x.lonca : ""}` }));
+    b.append(Object.assign(document.createElement("b"), { textContent: x.ad }), Object.assign(document.createElement("span"), { textContent: `Sv ${x.sv} ${x.sinif.Name}${x.lonca ? " · " + x.lonca : ""}` }));
     const n = Object.assign(document.createElement("em"), { textContent: i + 1 });
-    const p = Object.assign(document.createElement("strong"), { textContent: k === "sv" ? "Sv " + x.sv + (x.usta ? "+" + x.usta : "") : this.Num(x[k]) });
+    const p = Object.assign(document.createElement("strong"), { textContent: k === "sv" ? "Sv " + x.sv : this.Num(x[k]) });
     d.append(n, Icon(window.eldoria.yuz(x.sinif.Id, x.kadin), "sira-ikon f" + x.f).el, b, p);
     this.body.el.append(d);
   };
@@ -114,7 +116,10 @@ window.eldoria.gezginler = (f, n) => {
 const Y = { l: [], yer: null, sonra: 0 };
 const yolSec = (zone, p) => {
   const d = diyar(p);
-  if (d) return { k: d.id, sv: d.sv, n: [...HALKA_YOL, HALKA_YOL[0]].map(([x, z]) => V(d.x + x, d.z + z)), halka: true };
+  /* Limanda rıhtım boyunca gezerler; zindanda, denizde ve öykü yerlerinde yolcu olmaz */
+  if (d?.id === "liman") return { k: "liman", sv: [6, 20], n: [[-24, 0.4], [-6, 1.6], [6, 1.6], [24.6, 0.6], [35, -8], [31, -20], [16, -21], [3.6, -23.5], [-16, -21], [-24, -17], [-24, 0.4]].map(([x, z]) => V(d.x + x, d.z + z)), halka: true };
+  if (d?.ek) return null;
+  if (d) return { k: d.id, sv: d.sv, n: [...halkaYolu(d), halkaYolu(d)[0]].map(([x, z]) => V(d.x + x, d.z + z)), halka: true };
   let en = null, u = 38;
   zone.Paths.a.forEach((y, i) => {
     const b = Math.min(...Array.from(y, (q) => Math.hypot(q.X - p.X, q.Z - p.Z)));
@@ -150,6 +155,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
           const v = E.Art.Spawn(modelAdi(o.sinif, o.kadin), this.transform).GetComponent(E.EntityVisual);
           v.Setup(1, o.f, U.Color.white);
           isikVer(v, yzIsik(o));
+          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], hal(o).sv));
           yuru(v);
           const el = document.createElement("div");
           el.className = "gezgin-ad";

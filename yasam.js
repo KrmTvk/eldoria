@@ -6,7 +6,7 @@
 //   5. Sen yokken           en çok sekiz saatlik dinlenme kazancı
 //   6. Yarık ve Dünya Patronu
 //   7. Rehber ve toplu menü
-import { OZEL, yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam } from "./yenilikler.js";
+import { OZEL, yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, xpTaban, esyaHavuzu } from "./yenilikler.js";
 import { baskinZaman } from "./nostalji.js";
 const { U, E, assets } = window.eldoria;
 const W = E.World.prototype;
@@ -29,7 +29,7 @@ export const tilsimEkle = (m) => {
 const tilsimHayvan = (d) => (d.Faction < 0 && DEFTER.includes(d.Id) ? TILSIM_TUR[d.Model] ?? 0 : 0);
 export const BALIKLAR = ["gumus_sazan", "kizil_alabalik", "ay_baligi"];
 export const simdi = () => Math.floor(Date.now() / 1000);
-const xpGerek = (c) => (c.Level < 20 ? E.GameData.XpForNext(c.Level) : 6000);
+const xpGerek = (c) => xpTaban(c.Level);
 
 /* ---------- Veri ---------- */
 const DEV = [["dev_tas", "Dağ Yürüyen", "guardian", 1.5, "Kadim Taşocağı'nın uyanan devi"], ["dev_kemik", "Bin Yıllık Kağan", "skeleton", 2.7, "Kral Mezarlığı'nın efendisi"], ["dev_ag", "Gece Dokuyan", "spider", 3.1, "Kristal Oyuk'un anası"], ["dev_kul", "Kül Kanat", "dragon", 1.15, "Vorath'ın yavrusu"]];
@@ -43,9 +43,9 @@ window.eldoria.hazirla = (metin) => {
     { id: TILSIM[2], name: "Baykuş Tılsımı", type: "material", level: 4, rarity: "epic", price: 1400, icon: "baykus", desc: "Bilge Baykuş'u yanına çağırır. Örümcek ve iskeletlerden düşer.", stack: 9 },
     { id: TILSIM[3], name: "Kurt Tılsımı", type: "material", level: 4, rarity: "epic", price: 1400, icon: "kurt_yavru", desc: "Kurt Yavrusu'nu yanına çağırır. Kurtlardan düşer.", stack: 9 },
     { id: TILSIM[4], name: "Ejder Tılsımı", type: "material", level: 10, rarity: "legendary", price: 2400, icon: "ejder_yavru", desc: "Ejder Yavrusu'nu yanına çağırır. Golem ve ejderlerden düşer.", stack: 9 },
-    { id: BALIKLAR[0], name: "Gümüş Sazan", type: "material", level: 1, rarity: "common", price: 14, icon: "balik", desc: "Göllerin en kalabalık balığı. Sat ya da güveç yap.", stack: 99 },
-    { id: BALIKLAR[1], name: "Kızıl Alabalık", type: "material", level: 4, rarity: "rare", price: 40, icon: "balik", desc: "Hızlı ve inatçı. Pazarda iyi para eder.", stack: 99 },
-    { id: BALIKLAR[2], name: "Ay Balığı", type: "material", level: 8, rarity: "epic", price: 120, icon: "balik", desc: "Yalnız usta oltaların tuttuğu parlak balık.", stack: 99 },
+    { id: BALIKLAR[0], name: "Gümüş Sazan", type: "material", level: 1, rarity: "common", price: 14, icon: "gumus_sazan", desc: "Göllerin en kalabalık balığı. Sat ya da güveç yap.", stack: 99 },
+    { id: BALIKLAR[1], name: "Kızıl Alabalık", type: "material", level: 4, rarity: "rare", price: 40, icon: "kizil_alabalik", desc: "Hızlı ve inatçı. Pazarda iyi para eder.", stack: 99 },
+    { id: BALIKLAR[2], name: "Ay Balığı", type: "material", level: 8, rarity: "epic", price: 120, icon: "ay_baligi", desc: "Yalnız usta oltaların tuttuğu parlak balık.", stack: 99 },
     { id: GUVEC, name: "Sıcak Güveç", type: "consumable", level: 1, rarity: "rare", price: 46, icon: "pismis", desc: "Canının ve özünün %60'ını yeniler; on dakika can +%6, saldırı +%4 verir.", heal: 0.6, mana: 0.6, stack: 20 },
   ]);
   const asil = Object.fromEntries(JSON.parse(metin["Data/monsters"]).map((m) => [m.id, m]));
@@ -62,7 +62,7 @@ export const KAYNAK = [];
 const MENU_BOLUM = [
   ["Savaş", ["Grup", "Zindanlar", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı", "Lonca"]],
   ["Karakter", ["Karakter", "Hikâyem", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
-  ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Madenler", "Balık", "Bilge", "Depo"]],
+  ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Deniz", "Madenler", "Bilge", "Depo"]],
   ["Topluluk", ["Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
 ];
 export const MENU_SAAT = [];
@@ -412,7 +412,7 @@ ETKINLIK.patron = {
       const esya = [[EFSUN, 2], [TOZ, 2]];
       if (this.rng.Chance(eksik ? 0.4 : 0.1)) esya.push([YUMURTA, 1]);
       if (this.rng.Chance(0.5)) {
-        const l = [...this.Data.Items.Values].filter((d) => d.IsEquipment && !d.Honor && d.Rarity.Index < 4 && (!d.ClassId || d.ClassId === p.C.Class.Id) && d.Level <= L && d.Level >= L - 6);
+        const l = esyaHavuzu(this.Data, p.C);
         if (l.length) esya.push([l[this.rng.Int(0, l.length - 1)].Id, 1, this.rng.Int(2, 5)]);
       }
       this.Odullendir(p, { altin: 110 + L * 26, xp: Math.round(xpGerek(p.C) * 0.08), seref: 60, esya });
@@ -689,7 +689,7 @@ yontem(E.Hud, "$ctor", function (eski, kok) {
   E.Hud.Press(takla, () => this.$taklaAt());
   kok.Q("actions").Add(takla);
   const olta = adli(Btn("", "interact olta hidden", () => this.$oltaAt()), "olta");
-  olta.Add(Icon("olta", "interact-icon"));
+  olta.Add(Icon("bl_lufer", "interact-icon"));
   olta.Add(Text("Olta at", "interact-text"));
   kok.Q("interact").el.after(olta.el);
   const yarik = adli(Btn("", "war sinama yarik hidden", () => (oyun().Session.Request("yrk", 0, 1, ""), (this.$yarik = null))), "yarik");
@@ -836,7 +836,6 @@ export const PENCERE = {
     ekle("sohbet", "Sohbet", git("chat"));
     ekle("kupa", "Sıralama", git("siralama"));
     ekle("defter", "Defter", git("defter"));
-    ekle("olta", "Balık", git("balik"));
     ekle("patron", "Etkinlikler", menu("etkinlik"));
     ekle("bag", "Çanta", git("bag"));
     ekle("person", "Karakter", git("char"));
@@ -892,7 +891,7 @@ export const PENCERE = {
     const c = this.s.Self, var_ = BALIKLAR.map((id) => c.CountOf(id)), toplam = var_.reduce((a, b) => a + b, 0), u = c.Ek.u ?? [0, 0, 0];
     this.title.text = "Balık";
     this.note.text = u[1] ? `${this.Num(u[1])} balık` : "";
-    this.body.Add(Text("Göl kıyısında \"Olta at\"a dokun. Şamandıra batınca çek, ibreyi yeşilde durdur.", "text"));
+    this.body.Add(Text("Göl kıyısında \"Olta at\"a dokun.", "text"));
     if (u[2]) this.body.Add(Text(`Rekorun: ${(u[2] / 10).toLocaleString("tr-TR")} kilo`, "text gold"));
     BALIKLAR.forEach((id, i) => this.Satir("balik", this.s.Data.Item(id).Name, this.s.Data.Item(id).Desc, Text(var_[i] + " tane", "text")));
     this.Satir("pismis", "Sıcak Güveç", "3 balıktan 1 güveç. Can ve öz yeniler, 10 dakika güç verir.", (() => {

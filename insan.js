@@ -9,6 +9,32 @@ const SANCAK = { fire: [0.6, 0.045, 0.035], ice: [0.055, 0.18, 0.52], shadow: [0
 const METAL = {};
 export const giysiEkle = (ad, renk, metal) => ((SANCAK[ad] = renk), (METAL[ad] = metal));
 
+/* Kuşanılan takım karakterin üstünde görünür. m: maden, s: süs, t: taş, i: ışıma. Sıra nitelik.js'teki kademelerle aynıdır. */
+export const MADEN = [
+  null,
+  { m: [0.66, 0.5, 0.38], s: [0.52, 0.43, 0.36] },
+  { m: [0.84, 0.82, 0.8], s: [0.9, 0.6, 0.36] },
+  { m: [0.6, 0.63, 0.7], s: [0.44, 0.42, 0.45], t: [1.5, 0.52, 0.12] },
+  { m: [1.02, 1.05, 1.12], s: [1.28, 0.9, 0.42] },
+  { m: [0.46, 0.34, 0.31], s: [1.2, 0.72, 0.27], t: [1.6, 0.34, 0.08] },
+  { m: [1.02, 1.14, 1.4], s: [0.8, 0.98, 1.36], t: [0.35, 0.8, 1.7], i: [0.05, 0.12, 0.24] },
+  { m: [1.1, 0.38, 0.24], s: [0.84, 0.46, 0.25], t: [1.7, 0.4, 0.1] },
+  { m: [0.34, 0.5, 0.35], s: [1.2, 0.98, 0.4], t: [0.6, 1.7, 0.3], i: [0.04, 0.15, 0.03] },
+  { m: [1.42, 1.3, 1.08], s: [1.24, 0.92, 0.52], t: [1.7, 1.1, 0.4] },
+  { m: [0.56, 1.06, 1.62], s: [1.2, 1.34, 1.54], t: [0.5, 1.3, 1.8], i: [0.07, 0.19, 0.32] },
+  { m: [0.2, 0.17, 0.27], s: [1.5, 0.88, 0.2], t: [1.8, 0.8, 0.16], i: [0.3, 0.13, 0.02] },
+  { m: [1.52, 1.32, 0.94], s: [1.5, 0.98, 0.27], t: [0.95, 0.42, 1.8], i: [0.16, 0.11, 0.04] },
+  { m: [0.5, 0.1, 0.07], s: [1.75, 1.18, 0.34], t: [1.9, 0.45, 0.08], i: [0.62, 0.2, 0.03] },
+  { m: [0.86, 0.23, 0.17], s: [1.25, 0.86, 0.38], t: [1.6, 0.2, 0.14] },
+  { m: [0.42, 0.22, 0.18], s: [1.36, 0.64, 0.19], t: [1.8, 0.5, 0.08], i: [0.3, 0.09, 0.01] },
+];
+/* "z:kumaş:zırh:silah" */
+const coz = (s) => {
+  if (s[0] !== "z" || s[1] !== ":") return [s];
+  const [, k, z, w] = s.split(":");
+  return [k, MADEN[z], MADEN[w]];
+};
+
 /* Özel boyalı ejderler: Aybars ak, Boran fırtına rengi */
 const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] } };
 
@@ -54,7 +80,7 @@ const V = (s) =>
     .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMaske = color; vYer = position; vYon = normal;");
 const F = (s) =>
   s
-    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla, uMetal;\nuniform float uAn;\nfloat dKat = 0.;")
+    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla, uMetal, uMetalS, uSus, uSusS, uTas, uTasS, uIsi, uIsiS;\nuniform float uAn;\nfloat dKat = 0., dMad = 0.;")
     .replace(
       "#include <map_fragment>",
       `#include <map_fragment>
@@ -62,7 +88,8 @@ const F = (s) =>
   /* güçlü renk verilen canavar (kar domuzu, ruh kurdu...): önce ağarır, sonra boyanır; gözü ve tamgası kendi renginde kalır */
   float bk = max( uBoz, smoothstep( 1.45, 2.1, max( diffuse.r, max( diffuse.g, diffuse.b ) ) ) ); vec3 tx = diffuseColor.rgb / max( diffuse, vec3( .001 ) ); float gr = dot( tx, vec3( .3, .59, .11 ) );
   diffuseColor.rgb = mix( mix( tx, uOzel * gr * uAgar / ( 1. + gr * uAgar * .75 ) * 1.25, bk * .92 ) * diffuse, tx * mix( vec3( 1. ), diffuse / max( diffuse.r, max( diffuse.g, diffuse.b ) ), .35 ), vMaske.y );
-  diffuseColor.rgb *= mix( vec3( 1. ), uSancak, vMaske.x * clamp( 1.4 - 3. * mt, 0., 1. ) ); diffuseColor.rgb = mix( diffuseColor.rgb, dot( diffuseColor.rgb, vec3( .3, .5, .2 ) ) * uMetal * 1.12, step( .001, uMetal.r ) * smoothstep( .35, .75, mt ) * ( 1. - vMaske.w ) * .88 );
+  diffuseColor.rgb *= mix( vec3( 1. ), uSancak, vMaske.x * clamp( 1.4 - 3. * mt, 0., 1. ) ); float si = step( .5, vMaske.z ), al = smoothstep( .25, .46, ( diffuseColor.r - diffuseColor.b ) / max( diffuseColor.r, .001 ) ); vec3 mA = mix( uMetal, uMetalS, si ), mB = mix( uSus, uSusS, si ), mT = mix( uTas, uTasS, si ); float lk = dot( diffuseColor.rgb, vec3( .3, .5, .2 ) );
+  dMad = smoothstep( .35, .75, mt ) * ( 1. - vMaske.w ); diffuseColor.rgb = mix( diffuseColor.rgb, lk * mix( mA, mB, al * step( .001, mB.r ) ) * 1.12, step( .001, mA.r ) * dMad * .88 ); diffuseColor.rgb = mix( diffuseColor.rgb, lk * mT * 1.5, step( .001, mT.r ) * vMaske.y * .9 ); dMad *= si > .5 ? 1. : .8;
   /* yakından bakınca metalde dövme izi, kumaşta dokuma */
   float yk = smoothstep( 5.5, 2.5, length( vViewPosition ) ) * ( 1. - vMaske.w ); vec3 an = abs( vYon ); vec2 u = an.x > an.y && an.x > an.z ? vYer.zy : an.y > an.z ? vYer.xz : vYer.xy; vec2 ux = dFdx( u ), uy = dFdy( u );
   if( yk > .01 ) dKat = ( mt > .5 ? textureGrad( uNorm, vec3( u * 1.6, 13. ), ux * 1.6, uy * 1.6 ).z * .55 : textureGrad( uNorm, vec3( u * 2.6, 14. ), ux * 2.6, uy * 2.6 ).z ) * yk;
@@ -80,7 +107,8 @@ const F = (s) =>
   totalEmissiveRadiance += diffuseColor.rgb * vMaske.y * 1.25 + diffuseColor.rgb * vec3( .10, .035, .02 ) * vMaske.w;
   /* artı silah: metal görünür kalır, kabzadan uca ışık dalgası akar, kenarlar ışır */
   float bc = vYer.z * 1.4 + vYer.y * .8, b1 = pow( .5 + .5 * sin( bc * 5. - uAn * 3.4 ), 7. ), b2 = .5 + .5 * sin( bc * 23. + uAn * 2.1 + sin( bc * 7. ) * 2. );
-  totalEmissiveRadiance += uParla * vMaske.z * ( .06 + .42 * fr * fr + b1 * ( .3 + .5 * b2 ) ); }`,
+  totalEmissiveRadiance += uParla * vMaske.z * ( .06 + .42 * fr * fr + b1 * ( .3 + .5 * b2 ) );
+  totalEmissiveRadiance += mix( uIsi, uIsiS, step( .5, vMaske.z ) ) * dMad * ( .05 + 1.15 * fr * fr ); }`,
     )
     .replace(
       "#include <opaque_fragment>",
@@ -100,13 +128,14 @@ export function malzeme(ad, sancak, parla = null) {
   GOK ??= gok();
   const r = R.texture("Insan/" + ad + "_r", { flip: false });
   const o = R.texture("Insan/" + ad + "_o", { flip: false, srgb: false });
+  const [kumas, zr, sl] = coz(sancak), v3 = (x) => ({ value: new T.Vector3(...(x ?? [0, 0, 0])) });
   const m = new T.MeshStandardMaterial({
     map: r, roughnessMap: o, metalnessMap: o, bumpMap: o, bumpScale: 2.1,
     roughness: 1, metalness: 1, envMap: GOK, envMapIntensity: ORTAM, side: T.DoubleSide, alphaTest: 0.42,
   });
   R.patch(m, {
     rim: 0.28, extraV: V, extraF: F,
-    uniforms: { ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[sancak] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: { value: new T.Vector3(...(METAL[sancak] ?? [0, 0, 0])) } },
+    uniforms: { ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[kumas] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: v3(zr?.m ?? METAL[kumas]), uMetalS: v3(sl?.m ?? METAL[kumas]), uSus: v3(zr?.s), uSusS: v3(sl?.s), uTas: v3(zr?.t), uTasS: v3(sl?.t), uIsi: v3(zr?.i), uIsiS: v3(sl?.i) },
   });
   m.name = "Gercek";
   if (!parla) kap.set(k, m);

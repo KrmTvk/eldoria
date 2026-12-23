@@ -9,6 +9,7 @@ const patron = (c) => DEFTER.reduce((t, id, i) => t + (PATRONLAR.has(id) ? c.Ek.
 const arti = (c) => Math.max(0, ...[...c.Equip, ...c.Bag].map((s) => (s?.Def.IsEquipment ? s.Plus : 0)));
 const av = (c) => (c.Ek.q?.length === 4 ? c.Ek.q[0] : 0);
 /** Kaç sınıfın hikâyesi bitti (hikaye.js: Ek.hk) */
+const efsane = (c) => c.Equip.filter((x) => x?.Def.Efsane).length;
 const bitenHikaye = (c) => Object.values(c.Ek.hk ?? {}).filter((x) => Array.isArray(x) && x[0] >= 6).length;
 /* [ad, ne istenir, simge, ölçü, hedef, altın, toz, unvan] — sıra kayıtta kullanılır, sonuna eklenir */
 export const BASARIM = [
@@ -18,7 +19,7 @@ export const BASARIM = [
   ["Büyük Av", "10 patron yen", "patron", patron, 10, 400, 3],
   ["Dev Deviren", "60 patron yen", "patron", patron, 60, 2000, 8, "Dev Deviren"],
   ["Yola Çıkan", "10. seviyeye ulaş", "sword", (c) => c.Level, 10, 300, 2],
-  ["Zirve", "20. seviyeye ulaş", "sword", (c) => c.Level, 20, 1500, 6, "Usta"],
+  ["Eşik", "20. seviyeye ulaş", "sword", (c) => c.Level, 20, 1500, 6, "Usta"],
   ["Ustalık Yolu", "10 ustalık kazan", "kupa", (c) => c.Ek.m, 10, 1500, 6, "Büyük Usta"],
   ["Sıcak Demir", "Bir eşyanı +7 yap", "ors", arti, 7, 500, 4],
   ["Efsane Demir", "Bir eşyanı +9 yap", "ors", arti, 9, 2000, 8, "Demir Dövücü"],
@@ -52,6 +53,12 @@ export const BASARIM = [
   ["Gönül Eri", "Nikâh kıy", "evlilik", (c) => c.Ek.ev?.[2] ?? 0, 1, 1000, 5, "Gönül Eri"],
   ["Kendi Hikâyen", "Sınıfının hikâyesini bitir", "hikaye", (c) => bitenHikaye(c), 1, 1500, 6, "Sönen Gecenin Tanığı"],
   ["Üç Kuş, Tek Yuva", "Altı sınıfın hikâyesini de bitir", "hikaye", (c) => bitenHikaye(c), 6, 8000, 20, "Dördüncü Sancağın Varisi"],
+  ["Yarı Yol", "40. seviyeye ulaş", "sword", (c) => c.Level, 40, 8000, 12, "Yayla Aşan"],
+  ["Kar Çizgisi", "60. seviyeye ulaş", "sword", (c) => c.Level, 60, 25000, 18, "Ayaz Görmüş"],
+  ["Zirve", "80. seviyeye ulaş", "kupa", (c) => c.Level, 80, 100000, 30, "Zirvedeki"],
+  ["On Diyar", "On diyarın hikâyesini bitir", "scroll", (c) => HIKAYE_SIRA.filter((d) => hikayeBitti(c, d)).length, 10, 30000, 20, "Yolun Sonu"],
+  ["İlk Efsane", "Efsanevi bir eşya kuşan", "ef_yuzuk", efsane, 1, 10000, 10, "Efsane Taşıyan"],
+  ["Dört Köşe", "Dört efsanevi eşyayı birden kuşan", "ef_zirh", efsane, 4, 60000, 25, "Yaşayan Efsane"],
 ];
 const alindi = (c, i) => ((c.Ek.o?.[i < 30 ? 0 : 1] ?? 0) >> i % 30) & 1;
 const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];

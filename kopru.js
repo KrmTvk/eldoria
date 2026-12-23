@@ -1,5 +1,5 @@
 // ELDORIA 1.12.0: Kızıl Köprü. Her saat başı yirmi dakika açık kalan altıya altı savaş; ortadaki sancağı tutan taraf puan toplar.
-import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, TOZ, tam } from "./yenilikler.js";
+import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, TOZ, tam, xpTaban } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi, sureYaz } from "./yasam.js";
 import { kadro } from "./oyuncular.js";
 import { uz } from "./er.js";
@@ -100,7 +100,7 @@ W.KopruOdul = function (burada, s, kazandi) {
     a[2]++;
     if (kazandi) a[3]++;
     this.Dinlendir(p, 1, 1);
-    this.Odullendir(p, { altin: Math.round((kazandi ? 170 + L * 22 : 60 + L * 9) * k), xp: Math.round((L < 20 ? E.GameData.XpForNext(L) * (kazandi ? 0.1 : 0.035) : kazandi ? 380 : 130) * k), seref: Math.round((kazandi ? 90 : 30) * k), esya: kazandi && k === 1 ? [[TOZ, 2], ["beceri_kitabi", 1]] : [] });
+    this.Odullendir(p, { altin: Math.round((kazandi ? 170 + L * 22 : 60 + L * 9) * k), xp: Math.round(xpTaban(L) * (kazandi ? 0.1 : 0.035) * k), seref: Math.round((kazandi ? 90 : 30) * k), esya: kazandi && k === 1 ? [[TOZ, 2], ["beceri_kitabi", 1]] : [] });
     this.LoncaKazan?.(p, Math.round((kazandi ? 80 : 25) * k));
     this.QuestProgress(p, "kopru", kazandi ? "1" : "");
   }

@@ -1,6 +1,6 @@
 // ELDORIA 1.12.0: yapay zekâ dövüşçüler. Grup yoldaşları, kuşatma ve köprübaşı askerleri aynı akılla dövüşür.
 //   m.$er = { o: kadro kaydı, s: sınıf ayarı, lider: oyuncu no ya da 0, ev: beklediği yer, gor: görüş uzaklığı, emir, sira }
-import { sar, yontem, V, olay } from "./yenilikler.js";
+import { sar, yontem, V, olay, olc } from "./yenilikler.js";
 import { ADLAR, sinifNo, sancakNo, kadro, yzIsik } from "./oyuncular.js";
 import { isikVer } from "./nostalji.js";
 import { PALET } from "./diyar.js";
@@ -31,12 +31,15 @@ window.eldoria.hazirla = (metin) => {
   metin["Data/monsters"] = JSON.stringify(l);
 };
 
+/** Seviyeye göre ham değerler: 20'den sonra oyuncuyla aynı oranda büyür */
+export const erGuc = (sv) => { const b = Math.min(20, sv), q = olc(sv); return { can: (180 + 52 * b) * q, vur: (7 + 1.55 * b) * q, sav: (4 + 0.9 * b) * (1 + Math.max(0, sv - 20) / 200) }; };
+
 /* ---------- Kur ---------- */
 /** o: kadro kaydı. taraf: sancak no (savaşta karşı taraf başka bir sayı olmalı). */
 W.ErKoy = function (o, { yer, taraf, sv, lider = 0, can = 1, vur = 1, xp = 0, ev = null, gor = 14, sira = 0, yaw = 0, boy = 1, sinama = false, patron = false }) {
-  const asil = this.Data.Monster("er_" + o.no), s = ER[o.sinif.Id];
+  const asil = this.Data.Monster("er_" + o.no), s = ER[o.sinif.Id], q = erGuc(sv);
   const d = Object.assign(Object.create(Object.getPrototypeOf(asil)), asil, {
-    Level: sv, Hp: Math.min(65000, Math.round((180 + 52 * sv) * s.can * can)), Def: Math.round((4 + 0.9 * sv) * s.sav), Atk: Math.round((7 + 1.55 * sv) * s.vur * vur),
+    Level: sv, Hp: Math.round(q.can * s.can * can), Def: Math.round(q.sav * s.sav), Atk: Math.round(q.vur * s.vur * vur),
     Faction: taraf, Behavior: 4, Xp: xp, Boss: patron, Scale: boy, Drops: [], OnHit: "",
   });
   const m = this.AddMonster(d, Object.assign(new E.SpawnGroup(), { MonsterId: asil.Id, Center: yer, Radius: 0.1, Count: 1 }));

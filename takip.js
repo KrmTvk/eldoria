@@ -14,9 +14,10 @@ const T = { ...SIFIR };
 export const takip = T;
 const patronMu = (veri, q) => q?.ObjectiveType === "kill" && veri.Monster(q.Target).Boss;
 /** Pencere, zindan, uçuş ya da balık sürerken kendiliğinden yürünmez. */
+const ekte = (p) => { const d = diyar(p); return !!d?.ek && d.id !== "liman"; }; // liman bir mücadele yeri değildir
 const mesgul = (o) => {
   const s = o.Session;
-  return !s?.InWorld || s.Latest.Dead || o.Panels.Open || !!o.Hud.$sinama || !!o.Hud.$balik || !!diyar(s.SelfPos)?.ek || !!window.eldoria.havada?.(s);
+  return !s?.InWorld || s.Latest.Dead || o.Panels.Open || !!o.Hud.$sinama || !!o.Hud.$balik || ekte(s.SelfPos) || !!window.eldoria.havada?.(s);
 };
 const dur = () => Object.assign(T, { acik: false, yol: null, git: 0 });
 
@@ -41,7 +42,7 @@ GR.$goreveGit = function (id) {
   const s = this.Session;
   if (!s?.InWorld || s.Latest.Dead) return;
   if (this.Panels.Open) this.Panels.Close();
-  if (this.Hud.$sinama || diyar(s.SelfPos)?.ek) return void this.Hud.Toast("Önce buradaki mücadeleyi bitir", false);
+  if (this.Hud.$sinama || ekte(s.SelfPos)) return void this.Hud.Toast("Önce buradaki mücadeleyi bitir", false);
   if (id) T.izle = id;
   this.StopRoute();
   T.yol = null;

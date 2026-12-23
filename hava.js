@@ -26,7 +26,7 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 /* Bölge: [hava, hava, ...]; uzun listede sık geçen daha olasıdır */
-const BOLGE = { 0: ["kul", "yagmur"], 1: ["kar", "kar", "sis"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], batak: ["yagmur", "sis"], col: ["kum"], kor: ["kul"], gok: ["yildiz"] };
+const BOLGE = { 0: ["kul", "yagmur"], 1: ["kar", "kar", "sis"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], batak: ["yagmur", "sis"], col: ["kum"], kor: ["kul"], gok: ["yildiz"], yayla: ["kul"], kuf: ["sis", "yagmur"], tuz: ["kum"], ayaz: ["kar", "kar", "sis"], gunes: ["kul"] };
 const AD = { yagmur: "Yağmurlu", kar: "Kar yağıyor", sis: "Sisli", kul: "Kül yağıyor", kum: "Kum fırtınası", yildiz: "Yıldız tozu", firtina: "Fırtına", "": "Açık" };
 const bolgeKim = (zone, yer) => {
   const d = diyar(yer);
@@ -61,10 +61,11 @@ const kar2 = (a, b, k) => a + (b - a) * k;
 
 yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   eski(yer, zone, fx, odak, dt);
-  const S = U.RenderSettings, { gece: g0, alaca } = saat(), I = R.isik();
+  const S = U.RenderSettings, { gece: g0, alaca: a0 } = saat(), I = R.isik();
   const ne0 = gokte(yer);
   const oyunda = !!window.eldoria.root?.Session?.InWorld;
-  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, g = g0 * ic; // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, g = Math.max(g0 * ic, yr?.karanlik ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  const alaca = Math.max(a0, (yr?.aksam ?? 0) * (1 - g0)); // Kanlı Yayla'da gün hep batıyor
   const ne = oyunda ? havaNe(zone, yer) : "";
   const simsek = window.eldoria.$simsek ?? 0;
   if (ne === "firtina" && H.tur !== ne) (H.tur = ne), (H.e = ETKI[ne]), (H.k = 1);
@@ -92,7 +93,7 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   if (!U.$dead(this.sun)) this.sun.color = renk(this.sun.color, kar2(1, 0.56, g) * (1 + 0.1 * ks), kar2(1, 0.62, g) * (1 - 0.18 * ks), kar2(1, 0.84, g) * (1 - 0.42 * ks));
   I.gunes.intensity = 3.4 * kar2(1, 0.7, g) * (h ? kar2(1, h.isik, k) : 1) * (1 + 0.5 * simsek);
   if (I.gok) {
-    I.gok.uGece.value = g;
+    I.gok.uGece.value = yr?.tutulma ? 1 : g;
     I.gok.uAlaca.value = Math.min(1, ne0 ? 1 : alaca) * (1 - g * 0.6);
     I.gok.uBulut.value = h ? h.bulut * k : 0;
   }
@@ -137,8 +138,9 @@ const lambalar = (odak, zone, g, dt) => {
   if ((L.t -= dt) < 0 || L.zone !== zone) {
     L.t = 0.12;
     L.zone = zone;
-    for (const q of hep) q.d = Math.hypot(q.x - odak.x, q.z - odak.z) - q.r * 0.5;
-    L.l = hep.filter((q) => q.d < 42).sort((a, b) => a.d - b.d).slice(0, N + 1);
+    const hep2 = window.eldoria.$ekLamba?.length ? hep.concat(window.eldoria.$ekLamba) : hep; // gemilerin fenerleri
+    for (const q of hep2) q.d = Math.hypot(q.x - odak.x, q.z - odak.z) - q.r * 0.5;
+    L.l = hep2.filter((q) => q.d < 42).sort((a, b) => a.d - b.d).slice(0, N + 1);
     L.son = L.l.length > N ? L.l.pop().d : 42;
   }
   const n = U.Time.time;

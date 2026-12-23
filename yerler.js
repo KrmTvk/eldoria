@@ -452,6 +452,7 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
 /** N 0: bulunduğun ek yerden krallığına dön. */
 KOMUT.zcik = function (p) {
   if (!diyar(p.Pos)?.ek) return;
+  if (this.sinama?.tur === "sefer") return KOMUT.sfr.call(this, p, { N: 3 });
   this.EvineGonder(p);
   this.Emit(Object.assign(new E.GameEvent(), { T: "gec", N: 0, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
   p.Touch();

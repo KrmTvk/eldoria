@@ -739,6 +739,17 @@ const BINEK = { s: 2.6, dongu: true, fps: 15 };
 
 const STIL = { guardian: "golem", goblin: "cekic", orc: "ikiel", warrior: "kalkan", soldier: "kalkan", captain: "kalkan", skeleton: "kalkan", ninja: "cift", yalaz: "ikiel", mage: "asa", shaman: "asa", archer: "yay", scout: "yay", npc_smith: "cekic", npc_healer: "bos", npc_merchant: "bos", npc_trainer: "bos" };
 export const stilAl = (model) => STIL[model?.replace(/_k$/, "")];
+/* Olta: bekleyiş, savuruş, çekiş */
+const OLTA_TUR = { R: "kilic", L: "" };
+const OLTA_DUR = { k: [0.02, -0.035, -0.02], kd: [2, -10, 0], g: [3, -4, 0], b: [6, 4, 0], R: [-0.14, 1.03, 0.33, 0.04, 0.5, 0.87], L: [0.05, 0.93, 0.27], aR: [-0.17, -0.16, -28, 0, 0], aL: [0.13, 0.14, 12, 0, 0] };
+const oltaKlipleri = (S) => {
+  const B = OLTA_DUR, R = B.R, sure = 1.1;
+  return [
+    nefesli(S, "Olta", OLTA_TUR, B, 4.4, { bak: 6, guc: 0.8 }),
+    klip(S, "OltaAt", OLTA_TUR, { s: 0.95, kd: [[0, ...B.kd], [0.32, 0, -34, 0], [0.52, 4, 4, 0], [0.95, ...B.kd]], g: [[0, ...B.g], [0.32, -8, -14, 0], [0.52, 14, 6, 0], [0.95, ...B.g]], R: [[0, ...R], [0.32, -0.26, 1.52, -0.1, -0.1, 0.86, -0.5], [0.44, -0.16, 1.5, 0.3, 0, 0.8, 0.6], [0.54, -0.1, 1.12, 0.52, 0.02, 0.1, 1], [0.95, ...R]], L: [[0, ...B.L], [0.32, -0.1, 1.44, 0.02], [0.54, 0.04, 1.02, 0.42], [0.95, ...B.L]] }, B),
+    klip(S, "OltaCek", OLTA_TUR, { s: sure, dongu: true, k: [[0, 0.02, -0.07, -0.06], [0.45, 0.02, -0.04, -0.1]], g: [[0, 2, -4, 0], [0.45, -7, -6, 0]], b: [[0, 8, 4, 0]], R: [[0, -0.12, 1.04, 0.34, 0.03, 0.62, 0.78], [0.45, -0.12, 1.16, 0.24, 0.02, 0.9, 0.42]], L: Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * TAU * 2; return [(i / 9) * sure, 0.05 + 0.03 * cos(a), 1.0 + 0.045 * sin(a), 0.3 + 0.045 * cos(a)]; }) }, B),
+  ];
+};
 const setler = new Map();
 const setKur = (S, stil) => {
   const an = stil + S.olcek.toFixed(2);
@@ -752,6 +763,7 @@ const setKur = (S, stil) => {
   for (const [ad, D] of Object.entries(VUR[stil] ?? {})) ekle(klip(S, ad, tur, D, nobet));
   if (stil !== "golem") for (const [ad, D] of Object.entries(DUSUS)) ekle(klip(S, ad, tur, { ...D, iki: nobet.iki && [[0, ...nobet.iki], [0.2, nobet.iki[0], 0]] }, nobet));
   ekle(klip(S, "Stun", tur, sersem(rahat, nobet), rahat));
+  if (stil !== "golem") oltaKlipleri(S).forEach(ekle);
   ekle(nefesli(S, "Bin", tur, { ...nobet, k: [0, 0, 0], kd: [2, 0, 0], g: [6, 0, 0], b: [2, 0, 0], iki: undefined, L: stil === "yay" || nobet.L.length > 3 ? nobet.L : [0.1, 1.08, 0.36] }, BINEK.s, { bak: 8, guc: 1.2 }));
   if (l.V1) (l.Attack = l.V1), (l.Cast = l.Guc ?? l.V1), (l.Windup = l.V1);
   setler.set(an, l);
@@ -1001,6 +1013,14 @@ const izle = (v, D, hiz, bas = 0) => {
 yontem(E.EntityVisual, "Animate", function (eski, s, dt) {
   const y = this.player, c = y?.clips;
   if (!c?.$hareket || (this.$binekte && s.Anim <= 1) || !vuruslar(y).length) return eski(s, dt);
+  if (this.$olta && s.Anim <= 1 && this.moved / this.scale < 0.4 && c.ContainsKey("Olta")) {
+    const o = this.$olta;
+    this.seq = s.AnimSeq;
+    if (o.at) (o.at = false), cal(y, "OltaAt", { gecis: 0.12 });
+    else if (y.name !== "OltaAt" || y.cur.time >= y.cur.getClip().duration - 0.05) surdur(y, o.cek ? "OltaCek" : "Olta", o.cek ? 1.15 : 1, 0.22);
+    y.Update(dt);
+    return;
+  }
   const yeni = s.AnimSeq !== this.seq, an = simdi(), h = (this.$h ??= { k: -1, son: -9, hazir: null, ad: null, yet: null });
   this.seq = s.AnimSeq;
   if (s.Anim >= 2 && s.Anim <= 4) this.$dovus = an;

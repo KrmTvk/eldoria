@@ -1,7 +1,7 @@
 // ELDORIA 1.2.0 Gök Avı: fırtına bulutlarının üstünde, binek sırtında hava savaşı.
 //   Üç dalga: kuzgun sürüsü, binekli yağmacılar, binicisi düşmüş savaş ejderi Boran. Oynanış yerdeki savaşla aynı kurallara uyar;
 //   yalnız herkes havadadır, menzil uzar, takla yerine fıçı dönüşü yapılır. Uçan bineği olmayana kartal ödünç verilir.
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, oyun, tam, otur, kalk } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, oyun, tam, otur, kalk, xpTaban, esyaHavuzu } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { BINEKLER, GOK, gokte, ucanKur, ucanSil, ucanOyna, bindir } from "./ucan.js";
 const { U, E, R, assets } = window.eldoria;
@@ -76,7 +76,7 @@ ETKINLIK.gokavi = {
       const c = p.C, L = c.Level, son = s.dalga === 3;
       this.Dinlendir(p, 0.45, 0.6);
       if (!son) {
-        this.Odullendir(p, { altin: 14 + L * 4, xp: Math.round((L < 20 ? E.GameData.XpForNext(L) : 6000) * 0.012), esya: [] });
+        this.Odullendir(p, { altin: 14 + L * 4, xp: Math.round(xpTaban(L) * 0.012), esya: [] });
         continue;
       }
       const q = (c.Ek.q ??= [0, 0, 0, 0]), ds = Math.round((this.Time - s.basladi) * 10);
@@ -89,10 +89,10 @@ ETKINLIK.gokavi = {
       const eksik = [1, 2, 3, 4].filter((i) => !((c.Ek.n?.[0] ?? 1) & (1 << i)) && this.Data.Item(BINEKLER[i].esya).Level <= L);
       if (pay === 1 && eksik.length && this.rng.Chance(0.09)) esya.push([BINEKLER[eksik[this.rng.Int(0, eksik.length - 1)]].esya, 1]);
       if (pay === 1 && this.rng.Chance(0.35)) {
-        const l = [...this.Data.Items.Values].filter((d) => d.IsEquipment && !d.Honor && d.Rarity.Index < 4 && (!d.ClassId || d.ClassId === c.Class.Id) && d.Level <= L && d.Level >= L - 6);
+        const l = esyaHavuzu(this.Data, c);
         if (l.length) esya.push([l[this.rng.Int(0, l.length - 1)].Id, 1, this.rng.Int(2, 5)]);
       }
-      this.Odullendir(p, { altin: Math.round((90 + L * 24) * pay), xp: Math.round((L < 20 ? E.GameData.XpForNext(L) * 0.07 : 520) * pay), seref: Math.round(50 * pay), esya });
+      this.Odullendir(p, { altin: Math.round((90 + L * 24) * pay), xp: Math.round(xpTaban(L) * 0.07 * pay), seref: Math.round(50 * pay), esya });
       this.Emit(olay({ T: "gav", S: "zafer", N: ds, Flag: rekor ? 1 : 0, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
     }
     return s.dalga < 3;

@@ -1,6 +1,6 @@
 // ELDORIA 0.6.0: lonca, yoldaş ve lonca savaşı.
 // Rakip loncaları ve yoldaşları oyun yönetir. Lonca kaydı karakterle birlikte saklanır (Ek.l).
-import { yontem, sar, olay, Box, Text, Btn, Icon, Show, adli, oyun, KOMUT, ETKINLIK, AYAR, TOZ, tam, bugun } from "./yenilikler.js";
+import { yontem, sar, olay, Box, Text, Btn, Icon, Show, adli, oyun, KOMUT, ETKINLIK, AYAR, TOZ, tam, bugun, xpTaban } from "./yenilikler.js";
 const { U, E } = window.eldoria;
 
 const LONCA_SEVIYE = 7;
@@ -235,7 +235,7 @@ ETKINLIK.lonca = {
       }
       this.Odullendir(p, {
         altin: Math.round((son ? 60 + c.Level * 14 : 20 + c.Level * 4) * pay),
-        xp: Math.round((c.Level < 20 ? E.GameData.XpForNext(c.Level) * (son ? 0.07 : 0.02) : son ? 500 : 120) * pay),
+        xp: Math.round(xpTaban(c.Level) * (son ? 0.07 : 0.02) * pay),
         seref: son ? Math.round(40 * pay) : 5,
         esya: son && pay === 1 ? [[TOZ, 2]] : [],
       });

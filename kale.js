@@ -1,5 +1,5 @@
 // ELDORIA 1.12.0: Kara Hisar kuşatması. Koçbaşını kapıya it, avluyu al, tahttaki beyi yen; kale senin olunca her gün vergi topla ve savun.
-import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, TOZ, tam, oyun } from "./yenilikler.js";
+import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, TOZ, tam, oyun, xpTaban } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { ruhId, RUH } from "./gelisim.js";
 import { kadro, hal } from "./oyuncular.js";
@@ -155,7 +155,7 @@ ETKINLIK.kale = {
     asamaKur(this.Zone, "kale", s.dalga);
     const son = s.dalga === 3;
     for (const p of burada) {
-      const c = p.C, L = c.Level, xp = (k) => Math.round(L < 20 ? E.GameData.XpForNext(L) * k : 3600 * k);
+      const c = p.C, L = c.Level, xp = (k) => Math.round(xpTaban(L) * k);
       this.Dinlendir(p, son ? 1 : 0.35, 0.6);
       if (!son) {
         this.Odullendir(p, { altin: 30 + L * 6, xp: xp(0.025), seref: 10, esya: [] });
@@ -225,7 +225,7 @@ ETKINLIK.savunma = {
       const c = p.C, L = c.Level;
       this.Dinlendir(p, 0.5, 0.7);
       if (s.sancak && !s.sancak.Dead) s.sancak.Hp = Math.min(s.sancak.MaxHp, s.sancak.Hp + Math.round(s.sancak.MaxHp * 0.15));
-      this.Odullendir(p, { altin: son ? 260 + L * 26 : 30 + L * 5, xp: Math.round(L < 20 ? E.GameData.XpForNext(L) * (son ? 0.13 : 0.02) : son ? 480 : 80), seref: son ? 110 : 10, esya: son ? [[TOZ, 4]] : [] });
+      this.Odullendir(p, { altin: son ? 260 + L * 26 : 30 + L * 5, xp: Math.round(xpTaban(L) * (son ? 0.13 : 0.02)), seref: son ? 110 : 10, esya: son ? [[TOZ, 4]] : [] });
       if (!son) continue;
       const a = (c.Ek.kl = kaleDurum(c));
       a[0] = 1;

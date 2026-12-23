@@ -1,6 +1,6 @@
 // ELDORIA 0.8.0 pazar: altı tezgâh (yarım saatte bir yeni mal) ve oyuncunun, kendisi yokken de satan tezgâhı.
 // Tek kişilik dünyada satıcılar ve alıcılar yapay zekâdır; oyun bunu açıkça söyler.
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, TOZ, oyun, tam } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, TOZ, oyun, tam, esyaHavuzu } from "./yenilikler.js";
 import { TEZGAHLAR, tezgahYeri } from "./sehir.js";
 import { PENCERE, GUVEC, BALIKLAR, simdi, sureYaz } from "./yasam.js";
 const { U, E } = window.eldoria;
@@ -28,13 +28,14 @@ export function mallar(veri, c, no) {
   const r = new E.Rng().$ctor(h >>> 0);
   const l = [];
   const koy = (id, n = 1, arti = 0, ef = null, kat = r.Range(0.88, 1.3)) => {
-    const d = veri.ResolveItem(id, c.Class);
+    let d = veri.ResolveItem(id, c.Class);
     if (!d) return;
+    if (d.IsEquipment) d = window.eldoria.nitelikSec(veri, d, r, "pazar");
     const taban = d.IsEquipment ? d.Price * (1 + 0.35 * arti) * (ef ? 1.45 : 1) : d.Price * n;
     l.push({ d, n, arti, ef, ucuz: kat < 1, fiyat: Math.max(2, Math.round(taban * kat)), kim: KISILER[r.Int(0, KISILER.length - 1)] });
   };
   const ekipman = (turler, adet) => {
-    const havuz = [...veri.Items.Values].filter((d) => d.IsEquipment && !d.Honor && d.Rarity.Index < 4 && turler.includes(d.Type) && (!d.ClassId || d.ClassId === c.Class.Id) && d.Level <= L + 1 && d.Level >= Math.min(L - 7, 9));
+    const havuz = esyaHavuzu(veri, c, turler);
     for (let i = 0; i < adet && havuz.length; i++) {
       const d = havuz[r.Int(0, havuz.length - 1)];
       const ef = L >= 6 && r.Chance(0.35) ? W.EfsunAt.call({ rng: r }, r.Int(1, 2)) : null;

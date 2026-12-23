@@ -46,4 +46,13 @@ export const PLAN = {
     kapi: [],
     oda: ["Kartal Geçidi", "Kırk Raf Kitaplığı", "Kızılpınar", "Ata Halkası", "Sessiz Koru", "Büyük Ocak"],
   },
+  /* 1.17.0: liman. z+ deniz tarafı; üç iskele, batıda kumsal */
+  liman: {
+    x: 1200, z: -600, tur: "liman", h: 9, giris: [0, -24, 0], kiyi: 6, su: -1.3,
+    daire: [[-57, -8, 12.5, 0]],
+    yol: [[0, 4, 0, 47.5, 2.35, 0], [-26, 4, -26, 32.5, 2.35, 0], [27, 4, 27, 32.5, 2.35, 0]],
+    kutu: [[0, -13.5, 45, 19, 0]],
+    kapi: [],
+    oda: ["Yakamoz İskelesi", "Tersane İskelesi", "Balıkçı İskelesi"],
+  },
 };

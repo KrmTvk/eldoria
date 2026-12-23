@@ -1,6 +1,6 @@
 // ELDORIA 0.6.0: Yalaz sınıfı ve Kor Kulesi zindanı.
 // Modeller (yalaz, kule_*) assets/pack3.json içinde; simgeler assets/manifest.json içinde.
-import { yontem, V, Text, Btn, Box, KOMUT, ETKINLIK, BOLUMLER, DUZLUK, TOZ } from "./yenilikler.js";
+import { yontem, V, Text, Btn, Box, KOMUT, ETKINLIK, BOLUMLER, DUZLUK, TOZ, xpTaban } from "./yenilikler.js";
 const { U, E } = window.eldoria;
 
 /* ---------- Yalaz ---------- */
@@ -133,10 +133,10 @@ ETKINLIK.kule = {
       }
       this.Dinlendir(p, 0.5, 0.7);
       const esya = ilk ? [[TOZ, 2 + Math.ceil(n / 2)]] : n >= 4 ? [[TOZ, 1]] : [];
-      if (ilk && n === 5) esya.push(["ember_crown", 1]);
-      if (ilk && n === 10) esya.push(["ember_plate", 1]);
+      if (ilk && n === 5) esya.push(["ember_crown~d", 1]);
+      if (ilk && n === 10) esya.push(["ember_plate~d", 1]);
       const L = c.Level;
-      const xp = L < 20 ? E.GameData.XpForNext(L) * (ilk ? 0.09 : 0.03) : ilk ? 700 : 160;
+      const xp = xpTaban(L) * (ilk ? 0.09 : 0.03);
       this.Odullendir(p, { altin: ilk ? 120 * n : 25 * n, xp: Math.round(xp), seref: ilk ? 10 * n : 0, esya });
       this.LoncaKazan?.(p, ilk ? 60 : 12);
     }

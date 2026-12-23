@@ -4,7 +4,7 @@
 //   3. Kadim Örs       +9'dan sonrası riskli basılır; silah +7, +9 ve +11'de başka renkte parlar
 //   4. Köy baskını     saati gelince krallığa saldırılır
 //   5. Kanatlar ve rütbeler (şerefle)
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, xpTaban, olc, esyaHavuzu } from "./yenilikler.js";
 import { malzeme } from "./insan.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
@@ -181,7 +181,7 @@ W.GokDusur = function () {
   const { g, d: tur } = yerler[this.rng.Int(0, yerler.length - 1)];
   const sv = Math.max(tur.Level, Math.min(L, tur.Level + 3));
   const asil = this.Data.Monster(GOK);
-  const d = Object.assign(Object.create(Object.getPrototypeOf(asil)), asil, { Level: sv, Hp: Math.round(120 + 175 * sv + 1.2 * sv * sv), Def: Math.round(4 + sv * 0.9), Xp: Math.round(Math.min(420, E.GameData.XpForNext(Math.min(sv, 19)) * 0.035)), Respawn: 1e9, Drops: [], GoldMin: 0, GoldMax: 0 });
+  const d = Object.assign(Object.create(Object.getPrototypeOf(asil)), asil, { Level: sv, Hp: Math.round((120 + 175 * Math.min(sv, 20) + 1.2 * Math.min(sv, 20) ** 2) * olc(sv)), Def: Math.round(4 + Math.min(sv, 20) * 0.9 + Math.max(0, sv - 20) * 0.1), Xp: Math.round(sv < 20 ? Math.min(420, xpTaban(sv) * 0.035) : 420 * (sv / 20) ** 1.25), Respawn: 1e9, Drops: [], GoldMin: 0, GoldMax: 0 });
   const yer = this.Zone.Resolve(E.Vec2.op_Addition(g.Center, E.Vec2.op_Multiply(E.Vec2.FromYaw(this.rng.Range(0, 360)), g.Radius * 0.5)), 1.1);
   const m = this.AddMonster(d, Object.assign(new E.SpawnGroup(), { MonsterId: GOK, Center: yer, Radius: 0.01, Count: 1 }));
   this.PlaceMonster(m);
@@ -253,7 +253,7 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
   const L = p.C.Level;
   const esya = [[EFSUN, 1 + this.rng.Int(0, 1)], [TOZ, 1]];
   if (this.rng.Chance(0.3)) {
-    const l = [...this.Data.Items.Values].filter((d) => d.IsEquipment && !d.Honor && d.Rarity.Index < 4 && (!d.ClassId || d.ClassId === p.C.Class.Id) && d.Level <= L && d.Level >= L - 6);
+    const l = esyaHavuzu(this.Data, p.C);
     if (l.length) esya.push([l[this.rng.Int(0, l.length - 1)].Id, 1, this.rng.Int(1, 4)]);
   }
   this.Odullendir(p, { altin: 25 + L * 11, xp: 0, esya });
@@ -295,7 +295,7 @@ ETKINLIK.baskin = {
       const L = p.C.Level;
       this.Dinlendir(p, 0.4, 0.6);
       if (son) p.C.Ek.b = baskinZaman().no;
-      this.Odullendir(p, { altin: son ? 50 + L * 13 : 15 + L * 4, xp: Math.round(L < 20 ? E.GameData.XpForNext(L) * (son ? 0.06 : 0.02) : son ? 450 : 110), seref: son ? 45 : 8, esya: son ? [[EFSUN, 2], [TOZ, 1]] : [] });
+      this.Odullendir(p, { altin: son ? 50 + L * 13 : 15 + L * 4, xp: Math.round(xpTaban(L) * (son ? 0.06 : 0.02)), seref: son ? 45 : 8, esya: son ? [[EFSUN, 2], [TOZ, 1]] : [] });
     }
     return !son;
   },

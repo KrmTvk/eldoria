@@ -697,7 +697,12 @@ degis("Rise", (t, c, n, i, s) => {
   if (n > 0.6 && oge(c) === "kor") return void zerre(S.alev, -t.x, t.y + n * 0.5, t.z, { ...renkli(d3(c), 0.85), vy: Math.abs(i) * 0.45, om: s * 1.1, b0: n * 1.5, b1: n * 1.9, fps: 26, faz: Math.random() * 16, gi: 0.12, ci: 0.4 });
   zerre(S.kor, -t.x, t.y, t.z, { ...renkli(d3(c), 1.2), vx: ara(-0.2, 0.2), vy: i, vz: ara(-0.2, 0.2), om: s, b0: n * 0.62, b1: 0.02, gi: 0.08, ci: 0.3 });
 });
-degis("Drift", (t, v, c, b, s, isima) => zerre(S.kor, -t.x, t.y, t.z, { ...renkli(d3(c), (c.a ?? 1) * 1.1), vx: -v.x, vy: v.y, vz: v.z, om: s, b0: b * 1.7, b1: b * 1.7, gi: 0.2, ci: 0.66 }));
+/* Yer sisi: gece koyulaşan yumuşak duman */
+const sisDumani = (t, v, c, b, s) => {
+  const g = 1 - 0.78 * (R.isik().gok?.uGece?.value ?? 0);
+  zerre(S.duman, -t.x, t.y + b * 0.18, t.z, { ...dumanli([c.r * g, c.g * g, c.b * g], (c.a ?? 1) * 2.6), vx: -v.x, vy: v.y, vz: v.z, om: s, b0: b * 0.9, b1: b * 1.6, a: Math.random() * TAU, da: ara(-0.12, 0.12), gi: 0.35, ci: 0.6 });
+};
+degis("Drift", (t, v, c, b, s, isima) => b > 1 ? sisDumani(t, v, c, b, s) : zerre(S.kor, -t.x, t.y, t.z, { ...renkli(d3(c), (c.a ?? 1) * 1.1), vx: -v.x, vy: v.y, vz: v.z, om: s, b0: b * 1.7, b1: b * 1.7, gi: 0.2, ci: 0.66 }));
 degis("Sparks", (t, c, n, h) => {
   const o = oge(c), r = d3(c);
   kivilcim(-t.x, t.y, t.z, n, o === "altin" || o === "celik" ? [1, 0.66, 0.3] : r, h * 1.3, { g: o === "ruh" ? 1 : 10 });

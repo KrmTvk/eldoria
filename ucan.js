@@ -207,24 +207,17 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
   if (dustu) this.Emit(olay({ T: "bnd", N: no, X: son.Pos.X, Z: son.Pos.Z, OnlyFor: p.Id }));
 });
 
-/* ---------- Kim neye biniyor? Seviyenin boş iki biti taşır; dördüncü tür "binek" işareti olmadan gelir ---------- */
+/* ---------- Kim neye biniyor? ---------- */
 yontem(E.World, "BuildSnapshot", function (eski, p) {
   const s = eski(p);
-  for (const e of s.Entities.a) {
-    if (e.Kind !== 0 || !(e.Flags & BINEK)) continue;
-    const no = this.FindPlayer(e.Id)?.$bt ?? 0;
-    if (no === 4) (e.Flags &= ~BINEK), (e.Level |= 32);
-    else e.Level |= no << 5;
-  }
+  for (const e of s.Entities.a) if (e.Kind === 0 && e.Flags & BINEK) e.$bt = this.FindPlayer(e.Id)?.$bt ?? 0;
   return s;
 });
 yontem(E.GameSession, "Receive", function (eski, s) {
   const l = (this.$binekler ??= new Map());
   for (const e of s.Entities.a) {
     if (e.Kind !== 0) continue;
-    let no = (e.Level >> 5) & 3;
-    e.Level &= ~96;
-    if (no && !(e.Flags & BINEK)) (no = 4), (e.Flags |= BINEK);
+    const no = e.$bt ?? 0;
     if (no) l.set(e.Id, no);
     else l.delete(e.Id);
     if (e.Id === s.SelfId) this.$ucuyorum = no > 0;
@@ -416,6 +409,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
           const o = uygun[Math.floor(Math.random() * uygun.length)], sv = hal(o).sv;
           const v = E.Art.Spawn(modelAdi(o.sinif, o.kadin), this.transform).GetComponent(E.EntityVisual);
           v.Setup(1, o.f, U.Color.white);
+          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], sv));
           const no = sv >= 19 ? 4 : sv >= 15 ? 3 : sv >= 11 ? 2 : 1;
           const m = d ? { x: d.x, z: d.z, a: 44, b: 38 } : { x: ev.Center.X * 0.72, z: ev.Center.Z * 0.72, a: 46, b: 30 };
           G.l.push({ v, b: ucanKur(no, this.transform, o.f), m, t: Math.random() * 6.28, yon: i ? -1 : 1, y: 6 + i * 4, hiz: 7 + no });

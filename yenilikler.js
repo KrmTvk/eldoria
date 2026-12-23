@@ -21,15 +21,48 @@ export const AYAR = {
   binekSeviye: 5,
   binekHiz: 1.5,
   sinamaSeviye: 8,
+  tavan: 80, // en yüksek seviye
   ustaSeviye: 20,
-  ustaTavan: 40,
-  dalTavan: 10,
+  ustaTavan: 60, // 20'den sonra her seviyede bir puan
+  dalTavan: 15,
   gucTavan: 9,
   meydan: { x: -2, z: 69, r: 14 },
 };
 export const TOZ = "kadim_toz";
 /** Sınama ve yarıkların rastgele düşmanı olamayacak yaratıklar */
 export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|kale_|kopru_|ova_)/;
+
+/* ---------- Seviye ölçeği ----------
+   20. seviyeye kadar her şey eskisi gibi. Ondan sonra oyuncunun, eşyanın ve yaratığın sayıları aynı oranla büyür: 80'de yaklaşık dört buçuk kat. */
+export const olc = (L) => (L <= 20 ? 1 : 1 + 0.045 * (L - 20) + 0.00022 * (L - 20) ** 2);
+const kat = (L) => {
+  const u = Math.min(L, 20) / 20, q = olc(L), z = Math.max(0, L - 20) / 60;
+  return { hp: u ** 1.5 * q * (1 + 0.2 * z), atk: u ** 0.9 * q * (1 + 0.12 * z), def: u ** 0.6 * (1 + 0.3 * z), xp: L <= 20 ? u : (L / 20) ** 1.25 };
+};
+/** a seviyesindeki yaratığı b seviyesine taşırken değerlerin katları */
+export const tasiGuc = (a, b) => {
+  const x = kat(a), y = kat(b);
+  return { hp: y.hp / x.hp, atk: y.atk / x.atk, def: y.def / x.def, xp: y.xp / x.xp };
+};
+/* 1-19 arası eski eğri. 20'den sonra bir seviye kaç yaratık ister: 40'tan başlar, 79'da 640'ı bulur */
+const eskiXp = E.GameData.XpForNext;
+const kacAv = (n) => 40 + 5.5 * (n - 20) + 0.08 * (n - 20) ** 2;
+E.GameData.XpForNext = (n) => (n < 20 ? eskiXp(n) : n >= AYAR.tavan ? 0 : Math.round((kacAv(n) * 355 * (n / 20) ** 1.25) / 10) * 10);
+/** Ödüllerin ölçüsü: o seviyede bir seviye atlamak için gereken deneyim (tavanda bir öncekininki) */
+export const xpTaban = (L) => E.GameData.XpForNext(Math.min(L, AYAR.tavan - 1));
+/** Etkinlik ödülü ve pazar için bu seviyenin donanımı. 16-20 arası takım Göksel Harabeler'e ve kuleye özeldir. */
+export const esyaHavuzu = (veri, c, turler) => {
+  const L = c.Level, alt = L < 18 ? L - 6 : L < 30 ? 12 : Math.floor(L / 10) * 10;
+  return [...veri.Items.Values].filter((d) => d.IsEquipment && !d.Honor && !d.Efsane && d.Level <= L && d.Level >= alt && !(d.Level >= 16 && d.Level <= 20) && (!d.ClassId || d.ClassId === c.Class.Id) && (!turler || turler.includes(d.Type)));
+};
+/** Bu seviyede düşen takım: [silah, miğfer, zırh, yüzük]. 26'dan sonra her on seviyede yeni kademe (nitelik.js) */
+export const kademe = (lv) => {
+  const i = lv < 26 ? -1 : Math.min(5, Math.floor((lv - 26) / 10)), k = "k" + (30 + i * 10);
+  return i < 0 ? ["class_weapon_6", "gok_migfer", "gok_zirh", "gok_muhur"] : [`class_weapon_${7 + i}`, k + "_migfer", k + "_zirh", k + "_yuzuk"];
+};
+/** Tavanda deneyim barı dolunca bir Efsane Parçası gelir (nitelik.js) */
+export const KAP_XP = 300000;
+
 const BINEK = 4096; // EntityFlags: bineğin üstünde
 const PARILTI = 8192; // EntityFlags: silahı +7 ve üstü
 
@@ -39,7 +72,6 @@ const DALLAR = [
   { ad: "Keskinlik", ikon: "blood", yazi: "Puan başına kritik +%0,5, kritik gücü +%2" },
   { ad: "Çeviklik", ikon: "step", yazi: "Puan başına hız +%0,5, kaçınma +%0,4" },
 ];
-const ustaGerek = (m) => 3000 + 250 * m;
 
 /* ---------- Yardımcılar ---------- */
 export const sar = (hedef, ad, fn) => {
@@ -180,7 +212,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
     const o = JSON.parse(ham.ToString());
     const e = c.Ek;
     e.m = tam(o.m, 0, AYAR.ustaTavan);
-    e.x = tam(o.x, 0, ustaGerek(e.m));
+    e.x = tam(o.x, 0, KAP_XP);
     e.r = tam(o.r, 0, 999);
     let kalan = e.m;
     e.p = e.p.map((_, i) => {
@@ -189,7 +221,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
       return n;
     });
     if (o.g && /^\d{4}-\d\d-\d\d$/.test(o.g.t))
-      e.g = { t: o.g.t, l: tam(o.g.l, 1, 20), a: [0, 1, 2].map((i) => tam(o.g.a?.[i], 0, 1e6)), o: [0, 1, 2, 3].map((i) => tam(o.g.o?.[i], 0, 1)), ...(veri.Class(o.g.s) ? { s: o.g.s } : {}) };
+      e.g = { t: o.g.t, l: tam(o.g.l, 1, AYAR.tavan), a: [0, 1, 2].map((i) => tam(o.g.a?.[i], 0, 1e6)), o: [0, 1, 2, 3].map((i) => tam(o.g.o?.[i], 0, 1)), ...(veri.Class(o.g.s) ? { s: o.g.s } : {}) };
   } catch {}
   return c;
 });
@@ -251,12 +283,12 @@ export function buyruklar(veri, c) {
   return liste;
 }
 const buyrukOdul = (L) => ({
-  xp: L < 20 ? Math.max(30 + L * 10, Math.round(E.GameData.XpForNext(L) * 0.06)) : 260,
+  xp: Math.max(30 + L * 10, Math.round(xpTaban(L) * 0.06)),
   altin: 40 + L * 12,
   esya: L >= AYAR.sinamaSeviye ? [[TOZ, 1]] : [["health_potion", 2]],
 });
 const sandikOdul = (L) => ({
-  xp: L < 20 ? Math.max(60 + L * 15, Math.round(E.GameData.XpForNext(L) * 0.1)) : 450,
+  xp: Math.max(60 + L * 15, Math.round(xpTaban(L) * 0.1)),
   altin: 100 + L * 25,
   seref: L >= 7 ? 50 : 0,
   esya: [...(L >= AYAR.sinamaSeviye ? [[TOZ, 2]] : []), ["health_potion", 3], ["mana_potion", 3]],
@@ -463,30 +495,65 @@ yontem(E.World, "Emit", function (eski, o) {
   }
 });
 
-/* Ustalık: 20. seviyeden sonra kazanılan deneyim puana döner. */
-yontem(E.World, "GainXp", function (eski, p, n) {
-  const c = p.C;
-  if (c.Level < AYAR.ustaSeviye) {
-    const once = c.Level;
-    eski(p, n);
-    const gecti = (s) => once < s && c.Level >= s;
-    if (gecti(AYAR.binekSeviye)) this.Toast(p, "Kurt bineğin geldi! Kurt düğmesine dokun.", 1);
-    if (gecti(AYAR.sinamaSeviye)) this.Toast(p, "Kadim Sınama açıldı. Buyruklar düğmesinden gir.", 1);
-    if (gecti(AYAR.ustaSeviye)) this.Toast(p, "Ustalık açıldı: artık deneyimin puana dönüşür.", 1);
+/* Seviye atlama: tavan 80. 20'den sonra her seviye bir ustalık puanı verir; tavanda deneyim Efsane Parçası'na döner. */
+E.World.prototype.GainXp = function (p, n) {
+  const c = p.C, e = c.Ek;
+  if (!(n > 0)) return;
+  n = Math.trunc(Math.round(n * (1 + 0.05 * this.StonesOf(p.Side))));
+  this.Emit(olay({ T: "xp", N: n, OnlyFor: p.Id }));
+  p.Touch();
+  if (c.Level >= AYAR.tavan) {
+    c.Xp = 0;
+    e.x += n;
+    while (e.x >= KAP_XP) (e.x -= KAP_XP), this.KapOdul?.(p);
     return;
   }
-  const e = c.Ek;
-  if (n <= 0 || e.m >= AYAR.ustaTavan) return;
-  n = Math.round(n * (1 + 0.05 * this.StonesOf(p.Side)));
-  e.x += n;
-  this.Emit(olay({ T: "xp", N: n, OnlyFor: p.Id }));
-  while (e.m < AYAR.ustaTavan && e.x >= ustaGerek(e.m)) {
-    e.x -= ustaGerek(e.m);
-    e.m++;
-    this.Emit(olay({ T: "ust", Dst: p.Id, N: e.m, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
+  c.Xp += n;
+  while (c.Level < AYAR.tavan && c.Xp >= E.GameData.XpForNext(c.Level)) {
+    c.Xp -= E.GameData.XpForNext(c.Level);
+    const L = ++c.Level;
+    if (L > AYAR.ustaSeviye && e.m < AYAR.ustaTavan) e.m++;
+    p.RefreshStats();
+    if (!p.Dead) (p.Hp = p.MaxHp), (p.Mp = p.MaxMp);
+    this.Emit(olay({ T: "lvl", Dst: p.Id, N: L, X: p.Pos.X, Z: p.Pos.Z }));
+    for (const id of c.Class.Skills) if (this.Data.Skills.get_Item(id).Level === L) this.Toast(p, "Yeni yetenek: " + this.Data.Skills.get_Item(id).Name, 1);
+    if (L === 2) this.Toast(p, "Sancak gücün uyandı: " + this.Data.Skills.get_Item(c.Faction.Power).Name, 1);
+    if (L === 10) this.Toast(p, "Uzmanlık açıldı. Karakter penceresinden seç.", 1);
+    if (L === AYAR.binekSeviye) this.Toast(p, "Kurt bineğin geldi! Kurt düğmesine dokun.", 1);
+    if (L === AYAR.sinamaSeviye) this.Toast(p, "Kadim Sınama açıldı. Buyruklar düğmesinden gir.", 1);
+    if (L === AYAR.ustaSeviye) this.Toast(p, "Ustalık açıldı: bundan sonra her seviye bir güç puanı verir.", 1);
+    if (L === AYAR.tavan) this.Toast(p, "En üst seviyedesin. Artık efsanevi eşya kuşanabilirsin.", 1);
   }
-  if (e.m >= AYAR.ustaTavan) e.x = 0;
-  p.Touch();
+  if (c.Level >= AYAR.tavan) (c.Xp = 0), (e.x = 0);
+};
+/* Kayıttaki seviye 80'e kadar okunur (asıl kod 20'de keser) */
+sar(E.Character, "FromJson", (eski, veri, j) => {
+  const c = eski(veri, j);
+  if (c) c.Level = tam(j.$get$String("level").Int(1), 1, AYAR.tavan);
+  return c;
+});
+/* Zırhın gücü vuranın seviyesine göre ölçülür: 80. seviyede de 20'deki kadar korur */
+yontem(E.World, "DamagePlayer", function (eski, p, m, guc) {
+  const q = olc(m.Def?.Level ?? 1), s = p.Stats;
+  if (q === 1 || !s) return eski(p, m, guc);
+  const d = s.Def;
+  s.Def = d / q;
+  try {
+    return eski(p, m, guc);
+  } finally {
+    if (p.Stats === s) s.Def = d;
+  }
+});
+/* Anlık görüntüde can 65.535'te, yaratık sırası 255'te kesilirdi */
+yontem(E.World, "BuildSnapshot", function (eski, p) {
+  const s = eski(p), l = s.Entities;
+  for (let i = 0; i < l.Count; i++) {
+    const e = l.a[i];
+    if (e.Kind !== 1) continue;
+    const m = this.FindMonster(e.Id);
+    if (m) (e.Hp = m.Hp), (e.MaxHp = m.MaxHp), (e.Def = m.Def.Index);
+  }
+  return s;
 });
 
 /* +5'ten sonra güçlendirme: aynı malzeme, üstüne Kadim Toz. */
@@ -606,16 +673,16 @@ W.SinamaBitir = function (kazanildi) {
 W.EtkinlikDusmani = function (asil, { seviye, can = 1, hasar = 1, xp = 0.35, aci = 0, uzak = 0, yer = null, ozel = {} }) {
   const s = this.sinama;
   const { alan } = ETKINLIK[s.tur];
-  const oran = seviye / asil.Level;
+  const oran = seviye / asil.Level, g = seviye > 20 ? tasiGuc(asil.Level, seviye) : { hp: Math.pow(oran, 1.5), atk: Math.pow(oran, 0.9), def: Math.pow(oran, 0.6), xp: oran };
   const d = Object.assign(
     Object.create(Object.getPrototypeOf(asil)),
     asil,
     {
       Level: seviye,
-      Hp: Math.round(Math.min(65000, asil.Hp * Math.pow(oran, 1.5) * can)),
-      Atk: Math.round(asil.Atk * Math.pow(oran, 0.9) * hasar),
-      Def: Math.round(asil.Def * Math.pow(oran, 0.6)),
-      Xp: Math.round(asil.Xp * oran * xp),
+      Hp: Math.round(asil.Hp * g.hp * can),
+      Atk: Math.round(asil.Atk * g.atk * hasar),
+      Def: Math.round(asil.Def * g.def),
+      Xp: Math.round(asil.Xp * g.xp * xp),
       Aggro: 60,
       Leash: 60,
       Respawn: 1e9,
@@ -686,12 +753,12 @@ ETKINLIK.sinama = {
       const esya = [];
       if (w % 3 === 0) esya.push([TOZ, 1 + Math.floor(w / 9)]);
       if (w % 5 === 0) {
-        const l = [...this.Data.Items.Values].filter((d) => d.IsEquipment && !d.Honor && d.Rarity.Index < 4 && (!d.ClassId || d.ClassId === c.Class.Id) && d.Level <= c.Level && d.Level >= c.Level - 7);
+        const l = esyaHavuzu(this.Data, c);
         if (l.length) esya.push([l[this.rng.Int(0, l.length - 1)].Id, 1, Math.min(5, w / 5)]);
       }
       this.Odullendir(p, {
         altin: Math.round((12 + c.Level * 3) * (1 + 0.2 * w)),
-        xp: Math.round((c.Level < 20 ? E.GameData.XpForNext(c.Level) * 0.02 : 90) * (1 + 0.12 * w)),
+        xp: Math.round(xpTaban(c.Level) * 0.02 * (1 + 0.12 * w)),
         esya,
       });
     }
@@ -852,7 +919,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const ben = s.Latest.Entities.a.find((x) => x.Id === s.Latest.SelfId);
   Show(kurt, c.Level >= AYAR.binekSeviye);
   kurt.EnableInClassList("on", !!(ben && ben.Flags & BINEK));
-  if (c.Level >= AYAR.ustaSeviye) E.Hud.Fill(this.xpFill, c.Ek.m >= AYAR.ustaTavan ? 1 : c.Ek.x, c.Ek.m >= AYAR.ustaTavan ? 1 : ustaGerek(c.Ek.m));
+  if (c.Level >= AYAR.tavan) E.Hud.Fill(this.xpFill, c.Ek.x, KAP_XP);
   if (this.$surum !== s.SelfVersion) {
     this.$surum = s.SelfVersion;
     dugme.EnableInClassList("alert", alinabilir(s.Data, c));
@@ -972,12 +1039,12 @@ yontem(E.Panels, "Specs", function (eski) {
   const e = c.Ek;
   if (c.Level < AYAR.ustaSeviye) {
     eski();
-    this.body.Add(Text(`Ustalık ${AYAR.ustaSeviye}. seviyede açılır: sonrasında kazandığın deneyim kalıcı güç puanına dönüşür.`, "text muted"));
+    this.body.Add(Text(`Ustalık ${AYAR.ustaSeviye}. seviyede açılır: ondan sonra her seviye bir güç puanı verir.`, "text muted"));
     return;
   }
   const bos = bosPuan(c);
   this.body.Add(Text(`Ustalık ${e.m}` + (bos ? ` · ${bos} puanın var` : ""), "section"));
-  this.body.Add(E.Panels.Stat("Sonraki puan", e.m >= AYAR.ustaTavan ? "en üst" : `${this.Num(e.x)} / ${this.Num(ustaGerek(e.m))}`, ""));
+  this.body.Add(E.Panels.Stat("Sonraki puan", e.m >= AYAR.ustaTavan ? "en üst" : c.Level < AYAR.tavan ? `${c.Level + 1}. seviyede` : "en üst", ""));
   DALLAR.forEach((d, i) => {
     const b = Btn("+1", "btn small" + (bos ? " primary" : ""), () => this.s.Request("ust", 0, i, ""));
     b.SetEnabled(bos > 0 && e.p[i] < AYAR.dalTavan);
@@ -1028,4 +1095,4 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "1.16.0";
+U.Application.version = "1.18.0";

@@ -524,6 +524,7 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 
 /* Ayarlar penceresi */
 .ay-sekme{display:flex;flex-direction:row;gap:3px;margin:0 0 6px;position:sticky;top:0;z-index:2;background:#140e11;padding:0 0 5px}
+.ay-sekme::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;background:#140e11}
 .ay-sekme-btn{flex:1 1 0;min-width:0;height:33px;margin:0;padding:0;border:0;border-radius:2px;background:linear-gradient(#33272b,#150f12);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4b2caa;font:13px/33px 'AlegreyaSans-ExtraBold',sans-serif;color:#d9c5a0;text-align:center;justify-content:center}
 .ay-sekme-btn.on{background:linear-gradient(#a8742e,#5a3412);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #ffd98a;color:#fff6dc}
 .ay-satir{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;min-height:42px;padding:3px 2px;border-bottom:1px solid #ffffff12}

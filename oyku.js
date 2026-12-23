@@ -275,7 +275,7 @@ GR.$hikayeGit = function () {
   if (this.Panels.Open) this.Panels.Close();
   if (!q.bolum) return void this.Hud.Toast("Hikâyen tamamlandı", true);
   if (!q.acik) return void this.Hud.Toast(`Hikâyen ${SV[q.b]}. seviyede sürecek`, false);
-  if (this.Hud.$sinama || (diyar(ben)?.ek && !odada(ben))) return void this.Hud.Toast("Önce buradaki mücadeleyi bitir", false);
+  if (this.Hud.$sinama || (diyar(ben)?.ek && !odada(ben) && diyar(ben).id !== "liman")) return void this.Hud.Toast("Önce buradaki mücadeleyi bitir", false);
   this.StopRoute();
   Object.assign(takip, { izle: "hk", acik: true, av: false, git: 0, yol: null, teslim: null, bos: an(), sonYer: null, is: () => this.$hikayeGit() });
   D.devam = 0;

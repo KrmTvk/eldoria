@@ -6,6 +6,7 @@ import { zindanDurum } from "./zindan.js";
 import { kaleDurum } from "./kale.js";
 import { giysiEkle } from "./insan.js";
 import { diyar } from "./diyar.js";
+import { kadro } from "./oyuncular.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
 const SURE = 600;
@@ -184,7 +185,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const s = this.session, v = this.Find(s.Latest.SelfId);
   if (!v) return;
-  const d = donusuk(s.Self), g = d ? null : s.Self.Ek.ko?.[1] ? "k" + s.Self.Ek.ko[1] : null;
+  const d = donusuk(s.Self), g = d ? null : window.eldoria.takimRengi(s.Self, s.Self.Ek.ko?.[1] ? "k" + s.Self.Ek.ko[1] : null);
   const boy = d && v.name === d.model ? d.boy : 1;
   if (v.$boy !== boy) {
     v.$boy = boy;
@@ -205,7 +206,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     if (g.Snap.Kind !== 1) continue;
     const id = this.session.Data.Monsters.a[g.Snap.Def].Id;
     if (!id.startsWith("er_")) continue;
-    const v = this.Find(g.Snap.Id), k = savas ? null : dolap(+id.slice(3));
+    const v = this.Find(g.Snap.Id), no = +id.slice(3), k = savas ? null : dolap(no) ?? window.eldoria.svRengi(["fire", "ice", "shadow"][kadro(this.session.Data)[no]?.f] ?? "fire", g.Snap.Level);
     if (v && v.$giysi !== k) (v.$giysi = k), v.GetComponentInChildren(U.Renderer).$giysi?.(k);
   }
 });

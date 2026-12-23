@@ -1,5 +1,5 @@
 // ELDORIA 1.1.0 Arena: yapay zekâ oyuncularla bire bir maç. Puan kazandıkça ligin yükselir; haftada bir lig sandığı açılır.
-import { yontem, sar, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, AYAR, TOZ, oyun, tam } from "./yenilikler.js";
+import { yontem, sar, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, AYAR, TOZ, oyun, tam, xpTaban, olc } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { kadro, hal, yzDurum, yzPuan, guctenPuan, gucPuani } from "./oyuncular.js";
 import { modelAdi } from "./kadin.js";
@@ -75,7 +75,7 @@ ETKINLIK.arena = {
     const fark = Math.max(-0.25, Math.min(0.45, (p - arenaDurum(ben.C)[0]) / 700));
     const asil = this.Data.Monster(kimlik(o)), k = Math.max(0, Math.min(1, (h.sv - 6) / 14)); // üst seviyede can çok, vuruş serttir
     s.basladi = this.Time;
-    s.dovuscu = this.EtkinlikDusmani(asil, { seviye: h.sv, aci: 0, uzak: 8, ozel: { Hp: Math.round(Math.min(64000, d.Hp * (2.8 - 1.3 * k) * (1 + fark * 0.6))), Atk: Math.round(d.Atk * (0.45 + 0.13 * k) * (1 + fark * 0.5)), Def: Math.round(d.Def * 0.7), Xp: 0 } });
+    s.dovuscu = this.EtkinlikDusmani(asil, { seviye: h.sv, aci: 0, uzak: 8, ozel: { Hp: Math.round(d.Hp * (2.8 - 1.3 * k) * (1 + fark * 0.6)), Atk: Math.round(d.Atk * (0.45 + 0.13 * k) * (1 + fark * 0.5)), Def: Math.round((d.Def * 0.7) / olc(h.sv)), Xp: 0 } });
     return false;
   },
   gecti(burada, s) {
@@ -100,7 +100,7 @@ E.World.prototype.ArenaSonuc = function (p, s, kazandi) {
   this.Dinlendir(p, 1, 1);
   this.Odullendir(p, {
     altin: Math.round((kazandi ? 40 + L * 11 : 12 + L * 3) * pay),
-    xp: Math.round((L < 20 ? E.GameData.XpForNext(L) * (kazandi ? 0.03 : 0.01) : kazandi ? 260 : 80) * pay),
+    xp: Math.round(xpTaban(L) * (kazandi ? 0.03 : 0.01) * pay),
     seref: Math.round((kazandi ? 20 : 5) * pay),
     esya: kazandi && pay === 1 && a[1] % 3 === 0 ? [[TOZ, 1]] : [],
   });

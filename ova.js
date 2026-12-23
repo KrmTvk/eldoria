@@ -1,8 +1,8 @@
 // ELDORIA 1.13.0: Kızıl Ova. Herkesin herkese karşı olduğu serbest dövüş yeri; dövüştüklerin yapay zekâ oyunculardır.
-import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, tam } from "./yenilikler.js";
+import { yontem, sar, V, olay, Text, Btn, KOMUT, ETKINLIK, tam, olc } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { kadro } from "./oyuncular.js";
-import { uz } from "./er.js";
+import { uz, erGuc } from "./er.js";
 import { kart } from "./zindan.js";
 import { PLAN } from "./ekplan.js";
 const { U, E } = window.eldoria;
@@ -31,9 +31,9 @@ W.OvaEr = function (s, p, av = 0) {
   const o = bos[(n * 23) % bos.length], L = p.C.Level;
   let yr = null;
   for (let i = 0; i < 12; i++) { const a = this.rng.Range(0, 6.283), u = this.rng.Range(20, 44); yr = yer(Math.sin(a) * u, Math.cos(a) * u); const d = uz(yr, p.Pos); if (av ? d > 14 && d < 30 : d > 16) break; }
-  const guc = Math.max(0.8, Math.min(2, p.Stats.Atk / (14 + 7.2 * L)));
+  const guc = Math.max(0.8, Math.min(2, p.Stats.Atk / (14 + 7.2 * Math.min(20, L)) / olc(L)));
   /* Vuruş, karşısındakinin canına ve zırhına göre ayarlanır: her seviyede aynı tehlike */
-  const pay = av ? 0.045 + 0.0015 * Math.min(20, av) : 0.028, vur = Math.max(1.1, Math.min(9, (pay * p.MaxHp * (60 + p.Stats.Def * 1.6)) / 60 / (7 + 1.55 * L)));
+  const pay = av ? 0.045 + 0.0015 * Math.min(20, av) : 0.028, vur = Math.max(1.1, Math.min(9, (pay * p.MaxHp * (60 + (p.Stats.Def / olc(L)) * 1.6)) / 60 / erGuc(L).vur));
   const m = this.ErKoy(o, { yer: yr, taraf: 10 + (n % 100), sv: Math.max(1, L + (av ? 2 : this.rng.Int(-1, 1))), gor: 13, can: 1.5 * guc * (av ? 1.2 + 0.04 * Math.min(20, av) : 1), vur, xp: 18 + L * 9, sinama: true });
   m.$er.kos = av ? 1 : 0.8;
   m.$er.ic = 1.4 / vur; // kendi aralarındaki dövüşün hızı oyuncunun zırhından etkilenmez

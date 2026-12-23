@@ -1,5 +1,5 @@
 // ELDORIA 1.12.0: Örümcek Mağarası ve Ejder İni. Dört odalı iki zindan; oda temizlenince sonraki kapı açılır, sonda bir hükümdar bekler.
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, tam, oyun } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, tam, oyun, xpTaban } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { ruhId, RUH } from "./gelisim.js";
 import { kadro, hal } from "./oyuncular.js";
@@ -221,7 +221,7 @@ const tanim = (id, no, ad, sira, svA, svU, patron) => ({
     asamaKur(this.Zone, id, s.dalga);
     const son = s.dalga === 4;
     for (const p of burada) {
-      const c = p.C, L = c.Level, xp = (k) => Math.round(L < 20 ? E.GameData.XpForNext(L) * k : 3600 * k);
+      const c = p.C, L = c.Level, xp = (k) => Math.round(xpTaban(L) * k);
       if (!son) {
         this.Dinlendir(p, 0.35, 0.5);
         this.Odullendir(p, { altin: Math.round((14 + L * 3) * s.dalga), xp: xp(0.018), esya: [] });

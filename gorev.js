@@ -1,5 +1,5 @@
 // ELDORIA 1.1.0: "Yitik Sancak". Beş diyarda yirmi görevlik tek hikâye; her diyarın kampında bir anlatıcı, yol kıyısında bir sandık.
-import { yontem, sar, V, TOZ } from "./yenilikler.js";
+import { yontem, sar, V, TOZ, xpTaban, kademe } from "./yenilikler.js";
 import { YUMURTA } from "./yasam.js";
 import { DIYARLAR } from "./diyar.js";
 const { E } = window.eldoria;
@@ -57,8 +57,59 @@ const HIKAYE = {
       ["Aybars", "Son parça Aybars'ın kanadının altında. Onu yıkman değil, layık olduğunu göstermen gerek. Yine de hafife alma.", "Beş parça birleşti. Üç krallığın mirası artık tek bir sancak ve onu sen taşıyorsun. Eldoria bunu unutmayacak.", "Aybars'ı yen"],
     ],
   },
+  /* 21-80: sancak yandı, güneş kararmaya başladı */
+  yayla: {
+    kim: ["Ilgım", "Yayla Bekçisi", "npc_trainer_k", ["Burada akşam öğlen başlıyor. Alışma, alışan gitmiyor.", "Otlar eskiden yeşildi. Gören kalmadı, bana inanacaksın."]],
+    sandik: [17, 4, 210], canavar: ["yy_domuz", 10, "yy_balta", 12],
+    g: [
+      ["Erken Akşam", "Güneş her gün biraz erken batıyor. Karanlık bastırınca yaban domuzları kampa dalıyor. Onunu durdur.", "Sağ ol. Sancağı birleştiren senmişsin. O gün güneş bir an durdu, sonra kızardı. Rastlantı sanmıyorum.", "Kızıl Yele yen"],
+      ["Ulağın Sandığı", "Kara Güneş'ten bir ulak yola çıkmış, buraya varamadı. Taşıdığını yol kıyısında bir sandığa bırakmış olmalı.", "Üç satır var: \"Işık sayılıdır. Biriniz yakarsa öbürü söner. Sancağı kim yaktı?\" Soruyu sana sormuş.", "Ulağın sandığını bul"],
+      ["Yağma Mevsimi", "Baltacılar karanlığı fırsat bildi. On ikisini haklarsan geri kalanı evinin yolunu bulur.", "Kaçarken biri bağırmış: \"Güneş ölecek, biz gecede yaşamayı öğreniyoruz!\" Hazırlanıyorlar demek.", "Yağma Baltacısı yen"],
+      ["Kızıl Börk", "Yağmanın başı Kızıl Börk. Meydanında otlar bile yere yatmış. Kırmızı işareti görünce sen yatma, kaç.", "Börkünün içinden bir pusula çıktı. İğnesi kuzeyi göstermiyor, Küf Ormanı'nı gösteriyor.", "Kızıl Börk'ü yen"],
+    ],
+  },
+  kuf: {
+    kim: ["Bahri", "Mantarcı", "npc_merchant", ["Her mantar yenir. Kimisi bir kere.", "Ağaçlar gece yer değiştiriyor. Haritaya para verme."]],
+    sandik: [18, 4, 200], canavar: ["kf_orumcek", 10, "kf_kok", 12],
+    g: [
+      ["Islak Ağlar", "Örümcekler ormanın yolunu ağla kapadı, üç haftadır satış yok. Onunu temizle.", "Yol açıldı. Ilgım'ın pusulası bu mu? Bunun iğnesi güneşe bakmaz, güneşi yiyen şeye bakar.", "Küf Örümceği yen"],
+      ["Köklerin Arası", "Ormanın altından ses geliyor. Eski bir sandık var, kökler sarmış. Aç bak ama fazla dinleme.", "Defterde tarih yok, tek soru var: \"Güneşi kim besliyor?\" Altını üç kere çizmişler.", "Köklerin sardığı sandığı bul"],
+      ["Yürüyen Kökler", "Kök dediğin yerinde durur. Bunlar durmuyor, kampa geliyor. On ikisini devir.", "İçleri boşmuş. Kesince duman çıktı, duman da güneye gitti. Tuz tarafına.", "Kök Yürüyen yen"],
+      ["Küf Ana", "Ormanı büyüten o. Işık azaldıkça şişiyor. Yavruları gelince önce onlara bak.", "Orman bir nefes aldı, duydun mu? Karnından avuç avuç tuz çıktı. Denizi olmayan bir denizden.", "Küf Ana'yı yen"],
+    ],
+  },
+  tuz: {
+    kim: ["Kaptan Ferhat", "Gemisi karada", "npc_smith", ["Gemim orada. Deniz gitti, ben kaldım.", "Kaptan gemisini bırakmaz derler. Denizin bırakması hesapta yoktu."]],
+    sandik: [17, 4, 220], canavar: ["tz_akrep", 10, "tz_asker", 12],
+    g: [
+      ["Karaya Oturan", "Akrepler geminin altına yuva yaptı, gece tahtaları kemiriyorlar. Onunu çıkar oradan.", "Güverte sustu. Burada bir zamanlar dalga vardı, sonra bir sabah su çekildi. Güneş içti dediler.", "Tuz Akrebi yen"],
+      ["Seyir Defteri", "Miçom defteri bir sandığa koyup yol kıyısına bırakmış, hep öyle yapardı. Kendisi dönmedi, defteri dönsün.", "Son sayfada şu yazıyor: \"Güneş üçe kadar saydı.\" O gün ne gördüyse bir daha konuşmamış.", "Miçonun sandığını bul"],
+      ["Susuz Alay", "Askerler hâlâ kuyu nöbetinde. Su gelmeyecek. On ikisini dinlendir.", "Biri matarasını uzattı. İçinden kar çıktı, erimemiş. Bu kar yukarıdan gelmiş.", "Susuz Asker yen"],
+      ["Tuz Şahı", "Denizi güneşe satan o. Karşılığında bir taht aldı, üstünde tek başına oturuyor.", "Tahtın altında bir yarık var, dibinden soğuk üflüyor. Ayaz Uçurumu'na çıkıyormuş. Deniz dönerse bana haber ver.", "Tuz Şahı'nı yen"],
+    ],
+  },
+  ayaz: {
+    kim: ["Asel", "Köprü Bekçisi", "npc_healer", ["Aşağı bakma. Yukarı da bakma. Bana bak, geç.", "Burada kimse üşümez, donar. Arası yok."]],
+    sandik: [18, 3, 190], canavar: ["ay_kurt", 10, "ay_nobetci", 12],
+    g: [
+      ["Ayak İzleri", "Kurtlar kamptan çıkan herkesin izini sürüyor. Onu eksilsin de çocuklar odun toplasın.", "Bu gece ateş yanacak. Kaptan seni anlatmış, karşılığında çay istiyor. Donmadan yollayamadım.", "Ayaz Kurdu yen"],
+      ["Buzdaki Sandık", "Yol kıyısında buz tutmuş bir sandık var. Kırmadan açan olmadı, sen dene.", "Kraliçenin yazısı: \"Güneşten ışık ödünç aldım. Geri vermezsem bir gün kendisi gelir alır.\" Sancağı yakan ışık buymuş.", "Buz tutmuş sandığı bul"],
+      ["Son Emir", "Nöbetçiler donarken emir bekliyordu. On ikisine nöbetin bittiğini söyle.", "Düşerken selam verdiler. Biri \"Kapı güneyde\" dedi. Sesi hâlâ sıcaktı.", "Donmuş Nöbetçi yen"],
+      ["Ayaz Han", "Uçurumun sahibi. Kimse güneşi çalamasın diye herkesi buza çevirdi. Kötü değil, yalnızca çok soğuk.", "Buzun içinden bir anahtar düştü. Kara Güneş'in kapısı bununla açılır. Dönersen ateşin yanında yerin var.", "Ayaz Han'ı yen"],
+    ],
+  },
+  gunes: {
+    kim: ["Cemre", "Işık Sayan", "npc_trainer_k", ["Dün on iki ışık vardı. Bugün on bir.", "Gölgene iyi bak. Burada tek başına bırakılan gölge geri gelmiyor."]],
+    sandik: [18, 6, 210], canavar: ["kg_tazi", 10, "kg_muhafiz", 12],
+    g: [
+      ["Gölge Avı", "Tazılar ışık yiyor, her gece bir lamba eksiliyor. Onunu haklarsan yarın da on bir sayarım.", "On bir. Bir daha saydım, yine on bir. Asel'in anahtarını getirmişsin, kapı uzun zamandır bekliyor.", "Gölge Tazısı yen"],
+      ["Kraliçenin Borcu", "Kraliçe güneşten aldığını bir kâğıda yazmış, senet gibi. Sandığı yol kıyısında, bul getir.", "\"Borç üç krallığındır. Bir canla değil, bir sözle ödenir.\" Altında boş bir imza yeri var.", "Borç sandığını bul"],
+      ["Kapının Bekçileri", "Muhafızlar söz dinlemez, emir dinler. Emri veren de çoktan ölmüş. On ikisini geç.", "Kapı aralandı, içeriden sıcak geliyor. İlk kez. Zulmet uyanmış olmalı.", "Kara Muhafız yen"],
+      ["Zulmet", "Güneşi o yuttu, borcun karşılığı diye. Onu yenersen güneş döner ama borç kalır. İmzayı da sen atacaksın.", "Gök açıldı. Üç krallık adına söz verdin, artık tutması hepimize düşer. Bir ışığım arttı, onu sana yakacağım.", "Zulmet'i yen"],
+    ],
+  },
 };
-export const HIKAYE_SIRA = ["bozkir", "batak", "col", "kor", "gok"];
+export const HIKAYE_SIRA = ["bozkir", "batak", "col", "kor", "gok", "yayla", "kuf", "tuz", "ayaz", "gunes"];
 export const hikayeNo = (f, id, n) => `${f}_y${HIKAYE_SIRA.indexOf(id)}${n}`;
 /** Bu karakter kaç diyarın hikâyesini bitirdi? */
 export const hikayeBitti = (c, id) => c.Completed.Contains(hikayeNo(c.Faction.Id, id, 4));
@@ -76,14 +127,14 @@ window.eldoria.hazirla = (metin) => {
     const [sx, sy, yon] = h.sandik;
     z.objects.push({ id: sandik, name: "Eski Sandık", model: "chest", x: d.x + sx, z: d.z + sy, yaw: yon });
     z.props = z.props.filter((p) => Math.hypot(p.x - d.x - sx, p.z - d.z - sy) > (/grass|flower|fern|mushroom$|rubble|bones/.test(p.m) ? 1.2 : 3.6) && Math.hypot(p.x - d.x - 3.6, p.z - d.z + 60.4) > 1.6);
-    const L = d.sv, xp = (oran, lv) => Math.round(E.GameData.XpForNext(Math.min(19, lv)) * oran), silah = Math.min(6, 2 + Math.ceil(L[1] / 4));
+    const L = d.sv, xp = (oran, lv) => Math.round(xpTaban(lv) * oran), silah = Math.min(6, 2 + Math.ceil(L[1] / 4));
     const [m1, n1, m2, n2] = h.canavar, dev = mon.find((m) => m.id === d.dev[0]);
     const hedef = [{ type: "kill", target: m1, count: n1 }, { type: "open", target: sandik, count: 1 }, { type: "kill", target: m2, count: n2 }, { type: "kill", target: dev.id, count: 1 }];
     const odul = [
       { xp: xp(0.1, L[0]), gold: 60 + L[0] * 14, items: [{ item: "health_potion", n: 4 }, { item: EFSUN, n: 1 }] },
       { xp: xp(0.08, L[0]), gold: 40 + L[0] * 10, items: [{ item: YUMURTA, n: 1 }] },
       { xp: xp(0.13, L[0] + 1), gold: 80 + L[0] * 18, items: [{ item: TOZ, n: 3 }, { item: EFSUN, n: 1 }] },
-      { xp: xp(0.24, L[1]), gold: 200 + L[1] * 40, honor: 60, items: [{ item: "class_weapon_" + silah, n: 1 }, { item: TOZ, n: 5 }] },
+      { xp: xp(0.24, L[1]), gold: 200 + L[1] * 40, honor: 60, items: [{ item: d.yeni ? kademe(L[1] - 6)[0] + "~d" : "class_weapon_" + silah, n: 1 }, { item: TOZ, n: d.yeni ? 10 : 5 }] },
     ];
     for (const f of ["fire", "ice", "shadow"])
       h.g.forEach(([isim, yazi, son, etiket], i) =>

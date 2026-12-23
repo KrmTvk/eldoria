@@ -34,6 +34,7 @@ const kurSahne = (o) => {
     v.Setup(1, ulke, U.Color.white);
     const arti = !x && kayit ? (kayit.Equip[0]?.Plus ?? 0) : 0;
     if (arti >= 7) window.eldoria.isikVer?.(v, arti >= 11 ? 3 : arti >= 9 ? 2 : 1);
+    if (!x && kayit) v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.takimRengi(kayit, kayit.Ek.ko?.[1] ? "k" + kayit.Ek.ko[1] : null));
     v.GetComponentInChildren(U.Renderer).$vitrin?.();
     s.k.push({ v, x, z, faz: s.k.length * 1.3 });
   }
@@ -145,6 +146,13 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["k80_warrior", "En yüksek seviye 80", "20'den sonra altmış seviye daha var. Her seviye bir ustalık puanı verir; canın, saldırın ve düşmanların birlikte büyür."],
+  ["map", "Beş yeni diyar", "Kanlı Yayla, Küf Ormanı, Tuz Çölü, Ayaz Uçurumu ve gökyüzünde tutulmanın hiç bitmediği Kara Güneş. Her birinde altı yaratık, bir patron, dört görev."],
+  ["k40_migfer", "Sıradan, Nadir, Destansı", "Aynı eşya üç nitelikte düşer; nadirlik arttıkça gücü yükselir. 30'dan 80'e altı yeni takım, her eşyanın artık kendi resmi var."],
+  ["ef_warrior", "Dokuz efsanevi eşya", "Yalnız 80. seviyede kuşanılır. 70. seviyenin üstündeki patronlardan düşer ya da 60 Efsane Parçası'yla demircide dövülür."],
+  ["gemi", "Mavi Liman ve Yakamoz", "Yirmi beş kişilik ortak gemi her saat başı ve buçukta kalkar. Açık denizde sürü, enkaz, korsan, fırtına ve dipte bir şey seni bekler."],
+  ["dn_dumen", "Kendi gemin", "10. seviyede Dülger Nuri'den sandal, sonra küçük, orta ve büyük gemi. Partini, loncanı ya da davet ettiklerini yanına al."],
+  ["bl_kilic", "Büyük balığa büyük olta", "On üç balık türü, on balık seviyesi, on olta. Balığın seviyesi boyundan gelir, oltan yetmezse misina kopar."],
   ["hikaye", "Her sınıfın kendi hikâyesi", "Altı sınıf, altı hikâye, otuz altı bölüm. İz sür, pusudan çık, ayin yap, fenerlere görünmeden geç, düello et. Sonunda kararı sen verirsin."],
   ["yad_warrior", "Yadigârın", "Hikâyen ilerledikçe güçlenen bir yadigâr kazanırsın. Verdiğin karar ona ayrı bir güç katar."],
   ["yad_mage", "Sönen Gece", "Bütün hikâyeler aynı geceye bağlı. Altısını da bitiren, o gece kimlerin arandığını öğrenir."],

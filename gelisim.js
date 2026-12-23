@@ -6,7 +6,7 @@
 //   5. Depo            başkentte kırk gözlük sandık
 //   6. Bilge Akça      örnek toplatır, her araştırma kalıcı güç verir
 //   7. Binek eğitimi   bindikçe ve besledikçe hızlanır; binekten inerek vuruş sert olur
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, TOZ, AYAR, adli, oyun, tam } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, TOZ, AYAR, adli, oyun, tam, xpTaban } from "./yenilikler.js";
 import { PENCERE, MENU_EK, BALIKLAR, DEFTER } from "./yasam.js";
 import { yerlestir } from "./sehir.js";
 const { U, E, R } = window.eldoria;
@@ -372,7 +372,7 @@ KOMUT.byo = function (p) {
   e[1] = 0;
   p.RefreshStats();
   const L = p.C.Level;
-  this.Odullendir(p, { altin: 80 + L * 20, xp: L < 20 ? Math.round(E.GameData.XpForNext(L) * 0.12) : 600, esya: [[KITAP, 1 + Math.floor(no / 4)], [this.RuhAt(no > 5 ? 2 : 1), 1]] });
+  this.Odullendir(p, { altin: 80 + L * 20, xp: Math.round(xpTaban(L) * 0.12), esya: [[KITAP, 1 + Math.floor(no / 4)], [this.RuhAt(no > 5 ? 2 : 1), 1]] });
   this.Emit(olay({ T: "byo", N: no, S: a.ad, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
 };
 
