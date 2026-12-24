@@ -32,8 +32,8 @@ export const kadro = (veri) =>
 export const hal = (o) => {
   const g = Math.max(0, (simdi() - DEVIR) / 86400);
   const p = Math.min(56, o.bas + o.hiz * Math.pow(g, 0.8) + 0.12 * Math.sin(g * 9 + o.no));
-  /* Yeni başlayanlar 2-14 arasında, gerisi 80'e kadar yayılır */
-  const sv = Math.max(2, Math.min(AYAR.tavan, Math.floor(p <= 14 ? p : 14 + (p - 14) * 3.2)));
+  /* Yeni başlayanlar 2-14 arasında, gerisi 100'e kadar yayılır */
+  const sv = Math.max(2, Math.min(AYAR.tavan, Math.floor(p <= 14 ? p : 14 + (p - 14) * 3.9)));
   return { sv, usta: Math.max(0, Math.min(AYAR.ustaTavan, sv - AYAR.ustaSeviye)), av: Math.round(p * p * (14 + o.kalite * 16)) };
 };
 /** Silahının ışıltısı: gücüyle gelir (+7, +9, zirvedekilerde +11) */
@@ -161,7 +161,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
       Y.yer = y?.k ?? null;
       const kac = [1, 2, 3][window.eldoria.ayar?.halk ?? 1]; // avlananlar ayrıca gelir (avcilar.js)
       if (y) {
-        const uygun = kadro(s.Data).filter((o) => { const v = hal(o).sv; return v >= y.sv[0] - 1 && v <= y.sv[1] + 4; });
+        const uygun = kadro(s.Data).filter((o) => { const v = hal(o).sv; return o.f === s.Self.Faction.Index && v >= y.sv[0] - 1 && v <= y.sv[1] + 4; });
         const bas = Math.floor(Math.random() * uygun.length);
         for (let i = 0; i < kac && uygun.length; i++) {
           const o = uygun[(bas + i * 3) % uygun.length];
@@ -227,34 +227,38 @@ yontem(E.WorldRenderer, "End", function (eski) {
 /* ---------- Sohbet ---------- */
 const sec = (l) => l[Math.floor(Math.random() * l.length)];
 const sirala = (x) => x;
-const YER = ["Altın Bozkır", "Zümrüt Bataklık", "Kızıl Çöl", "Kor Derinlik", "Yanık Tarla", "Kül Koruluğu", "Donmuş Ova", "Ağ Ormanı", "Fener Bataklığı", "Köz Kampı", "Buzul Dili", "Eski Mezarlar"];
+/* Konuşan oyuncular senin krallığından: kendi bölgeleri ve ortak topraklar */
+const YER = { get l() { return oyun().Session?.Self?.Faction.Index === 2 ? ["Lanetli Orman", "Kara Vadi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"] : ["Yeşilova", "Kuzey Geçidi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"]; } };
+const drak = () => oyun().Session?.Self?.Faction.Index === 2;
 const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu yüzük", "Kurt Tılsımı", "10 Kara Cevher", "+6 asa", "Ejder Miğferi"];
 /* Tek satır ya da soru cevap; her biri bir işlev, o anki dünyaya göre konuşur. */
 export const KONU = [
   () => [`Pazara ${sec(ESYA)} koydum, bakan var mı?`],
-  () => [`${sec(YER)} için grup arıyorum`, sec(["Geliyorum", "Beş dakikaya oradayım", "Ben de katılayım"])],
+  () => [`${sec(YER.l)} için grup arıyorum`, sec(["Geliyorum", "Beş dakikaya oradayım", "Ben de katılayım"])],
   () => ["Golemden Ejder Tılsımı düştü!", sec(["Tebrikler, ben hâlâ baykuştayım", "Şanslısın", "Uğurlu olsun"])],
   () => ["Örste +10'u tutturdum sonunda", sec(["Kaçıncı denemede?", "Helal olsun", "Benimki iki kere geri düştü"])],
   () => ["Balık tutmak bayağı dinlendirici", sec(["Ay Balığı yakaladın mı?", "Göl kenarı en sevdiğim yer"])],
-  () => ["Takla atmadan patrona girmeyin, yere kırmızı çıkınca kaçın"],
+  () => ["Takla atmadan bossa girmeyin, yere kırmızı çıkınca kaçın"],
   () => ["Oyunu kapatınca da deneyim geliyor, sabah iyi birikmiş"],
   () => [sec(["Herkese merhaba", "Selam millet", "İyi oyunlar herkese"]), sec(["Selam", "Hoş geldin", "Merhaba"])],
   () => ["Defterde Kül Kurdu'nu tamamladım, küçük küçük güç birikiyor"],
-  () => ["Efsun Taşı en çok nereden düşüyor?", "Gök taşı ve Dünya Patronu. Köy baskını da veriyor"],
+  () => ["Efsun Taşı en çok nereden düşüyor?", "Gök taşı ve Meydan Devi. Köy baskını da veriyor"],
   () => ["Şaman mı büyücü mü daha rahat?", "Şaman kendini iyileştiriyor, tek başına oynayana iyi gelir", "Büyücü daha hızlı temizliyor ama kırılgan"],
   () => ["Güveç yemeden sınamaya girmem"],
   () => ["Arenada üç maçtır yenilmiyorum", sec(["Sıradaki rakibin benim o zaman", "Helal, hangi ligdesin?", "Dördüncüde görüşürüz"])],
   () => ["Boran beni üç kez aşağı attı, inadım inat", sec(["Alev solurken yanından geç", "Kuzgunlar gelince önce onları temizle", "Dördüncüde olur"])],
-  () => ["Aybike'nin sandığını bulan var mı?", "Halka yolun kıyısında, Kurt Tepesi tarafında"],
+  () => (drak() ? ["Nyra'nın sandığını bulan var mı?", "Halka yolun kıyısında, Kemikli Açıklık tarafında"] : ["Muhtar Harlan'ın sandığını bulan var mı?", "Halka yolun kıyısında, Değirmen Yolu tarafında"]),
   () => ["Gece olunca yarık daha çok açılıyor sanki", "Evet, ben de hep gece avlanıyorum"],
   () => ["Yağmurda balık tutun, Ay Balığı yağıyor resmen"],
   () => ["Kartalla surların üstünden geçtim, manzara müthiş", sec(["Ben hâlâ kurda biniyorum", "Tüyünü nereden düşürdün?", "Gördüm seni yukarıda!"])],
-  () => ["Ejder Pulu düşmedi hâlâ, Göksel Harabeler'deyim", sec(["Üç yüz avda kesin veriyor, sabret", "Aybars'ı dene, şansı yüksek"])],
+  () => ["Ejder Dizgini düşmedi hâlâ, Mühür Yarığı'ndayım", sec(["Üç yüz avda kesin veriyor, sabret", "Azhur'u dene, şansı yüksek"])],
   () => ["Anka mı ejder mi?", "Ejder daha hızlı ama ankanın kuyruğu bir başka"],
-  () => ["Göksel Harabeler'e çıkan var mı? Aybars çok sert vuruyor", sec(["Takla atmadan olmuyor", "+9 zırhla ancak dayandım", "Manzarası için bile gidilir"])],
-  () => ["Toynak Han'ı ilk denemede yıktım", "Bozkır'ın en sevdiğim yanı başak tarlaları"],
+  () => ["Mühür Yarığı'na giden var mı? Azhur çok sert vuruyor", sec(["Halkaların arasında durmadan olmuyor", "+9 zırhla ancak dayandım", "Gökyüzü için bile gidilir"])],
+  () => ["Ignar uyandı, Ateş Dağı'nda toplanıyoruz", sec(["Kızıl halkada durmayın", "Geliyorum, pul lazım", "Beş pulla silah dövdürdüm, değiyor"])],
+  () => ["Morvax'ın gölgeleri bitmiyor", sec(["Önce onları temizle, sonra ona dön", "Kara Vadi'nin dibinden sağ çıkan az"])],
+  () => (drak() ? ["Ruh Golemi'ni ilk denemede yıktım", "Lanetli Orman'ın en sevdiğim yanı o ışıklar"] : ["Taş Dev'i ilk denemede yıktım", "Yeşilova'nın en sevdiğim yanı değirmenin orası"]),
   () => ["Kızgan'dan Ejder Kıran düştü!", sec(["Vay be", "Satılık mı?", "Hayırlı olsun"])],
-  () => ["Çöldeki vahanın yanında mola verdim, ne güzel yer"],
+  () => ["Kadim Tapınak'taki havuzun yanında mola verdim, ne güzel yer"],
   () => ["Yarık açıldı, Cam Savaşı çıktı. Zor ama hızlı bitti"],
   () => [`${sec(["Kor Taşı", "Rüzgâr Taşı", "Ay Taşı"])} elimizden gidiyor, yardım!`, "Yoldayım"],
   () => ["Pahalıya koyduğum yüzük gece satılmış"],
@@ -274,25 +278,27 @@ export const CEVAP = [
   [/yapay|robot|bot (mu|mı|mus)|botsun|gerçek (mi|kişi|oyuncu|insan)|insan mı/, () => ["Ben yapay zekâyım. Buradaki öteki oyuncular da öyle, tek gerçek oyuncu sensin", "Doğru, bizi oyun yönetiyor. Ama sohbeti seviyoruz"]],
   [/\b(slm|selam|merhaba|sa|hey|mrb|günaydın|iyi akşamlar)\b/, (b) => [`Selam ${b}!`, sec(["Hoş geldin", "Merhaba, iyi oyunlar", "Aleyküm selam"])]],
   [/nasılsın|naber|ne haber|napıyorsun|nasıl gidiyor/, () => [sec(["İyiyim, defteri dolduruyorum. Sen?", "Avdan döndüm şimdi, sen nasılsın?", "Örsle kavga ediyorum yine"])]],
-  [/uçan|binek|kartal|kuzgun|anka|ejderha|tüy|pul\b/, () => ["Kuzgun Bozkır'dan, kartal Bataklık'tan, anka Çöl'den, ejderha Göksel Harabeler'den düşüyor", "Menüde Binekler'e bak, günde bir deneme uçuşu bedava"]],
+  [/uçan|binek|kartal|kuzgun|anka|ejderha|tüy|pul\b/, () => [drak() ? "Kuzgun Lanetli Orman'dan, kartal Kara Vadi'den, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor" : "Kuzgun Yeşilova'dan, kartal Kuzey Geçidi'nden, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor", "Menüde Binekler'e bak, günde bir deneme uçuşu bedava"]],
   [/arena|lig\b|puan/, () => ["Arena Menü'de. Üç rakip çıkıyor, güçlüsünü yenersen puanı bol", "Haftalık lig sandığını açmayı unutma"]],
   [/boran|gök av|fırtına/, () => ["Boran alev solurken karşısında durma, takla düğmesi havada da çalışıyor", "Bineğin yoksa bile gidebilirsin, kartal ödünç veriyorlar"]],
   [/unvan|başarım/, () => ["Menü'de Başarımlar'a bak, ödülünü alınca unvanı da açılıyor"]],
-  [/hikaye|hikâye|sancağın|yitik|üçüncü/, () => ["Bozkır kampındaki Aybike ile konuş, üçüncü sancağın hikâyesi orada başlıyor"]],
+  [/hikaye|hikâye|bölüm|mühür|azhur|çekirdek/, () => [`Ana hikâye altı bölüm. ${drak() ? "Hükümdar Velmora" : "Kral Aldric"} başlatıyor, Mühür Yarığı'nda bitiyor`, "Menü'de Hikâye'ye bak, okuduğun her sahne orada duruyor"]],
+  [/ignar|morvax|dünya boss/, () => ["Üç dünya bossu var: Ignar 45, Morvax 65, Azhur 100. Harita'da yüzlerine dokun, yerini gösterir", "Yenilen yarım saat sonra dönüyor"]],
+  [/valtheria|drakonia|krallık/, () => ["İki krallık Kanlı Sınır'da savaşıyor. Karşı krallığın topraklarına giremezsin, taşlar için ortada dövüşürsün"]],
   [/gece|gündüz|hava|yağmur/, () => ["Geceleri yarıklar daha sık açılıyor, yağmurda da balıklar iştahlı oluyor", "Saati Menü'nün altında görürsün"]],
   [/tilki/, () => ["Tilki Tılsımı domuz ve goblinlerden düşüyor. Bana altmışıncı avda çıktı", "Altın kasacaksan ilk onu düşür"]],
   [/baykuş/, () => ["Baykuş Tılsımı örümcek ve iskeletlerden düşüyor", "Seviye atlarken baykuş şart"]],
-  [/kurt yavru|kurt tılsım/, () => ["Kurtlardan düşüyor, Bozkır'daki Sarı Kurtlar iyi yer"]],
-  [/ejder yavru|ejder tılsım/, () => ["Golemlerden düşüyor ama asıl şans ejderlerde: Vorath, Kızgan, Aybars"]],
-  [/yumurta|yoldaş|\bpet|tılsım/, () => ["Yoldaşlar tılsım olarak düşüyor: domuz ve goblinden tilki, kurttan kurt yavrusu, örümcek ve iskeletten baykuş, golemden ejder", "Yumurta da Dünya Patronu'ndan, yarıklardan, bazen balıktan çıkıyor"]],
+  [/kurt yavru|kurt tılsım/, () => [drak() ? "Kurtlardan düşüyor, Lanetli Orman'daki Gölge Avcıları iyi yer" : "Kurtlardan düşüyor, Yeşilova'daki kurtlar iyi yer"]],
+  [/ejder yavru|ejder tılsım/, () => ["Golemlerden düşüyor ama asıl şans ejderlerde: Vorath, Ignar, Kızgan"]],
+  [/yumurta|yoldaş|\bpet|tılsım/, () => ["Yoldaşlar tılsım olarak düşüyor: domuz ve goblinden tilki, kurttan kurt yavrusu, örümcek ve iskeletten baykuş, golemden ejder", "Yumurta da Meydan Devi'nden, yarıklardan, bazen balıktan çıkıyor"]],
   [/patron|boss|dev\b|dünya patron/, () => [patronZaman().acik ? `${patronZaman().kim[1]} şu an meydanda, Buyruklar'dan katıl` : `${patronZaman().kim[1]} ${sureYaz(patronZaman().kalan)} sonra iner. 8. seviye gerekiyor`]],
   [/baskın/, () => [baskinZaman().acik ? "Baskın sürüyor, Buyruklar'dan savunmaya katıl" : `Sıradaki baskın ${sureYaz(baskinZaman().kalan)} sonra`]],
   [/balık|olta|göl/, () => ["Menüde Deniz'e bak, seni limana götürür. Her su kıyısında Olta düğmesi çıkar; şamandıra batınca çek, misina gerilince bırak"]],
-  [/efsun/, () => ["Efsun Taşı gök taşından, yarıktan ve Dünya Patronu'ndan düşer. Çantada eşyaya dokunup Efsun'u aç"]],
+  [/efsun/, () => ["Efsun Taşı gök taşından, yarıktan ve Meydan Devi'nden düşer. Çantada eşyaya dokunup Efsun'u aç"]],
   [/örs|\+ ?1?\d|basma|güçlendir|upgrade/, () => ["+9'a kadar hep tutuyor, demircide yap. Sonrası Kadim Örs, orada düşebilir"]],
   [/yarık|portal|geçit/, () => ["5. seviyeden sonra avlanırken aniden açılıyor. Üstte mor düğme çıkınca 60 saniyen var"]],
   [/altın|para|zengin|fakir/, () => ["Fazla eşyanı kendi tezgâhına koy, tüccardan çok kazandırıyor. Kor Tilkisi de altını artırır"]],
-  [/harita|diyar|nereye git|nerede kas|nerede avlan|nereden kas|nerede level/, () => ["Harita'dan seviyene uygun diyarı seç, tehlike işareti sana göre renkleniyor", "Rehber'de de seviyene göre av yerleri var"]],
+  [/harita|diyar|nereye git|nerede kas|nerede avlan|nereden kas|nerede level/, () => ["Harita'dan seviyene uygun bölgeyi seç, yeşil yazan sana göre", "Rehber'de de seviyene göre av yerleri var"]],
   [/seviye|level|lvl|kasmak|deneyim/, () => ["Günün buyrukları ve görevler en hızlısı. Baykuş alırsan deneyim de artıyor"]],
   [/lonca|guild/, () => ["7. seviyede Menü'deki Lonca'dan kendi loncanı kurabilirsin"]],
   [/takla|kaç(ma|ın)/, () => ["Mavi oklu düğme. O sırada hasar almıyorsun, 3 saniyede bir kullanılıyor"]],

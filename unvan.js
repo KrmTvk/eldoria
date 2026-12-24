@@ -1,7 +1,7 @@
 // ELDORIA 1.1.0: başarımlar ve unvanlar. Her başarım bir kez ödül verir; bazıları unvan kazandırır.
 import { yontem, sar, olay, Box, Text, Btn, Icon, KOMUT, TOZ, oyun, tam } from "./yenilikler.js";
 import { PENCERE, MENU_EK, DEFTER, PATRONLAR } from "./yasam.js";
-import { HIKAYE_SIRA, hikayeBitti } from "./gorev.js";
+import { bitenBolum } from "./gorev.js";
 const { U, E } = window.eldoria;
 
 const bit = (n) => { let t = 0; for (n >>>= 0; n; n &= n - 1) t++; return t; };
@@ -9,6 +9,7 @@ const patron = (c) => DEFTER.reduce((t, id, i) => t + (PATRONLAR.has(id) ? c.Ek.
 const arti = (c) => Math.max(0, ...[...c.Equip, ...c.Bag].map((s) => (s?.Def.IsEquipment ? s.Plus : 0)));
 const av = (c) => (c.Ek.q?.length === 4 ? c.Ek.q[0] : 0);
 /** Kaç sınıfın hikâyesi bitti (hikaye.js: Ek.hk) */
+const boss = (i) => (c) => c.Ek.db?.n[i] ?? 0;
 const efsane = (c) => c.Equip.filter((x) => x?.Def.Efsane).length;
 const bitenHikaye = (c) => Object.values(c.Ek.hk ?? {}).filter((x) => Array.isArray(x) && x[0] >= 6).length;
 /* [ad, ne istenir, simge, ölçü, hedef, altın, toz, unvan] — sıra kayıtta kullanılır, sonuna eklenir */
@@ -16,8 +17,8 @@ export const BASARIM = [
   ["İlk Kan", "50 yaratık yen", "fang", (c) => c.Kills, 50, 100, 0],
   ["Av Peşinde", "1.000 yaratık yen", "fang", (c) => c.Kills, 1000, 600, 3, "Avcı"],
   ["Sürülerin Korkusu", "5.000 yaratık yen", "fang", (c) => c.Kills, 5000, 2500, 8, "Av Ustası"],
-  ["Büyük Av", "10 patron yen", "patron", patron, 10, 400, 3],
-  ["Dev Deviren", "60 patron yen", "patron", patron, 60, 2000, 8, "Dev Deviren"],
+  ["Büyük Av", "10 boss yen", "patron", patron, 10, 400, 3],
+  ["Dev Deviren", "60 boss yen", "patron", patron, 60, 2000, 8, "Dev Deviren"],
   ["Yola Çıkan", "10. seviyeye ulaş", "sword", (c) => c.Level, 10, 300, 2],
   ["Eşik", "20. seviyeye ulaş", "sword", (c) => c.Level, 20, 1500, 6, "Usta"],
   ["Ustalık Yolu", "10 ustalık kazan", "kupa", (c) => c.Ek.m, 10, 1500, 6, "Büyük Usta"],
@@ -32,8 +33,8 @@ export const BASARIM = [
   ["Kulenin Yarısı", "Kor Kulesi'nde 5. katı geç", "flame", (c) => c.Ek.k ?? 0, 5, 500, 3],
   ["Kulenin Tepesi", "Kor Kulesi'ni bitir", "flame", (c) => c.Ek.k ?? 0, 10, 2000, 8, "Kuleyi Aşan"],
   ["Ayakta Kalan", "Kadim Sınama'da 15 dalga geç", "whirl", (c) => c.Ek.r, 15, 1200, 6, "Sarsılmaz"],
-  ["Yitik Sancak", "Bir diyarın hikâyesini bitir", "scroll", (c) => HIKAYE_SIRA.filter((d) => hikayeBitti(c, d)).length, 1, 400, 3],
-  ["Beş Diyarın Mirası", "Beş diyarın hikâyesini bitir", "scroll", (c) => HIKAYE_SIRA.filter((d) => hikayeBitti(c, d)).length, 5, 4000, 12, "Üçüncü Sancak"],
+  ["Yeni Bir Miras", "Hikâyenin ilk bölümünü bitir", "scroll", bitenBolum, 1, 400, 3],
+  ["Savaşın Tanığı", "Hikâyenin dört bölümünü bitir", "scroll", bitenBolum, 4, 4000, 12, "Savaşın Tanığı"],
   ["Meydan Okuyan", "Arenada 10 maç kazan", "arena", (c) => c.Ek.a?.[1] ?? 0, 10, 600, 4, "Meydan Okuyan"],
   ["Altın Kılıç", "Arenada 1.300 puana ulaş", "arena", (c) => c.Ek.a?.[7] ?? 0, 1300, 1200, 6, "Altın Kılıç"],
   ["Arena Efsanesi", "Arenada 1.800 puana ulaş", "arena", (c) => c.Ek.a?.[7] ?? 0, 1800, 4000, 12, "Arena Efsanesi"],
@@ -53,14 +54,21 @@ export const BASARIM = [
   ["Gönül Eri", "Nikâh kıy", "evlilik", (c) => c.Ek.ev?.[2] ?? 0, 1, 1000, 5, "Gönül Eri"],
   ["Kendi Hikâyen", "Sınıfının hikâyesini bitir", "hikaye", (c) => bitenHikaye(c), 1, 1500, 6, "Sönen Gecenin Tanığı"],
   ["Üç Kuş, Tek Yuva", "Altı sınıfın hikâyesini de bitir", "hikaye", (c) => bitenHikaye(c), 6, 8000, 20, "Üçüncü Sancağın Varisi"],
-  ["Yarı Yol", "40. seviyeye ulaş", "sword", (c) => c.Level, 40, 8000, 12, "Yayla Aşan"],
-  ["Kar Çizgisi", "60. seviyeye ulaş", "sword", (c) => c.Level, 60, 25000, 18, "Ayaz Görmüş"],
+  ["Yarı Yol", "40. seviyeye ulaş", "sword", (c) => c.Level, 40, 8000, 12, "Sınır Aşan"],
+  ["Yolun Yarısı", "60. seviyeye ulaş", "sword", (c) => c.Level, 60, 25000, 18, "Ayaz Görmüş"],
   ["Zirve", "80. seviyeye ulaş", "kupa", (c) => c.Level, 80, 100000, 30, "Zirvedeki"],
-  ["On Diyar", "On diyarın hikâyesini bitir", "scroll", (c) => HIKAYE_SIRA.filter((d) => hikayeBitti(c, d)).length, 10, 30000, 20, "Yolun Sonu"],
+  ["İki Krallığın Mirası", "Hikâyenin altı bölümünü de bitir", "scroll", bitenBolum, 6, 30000, 20, "Mührün Bekçisi"],
   ["İlk Efsane", "Efsanevi bir eşya kuşan", "ef_yuzuk", efsane, 1, 10000, 10, "Efsane Taşıyan"],
   ["Dört Köşe", "Dört efsanevi eşyayı birden kuşan", "ef_zirh", efsane, 4, 60000, 25, "Yaşayan Efsane"],
+  ["Ateşi Susturan", "Ignar'ı yen", "c_dragon", boss(0), 1, 6000, 8, "Ateşi Susturan"],
+  ["Gölgeyi Yaran", "Morvax'ı yen", "c_morvax", boss(1), 1, 15000, 12, "Gölgeyi Yaran"],
+  ["Mührü Kapatan", "Azhur'u yen", "c_azhur", boss(2), 1, 60000, 25, "Mührü Kapatan"],
+  ["Eldoria'nın Zirvesi", "100. seviyeye ulaş", "kupa", (c) => c.Level, 100, 250000, 40, "Eldoria'nın Zirvesi"],
 ];
 const alindi = (c, i) => ((c.Ek.o?.[i < 30 ? 0 : 1] ?? 0) >> i % 30) & 1;
+/* Sınıf hikâyeleri 2.0.0'da kalktı: onları bitirmiş olan başarımını ve unvanını korur, ötekiler listede görmez */
+const KALKAN = new Set(["Kendi Hikâyen", "Üç Kuş, Tek Yuva"]);
+const gorunur = (c, i) => !KALKAN.has(BASARIM[i][0]) || !!alindi(c, i) || hazir(c, i);
 const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];
 export const unvan = (c) => (c.Ek.v ? BASARIM[c.Ek.v - 1]?.[7] ?? "" : "");
 
@@ -106,7 +114,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
 PENCERE.basarim = function () {
   const c = this.s.Self, biten = BASARIM.filter((_, i) => alindi(c, i)).length;
   this.title.text = "Başarımlar";
-  this.note.text = `${biten}/${BASARIM.length}`;
+  this.note.text = `${biten}/${BASARIM.filter((_, i) => gorunur(c, i)).length}`;
   const unvanlar = BASARIM.map((b, i) => [b[7], i]).filter(([u, i]) => u && alindi(c, i));
   this.body.Add(Text("Unvanın", "section first"));
   if (!unvanlar.length) this.body.Add(Text("Başarım topladıkça unvan kazanırsın. Seçtiğin unvan adının altında görünür.", "text muted"));
@@ -116,7 +124,7 @@ PENCERE.basarim = function () {
     this.body.Add(s);
   }
   this.body.Add(Text("Hedefler", "section"));
-  const sira = BASARIM.map((_, i) => i).sort((a, b) => (hazir(c, b) - hazir(c, a)) || (alindi(c, a) - alindi(c, b)) || 0);
+  const sira = BASARIM.map((_, i) => i).filter((i) => gorunur(c, i)).sort((a, b) => (hazir(c, b) - hazir(c, a)) || (alindi(c, a) - alindi(c, b)) || 0);
   for (const i of sira) {
     const [ad, ne, ikon, olcu, hedef, altin, toz, u] = BASARIM[i], n = Math.min(hedef, olcu(c)), a = alindi(c, i);
     const dolu = Box("bas-dolu", []);

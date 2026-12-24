@@ -268,7 +268,7 @@ PENCERE.donusum = function () {
     b.SetEnabled(n > 0);
     this.body.Add(this.Row(this.s.Data.Item("kure_" + q.id), `${q.ad} ×${n}`, yaz(q.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")), b));
   });
-  this.body.Add(Text("Küreler kendi türünden yaratıklardan arada bir, patronlardan daha sık düşer. Ejder küresi yalnız ejder patronlardan çıkar.", "text muted"));
+  this.body.Add(Text("Küreler kendi türünden yaratıklardan arada bir, bosslardan daha sık düşer. Ejder küresi yalnız ejder bosslardan çıkar.", "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
   if (d) this.foot.Add(Btn("Eski hâline dön", "btn", () => this.s.Request("dns", 0, -1, "")));
 };

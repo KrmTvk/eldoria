@@ -16,10 +16,10 @@ const H = 11; // yerden yükseklik
 const KUS = { omuz: [0.36, 0.62, 0.3], bilek: [1.42, 0.02, 0.12], sele: [0.0, -0.14], cirp: 7.2, ic: 30, dis: 30 };
 export const BINEKLER = [
   { ad: "Boz Kurt", ikon: "wolf", hiz: AYAR.binekHiz, yazi: "Koşar" },
-  { ad: "Gece Kuzgunu", ikon: "kuzgun", model: "kuzgun", esya: "kuzgun_tuyu", hiz: 1.8, olcek: 0.95, ...KUS, yer: "Altın Bozkır", tur: ["bz_"], garanti: 120, dev: 0.2 },
-  { ad: "Rüzgâr Kartalı", ikon: "kartal", model: "kartal", esya: "kartal_tuyu", hiz: 2, olcek: 1, ...KUS, yer: "Zümrüt Bataklık", tur: ["bt_"], garanti: 180, dev: 0.18 },
-  { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Kızıl Çöl ve Kor Derinlik", tur: ["cl_", "kr_"], garanti: 250, dev: 0.16 },
-  { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Göksel Harabeler", tur: ["gk_"], garanti: 300, dev: 0.15 },
+  { ad: "Gece Kuzgunu", ikon: "kuzgun", model: "kuzgun", esya: "kuzgun_tuyu", hiz: 1.8, olcek: 0.95, ...KUS, yer: "Yeşilova ve Lanetli Orman", tur: ["bz_", "kf_"], garanti: 120, dev: 0.2 },
+  { ad: "Rüzgâr Kartalı", ikon: "kartal", model: "kartal", esya: "kartal_tuyu", hiz: 2, olcek: 1, ...KUS, yer: "Kuzey Geçidi ve Kara Vadi", tur: ["ay_", "kg_"], garanti: 180, dev: 0.18 },
+  { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Ateş Dağı, Kadim Tapınak ve Ejderha Tahtı", tur: ["yy_", "cl_", "kr_"], garanti: 250, dev: 0.16 },
+  { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Mühür Yarığı ve Kara Vadi Derinlikleri", tur: ["gk_", "bt_"], garanti: 300, dev: 0.15 },
 ];
 const SANS = 0.006;
 const turu = (id) => BINEKLER.findIndex((b) => b.tur?.some((t) => id.startsWith(t)));
@@ -29,7 +29,7 @@ const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const oku = (ad) => JSON.parse(metin["Data/" + ad]), yaz = (ad, x) => (metin["Data/" + ad] = JSON.stringify(x));
-  const ESYA = [["Kuzgun Tüyü", 6, "epic", 2600], ["Kartal Tüyü", 10, "epic", 3600], ["Anka Tüyü", 14, "legendary", 5200], ["Ejder Pulu", 18, "ancient", 8000]];
+  const ESYA = [["Kuzgun Tüyü", 6, "epic", 2600], ["Kartal Tüyü", 18, "epic", 3600], ["Anka Tüyü", 42, "legendary", 5200], ["Ejder Dizgini", 60, "ancient", 8000]];
   yaz("items", [...oku("items"), ...ESYA.map(([name, level, rarity, price], i) => ({ id: BINEKLER[i + 1].esya, name, type: "material", level, rarity, price, icon: BINEKLER[i + 1].ikon, desc: `${BINEKLER[i + 1].ad} bununla çağrılır. ${BINEKLER[i + 1].yer} yaratıklarından düşer.`, stack: 9 }))]);
   yaz("monsters", oku("monsters").map((m) => {
     const no = turu(m.id);

@@ -10,8 +10,8 @@ import { evDurum } from "./takas.js";
 const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 
 KAYNAK.push(
-  [/^ruh_/, "Gök taşı, patronlar, damarlar, zindanlar"], [/^beceri_kitabi$/, "Yaratıklar, patronlar, Bilge, zindanlar"], [/^cevher_/, "Dünyadaki damarları kaz"],
-  [/^ejder_ozu$/, "Damarlar, patronlar, zindanlar, hisar"], [/^kure_ejder$/, "Ejder patronlar"], [/^kure_/, "Kendi türünden yaratıklar ve patronlar"],
+  [/^ruh_/, "Gök taşı, bosslar, damarlar, zindanlar"], [/^beceri_kitabi$/, "Yaratıklar, bosslar, Bilge, zindanlar"], [/^cevher_/, "Dünyadaki damarları kaz"],
+  [/^ejder_ozu$/, "Damarlar, bosslar, zindanlar, hisar"], [/^kure_ejder$/, "Ejder bosslar"], [/^kure_/, "Kendi türünden yaratıklar ve bosslar"],
 );
 
 /* ---------- Bugün ---------- */
@@ -80,9 +80,9 @@ CEVAP.unshift(
   [/kitap|beceri/, () => ["Beceri kitabını Menü'de Beceriler'den oku, önce en çok kullandığın yeteneğe ver"]],
   [/maden|cevher|kazma|damar/, () => ["Menü'de Madenler'i aç, en yakın damara götürüyor. Üç vuruşu da parlak yere denk getir"]],
   [/kostüm|kostum|giysi|kuşak/, () => ["Kostüm Menü'nün Karakter bölümünde. Kimi altınla, kimi zindan ve köprüyle kazanılıyor"]],
-  [/dönüş|küre|kurtadam/, () => ["Küreler kendi türünden yaratıklardan düşüyor. Ejder küresi yalnız ejder patronlarda"]],
+  [/dönüş|küre|kurtadam/, () => ["Küreler kendi türünden yaratıklardan düşüyor. Ejder küresi yalnız ejder bosslarda"]],
   [/takas|değiş tokuş/, () => ["Menü'de Takas'a bak, yarım saatte bir yeni teklifler geliyor"]],
   [/evlen|evli|nikah|nikâh|eş\b|gönül/, () => ["Menü'de Evlilik'ten biriyle tanış, hediye ver, birlikte avlan. Sevgi yüz olunca çeşme başında nikâh"]],
   [/depo|sandık/, () => ["Başkentteki depocu kırk eşyanı saklıyor"]],
-  [/bilge|araştırma|örnek/, () => ["Başkentteki bilgenin araştırmaları kalıcı güç veriyor, önce domuz dişinden başla"]],
+  [/bilge|araştırma|örnek/, () => ["Başkentteki bilgenin araştırmaları kalıcı güç veriyor, önce azılardan başla"]],
 );

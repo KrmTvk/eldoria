@@ -665,7 +665,8 @@ const sutun = (x, z, renk, b = 5, en = 1.7, om = 0.9, p = 0.8, bekle = 0) => {
 const simsek = (x, y, z, b, renk, om = 0.2, bekle = 0, p = 1.2) => {
   const s = S.simsek[(Math.random() * 4) | 0];
   zerre(s, x, y + b / 2, z, { ...renkli(renk, p), om, b0: b, b1: b, en: (Math.random() < 0.5 ? -1 : 1) * 0.25, mod: 2, gi: 0.01, ci: 0.3, bekle, one: 0.05 });
-  parla(x, y + 0.2, z, 1.6, renk, om * 1.2, p * 0.8).bekle = bekle;
+  const i = parla(x, y + 0.2, z, 1.6, renk, om * 1.2, p * 0.8); // zerre sınırı dolunca boş döner
+  if (i) i.t = -bekle;
 };
 const kure = (x, y, z, b, renk, om = 0.4, p = 0.9, o = {}) => zerre(S.kure, x, y, z, { ...renkli(renk, p), om, b0: b * 0.5, b1: b, fps: 26, faz: Math.random() * 16, a: Math.random() * TAU, da: ara(-1, 1), gi: 0.08, ci: 0.35, us: 2, ...o });
 /** Hacimsel patlama. b: yarıçap (metre). */

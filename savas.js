@@ -1,5 +1,5 @@
 // ELDORIA 2.0.0: Kanlı Sınır savaşının iki taraflı göstergesi, haritadaki savaş satırları, cepheye giriş seviyesi.
-import { yontem, Text } from "./yenilikler.js";
+import { yontem, Text, tasiGuc } from "./yenilikler.js";
 import { KRALLIK } from "./krallik.js";
 const { E } = window.eldoria;
 export const SINIR_SV = 25;
@@ -63,3 +63,25 @@ yontem(E.GameRoot, "Update", function (eski) {
   this.$sinirda = ic;
 });
 
+
+/* ---------- Cephe askerleri kahramanla birlikte güçlenir: 28. seviyeden Kanlı Sınır'ın tavanı 50'ye ---------- */
+const ASKER = [["ice_soldier", 0], ["shadow_soldier", 0], ["ice_captain", 4], ["shadow_captain", 4]], TABAN = {};
+const askerSeviye = (veri, L) => {
+  for (const [id, ek] of ASKER) {
+    const d = veri.Monster(id);
+    if (!d) continue;
+    const t = (TABAN[id] ??= { Level: d.Level, Hp: d.Hp, Atk: d.Atk, Def: d.Def, Xp: d.Xp }), lv = Math.max(t.Level, Math.min(50, L) + ek);
+    if (d.Level === lv) continue;
+    const g = tasiGuc(t.Level, lv);
+    Object.assign(d, { Level: lv, Hp: Math.round(t.Hp * g.hp), Atk: Math.round(t.Atk * g.atk), Def: Math.round(t.Def * g.def), Xp: Math.round(t.Xp * g.xp) });
+  }
+};
+yontem(E.World, "AddPlayer", function (eski, c) {
+  askerSeviye(this.Data, c.Level);
+  return eski(c);
+});
+yontem(E.World, "GainXp", function (eski, p, ...a) {
+  const L = p.C.Level, r = eski(p, ...a);
+  if (p.C.Level !== L) askerSeviye(this.Data, p.C.Level);
+  return r;
+});

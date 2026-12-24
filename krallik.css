@@ -189,3 +189,64 @@
 .sv-tas.shadow{background:#2a1450;box-shadow:inset 0 0 0 1px #A855F7}
 .sv-tas b{display:block;font:400 15px/1.15 'AlegreyaSans-ExtraBold',sans-serif;color:#ffe9be}
 .sv-tas span{display:block;margin-top:2px;font:400 14px/1.15 'AlegreyaSans-Medium',sans-serif;color:#d8ccb4}
+
+/* ================= ELDORIA 2.1.0: dünya haritası ================= */
+.dh-sekme{display:flex;gap:2px;margin:0 0 9px;box-shadow:0 0 0 1px #000,0 0 0 2px var(--tunc),0 0 0 3px #000}
+.dh-sekme button{flex:1;height:38px;margin:0;padding:0 6px;border:0;background:linear-gradient(#2a201d,#151013);color:#cbb996;font:400 15px/1 'AlegreyaSans-ExtraBold',sans-serif}
+.dh-sekme button.on{background:linear-gradient(#7c4a1e,#43230d);color:#ffeec4}
+.dh-govde{display:flex;flex-direction:column;gap:9px}
+.dh-harita{position:relative;width:100%;aspect-ratio:4/5;flex:none;background:#0b1c26 center/cover no-repeat;box-shadow:0 0 0 1px #000,0 0 0 3px var(--tunc),0 0 0 4px #000}
+.dh-nokta,.dh-boss{position:absolute;margin:0;border:0;padding:0;background:none;color:#fff;transform:translate(-50%,-50%);min-width:44px;min-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:nowrap}
+.dh-nokta b{font:400 13px/1.15 'AlegreyaSans-ExtraBold',sans-serif;padding:1px 6px 2px;color:#fff2d2;background:#0d0a0ccc;box-shadow:0 0 0 1px #000,0 0 0 1.5px #a8763f99}
+.dh-nokta i{font:400 12px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#ffd98a;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.dh-nokta.zor i,.dh-nokta.kilitli i{color:#ff9d86}
+.dh-nokta.kolay i{color:#c9d2dc}
+.dh-nokta.uygun i{color:#a8f0b4}
+.dh-nokta.dusman b,.dh-nokta.kilitli b{color:#b9ada0;box-shadow:0 0 0 1px #000,0 0 0 1.5px #6b5d5099}
+.dh-nokta.burada b{background:#1d4f8ee6;color:#fff;box-shadow:0 0 0 1px #000,0 0 0 2px #9ccbff}
+.dh-nokta.secili b{box-shadow:0 0 0 1px #000,0 0 0 2.5px #ffd98a,0 0 12px #ffb347}
+.dh-nokta.gorev::before,.dh-boss.gorev::after{content:"!";position:absolute;top:-9px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ffce4a;color:#3a1c00;font:400 14px/18px 'AlegreyaSans-ExtraBold',sans-serif;text-align:center;box-shadow:0 0 0 1.5px #3a1c00,0 0 10px #ffce4a;animation:dh-nabiz 1.6s ease-in-out infinite}
+@keyframes dh-nabiz{50%{transform:translateY(-3px)}}
+.dh-boss>i{width:30px;height:30px;border-radius:50%;background:#2a0808 center/cover no-repeat;box-shadow:0 0 0 1.5px #ff9b5a,0 0 0 3px #0a0709,0 0 14px #ff5a1f99}
+.dh-boss b{margin-top:3px;font:400 12px/1.1 'AlegreyaSans-ExtraBold',sans-serif;color:#ffc3a0;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}
+.dh-boss.kilitli>i{filter:grayscale(1) brightness(.6)}
+.dh-boss.uyuyor>i{filter:grayscale(.7) brightness(.75)}
+.dh-boss.secili>i{box-shadow:0 0 0 2.5px #ffd98a,0 0 0 4px #0a0709,0 0 16px #ffb347}
+.dh-boss.burada b{color:#9ccbff}
+.dh-kart{padding:9px 11px 10px;background:linear-gradient(#241a18,#130e10);box-shadow:0 0 0 1px #000,0 0 0 2px var(--tunc),0 0 0 3px #000;color:#eadfc8}
+.dh-kart.boss{background:linear-gradient(#36130e,#130c0d)}
+.dh-kart p{margin:4px 0 0;font:400 14.5px/1.28 'AlegreyaSans-Medium',sans-serif;color:#dccfb4;text-wrap:pretty}
+.dh-bas{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.dh-bas b{font:400 18px/1.1 'Cinzel-Bold',serif;color:#ffeec4}
+.dh-bas em{flex:none;font:400 14px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#ffd98a}
+.dh-yaratik{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.dh-yaratik span{padding:3px 7px 4px;background:#0009;box-shadow:inset 0 0 0 1px #6d543a;font:400 13px/1.1 'AlegreyaSans-Medium',sans-serif;color:#e6dac0}
+.dh-yaratik span i{margin-left:5px;font:400 12px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#d9b66e}
+.dh-yaratik span.elit{color:#ffc79a;box-shadow:inset 0 0 0 1px #a8542f}
+.dh-alt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:3px 0 7px}
+.dh-alt .btn{flex:none;min-width:96px;margin:0}
+.dh-durum{font:400 14px/1.15 'AlegreyaSans-ExtraBold',sans-serif;color:#a8f0b4}
+.dh-durum.zor{color:#ff9d86}.dh-durum.kolay{color:#c9d2dc}.dh-durum.kilitli,.dh-durum.dusman{color:#b9ada0}
+.dh-kart p.dh-uyari{color:#ffb49c}
+.dh-kart p.dh-dusen{color:#ffd9a0}
+@media (orientation:landscape){.dh-govde{flex-direction:row;align-items:flex-start;gap:12px}.dh-harita{width:52%}.dh-yan{flex:1;min-width:0;position:sticky;top:2px}}
+
+/* ---- Dünya bossları penceresi */
+.db-kart{margin:0 0 13px;box-shadow:0 0 0 1px #000,0 0 0 2px #a8542f,0 0 0 3px #000;background:linear-gradient(#2a1512,#120c0e)}
+.db-resim{position:relative;aspect-ratio:16/9;max-height:230px;width:100%;background:#120a0c 50% 30%/cover no-repeat}
+.db-resim::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 46%,#180d0ee6 100%);pointer-events:none}
+.db-sv{position:absolute;right:8px;top:8px;z-index:1;padding:4px 8px;background:#0a0709cc;color:#ffd98a;font:400 14px/1 'AlegreyaSans-ExtraBold',sans-serif;box-shadow:0 0 0 1px #a8763f}
+.db-ad{position:absolute;left:11px;right:11px;bottom:8px;z-index:1}
+.db-ad b{display:block;font:400 25px/1 'Cinzel-Bold',serif;color:#ffe9c0;text-shadow:0 2px 6px #000,0 0 2px #000}
+.db-ad span{display:block;margin-top:4px;font:400 15px/1.1 'AlegreyaSans-Medium',sans-serif;color:#ffbf98;text-shadow:0 1px 4px #000}
+.db-alt{padding:8px 11px 11px;color:#e2d5ba}
+.db-alt p{margin:0 0 6px;font:400 14.5px/1.28 'AlegreyaSans-Medium',sans-serif;text-wrap:pretty}
+.db-dusen b{font:400 14.5px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#ffd98a}
+.db-dugme,.db-takas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px}
+.db-dugme .btn,.db-takas .btn{flex:none;min-width:96px;margin:0}
+.db-takas{padding-top:9px;border-top:1px solid #5a3a28;font:400 14px/1.2 'AlegreyaSans-Medium',sans-serif}
+.db-durum{font:400 14px/1.15 'AlegreyaSans-ExtraBold',sans-serif;color:#c9d2dc}
+.db-durum.var{color:#ffb07a}
+.db-kez{position:absolute;left:8px;top:8px;z-index:1;padding:4px 8px;background:#12351fd9;color:#b6f5c4;font:400 13px/1 'AlegreyaSans-ExtraBold',sans-serif;box-shadow:0 0 0 1px #3f8f5c}
+.db-kart.kapali .db-resim{filter:grayscale(.75) brightness(.62)}
+@media (orientation:landscape){.db-kart{display:flex;align-items:stretch}.db-resim{width:46%;flex:none;aspect-ratio:auto;min-height:172px;max-height:none}.db-alt{flex:1;min-width:0}}

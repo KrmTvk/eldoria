@@ -56,18 +56,18 @@ const OCAK = [
 ];
 /** Bilge'nin araştırmaları: hangi yaratıktan, kaç örnek, kaçıncı seviyede; g: kalıcı güç [can, saldırı, savunma, kritik] */
 const ARASTIRMA = [
-  { ad: "Yaban Azısı", kim: ["snow_boar", "bz_domuz"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Domuzların dişi her kış uzuyor. Nedenini bulmam için on azı getir." },
-  { ad: "Kurt Pençesi", kim: ["frost_wolf", "storm_wolf", "night_spider", "goblin_chief", "bz_kurt"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, iki krallıkta birden. Pençelerinde bir iz olmalı." },
-  { ad: "Goblin Tılsımı", kim: ["ice_spider", "bog_goblin", "bt_goblin", "kr_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
-  { ad: "Zehir Kesesi", kim: ["skeleton", "crystal_spider", "void_spider", "bt_orumcek", "cl_orumcek"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
-  { ad: "Yazılı Kemik", kim: ["cursed_knight", "bone_archer", "bone_knight", "cl_iskelet", "gk_iskelet"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde eski bir yazı var. Hepsini yan yana dizince bir cümle çıkacak." },
-  { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "bt_golem", "cl_golem", "kr_golem", "gk_golem"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
-  { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "cl_iskelet"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
-  { ad: "Balbal Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Bozkırın taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
-  { ad: "Batak Sazı Kökü", kim: ["bt_ork", "bt_golem", "bt_ruh", "bt_goblin"], n: 16, sv: 17, g: [0, 2, 0, 0], soz: "Orkların kemerinde kurumuş kökler var. Batağın zehri onlara işlemiyor." },
-  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem"], n: 18, sv: 18, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Çöl, krallıklardan eski." },
-  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt"], n: 18, sv: 19, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Vorath'ın soluğu hâlâ içinde." },
-  { ad: "Yıldız Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek"], n: 20, sv: 20, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler göğe çıkıyordu." },
+  { ad: "Kurumuş Azı", kim: ["snow_boar", "bz_domuz", "bog_goblin"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Hayvanların dişi her kış uzuyor, goblinler de bunları boyunlarına asıyor. Nedenini bulmam için on azı getir." },
+  { ad: "Kurt Pençesi", kim: ["frost_wolf", "storm_wolf", "night_spider", "goblin_chief", "bz_kurt", "kf_sapka"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, iki krallıkta birden. Pençelerinde bir iz olmalı." },
+  { ad: "Goblin Tılsımı", kim: ["ice_spider", "bog_goblin", "bz_haydut", "kf_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
+  { ad: "Zehir Kesesi", kim: ["skeleton", "crystal_spider", "void_spider", "kf_orumcek", "ay_orumcek", "kg_yiyen", "bz_okcu"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
+  { ad: "Yazılı Kemik", kim: ["cursed_knight", "bone_archer", "bone_knight", "kf_bekci", "bz_muhafiz"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde eski bir yazı var. Hepsini yan yana dizince bir cümle çıkacak." },
+  { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "kf_kok", "ay_bekci", "kg_dev"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
+  { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "obsidian_golem", "kf_bekci", "bz_muhafiz"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
+  { ad: "Yol Taşı Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu", "kf_kok", "kf_goblin", "kf_bekci"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Eski yolların taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
+  { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_orumcek", "ay_nobetci", "ay_dev", "kg_tazi", "kg_yiyen", "kg_rahip", "kg_muhafiz"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
+  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
+  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
+  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
 ];
 const ORNEK_SANS = 0.45;
 
@@ -622,7 +622,7 @@ PENCERE.ruh = function () {
       this.body.Add(this.Row(d, `${d.Name} ×${n}`, RUH[t].yazi(RUH[t].g[k - 1]), Btn("Tak", "btn small primary", () => this.s.Request("rth", 0, this.$is.i, `${yk}${t}.${k}`))));
     }
   if (!dolu && !uyar.length) this.body.Add(Text(`Bu eşyaya uyan taşın yok. ${s.Def.Type === 0 ? "Silaha Alp, Yırtıcı, Avcı ve Er" : "Başlık, zırh ve yüzüğe Can, Kaya ve Çevik"} taşları takılır.`, "text"));
-  this.body.Add(Text("Taşlar gök taşından, patronlardan, damarlardan ve arada sıradan yaratıklardan düşer. Nadir eşyanın yuvası daha çoktur.", "text muted"));
+  this.body.Add(Text("Taşlar gök taşından, bosslardan, damarlardan ve arada sıradan yaratıklardan düşer. Nadir eşyanın yuvası daha çoktur.", "text muted"));
 };
 PENCERE.kese = function () {
   const c = this.s.Self, l = taslar(c);
@@ -642,7 +642,7 @@ PENCERE.kese = function () {
     const d = this.s.Data.Item(id), n = c.CountOf(id);
     this.body.Add(this.Row(d, `${d.Name} ×${n}`, d.Desc, id === KITAP ? Btn("Oku", "btn small primary", () => this.Go("beceri")) : sat(d, n)));
   }
-  if (!l.length && !diger.length) this.body.Add(Text("Kesen boş. Gök taşı kır, damar kaz, patron avla.", "text"));
+  if (!l.length && !diger.length) this.body.Add(Text("Kesen boş. Gök taşı kır, damar kaz, boss avla.", "text"));
   menuye(this);
 };
 PENCERE.depo = function () {

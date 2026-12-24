@@ -1,5 +1,5 @@
 // ELDORIA 1.18.0: eşya nitelikleri ve yeni kademeler. Aynı eşya Sıradan, Nadir ya da Destansı düşer; niteliği arttıkça değerleri yükselir.
-// Efsanevi eşya yalnız 80. seviyenin eşyasıdır: bulunur, saklanır, en üst seviyede kuşanılır.
+// Efsanevi eşya yalnız en üst seviyenin (100) eşyasıdır: bulunur, saklanır, en üst seviyede kuşanılır.
 import { sar, yontem, V, olay, Text, Btn, KOMUT, TOZ, AYAR, oyun, tam, kademe, yeniKademe } from "./yenilikler.js";
 import { KAYNAK } from "./yasam.js";
 const { U, E } = window.eldoria;
@@ -18,24 +18,26 @@ const EFSANE_SANS = { av: 0.0004, patron: 0.035 };
 
 /* ---------- Yeni kademeler: [seviye, kimlik, takım adı, silah, miğfer, zırh ve yüzük sözü] ---------- */
 export const KADEME = [
-  [30, "k30", "Kızılçelik", "Kanlı Yayla'nın demiri kırmızı akar. Su verilirken buhar yerine pas kokar.", "İçinde eski sahibinin saç teli kalmış.", "Üç kez delinmiş, üç kez dövülmüş.", "Parmağı sıkar, nabzını dinler gibi."],
+  [30, "k30", "Kızılçelik", "Kanlı Sınır'ın demiri kırmızı akar. Su verilirken buhar yerine pas kokar.", "İçinde eski sahibinin saç teli kalmış.", "Üç kez delinmiş, üç kez dövülmüş.", "Parmağı sıkar, nabzını dinler gibi."],
   [40, "k40", "Zehirdamar", "Damarlarında yeşil bir şey yürüyor. Yalama.", "Takınca ormanın sesi yaklaşır.", "Mantar kokusu çıkmıyor, alışıyorsun.", "Taşın içindeki böcek ölü. Büyük ihtimalle."],
   [50, "k50", "Tuzkıran", "Tuz her demiri yer. Bunu yiyememiş.", "Gözlüğü camdan değil, tuzdan yontulmuş.", "Beyaz lekeler ter değil.", "Dile değince üç gün su içilir."],
   [60, "k60", "Ayaz", "Kınından çıkınca nefesin görünür.", "Buzdan sanırsın, buz ondan çekinir.", "Giyen üşümez, yanındakiler üşür.", "Parmağından çıkarmak için ateş gerekir."],
   [70, "k70", "Tutulma", "Gölgesi kendinden önce vurur.", "Gün ortasında yıldız gösterir.", "Işığı içine çeker, geri vermez.", "İçindeki halka hiç kapanmadı."],
-  [80, "k80", "Hükümdar", "Üç krallığın üçü de sahip çıktı. Hiçbirinin değil.", "Baş eğmeyenler için dökülmüş.", "Omuzları bir ordu taşımış.", "Mührü basılan söz geri alınmaz."],
+  [80, "k80", "Hükümdar", "İki krallık da sahip çıktı. Hiçbirinin değil.", "Baş eğmeyenler için dökülmüş.", "Omuzları bir ordu taşımış.", "Mührü basılan söz geri alınmaz."],
+  [90, "k90", "Kadim", "Bilginler dövdü, adını yazmadı.", "İçinden bakınca dünya bir an eskir.", "Mühür tutmuş, seni de tutar.", "Taşı ısınınca Yarık yakındır."],
 ];
 /* Takım adından sonra gelen söz: Kızılçelik Kılıç, ötekilerde Zehirdamar Kılıcı */
 const IYELIK = { Kılıç: "Kılıcı", Hançerler: "Hançerleri", Değnek: "Değneği", Asa: "Asası", Yay: "Yayı", Arbalet: "Arbaleti", Miğfer: "Miğferi", Zırh: "Zırhı", Yüzük: "Yüzüğü", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi" };
 const YENI_AD = ["Eldiven", "Çizme", "Kolye", "Küpe"];
 /* Yeni parçaların sözü: eldiven, çizme, kolye, küpe */
 const YENI_SOZ = {
-  30: ["Tuttuğunu bırakmaz, pas tutar.", "Yaylanın çamuru çıkmıyor.", "Nabzınla aynı anda atar.", "Kılıç sesini önceden duyurur."],
+  30: ["Tuttuğunu bırakmaz, pas tutar.", "Siperin çamuru çıkmıyor.", "Nabzınla aynı anda atar.", "Kılıç sesini önceden duyurur."],
   40: ["Dikenleri içeriye değil. Genelde.", "Kökler bu çizmeye yol verir.", "Yaprağı hâlâ büyüyor.", "Fısıltıyı yarıya indirir."],
   50: ["Avucunda tuz eksik olmaz.", "Kumda iz bırakmaz, tuzda bırakır.", "Denizi olmayan bir denizden.", "İçinde küçük bir dalga sesi var."],
   60: ["Ateşi tutar, ateş üşür.", "Buzda kaymaz, buz kayar.", "Boynuna değdiği yer hissizleşir.", "Kar yağacağını bir gün önceden söyler."],
   70: ["Gölgeyi bileğinden yakalar.", "Gündüz yürüsen de gece adımı atar.", "İçindeki halka sana bakar.", "Takınca kendi sesin geç gelir."],
-  80: ["Üç kral bu elle barıştı.", "Önünde diz çöken çizmeyi görür.", "Tacı olmayan da hükmeder.", "Yalanı duyunca ağırlaşır."],
+  80: ["İki kral bu elle barıştı.", "Önünde diz çöken çizmeyi görür.", "Tacı olmayan da hükmeder.", "Yalanı duyunca ağırlaşır."],
+  90: ["Parmak uçlarında eski bir yazı parlar.", "Yarığın kenarında kaymaz.", "Adını unutanı ısıtır.", "Sessizliği duyar."],
 };
 /* İlk yirmi seviyenin parçaları: [seviye, kimlik, fiyat, [ad, söz] x4] */
 const ILK = [
@@ -52,7 +54,7 @@ const SILAH = [
   ["archer", "Yay", "bow", 1, {}, 0.11],
   ["raven", "Arbalet", "raven_1", 0.98, {}, 0.12],
 ];
-/* Efsaneviler: hepsi 80. seviye, her birinin adı ve sahibi var */
+/* Efsaneviler: hepsi 100. seviye, her birinin adı ve sahibi var */
 const EFSANE = [
   ["ef_warrior", "Alazan", "Kırk kişinin en önünde taşınan kılıç. Kırk birinci sen oldun."],
   ["ef_ninja", "Gecenin İki Dişi", "Biri sessizlik için, öteki sessizliği bozanlar için."],
@@ -143,7 +145,7 @@ G.ResolveItem = function (id, sinif) {
 };
 /* ---------- Takımın karakterin üstündeki görünüşü: insan.js'teki MADEN sırası ---------- */
 const KADEME_SV = [1, 3, 6, 10, 15, 19, 30, 40, 50, 60, 70, 80];
-export const svKademe = (L) => KADEME_SV.reduce((a, s, i) => (L >= s ? i + 1 : a), 1);
+export const svKademe = (L) => L >= 90 ? 16 : KADEME_SV.reduce((a, s, i) => (L >= s ? i + 1 : a), 1);
 const GORUNUS = { linen_robe: 1, leather_armor: 2, ruin_plate: 3, war_armor: 14, ember_plate: 15 };
 const gorunus = (def) => (!def ? 1 : def.Efsane ? 13 : GORUNUS[def.Kok ?? def.Id] ?? svKademe(def.Level));
 /** kos: giyili kostüm; varsa zırhın yerine o görünür, silah yine kendi madeninde kalır */
@@ -166,7 +168,7 @@ const simgele = (esya) => {
   }).catch(() => {});
 };
 /* ---------- Veri ---------- */
-KAYNAK.push([/^k(30|40|50|60|70|80)_/, "Kendi seviyesindeki yaratıklar ve patronlar"], [/^ef_/, "70. seviyenin üstündeki patronlar, Efsane Parçası"], [/^efsane_parcasi$/, "70. seviyenin üstündeki patronlar, en üst seviyede av"]);
+KAYNAK.push([/^k(30|40|50|60|70|80|90)_/, "Kendi seviyesindeki yaratıklar ve bosslar"], [/^ef_/, "Dünya bossları, 70. seviyenin üstündeki bosslar, Efsane Parçası"], [/^efsane_parcasi$/, "Dünya bossları, 70. seviyenin üstündeki bosslar, en üst seviyede av"]);
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
@@ -192,8 +194,8 @@ window.eldoria.hazirla = (metin) => {
     YENI.forEach((x, i) => esya.push({ id: `${id}_${x}`, name: l[i][0], type: TIP[4 + i], level: s, rarity: "common", price: f, desc: l[i][1], ...q[x] }));
   }
   YENI.forEach((x) => [...KADEME.map((k) => k[1]), ...ILK.map((k) => k[1])].forEach((k) => donanim.add(`${k}_${x}`)));
-  /* Efsaneviler: Hükümdar takımının 1,55 katı */
-  const p = parcalar(80), kat = (q) => Object.fromEntries(Object.entries(q).map(([a, b]) => [a, typeof b !== "number" ? b : a === "crit" ? Math.round(b * 1500) / 1000 : Math.round(b * 1.55)]));
+  /* Efsaneviler: 100. seviyenin 1,4 katı */
+  const p = parcalar(AYAR.tavan), kat = (q) => Object.fromEntries(Object.entries(q).map(([a, b]) => [a, typeof b !== "number" ? b : a === "crit" ? Math.round(b * 1500) / 1000 : Math.round(b * 1.4)]));
   EFSANE.forEach(([id, name, desc], i) => esya.push({ id, name, type: i < 6 ? "weapon" : TIP[i - 5], level: AYAR.tavan, rarity: "legendary", price: 90000, desc, ...kat(i < 6 ? p.silah[i] : p[["migfer", "zirh", "yuzuk", ...YENI][i - 6]]) }));
   esya.push({ id: PARCA, name: "Efsane Parçası", type: "material", level: 1, rarity: "legendary", price: 1500, icon: PARCA, stack: 999, desc: "Altmış tanesi demircinin elinde bir efsaneye döner." });
   simgele(esya);
@@ -336,7 +338,7 @@ yontem(E.Panels, "Smith", function (eski) {
     b.SetEnabled(n >= PARCA_GEREK && c.Gold >= DOVME_ALTIN);
     this.body.Add(this.Row(d, d.Name, `${E.ItemText.RarityText(d)} ${E.Panels.TypeName(d)} · Seviye ${d.Level}`, b));
   });
-  this.body.Add(Text(`Bir efsanevi eşya ${PARCA_GEREK} parça ve ${DOVME_ALTIN.toLocaleString("tr-TR")} altın ister. Parçalar 70. seviyenin üstündeki patronlardan ve en üst seviyede avdan gelir.`, "text muted"));
+  this.body.Add(Text(`Bir efsanevi eşya ${PARCA_GEREK} parça ve ${DOVME_ALTIN.toLocaleString("tr-TR")} altın ister. Parçalar 70. seviyenin üstündeki bosslardan ve en üst seviyede avdan gelir.`, "text muted"));
   /* Efsane bölümü üstte dursun */
   if (n >= PARCA_GEREK) { const l = [...this.body.el.children], ilk = l[0]; for (const x of l.slice(once)) this.body.el.insertBefore(x, ilk); }
 });
@@ -352,7 +354,7 @@ yontem(E.Panels, "Drops", function (eski) {
 
 /* ---------- Eski kayıt: yeni yuvalar boş kalmasın ----------
    1.19.0'dan önce başlayan karakter, seviyesine uyan dört parçayı hediye olarak kuşanmış bulur. */
-const YENI_SV = [4, 9, 14, 19, 30, 40, 50, 60, 70, 80];
+const YENI_SV = [4, 9, 14, 19, 30, 40, 50, 60, 70, 80, 90];
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j);
   if (!c) return c;

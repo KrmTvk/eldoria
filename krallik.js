@@ -5,6 +5,8 @@ import { sar, yontem, V, olay, Text, tasiGuc, xpTaban, oyun, TOZ } from "./yenil
 import { yerlestir, bak } from "./sehir.js";
 import { SINIF_SIRA } from "./oyuncular.js";
 import { DEFTER } from "./yasam.js";
+import { EK_CANAVAR } from "./diyar.js";
+import { anaId, ANA_ZINCIR, bolumGorevleri } from "./gorev.js";
 const { U, E } = window.eldoria;
 
 /* ================================================================ Krallıklar */
@@ -96,17 +98,17 @@ const YARATIK = {
   skeleton: { name: "Lanetli Örümcek", level: 9, model: "spider", tint: [0.72, 0.5, 1.1], scale: 1 },
   cursed_knight: { name: "Lanetli Asker", level: 10, tint: [0.72, 0.66, 0.9] },
 };
-/* Kanlı Sınır (Sv 25-50): [kimlik, ad, model, kökü, seviye, boy, renk, unvan] */
+/* Kanlı Sınır (Sv 25-50): [kimlik, ad, model, gücünün kökü, seviye, boy, renk, unvan] */
 const SINIR = [
-  ["ks_sirtlan", "Leş Sırtlanı", "wolf", "yy_kurt", 26, 1.12, [1.25, 0.72, 0.6]],
-  ["ks_firari", "Firari Asker", "soldier", "yy_balta", 30, 1.02, [0.86, 0.72, 0.66]],
-  ["ks_okcu", "Firari Okçu", "scout", "yy_kement", 31, 1, [0.9, 0.72, 0.64]],
-  ["ks_yagmaci", "Sınır Yağmacısı", "orc", "yy_balta", 36, 1.08, [1.2, 0.74, 0.62]],
-  ["ks_hortlak", "Siper Hortlağı", "skeleton", "kf_bekci", 42, 1.06, [1.1, 0.78, 0.7]],
-  ["ks_golem", "Kan Taşı Golemi", "guardian", "kf_kok", 47, 0.9, [1.35, 0.55, 0.48]],
-  ["ks_avci", "Kan Avcısı", "captain", "yy_balta", 45, 1.32, [1.15, 0.6, 0.55], "Elit"],
+  ["ks_sirtlan", "Leş Sırtlanı", "wolf", "ash_wolf", 26, 1.12, [1.25, 0.72, 0.6]],
+  ["ks_firari", "Firari Asker", "soldier", "glacier_orc", 30, 1.02, [1, 1, 1]],
+  ["ks_okcu", "Firari Okçu", "scout", "bone_archer", 31, 1, [0.9, 0.72, 0.64]],
+  ["ks_yagmaci", "Sınır Yağmacısı", "orc", "glacier_orc", 35, 1.08, [1.2, 0.74, 0.62]],
+  ["ks_hortlak", "Siper Hortlağı", "skeleton", "cursed_knight", 40, 1.06, [1.1, 0.78, 0.7]],
+  ["ks_golem", "Kan Taşı Golemi", "guardian", "stone_golem", 47, 0.9, [1.35, 0.55, 0.48]],
+  ["ks_avci", "Kan Avcısı", "captain", "glacier_orc", 42, 1.32, [1, 1, 1], "Elit"],
 ];
-DEFTER.push(...SINIR.map((m) => m[0]));
+EK_CANAVAR.push(...SINIR);
 window.eldoria.defterEk = [["sinir", "Kanlı Sınır", SINIR.map((m) => m[0])]];
 /* Sınırda düşenler seviyeye göre: 35'e kadar 30'luk, sonrası 40'lık takım */
 const SINIR_ESYA = (lv, elit) => {
@@ -270,17 +272,20 @@ window.eldoria.hazirla = (metin) => {
   for (const id of ["snow_boar", "bog_goblin"]) { const d = (bul[id].drops ??= []), p = d.find((x) => x.item === "boar_hide"); p ? (p.chance = Math.max(p.chance, 0.7)) : d.push({ item: "boar_hide", chance: 0.7, min: 1, max: 1 }); }
   /* Kurt tılsımı kurttan düşsün */
   for (const id of ["night_spider", "goblin_chief"]) for (const x of bul[id].drops ?? []) if (/_tilsimi$/.test(x.item)) x.item = "kurt_tilsimi";
-  const sinir = SINIR.map(([id, name, model, kok, lv, scale, tint, title]) => {
-    const a = bul[kok], g = tasiGuc(a.level, lv), e = title ? [4.2, 1.35, 6] : [1, 1, 1];
-    return { ...a, id, name, model, level: lv, scale, tint, ...(title ? { title } : {}), hp: Math.round(a.hp * g.hp * e[0]), atk: Math.round(a.atk * g.atk * e[1]), def: Math.round(a.def * g.def), xp: Math.round(a.xp * g.xp * e[2]), gold: a.gold.map((v) => Math.round(((v * lv) / a.level) * (title ? 8 : 1))), ...(title ? { respawn: 120 } : {}), drops: SINIR_ESYA(lv, !!title) };
-  });
+  for (const [id, , , , lv, , , elit] of SINIR) {
+    const m = bul[id];
+    m.drops = SINIR_ESYA(lv, !!elit);
+    if (elit) Object.assign(m, { hp: Math.round(m.hp * 4.2), atk: Math.round(m.atk * 1.35), xp: m.xp * 6, gold: m.gold.map((v) => v * 8), respawn: 120 });
+  }
+  /* Defterde en sona: sıra eski kayıtlardaki sayılarla eşleşir */
+  DEFTER.push(...SINIR.map((m) => m[0]));
   /* Cephe askerleri Kanlı Sınır'ın seviyesinde; üçüncü krallığın askeri yok */
   const ASKER = { ice_soldier: ["Valtheria Askeri", 28], ice_captain: ["Valtheria Komutanı", 32], shadow_soldier: ["Drakonia Askeri", 28], shadow_captain: ["Drakonia Komutanı", 32] };
   for (const [id, [name, lv]] of Object.entries(ASKER)) {
     const m = bul[id], g = tasiGuc(m.level, lv);
     Object.assign(m, { name, level: lv, hp: Math.round(m.hp * g.hp * 1.4), atk: Math.round(m.atk * g.atk * 1.9), def: Math.round(m.def * g.def), xp: Math.round(m.xp * g.xp), gold: m.gold.map((v) => Math.round((v * lv) / 12)) });
   }
-  yaz("monsters", [...mon.filter((m) => m.faction !== "fire"), ...sinir]);
+  yaz("monsters", mon.filter((m) => m.faction !== "fire"));
 
   /* Kişiler */
   const koy = oku("npcs");
@@ -296,7 +301,7 @@ window.eldoria.hazirla = (metin) => {
   const q = oku("quests").filter((g) => g.faction !== "fire" && !/^(ice|shadow)_\d\d$/.test(g.id)).map((g) => (/_r\d$/.test(g.id) ? { ...g, minLevel: 25 } : g));
   const bolum = Object.entries(BOLUM1).flatMap(([k, l]) => l.map((a, i) => ({
     id: adimId(k, i + 1), faction: k, name: a.name, giver: a.giver, turnin: a.turnin, minLevel: a.sv, text: a.text, done: a.done || a.text, objective: { type: a.o[0], target: a.o[1], count: a.o[2], label: a.o[3] },
-    rewards: { xp: ODUL[i][0], gold: ODUL[i][1], ...(a.seref ? { honor: a.seref } : {}), items: (a.esya ?? [["health_potion", 2]]).map(([item, n]) => ({ item, n })) }, next: i + 1 < l.length ? adimId(k, i + 2) : "",
+    rewards: { xp: ODUL[i][0], gold: ODUL[i][1], ...(a.seref ? { honor: a.seref } : {}), items: (a.esya ?? [["health_potion", 2]]).map(([item, n]) => ({ item, n })) }, next: i + 1 < l.length ? adimId(k, i + 2) : anaId(k, 2, 1),
   })));
   /* Motor her krallıkta sahipsiz bir ilk görev arar */
   const bos = { ...bolum[0], id: "fire_s01", faction: "fire", next: "" };
@@ -356,6 +361,8 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
 yontem(E.World, "AddPlayer", function (eski, c) {
   const p = eski(c);
   if (c.$tasindi) (p.$tasindi = c.$tasindi), (c.$tasindi = null), (p.$tasiHaber = this.Time + 2.5);
+  /* Yeni eklenen bölümün ilk adımı, eski kayıtta da kutuda hazır dursun */
+  siradaki(this, p);
   return p;
 });
 yontem(E.World, "StepPlayer", function (eski, p) {
@@ -368,13 +375,18 @@ yontem(E.World, "StepPlayer", function (eski, p) {
 sar(E.RoomHost, "Must", (eski, t) => t === "tsn" || eski(t));
 
 /* ================================================================ Zincirin akışı: her adım bir öncekinin bittiği yerde başlar */
-const ADIM = /^(ice|shadow)_s0(\d)$/, OTO = /_s04$/;
+const OTO = /_s04$/;
+const bolumu = (k, id) => [1, 2, 3, 4, 5, 6].find((b) => bolumGorevleri(k, b).at(-1) === id) ?? 0;
 const serbest = (w, fn) => { const y = w.NearNpcId; w.NearNpcId = () => true; try { fn(); } finally { Object.hasOwn(w, "NearNpcId") ? delete w.NearNpcId : (w.NearNpcId = y); } };
+const siradaki = (w, p) => {
+  const id = ANA_ZINCIR[p.C.Faction.Id]?.find((x) => !p.C.Completed.Contains(x)), g = id && w.Data.Quest(id);
+  if (g && !p.C.Quests.ContainsKey(id) && p.C.CanAccept(w.Data, g)) serbest(w, () => w.AcceptQuest(p, g));
+};
 yontem(E.World, "TurnInQuest", function (eski, p, g) {
   const once = p.C.Completed.Contains(g.Id);
   eski(p, g);
-  const m = ADIM.exec(g.Id);
-  if (!m || once || !p.C.Completed.Contains(g.Id)) return;
+  const k = p.C.Faction.Id;
+  if (once || !ANA_ZINCIR[k]?.includes(g.Id) || !p.C.Completed.Contains(g.Id)) return;
   /* Zincirin verdiği takım verildiği anda kuşanılır; elindeki daha iyiyse çantada kalır */
   for (const o of g.Items) {
     const d = this.Data.ResolveItem(o.Item, p.C.Class), i = d?.IsEquipment ? p.C.Bag.findIndex((b) => b?.Def.Id === d.Id) : -1, b = p.C.Bag[i];
@@ -383,7 +395,8 @@ yontem(E.World, "TurnInQuest", function (eski, p, g) {
   const s = g.Next && this.Data.Quest(g.Next);
   /* Sonraki adımı veren kişi bu değilse de görev kutusunda hemen görünsün */
   if (s && p.C.CanAccept(this.Data, s)) serbest(this, () => this.AcceptQuest(p, s));
-  if (m[2] === "6") this.Emit(olay({ T: "blm", N: 1, S: p.C.Faction.Id, OnlyFor: p.Id }));
+  const b = bolumu(k, g.Id);
+  if (b) this.Emit(olay({ T: "blm", N: b, S: k, OnlyFor: p.Id }));
 });
 yontem(E.World, "QuestProgress", function (eski, p, tur, ne) {
   eski(p, tur, ne);
@@ -396,10 +409,7 @@ yontem(E.World, "GainXp", function (eski, p, n) {
   const L = p.C.Level;
   eski(p, n);
   if (p.C.Level === L) return;
-  for (let i = 2; i <= ZINCIR; i++) {
-    const g = this.Data.Quest(adimId(p.C.Faction.Id, i));
-    if (g && p.C.Completed.Contains(adimId(p.C.Faction.Id, i - 1)) && p.C.CanAccept(this.Data, g)) serbest(this, () => this.AcceptQuest(p, g));
-  }
+  siradaki(this, p);
 });
 /** Zincirin kaçıncı adımındayız (0-6; 6 bitti) */
 export const bolum1 = (c) => { let n = 0; while (n < ZINCIR && c.Completed.Contains(adimId(c.Faction.Id, n + 1))) n++; return n; };

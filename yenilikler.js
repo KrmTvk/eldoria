@@ -21,10 +21,10 @@ export const AYAR = {
   binekSeviye: 5,
   binekHiz: 1.5,
   sinamaSeviye: 8,
-  tavan: 80, // en yüksek seviye
+  tavan: 100, // en yüksek seviye
   ustaSeviye: 20,
-  ustaTavan: 60, // 20'den sonra her seviyede bir puan
-  dalTavan: 15,
+  ustaTavan: 80, // 20'den sonra her seviyede bir puan
+  dalTavan: 20,
   gucTavan: 9,
   meydan: { x: -2, z: 69, r: 14 },
 };
@@ -33,7 +33,7 @@ export const TOZ = "kadim_toz";
 export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|kale_|kopru_|ova_)/;
 
 /* ---------- Seviye ölçeği ----------
-   20. seviyeye kadar her şey eskisi gibi. Ondan sonra oyuncunun, eşyanın ve yaratığın sayıları aynı oranla büyür: 80'de yaklaşık dört buçuk kat. */
+   20. seviyeye kadar her şey eskisi gibi. Ondan sonra oyuncunun, eşyanın ve yaratığın sayıları aynı oranla büyür: 80'de yaklaşık dört buçuk, 100'de altı kat. */
 export const olc = (L) => (L <= 20 ? 1 : 1 + 0.045 * (L - 20) + 0.00022 * (L - 20) ** 2);
 const kat = (L) => {
   const u = Math.min(L, 20) / 20, q = olc(L), z = Math.max(0, L - 20) / 60;
@@ -44,9 +44,9 @@ export const tasiGuc = (a, b) => {
   const x = kat(a), y = kat(b);
   return { hp: y.hp / x.hp, atk: y.atk / x.atk, def: y.def / x.def, xp: y.xp / x.xp };
 };
-/* 1-19 arası eski eğri. 20'den sonra bir seviye kaç yaratık ister: 40'tan başlar, 79'da 640'ı bulur */
+/* 1-19 arası eski eğri. 20'den sonra bir seviye kaç yaratık ister: 40'tan başlar, 60'ta 388, 99'da 583; 60'tan sonra düz artar */
 const eskiXp = E.GameData.XpForNext;
-const kacAv = (n) => 40 + 5.5 * (n - 20) + 0.08 * (n - 20) ** 2;
+const kacAv = (n) => (n > 60 ? 388 + 5 * (n - 60) : 40 + 5.5 * (n - 20) + 0.08 * (n - 20) ** 2);
 E.GameData.XpForNext = (n) => (n < 20 ? eskiXp(n) : n >= AYAR.tavan ? 0 : Math.round((kacAv(n) * 355 * (n / 20) ** 1.25) / 10) * 10);
 /** Ödüllerin ölçüsü: o seviyede bir seviye atlamak için gereken deneyim (tavanda bir öncekininki) */
 export const xpTaban = (L) => E.GameData.XpForNext(Math.min(L, AYAR.tavan - 1));
@@ -57,12 +57,12 @@ export const esyaHavuzu = (veri, c, turler) => {
 };
 /** Bu seviyede düşen takım: [silah, miğfer, zırh, yüzük]. 26'dan sonra her on seviyede yeni kademe (nitelik.js) */
 export const kademe = (lv) => {
-  const i = lv < 26 ? -1 : Math.min(5, Math.floor((lv - 26) / 10)), k = "k" + (30 + i * 10);
+  const i = lv < 26 ? -1 : Math.min(6, Math.floor((lv - 26) / 10)), k = "k" + (30 + i * 10);
   return i < 0 ? ["class_weapon_6", "gok_migfer", "gok_zirh", "gok_muhur"] : [`class_weapon_${7 + i}`, k + "_migfer", k + "_zirh", k + "_yuzuk"];
 };
 /** Bu seviyede düşen yeni parçalar: eldiven, çizme, kolye, küpe (nitelik.js) */
 export const yeniKademe = (lv) => {
-  const k = lv < 7 ? "k04" : lv < 12 ? "k09" : lv < 17 ? "k14" : lv < 26 ? "k19" : "k" + (30 + Math.min(5, Math.floor((lv - 26) / 10)) * 10);
+  const k = lv < 7 ? "k04" : lv < 12 ? "k09" : lv < 17 ? "k14" : lv < 26 ? "k19" : "k" + (30 + Math.min(6, Math.floor((lv - 26) / 10)) * 10);
   return ["eldiven", "cizme", "kolye", "kupe"].map((x) => `${k}_${x}`);
 };
 /** Tavanda deneyim barı dolunca bir Efsane Parçası gelir (nitelik.js) */
@@ -135,7 +135,7 @@ window.eldoria.hazirla = (metin) => {
       rarity: "rare",
       price: 60,
       icon: "spirit",
-      desc: "Ekipmanı +5'ten sonra güçlendirmek için gerekir. Kadim Sınama, günün buyrukları ve bölge patronları verir.",
+      desc: "Ekipmanı +5'ten sonra güçlendirmek için gerekir. Kadim Sınama, günün buyrukları ve bölge bossları verir.",
       stack: 99,
     },
   ]);
@@ -265,10 +265,13 @@ export function buyruklar(veri, c) {
   const zar = new E.Rng().$ctor(h >>> 0);
   const sec = (l) => l[zar.Int(0, l.length - 1)];
   const L = g.l;
-  const avlar = veri.Quests.a
+  /* Seviyesine en yakın üç sürü: hepsi kendi krallığının görevlerinde geçer */
+  const avlar = [...new Set(veri.Quests.a
     .filter((q) => q.Faction === c.Faction.Index && q.ObjectiveType === "kill" && q.MinLevel <= Math.max(1, L) && !veri.Monster(q.Target).Boss && veri.Monster(q.Target).Respawn < 60)
-    .slice(-2)
-    .map((q) => veri.Monster(q.Target));
+    .map((q) => veri.Monster(q.Target)))]
+    .filter((m, i, l) => m.Level <= L + 1 || l.length < 3)
+    .sort((a, b) => Math.abs(a.Level - L) - Math.abs(b.Level - L))
+    .slice(0, 3);
   const av = sec(avlar);
   const liste = [
     { tip: "hedef", hedef: av.Id, n: L < 12 ? 15 : 12, ad: av.Name + " yen", ikon: "skull" },
@@ -282,7 +285,7 @@ export function buyruklar(veri, c) {
       { tip: "yetenek", n: 25, ad: "Yetenek kullan", ikon: "circle" },
       ...(L >= 2 ? [{ tip: "guc", n: 4, ad: "Krallık gücünü kullan", ikon: c.Faction.Power === "ember_fury" ? "power_fire" : c.Faction.Power === "ice_shield" ? "power_ice" : "power_shadow" }] : []),
       ...(L >= AYAR.sinamaSeviye ? [{ tip: "dalga", n: 4, ad: "Kadim Sınama'da dalga geç", ikon: "whirl" }] : []),
-      ...(L >= 14 ? [{ tip: "patron", n: 1, ad: "Bir bölge patronu yen", ikon: "helm" }] : []),
+      ...(L >= 14 ? [{ tip: "patron", n: 1, ad: "Bir bölge bossu yen", ikon: "helm" }] : []),
     ]),
   ];
   c.$buyruk = { anahtar, liste };
@@ -519,7 +522,7 @@ yontem(E.World, "Emit", function (eski, o) {
   }
 });
 
-/* Seviye atlama: tavan 80. 20'den sonra her seviye bir ustalık puanı verir; tavanda deneyim Efsane Parçası'na döner. */
+/* Seviye atlama: tavan 100. 20'den sonra her seviye bir ustalık puanı verir; tavanda deneyim Efsane Parçası'na döner. */
 E.World.prototype.GainXp = function (p, n) {
   const c = p.C, e = c.Ek;
   if (!(n > 0)) return;
@@ -747,7 +750,7 @@ ETKINLIK.sinama = {
   alan: AYAR.meydan,
   yazi: {
     dalga: (n) => n + ". dalga",
-    basla: (n, ozel) => [n + ". dalga", ozel ? "Meydana bir bölge patronu indi" : "Hepsini yen"],
+    basla: (n, ozel) => [n + ". dalga", ozel ? "Meydana bir bölge bossu indi" : "Hepsini yen"],
     gecti: (n, rekor) => [n + ". dalga geçildi", rekor ? "Yeni rekorun!" : "Nefes al, sıradaki geliyor"],
     son: (n) => ["Sınama bitti", n ? n + " dalga geçtin" : "Bir dahaki sefere"],
   },
@@ -1044,7 +1047,7 @@ P.Etkinlik = function () {
   this.body.Add(Text("Üç ödülü de alınca sandık açılır. Buyruklar her gece yarısı yenilenir.", "text muted"));
 
   this.body.Add(Text("Kadim Sınama", "section"));
-  this.body.Add(Text("Meydanda dalga dalga gelen düşmanlara karşı ne kadar dayanırsın? Her dalga altın ve deneyim, her üçüncüsü Kadim Toz, her beşincisi bir patron ve ekipman getirir.", "text"));
+  this.body.Add(Text("Meydanda dalga dalga gelen düşmanlara karşı ne kadar dayanırsın? Her dalga altın ve deneyim, her üçüncüsü Kadim Toz, her beşincisi bir boss ve ekipman getirir.", "text"));
   const suren = !!oyun().Hud.$sinama;
   if (L < AYAR.sinamaSeviye) this.body.Add(Text(AYAR.sinamaSeviye + ". seviyede açılır.", "text gold"));
   for (const b of BOLUMLER) b.call(this, c, suren);
@@ -1134,7 +1137,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "2.0.0";
+U.Application.version = "2.1.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

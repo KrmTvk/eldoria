@@ -16,7 +16,8 @@ Object.assign(M[2], { Fog: C(0.46, 0.36, 0.64), Sky: C(0.72, 0.64, 0.94), Ground
 const agirlik = (zone, p) => [0, 1, 2].map((i) => zone.Influence(i, p));
 let W = [0, 0, 0];
 MEVSIM.isik = (d, oyunda, yer, zone) => {
-  if (d || !yer || !zone?.Influence) return (W = [0, 0, 0]), null;
+  if (d) return (W = [0, 0, 0]), d.gokRenk ? { gok: d.gokRenk, bulut: d.bulut } : null;
+  if (!yer || !zone?.Influence) return (W = [0, 0, 0]), null;
   const [s, , k] = (W = agirlik(zone, yer)), t = s + k;
   if (t < 0.02) return null;
   const kar = (a, b, w) => 1 + (a - 1) * w + (b - 1) * 0;

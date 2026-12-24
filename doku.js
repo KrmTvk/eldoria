@@ -329,8 +329,8 @@ const v3 = (a) => a.map((q) => new T.Vector3(...q));
 const ZEMIN = {
   "": { kat: ["cim", "toprak", "cakil", "kar"], boy: [2.6, 3.2, 3.4, 5], kol: 1, mey: [[0, -108, 16.6, 0], [93.53, 54, 16.6, 2.0944], [-93.53, 54, 16.6, -2.0944]],
     a: [[0.22, 0.185, 0.165], [0.44, 0.41, 0.35], [0.245, 0.23, 0.285]], b: [[0.17, 0.06, 0.045], [0.10, 0.155, 0.30], [0.13, 0.08, 0.215]], c: [[0.28, 0.235, 0.205], [0.55, 0.515, 0.44], [0.32, 0.30, 0.37]] },
-  bozkir: { kaya: [0.30, 0.24, 0.17], kat: ["cim", "toprak", "cakil", "kar"], a: [0.34, 0.285, 0.215], b: [0.21, 0.115, 0.075] },
-  batak: { kaya: [0.15, 0.16, 0.13], kat: ["cim", "toprak", "cakil", "kar"], a: [0.235, 0.235, 0.195], b: [0.12, 0.155, 0.115] },
+  bozkir: { kaya: [0.27, 0.25, 0.20], kat: ["cim", "toprak", "cakil", "kar"], a: [0.38, 0.35, 0.29], b: [0.10, 0.155, 0.30] },
+  batak: { kaya: [0.075, 0.068, 0.105], kat: ["cim", "cakil", "kaya", "kar"], a: [0.15, 0.135, 0.20], b: [0.20, 0.07, 0.36], lav: 2 },
   col: { kaya: [0.36, 0.19, 0.115], kat: ["cim", "kum", "kaya", "kar"], a: [0.43, 0.345, 0.24], b: [0.26, 0.13, 0.085] },
   kor: { kaya: [0.10, 0.085, 0.08], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.165, 0.16], b: [0.24, 0.10, 0.055] },
   magara: { kaya: [0.165, 0.155, 0.185], kat: ["cim", "toprak", "kaya", "cakil"], mey: [], a: [0.24, 0.23, 0.25], b: [0.16, 0.14, 0.17] },
@@ -340,12 +340,12 @@ const ZEMIN = {
   ova: { kaya: [0.27, 0.16, 0.115], kat: ["cim", "toprak", "tas", "cakil"], mey: [[1200, 0, 11.6, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.33, 0.28, 0.245], b: [0.22, 0.075, 0.055] },
   ani: { kaya: [0.23, 0.215, 0.20], kat: ["cim", "toprak", "kesme", "kar"], boy: [2.6, 3.2, 3.3, 5], mey: [[-50.2, -1171, 15.4, 0], [50.2, -1171, 15.4, 0], [0, -1258, 5.8, 0]], a: [0.33, 0.305, 0.275], b: [0.20, 0.095, 0.07] },
   liman: { kaya: [0.30, 0.27, 0.22], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [[-1200, -613, 8.9, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
-  yayla: { kaya: [0.25, 0.155, 0.12], kat: ["cim", "toprak", "cakil", "kar"], a: [0.32, 0.245, 0.205], b: [0.21, 0.07, 0.055] },
-  kuf: { kaya: [0.13, 0.145, 0.125], kat: ["cim", "toprak", "cakil", "kar"], a: [0.225, 0.235, 0.205], b: [0.13, 0.185, 0.15] },
+  yayla: { kaya: [0.12, 0.075, 0.062], kat: ["cim", "cakil", "kaya", "kar"], a: [0.21, 0.155, 0.14], b: [0.30, 0.10, 0.05], lav: 1 },
+  kuf: { kaya: [0.12, 0.115, 0.145], kat: ["cim", "toprak", "cakil", "kar"], a: [0.21, 0.195, 0.24], b: [0.14, 0.08, 0.23] },
   tuz: { kaya: [0.44, 0.40, 0.345], kat: ["cim", "kum", "kaya", "kar"], boy: [2.6, 3.6, 3.6, 5], a: [0.46, 0.43, 0.385], b: [0.30, 0.215, 0.155] },
   ayaz: { kaya: [0.27, 0.30, 0.35], kat: ["cim", "toprak", "kaya", "kar"], a: [0.39, 0.42, 0.47], b: [0.17, 0.245, 0.35] },
-  gunes: { kaya: [0.085, 0.075, 0.085], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.17, 0.19], b: [0.34, 0.22, 0.07], lav: 1 },
-  gok: { kaya: [0.36, 0.36, 0.39], kat: ["cim", "toprak", "tas", "kar"], a: [0.40, 0.395, 0.42], b: [0.33, 0.25, 0.12] },
+  gunes: { kaya: [0.085, 0.077, 0.098], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.17, 0.205], b: [0.19, 0.09, 0.34], lav: 2 },
+  gok: { kaya: [0.15, 0.14, 0.21], kat: ["cim", "cakil", "tas", "kar"], a: [0.34, 0.32, 0.42], b: [0.20, 0.10, 0.38], lav: 2 },
 };
 const bekle = new Set(); // resmi henüz inmemiş zeminler: siyah değil, düz toprak rengi görünsün
 R.hooks.push(() => {
@@ -368,7 +368,7 @@ function zemin(ad) {
       uA: { value: uc(z.a) }, uB: { value: uc(z.b) }, uC: { value: uc(z.c ?? z.a.map((v) => v * 1.22)) },
       uKol: { value: z.kol ?? 0 },
       uKaya: { value: new T.Vector3(...(z.kaya ?? [0.235, 0.215, 0.19])) },
-      uLav: { value: id === "kor" || z.lav ? 1 : 0 },
+      uLav: { value: id === "kor" ? 1 : (z.lav ?? 0) },
     },
     extraF: (s) =>
       parilti(s)
@@ -419,7 +419,7 @@ void katman( vec2 q, float i, float m, vec2 dx, vec2 dy, float pz, out vec3 c, o
         cc = mix( dc, cc, dj ); dz = mix( dz, cc, al );
         vec2 eg2 = yon * smoothstep( .085, .02, der ) * dj * .75 * ( 1. - uz ) + ( vec2( k2, k3 ) - .5 ) * .09; dS = mix( dS, mix( dS * .8, ts + eg2, dj ), al ); dGl = mix( dGl, PARLA[ 5 ] * ( .5 + tn.z ) * dj * 1.5, al );
       } break; } }
-  if( uLav > .5 ){ vec3 mr = diffuseColor.rgb; float lv = smoothstep( .10, .42, mr.r - mr.b ) * smoothstep( .75, .35, n.z + ( 1. - smoothstep( .3, .8, mr.r ) ) * .5 ); dLav = vec3( 1., .30, .055 ) * lv * ( 1.6 + .5 * sin( uTime * 1.1 + q.x * .4 + q.y * .3 ) ); dz *= 1. - lv * .8; }
+  if( uLav > .5 ){ vec3 mr = diffuseColor.rgb; float lv = smoothstep( .10, .42, uLav > 1.5 ? min( mr.r * 1.5, mr.b ) - mr.g : mr.r - mr.b ) * smoothstep( .75, .35, n.z + ( 1. - smoothstep( .3, .8, mr.r ) ) * .5 ); dLav = ( uLav > 1.5 ? vec3( .52, .16, 1. ) : vec3( 1., .30, .055 ) ) * lv * ( 1.6 + .5 * sin( uTime * 1.1 + q.x * .4 + q.y * .3 ) ); dz *= 1. - lv * .8; }
   diffuseColor.rgb = dz;
   /* yağmurda yer koyulaşıp parlar, çukurlarda su birikir, damlalar halka yapar */
   if( uIslak > .01 ){ float wy = normalize( ( vec4( normalize( vNormal ), 0. ) * viewMatrix ).xyz ).y;

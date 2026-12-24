@@ -17,7 +17,7 @@ export const TAS = [
   { id: "lal", ad: "Lal", g: [["Yar", 1.8], ["Altin", 2]] },
   { id: "oniks", ad: "Oniks", g: [["Pat", 2.4], ["CritPower", 2.5]] },
 ];
-const YAZI = { Atk: "Saldırı", Crit: "Kritik", Hp: "Can", Leech: "Can çalma", Def: "Savunma", Dodge: "Kaçınma", Mp: "Öz", Cool: "Yetenek hızı", Yar: "Yaratıklara güç", Altin: "Altın", Pat: "Patronlara güç", CritPower: "Kritik gücü" };
+const YAZI = { Atk: "Saldırı", Crit: "Kritik", Hp: "Can", Leech: "Can çalma", Def: "Savunma", Dodge: "Kaçınma", Mp: "Öz", Cool: "Yetenek hızı", Yar: "Yaratıklara güç", Altin: "Altın", Pat: "Bosslara güç", CritPower: "Kritik gücü" };
 /* Taş: [tür, kademe, saflık 1, saflık 2] */
 const deger = ([t, k, a, b], i) => (i && k < 3 ? 0 : +(TAS[t].g[i][1] * k * (0.55 + 0.45 * ((i ? b : a) / 100))).toFixed(1));
 const gucu = (s) => TAS[s[0]].g.map(([k], i) => [k, deger(s, i)]).filter(([, v]) => v > 0);
@@ -27,7 +27,7 @@ const kota = (s) => gucu(s).reduce((a, [, v]) => a + v, 0);
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
-  metin["Data/items"] = JSON.stringify([...JSON.parse(metin["Data/items"]), keseye({ id: OZ, name: "Ejder Özü", rarity: "epic", price: 45, icon: "ejder_ozu", desc: "On tanesi bir ejder taşına dönüşür. Damarlardan, patronlardan ve zindanlardan çıkar." })]);
+  metin["Data/items"] = JSON.stringify([...JSON.parse(metin["Data/items"]), keseye({ id: OZ, name: "Ejder Özü", rarity: "epic", price: 45, icon: "ejder_ozu", desc: "On tanesi bir ejder taşına dönüşür. Damarlardan, bosslardan ve zindanlardan çıkar." })]);
 };
 
 /* ---------- Kayıt: Ek.sm = { t: [altı yuva], d: [taşlar] } ---------- */
@@ -225,7 +225,7 @@ PENCERE.simya = function () {
     const sag = Box("simya-dugme", [Btn("Tak", "btn small" + (iyi ? " primary" : ""), () => this.s.Request("smt", 0, i, "")), Btn("Ez", "btn small", () => this.s.Request("sme", 0, i, ""))]);
     this.Satir("tas_" + TAS[q[0]].id, `${KADEME[q[1]]} ${TAS[q[0]].ad}`, `${yaz(q)} · saflık %${q[2]}${q[1] >= 3 ? `/%${q[3]}` : ""}`, sag);
   });
-  this.body.Add(Text("Öz damarlardan, patronlardan, gök taşından, zindanlardan, hisardan ve köprüden gelir. Ezilen taş özünün bir kısmını geri verir.", "text muted"));
+  this.body.Add(Text("Öz damarlardan, bosslardan, gök taşından, zindanlardan, hisardan ve köprüden gelir. Ezilen taş özünün bir kısmını geri verir.", "text muted"));
 };
 MENU_EK.push(["simya", "Simya", "simya", (c) => c.CountOf(OZ) >= OZ_GEREK]);
 document.head.append(Object.assign(document.createElement("style"), { textContent: `

@@ -312,7 +312,7 @@ E.Panels.prototype.Lonca = function () {
     bag("1.000 altın", 3, c.Gold >= 1000);
     bag(`Kadim Toz (${c.CountOf(TOZ)})`, 2, c.CountOf(TOZ) > 0);
     this.body.Add(sira);
-    this.body.Add(Text("Buyruklar, sınama, kule, patronlar ve savaş taşları da loncana deneyim kazandırır.", "text muted"));
+    this.body.Add(Text("Buyruklar, sınama, kule, bosslar ve savaş taşları da loncana deneyim kazandırır.", "text muted"));
   }
 
   this.body.Add(Text("Yoldaşın", "section"));

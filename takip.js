@@ -1,7 +1,7 @@
 // ELDORIA 1.15.0: görev takibi. Göreve dokununca karakter oraya yürür (gerekirse diyar değiştirir), varınca işe başlar;
 // görev bitince teslim edeceği kişiye kendiliğinden gider. Çubuğa dokunmak ya da göreve yeniden dokunmak durdurur.
 import { yontem, Text, Btn, KOMUT, buyruklar, oyun } from "./yenilikler.js";
-import { DIYARLAR, diyar } from "./diyar.js";
+import { DIYARLAR, diyar, acikMi } from "./diyar.js";
 import { A } from "./sade.js";
 const { U, E } = window.eldoria;
 const GR = E.GameRoot.prototype;
@@ -98,7 +98,7 @@ yontem(E.GameRoot, "Arrive", function (eski, is) {
 yontem(E.GameRoot, "WalkTo", function (eski, hedef, npc) {
   const s = this.Session, a = diyar(hedef), b = s?.InWorld ? diyar(s.SelfPos) : a;
   if (!T.acik || !T.is || a === b || a?.ek || b?.ek) return eski(hedef, npc);
-  if (a && s.Self.Level < a.ac) return dur(), void this.Hud.Toast(`${a.ad} ${a.ac}. seviyede açılır`, false);
+  if (!acikMi(s.Self, a)) return dur(), void this.Hud.Toast(s.Self.Level < a.ac ? `${a.ad} ${a.ac}. seviyede açılır` : `${a.ad} karşı krallığın toprağı`, false);
   T.yol = { a, son: an() + 40, dene: 0 };
   this.Hud.Toast(s.Latest.InCombat ? "Savaş bitince yola çıkacaksın" : a ? `${a.ad} yolundasın` : "Krallığına dönüyorsun", true);
 });
@@ -131,11 +131,11 @@ yontem(E.GameRoot, "Ambush", function (eski) {
 });
 
 /* ---------- Günün buyrukları ve patronlar ---------- */
-const enYakin = (veri, yer, kosul) => {
+const enYakin = (veri, c, yer, kosul) => {
   const burada = diyar(yer);
   let en = null, u = 1e9;
   for (const h of veri.Zone.Spawns.a) {
-    if (!kosul(veri.Monster(h.MonsterId), h) || diyar(h.Center)?.ek) continue;
+    if (!kosul(veri.Monster(h.MonsterId), h) || diyar(h.Center)?.ek || !acikMi(c, diyar(h.Center))) continue;
     const k = uz(h.Center, yer) + (diyar(h.Center) === burada ? 0 : 5000);
     if (k < u) (u = k), (en = h);
   }
@@ -155,9 +155,9 @@ GR.$buyrugaGit = function (i) {
   let hedef = null, is = "kill";
   if (b.tip === "tas") (hedef = this.WarGoal(true, yer)), (is = "capture");
   else if (b.tip === "asker") (hedef = this.WarGoal(false, yer)), (is = "soldier");
-  else if (b.tip === "hedef") hedef = enYakin(s.Data, yer, (m) => m.Id === b.hedef)?.Center;
+  else if (b.tip === "hedef") hedef = enYakin(s.Data, c, yer, (m) => m.Id === b.hedef)?.Center;
   else if (b.tip === "patron") {
-    const l = s.Data.Zone.Spawns.a.filter((h) => { const m = s.Data.Monster(h.MonsterId), d = diyar(h.Center); return m.Boss && m.Level <= L + 1 && !d?.ek && (!d || L >= d.ac); });
+    const l = s.Data.Zone.Spawns.a.filter((h) => { const m = s.Data.Monster(h.MonsterId), d = diyar(h.Center); return m.Boss && m.Faction < 0 && m.Level <= L + 1 && !d?.ek && acikMi(c, d) && window.eldoria.$bossVar?.(c, m.Id) !== false; });
     const ust = Math.max(...l.map((h) => s.Data.Monster(h.MonsterId).Level)), h = l.filter((x) => s.Data.Monster(x.MonsterId).Level >= ust - 3).sort((x, y) => uz(x.Center, yer) - uz(y.Center, yer))[0];
     if (h) (hedef = h.Center), (is = "patron"), (T.patron = h.MonsterId);
   } else hedef = this.Prey(c, yer);
@@ -175,7 +175,8 @@ const avYeri = (veri, c, yer) => {
   let en = null, u = -1e9;
   for (const h of veri.Zone.Spawns.a) {
     const m = veri.Monster(h.MonsterId), d = diyar(h.Center);
-    if (m.Boss || h.Count < 2 || m.Faction >= 0 || m.Level > c.Level + 1 || d?.ek || (d ? c.Level < d.ac : veri.Zone.Influence(c.Faction.Index, h.Center) < 0.4)) continue;
+    /* Kanlı Sınır'ın sürüleri 25. seviyeden sonra av yeridir */
+    if (m.Boss || h.Count < 2 || m.Faction >= 0 || m.Level > c.Level + 1 || d?.ek || !acikMi(c, d) || (!d && veri.Zone.Influence(c.Faction.Index, h.Center) < 0.4 && !(m.Id.startsWith("ks_") && c.Level >= 25))) continue;
     const k = m.Level * 40 - (d === burada ? uz(h.Center, yer) : 70);
     if (k > u) (u = k), (en = h);
   }
@@ -193,7 +194,7 @@ yontem(E.Hud, "Track", function (eski, s) {
   for (const x of s.Data.Quests.a) if (x.Faction === c.Faction.Index && !x.Repeat && !c.Completed.Contains(x.Id) && x.MinLevel > c.Level && (!q || x.MinLevel < q.MinLevel)) q = x;
   const h = avYeri(s.Data, c, s.SelfPos), d = h && diyar(h.Center);
   this.trackTitle.text = q ? `Yeni görev ${q.MinLevel}. seviyede` : "Bütün görevler bitti";
-  this.trackText.text = h ? `Sana uygun av: ${d ? d.ad : s.Data.Monster(h.MonsterId).Name}` : "Cephe seni bekliyor";
+  this.trackText.text = h ? `Sana uygun av: ${d ? d.ad : h.MonsterId.startsWith("ks_") ? "Kanlı Sınır" : s.Data.Monster(h.MonsterId).Name}` : "Cephe seni bekliyor";
 });
 
 /* ---------- Her karede ---------- */
