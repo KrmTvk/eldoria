@@ -1,5 +1,6 @@
 // ELDORIA 2.7.0: denizin ekranı. Dümen, geminin arkasındaki kamera, yaylım düğmesi, pusula, deniz haritası, görev sekmesi, olay yazıları.
 //   Kurallar denizler.js'te. Çubuk dümendir: yana çekince döner, yukarı itince yelken açılır.
+import { takip } from "./takip.js";
 import { yontem, sar, V, Text, Btn, Icon, KOMUT, oyun } from "./yenilikler.js";
 import { PENCERE, sureYaz } from "./yasam.js";
 import { KONU, CEVAP } from "./oyuncular.js";
@@ -438,6 +439,7 @@ yontem(E.GameRoot, "FollowRoute", function (eski) {
   const r = this.route;
   if (r?.Count && this.routeNpc != null && performance.now() > (this.$inT ?? 0) && E.Vec2.Distance(r.a[r.Count - 1], this.Session.SelfPos) < 7.5 && binekte(this)) (this.$inT = performance.now() + 700), this.$binektenIn();
   eski();
+  if (r && !this.route && takip.acik && !takip.yol) this.$binektenIn(); // görev yerine varınca da iner
 });
 yontem(E.Panels, "OpenNpc", function (eski, n) { oyun().$binektenIn(); eski(n); });
 

@@ -101,8 +101,12 @@ yontem(E.Panels, "Close", function (eski, ...a) {
 /* Konuştuğun kişi sana döner */
 yontem(E.LocalSession, "Collect", function (eski, l) {
   eski(l);
-  if (!kon.yer) return;
-  for (const o of l.a) if (o.Snap.Kind === 2 && Math.hypot(o.Pos.X - kon.yer.X, o.Pos.Z - kon.yer.Z) < 0.3) o.Yaw = (Math.atan2(this.SelfPos.X - o.Pos.X, this.SelfPos.Z - o.Pos.Z) * 180) / Math.PI;
+  const yer = kon.yer ? [{ x: kon.yer.X, z: kon.yer.Z }] : sahne.acik ? [...new Set(sahne.l.filter((q) => q.ad && q.kim && q.kim !== "ben").map((q) => q.kim))].map((k) => sahne.bul(k)).filter(Boolean) : [];
+  if (sahne.acik && !kon.yer && yer[0]) { // kahraman da konuştuğu kişiye bakar
+    const b = l.a.find((o) => o.Snap.Id === this.Latest.SelfId), y = yer[0], d = b ? Math.hypot(y.x - b.Pos.X, y.z - b.Pos.Z) : 0;
+    if (d > 0.4 && d < 9) b.Yaw = (Math.atan2(y.x - b.Pos.X, y.z - b.Pos.Z) * 180) / Math.PI;
+  }
+  for (const y of yer) for (const o of l.a) if (o.Snap.Kind === 2 && Math.hypot(o.Pos.X - y.x, o.Pos.Z - y.z) < 0.3) o.Yaw = (Math.atan2(this.SelfPos.X - o.Pos.X, this.SelfPos.Z - o.Pos.Z) * 180) / Math.PI;
 });
 /* Görevi olmayan tüccarla demirci doğrudan işine bakar */
 yontem(E.Panels, "OpenNpc", function (eski, n) {
