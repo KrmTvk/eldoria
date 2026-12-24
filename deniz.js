@@ -6,7 +6,7 @@ import { kadro, hal, sinifNo } from "./oyuncular.js";
 import { uyelik } from "./grup.js";
 import { ER, uz } from "./er.js";
 import { diyar } from "./diyar.js";
-import { LIMAN, DENIZ, GEMILER, ORTAK, BOLGELER, ROTA, BALIK, BALIK_ID, YAPIM, balikSeviye, kiloHesap, guverteYari, oltaYerleri, denizHal, denizYaz, ustalik } from "./deniz_veri.js";
+import { LIMAN, DENIZ, GEMILER, ORTAK, BOLGELER, ROTA, BALIK, BALIK_ID, YAPIM, balikSeviye, kiloHesap, guverteYari, oltaYerleri, denizHal, denizYaz, ustalik, TUZLU } from "./deniz_veri.js";
 import { deniz } from "./deniz_yer.js";
 import "./olta.js";
 const { E } = window.eldoria;
@@ -134,7 +134,7 @@ W.TayfaAv = function (s) {
   if (!l.length) return;
   const m = l[this.rng.Int(0, l.length - 1)], o = m.$er.o, ust = s.ortak ? 2 + Math.floor(hal(o).sv / 5) : 9;
   for (let i = 0; i < 6; i++) {
-    const id = BALIK_ID.filter((q) => BALIK[q].yer[s.B.id])[this.rng.Int(0, BALIK_ID.filter((q) => BALIK[q].yer[s.B.id]).length - 1)], b = BALIK[id];
+    const l2 = BALIK_ID.filter((q) => BALIK[q].yer[s.B.id] > 0.12 && q !== "mavi_ruh"), id = l2[this.rng.Int(0, l2.length - 1)], b = BALIK[id]; // özel yem isteyen balığı tayfa tutamaz
     if (!this.rng.Chance(Math.min(1, b.yer[s.B.id] / 8))) continue;
     const cm = Math.round(b.boy[0] + (b.boy[1] - b.boy[0]) * Math.pow(this.rng.Range(0, 1), 2.3));
     if (balikSeviye(cm) > ust) continue;
@@ -155,7 +155,7 @@ W.SeferAv = function (p, a) {
   const s = this.sinama;
   if (s?.tur === "sefer" && s.kimler.has(p.Id)) this.SeferYaz(s, -1, a.id, a.cm);
   const d = denizYaz(p.C);
-  if (d.q[0] === 2 && a.b !== "gol") d.q[1] = Math.min(5, d.q[1] + 1);
+  if (d.q[0] === 2 && TUZLU.includes(a.b)) d.q[1] = Math.min(5, d.q[1] + 1);
 };
 const say = (n, pay) => Math.max(0, Math.floor(n * pay) + (Math.random() < (n * pay) % 1 ? 1 : 0));
 W.SeferVer = function (p, s, l) {

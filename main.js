@@ -75,6 +75,7 @@ import "./sinir.js";
 import "./hakimiyet.js";
 import "./ocak.js";
 import "./yoldas.js";
+import "./balikci.js";
 import "./yukle.js";
 import "./yedek.js";
 import "./web.js";

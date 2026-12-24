@@ -53,11 +53,11 @@ export const balikSeviye = (cm) => { let n = 1; for (let i = 0; i < ESIK.length;
 /* boy: cm aralığı, kilo: bir metrelik olanın ağırlığı, yer: { bölge: sıklık } */
 export const BALIK = {
   bl_istavrit: { ad: "İstavrit", boy: [13, 29], kilo: 9, fiyat: 8, r: "common", yer: { liman: 10, kiyi: 8, acik: 2 }, yazi: "Sürüyle gezer, oltaya ilk o gelir." },
-  gumus_sazan: { ad: "Gümüş Sazan", boy: [22, 48], kilo: 15, yer: { gol: 10 } },
+  gumus_sazan: { ad: "Gümüş Sazan", boy: [22, 48], kilo: 15, r: "common", yer: { gol: 10, yesil: 8, orman: 3 } },
   bl_lufer: { ad: "Lüfer", boy: [27, 52], kilo: 10, fiyat: 26, r: "common", yer: { liman: 6, kiyi: 9, acik: 6 }, yazi: "Dişlidir, misinayı keser. Boğazın gözdesi." },
-  kizil_alabalik: { ad: "Kızıl Alabalık", boy: [30, 68], kilo: 11, yer: { gol: 5 } },
+  kizil_alabalik: { ad: "Kızıl Alabalık", boy: [30, 68], kilo: 11, r: "common", yer: { gol: 5, yesil: 5, kuzey: 8, orman: 3 } },
   bl_palamut: { ad: "Palamut", boy: [40, 69], kilo: 12, fiyat: 55, r: "common", yer: { liman: 2, kiyi: 6, acik: 8, mercan: 6 }, yazi: "Sonbaharda gelir, hızlı yüzer." },
-  ay_baligi: { ad: "Ay Balığı", boy: [36, 74], kilo: 13, yer: { gol: 1.3 } },
+  ay_baligi: { ad: "Ay Balığı", boy: [36, 74], kilo: 13, r: "rare", yer: { gol: 1.3, kuzey: 2, orman: 2.5, havuz: 5 } },
   bl_levrek: { ad: "Levrek", boy: [50, 104], kilo: 10.5, fiyat: 110, r: "rare", yer: { kiyi: 3, acik: 6, mercan: 9 }, yazi: "Kayaların dibinde bekler, sabırlıdır." },
   bl_kalkan: { ad: "Kalkan", boy: [55, 118], kilo: 42, fiyat: 210, r: "rare", yer: { acik: 4, mercan: 7, derin: 5 }, yazi: "Dibe yapışır. Kaldırması kol ister." },
   bl_akya: { ad: "Akya", boy: [85, 168], kilo: 11, fiyat: 420, r: "rare", yer: { acik: 2.4, mercan: 3, derin: 8, firtina: 5 }, yazi: "Açık denizin koşucusu." },
@@ -65,7 +65,17 @@ export const BALIK = {
   bl_kilic: { ad: "Kılıç Balığı", boy: [200, 400], kilo: 7.6, fiyat: 2200, r: "epic", yer: { derin: 2.6, firtina: 5 }, yazi: "Burnundaki kılıçla teknelere saldırdığı olur." },
   bl_kopek: { ad: "Boz Köpekbalığı", boy: [290, 560], kilo: 8, fiyat: 4600, r: "legendary", yer: { firtina: 2.4 }, yazi: "Kan kokusunu fersahlarca öteden alır." },
   bl_derya: { ad: "Derya Yılanı", boy: [900, 1700], kilo: 0.9, fiyat: 15000, r: "ancient", yer: { firtina: 0.16 }, yazi: "Haritaların kenarına çizilen yaratık. Gerçekmiş." },
+  /* 2.5.0: tatlı sular, lav gölleri ve efsaneler */
+  tt_turna: { ad: "Turna", boy: [45, 128], kilo: 8, fiyat: 95, r: "rare", yer: { gol: 1.4, yesil: 4, kuzey: 5, orman: 6 }, yazi: "Sazların arasında pusuya yatar, ok gibi fırlar." },
+  tt_yayin: { ad: "Yayın", boy: [80, 270], kilo: 8.5, fiyat: 340, r: "rare", yer: { yesil: 0.8, kuzey: 1, orman: 4, havuz: 2.5 }, yazi: "Dibin en eskisi. Bıyığıyla görür." },
+  altin_koi: { ad: "Altın Koi", boy: [38, 92], kilo: 15, fiyat: 650, r: "rare", yer: { gol: 0.5, yesil: 1, havuz: 3.2 }, yazi: "Tüccarların gözü onda. Saray havuzları için aranır." },
+  mavi_ruh: { ad: "Mavi Ruh Balığı", boy: [60, 150], kilo: 7, fiyat: 1700, r: "epic", yer: { kuzey: 0.35, orman: 0.55, havuz: 0.8, derin: 0.3, firtina: 0.5 }, yazi: "Karanlık suda ışığından bilinir. Ustalar ve bakıcılar pulunu arar." },
+  kor_yilani: { ad: "Kor Yılanbalığı", boy: [60, 165], kilo: 3.4, fiyat: 240, r: "rare", yer: { lav: 8 }, yazi: "Lavın içinde uyur. Tutunca eldiveni yakar." },
+  ates_baligi: { ad: "Ateş Balığı", boy: [75, 190], kilo: 9, fiyat: 1200, r: "epic", yer: { lav: 2 }, yazi: "Kanı lavdan sıcak. Simyacıların en sevdiği." },
+  kadim_ejder: { ad: "Kadim Ejderha Balığı", boy: [430, 980], kilo: 2.6, fiyat: 45000, r: "legendary", yer: { havuz: 0.04, lav: 0.08, firtina: 0.12 }, yazi: "İki krallıktan da yaşlı. Göreni az, tutanı yok denir." },
 };
+/* Nadirlik basamağı: 0 Sıradan, 1 Nadir, 2 Epik, 3 Efsanevi */
+export const balikNadir = (id) => ({ common: 0, rare: 1, epic: 2 })[BALIK[id]?.r] ?? 3;
 export const BALIK_ID = Object.keys(BALIK);
 export const kiloHesap = (id, cm) => BALIK[id].kilo * Math.pow(cm / 100, 3);
 export const boyYaz = (cm) => (cm >= 100 ? `${(cm / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m` : `${Math.round(cm)} cm`);
@@ -77,14 +87,62 @@ export const OLTA = [
   { ad: "Kamış Olta" },
   { ad: "Söğüt Olta", usta: 2, altin: 300, mal: { bl_istavrit: 6 } },
   { ad: "Dişbudak Olta", usta: 4, altin: 1200, mal: { bl_lufer: 6, dn_kereste: 4 } },
-  { ad: "Meşe Olta", usta: 7, altin: 3500, mal: { bl_palamut: 8, dn_kereste: 8 } },
-  { ad: "Demir Makaralı Olta", usta: 10, altin: 9000, mal: { bl_levrek: 8, dn_civi: 10 } },
-  { ad: "Çelik Olta", usta: 13, altin: 22000, mal: { bl_kalkan: 8, dn_civi: 20 } },
-  { ad: "Derin Su Oltası", usta: 17, altin: 55000, mal: { bl_akya: 8, dn_bez: 12 } },
-  { ad: "Kılıç Oltası", usta: 21, altin: 120000, mal: { bl_orkinos: 6, dn_civi: 40 } },
-  { ad: "Fırtına Oltası", usta: 25, altin: 260000, mal: { bl_kilic: 5, dn_bez: 40 } },
-  { ad: "Derya Oltası", usta: 30, altin: 600000, mal: { bl_kopek: 4, dn_yurek: 1 } },
+  { ad: "Meşe Olta", usta: 8, altin: 3500, mal: { bl_palamut: 8, dn_kereste: 8 } },
+  { ad: "Demir Makaralı Olta", usta: 12, altin: 9000, mal: { bl_levrek: 8, dn_civi: 10 } },
+  { ad: "Çelik Olta", usta: 17, altin: 22000, mal: { bl_kalkan: 8, dn_civi: 20 } },
+  { ad: "Derin Su Oltası", usta: 23, altin: 55000, mal: { bl_akya: 8, dn_bez: 12 } },
+  { ad: "Kılıç Oltası", usta: 30, altin: 120000, mal: { bl_orkinos: 6, dn_civi: 40 } },
+  { ad: "Fırtına Oltası", usta: 38, altin: 260000, mal: { bl_kilic: 5, dn_bez: 40 } },
+  { ad: "Derya Oltası", usta: 46, altin: 600000, mal: { bl_kopek: 4, dn_yurek: 1 } },
 ];
+
+/* Takım: oltanın makarası ve misinası. ger: gerilme, cek: çekiş hızı, bek: bekleme, nadir: nadir balık çarpanı, sv: olta seviyesine ek */
+export const TAKIM = [
+  { ad: "Dengeli", yazi: "Her suya uyar" },
+  { ad: "Ağır", usta: 12, altin: 8000, ger: 0.76, cek: 0.88, yazi: "Misina geç gerilir, balık ağır ağır gelir" },
+  { ad: "Çevik", usta: 18, altin: 20000, bek: 0.75, cek: 1.2, ger: 1.12, yazi: "Balık çabuk vurur, çabuk gelir; misina ince" },
+  { ad: "Uzun", usta: 30, altin: 60000, nadir: 1.3, bek: 1.05, yazi: "Uzağa atar, nadir balık daha sık vurur" },
+  { ad: "Kadim", usta: 55, altin: 400000, mal: { mavi_ruh: 5, ates_baligi: 5 }, ger: 0.85, cek: 1.1, nadir: 1.15, sv: 1, yazi: "Oltandan bir seviye büyük balığı da çeker" },
+];
+/* Yem: su türü, bekleme çarpanı, f(balık, nadirlik) sıklık çarpanı. Özel balıklar kendi yemine gelir. */
+export const TATLI = ["gol", "yesil", "kuzey", "orman", "havuz"], TUZLU = ["liman", "kiyi", "acik", "mercan", "derin", "firtina"];
+const OZEL_BALIK = { altin_koi: 0.25, mavi_ruh: 0.12, kadim_ejder: 0 };
+const ozel = (o = {}) => (id, n) => (o[id] ?? OZEL_BALIK[id] ?? 1) * (o[n] ?? 1);
+export const YEM = [
+  { ad: "Ekmek içi", yazi: "Bitmez. Sıradan balığa yeter", su: [...TATLI, ...TUZLU], f: ozel() },
+  { id: "yem_solucan", ad: "Solucan", usta: 1, fiyat: 8, yazi: "Tatlı suda balık daha çabuk vurur", su: TATLI, bek: 0.68, f: ozel() },
+  { id: "yem_karides", ad: "Karides", usta: 8, fiyat: 35, yazi: "Denizde daha iri balık", su: TUZLU, bek: 0.85, iri: 0.35, f: ozel({ 1: 1.3 }) },
+  { id: "yem_parlak", ad: "Parlak Kaşık", usta: 15, yazi: "Altın Koi ve nadir balık", su: [...TATLI, ...TUZLU], bek: 0.95, f: ozel({ altin_koi: 1.8, 1: 1.25, 2: 1.3 }) },
+  { id: "yem_ruh", ad: "Ruh Yemi", usta: 28, yazi: "Mavi Ruh Balığı ve Ay Balığı", su: [...TATLI, "derin", "firtina"], f: ozel({ mavi_ruh: 2.2, ay_baligi: 1.8 }) },
+  { id: "yem_kor", ad: "Kor Yemi", usta: 32, yazi: "Lavda erimez. Ateş Balığı", su: ["lav"], f: ozel({ ates_baligi: 1.4 }) },
+  { id: "yem_ejder", ad: "Ejder Yemi", usta: 52, yazi: "Kadim Ejderha Balığı'nın yemi", su: ["lav", "havuz", "firtina"], bek: 1.25, f: ozel({ kadim_ejder: 3.2, 2: 1.5, 3: 1 }) },
+];
+export const yemUygun = (i, b) => !!YEM[i]?.su.includes(b);
+/* Nokta: [Sıradan, Nadir, Epik, Efsanevi] sıklığı */
+export const NOKTA = [
+  { ad: "Kıyı", yazi: "Çabuk vurur, balığı ufaktır", ag: [1.5, 0.7, 0.45, 0.35], bek: 0.78, u: 0.6 },
+  { ad: "Açık", yazi: "Her boydan balık", ag: [1, 1, 1, 1], bek: 1, u: 1 },
+  { ad: "Derin", usta: 11, yazi: "Geç vurur, irisi ve nadiri buradadır", ag: [0.55, 1.4, 1.9, 2.2], bek: 1.3, u: 1.45 },
+];
+/** Beş dakikada bir yer değiştiren kaynayan su: nokta numarası, yoksa -1 */
+export const kaynayan = (k, sn) => { let h = 2166136261; for (const c of k + Math.floor(sn / 300)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = (h ^ (h >>> 13)) >>> 0; return h % 5 < 3 ? h % 3 : -1; };
+/* Avlanma bölgeleri: balıkçılık seviyesiyle açılır; denizdekilere geminin yeter */
+export const AVLAK = {
+  gol: { ad: "Kır gölleri", yer: "Başkentlerin çevresi", sv: 1 },
+  liman: { ad: "Mavi Liman", yer: "İskeleler ve kumsal", sv: 1 },
+  yesil: { ad: "Yeşilova göletleri", yer: "Yeşilova", sv: 5 },
+  kuzey: { ad: "Buzlu gölcükler", yer: "Kuzey Geçidi", sv: 11 },
+  orman: { ad: "Karanlık göletler", yer: "Lanetli Orman", sv: 16 },
+  havuz: { ad: "Kutsal Havuz", yer: "Kadim Tapınak", sv: 24 },
+  lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Ejderha Tahtı", sv: 32 },
+  kiyi: { ad: "Kıyı Suları", yer: "Sandalla", gemi: 1 },
+  acik: { ad: "Kuzey Rotası", yer: "Yakamoz'la", gemi: 0 },
+  mercan: { ad: "Mercan Kayalığı", yer: "Küçük gemiyle", gemi: 2 },
+  derin: { ad: "Derin Mavi", yer: "Orta boy gemiyle", gemi: 3 },
+  firtina: { ad: "Fırtına Burnu", yer: "Büyük gemiyle", gemi: 4 },
+};
+const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
+export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
 
 /* ---------- Gemi yapımı: kolay değil ---------- */
 export const YAPIM = [
@@ -104,12 +162,21 @@ export const MALZEME = {
 };
 
 /* ---------- Balıkçılık seviyesi ---------- */
-export const USTA_TAVAN = 40;
-export const ustaGerek = (n) => Math.round(18 * Math.pow(n, 1.75)); // n'den n+1'e
+export const USTA_TAVAN = 75;
+export const ustaGerek = (n) => Math.round(n <= 40 ? 18 * Math.pow(n, 1.75) : 11450 + (n - 40) * 260); // n'den n+1'e
+export const RUTBE = [
+  [1, "Acemi Balıkçı", "Kır gölleri ve Mavi Liman"],
+  [11, "Çırak Balıkçı", "Derin nokta ve kendiliğinden tutma"],
+  [21, "Usta Balıkçı", "Arada bir çift balık gelir"],
+  [36, "Uzman Balıkçı", "Yemin dörtte biri harcanmaz"],
+  [51, "Efsanevi Balıkçı", "Epik ve efsanevi balık %25 daha sık"],
+];
+export const rutbe = (n) => RUTBE.reduce((a, [s], i) => (n >= s ? i : a), 0);
 export const ustalik = (xp) => { let n = 1; while (n < USTA_TAVAN && xp >= ustaGerek(n)) xp -= ustaGerek(n++); return { n, xp, gerek: n < USTA_TAVAN ? ustaGerek(n) : 0 }; };
 
+/* 2.5.0 ekleri: tk açılan takımlar (bit), ku [takım, yem, nokta], kl {balık: alınan koleksiyon kademesi}, sp [gün, teslim edilenler], ot [gün, kendiliğinden tutulan] */
 /* ---------- Kayıt: Ek.dz = { x: tecrübe, o: olta, g: gemi, q: [sandal görevi adımı, ilerleme], f: {balık: [adet, cm]}, s: [gün, sefer], t: toplam sefer, y: çağrılanlar } ---------- */
-export const denizHal = (c) => { const d = c.Ek.dz ?? {}; return { x: d.x ?? 0, o: d.o ?? 1, g: d.g ?? 0, q: d.q ?? [0, 0], f: d.f ?? {}, s: d.s ?? [0, 0], t: d.t ?? 0, y: d.y ?? [] }; };
+export const denizHal = (c) => { const d = c.Ek.dz ?? {}; return { x: d.x ?? 0, o: d.o ?? 1, g: d.g ?? 0, q: d.q ?? [0, 0], f: d.f ?? {}, s: d.s ?? [0, 0], t: d.t ?? 0, y: d.y ?? [], tk: d.tk ?? 1, ku: d.ku ?? [0, 0, 1], kl: d.kl ?? {}, sp: d.sp ?? [0, 0], ot: d.ot ?? [0, 0] }; };
 export const denizYaz = (c) => (c.Ek.dz = denizHal(c));
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j), ham = j.$get$String("ek");
@@ -119,14 +186,14 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
     if (o) {
       const f = {};
       for (const id of BALIK_ID) if (Array.isArray(o.f?.[id])) f[id] = [tam(o.f[id][0], 0, 1e6), Math.max(0, Math.min(3000, Math.round(+o.f[id][1] || 0)))];
-      c.Ek.dz = { x: tam(o.x, 0, 1e8), o: tam(o.o, 1, 10), g: tam(o.g, 0, 4), q: [tam(o.q?.[0], 0, 9), tam(o.q?.[1], 0, 999)], f, s: [tam(o.s?.[0], 0, 1e6), tam(o.s?.[1], 0, 999)], t: tam(o.t, 0, 1e6), y: (Array.isArray(o.y) ? o.y : []).map((n) => tam(n, 0, 61)).slice(0, 9) };
+      c.Ek.dz = { x: tam(o.x, 0, 1e8), o: tam(o.o, 1, 10), g: tam(o.g, 0, 4), q: [tam(o.q?.[0], 0, 9), tam(o.q?.[1], 0, 999)], f, s: [tam(o.s?.[0], 0, 1e6), tam(o.s?.[1], 0, 999)], t: tam(o.t, 0, 1e6), y: (Array.isArray(o.y) ? o.y : []).map((n) => tam(n, 0, 61)).slice(0, 9), tk: tam(o.tk, 0, 31) | 1, ku: [tam(o.ku?.[0], 0, 4), tam(o.ku?.[1], 0, 6), tam(o.ku?.[2] ?? 1, 0, 2)], kl: Object.fromEntries(BALIK_ID.filter((id) => o.kl?.[id]).map((id) => [id, tam(o.kl[id], 0, 3)])), sp: [tam(o.sp?.[0], 0, 1e6), tam(o.sp?.[1], 0, 7)], ot: [tam(o.ot?.[0], 0, 1e6), tam(o.ot?.[1], 0, 999)] };
     }
   } catch {}
   return c;
 });
 
 /* ---------- Veri ---------- */
-KAYNAK.push([/^bl_/, "Denizde ve iskelede oltayla"], [/^dn_(kereste|civi|bez)$/, "Deniz seferleri: enkaz, korsan, fırtına"], [/^dn_(dumen|direk)$/, "Korsan reisleri"], [/^dn_yurek$/, "Kadim Ahtapot"]);
+KAYNAK.push([/^(tt_|altin_koi|mavi_ruh|ates_baligi|kor_yilani|kadim_ejder|gumus_sazan|kizil_alabalik|ay_baligi)/, "Oltayla: Balıkçılık, Koleksiyon"], [/^bl_/, "Denizde ve iskelede oltayla"], [/^dn_(kereste|civi|bez)$/, "Deniz seferleri: enkaz, korsan, fırtına"], [/^dn_(dumen|direk)$/, "Korsan reisleri"], [/^dn_yurek$/, "Kadim Ahtapot"]);
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);

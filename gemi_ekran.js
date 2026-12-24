@@ -358,7 +358,7 @@ const isBasla = (o, s, no) => {
     if (t >= 1) s.Request("sfr", 0, 10 + no, ""), k.remove(), (D.is = null);
   } };
 };
-const denizAc = (sekme) => { const P = oyun().Panels; P.$dnSekme = sekme; if (P.Open) P.Close(); P.Begin("deniz"); };
+const denizAc = (sekme) => { const P = oyun().Panels; if (P.Open) P.Close(); if (sekme === "olta") return (P.$bkSekme = "meslek"), P.Begin("balikcilik"); P.$dnSekme = sekme; P.Begin("deniz"); };
 
 /* ---------- Ekran satırları ---------- */
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
@@ -505,7 +505,7 @@ const yeter = (P, c, o) => c.Gold >= (o.altin ?? 0) && c.Level >= (o.sv ?? 0) &&
 const cubuk = (v, n) => { const b = el("div", "dn-cubuk", el("i")); b.firstChild.style.width = (n ? Math.min(1, v / n) : 1) * 100 + "%"; return b; };
 const limanda = (P) => nerede(P.s) === "liman";
 const limanaGit = (P) => Btn("Limana git", "btn primary", () => (P.s.Request("sfr", 0, 4, ""), P.Close()));
-const SEKMELER = [["sefer", "Sefer"], ["gemim", "Gemim"], ["olta", "Olta"], ["balik", "Balıklar"]];
+const SEKMELER = [["sefer", "Sefer"], ["gemim", "Gemim"]];
 const ICERIK = {
   sefer() {
     const c = this.s.Self, y = yakamoz(), B = this.body.el;
@@ -552,40 +552,6 @@ const ICERIK = {
     } else this.body.Add(Text("Denizlerin en büyük gemisi senin.", "text gold"));
     this.foot.Add(limanda(this) ? Btn("Denize açıl", "btn primary", () => (this.s.Request("sfr", 0, 2, D.bolge), this.Close())) : limanaGit(this));
   },
-  olta() {
-    const c = this.s.Self, h = denizHal(c), u = ustalik(h.x), o = OLTA[h.o], y = OLTA[h.o + 1], B = this.body.el;
-    B.append(el("div", "dn-olta", Icon("olta", "dn-oi").el, el("div", "", el("em", "", `Sv ${h.o}`), el("b", "", o.ad), el("span", "", `Boyu ${ESIK[h.o] ? boyYaz(ESIK[h.o]) + " altındaki" : "ne olursa olsun bütün"} balıkları çeker`))));
-    B.append(el("div", "dn-usta", el("b", "", `Balıkçılık ${u.n}`), cubuk(u.xp, u.gerek), el("span", "", u.gerek ? `${sayi(u.xp)} / ${sayi(u.gerek)}` : "En üst")));
-    if (y) {
-      this.body.Add(Text(`Sonraki: ${y.ad}, Sv ${h.o + 1}`, "section"));
-      B.append(gerekler(this, c, y, [["olta", "Balıkçılık", u.n, y.usta]]));
-      const b = Btn("Yükselt", "btn dn-genis" + (yeter(this, c, y) ? " primary" : ""), () => this.s.Request("olt", 0, 0, ""));
-      b.SetEnabled(yeter(this, c, y));
-      B.append(b.el);
-    }
-    this.body.Add(Text("Balık seviyeleri", "section"));
-    const t = el("div", "dn-sv");
-    ESIK.forEach((cm, i) => t.append(el("div", i + 1 <= h.o ? "acik" : "", el("b", "", `Sv ${i + 1}`), el("span", "", i === 0 ? "30 cm altı" : i === 9 ? `${boyYaz(cm)} üstü` : `${boyYaz(cm)} – ${boyYaz(ESIK[i + 1])}`))));
-    B.append(t);
-    this.body.Add(Text("Balık ne kadar büyükse seviyesi o kadar yüksek. Oltanın seviyesi balığınkinden düşükse misina kopar.", "text muted"));
-  },
-  balik() {
-    const c = this.s.Self, h = denizHal(c), B = this.body.el, YER = { gol: "Göl", liman: "Liman", kiyi: "Kıyı", acik: "Yakamoz", mercan: "Mercan", derin: "Derin", firtina: "Fırtına" }, n = BALIK_ID.filter((id) => h.f[id]).length;
-    this.note.text = `${n}/${BALIK_ID.length} tür`;
-    const l = el("div", "dn-defter");
-    for (const id of BALIK_ID) {
-      const b = BALIK[id], f = h.f[id], v = c.CountOf(id);
-      l.append(el("div", "dn-b" + (f ? "" : " yok"), Icon(id, "dn-bi").el, el("b", "", f ? b.ad : "?"), el("span", "", f ? `Rekor ${boyYaz(f[1])}` : `Sv ${balikSeviye(b.boy[0])}–${balikSeviye(b.boy[1])}`), el("i", "", Object.keys(b.yer).map((k) => YER[k]).join(", ")), ...(v ? [el("em", "", String(v))] : [])));
-    }
-    B.append(l);
-    const tane = BALIK_ID.reduce((a, id) => a + c.CountOf(id), 0), deger = BALIK_ID.reduce((a, id) => a + c.CountOf(id) * this.s.Data.Item(id).SellPrice, 0);
-    this.body.Add(Text(tane ? `Çantanda ${tane} balık var, hepsi ${sayi(deger)} altın eder. Küçükler güveçte de iş görür.` : "Çantanda balık yok.", "text muted"));
-    const g = Btn("Güveç pişir", "btn", () => this.s.Request("gvc", 0, 0, "")), sat = Btn("Hepsini sat", "btn primary", () => this.s.Request("bls", 0, 0, ""));
-    g.SetEnabled(tane >= 3);
-    sat.SetEnabled(tane > 0);
-    this.foot.Add(g);
-    this.foot.Add(sat);
-  },
 };
 E.Panels.prototype.tayfaYaz = function (c, h, g) {
   const B = this.body.el, veri = this.s.Data, l = kadro(veri), secili = h.y.slice(0, g.kisi - 1);
@@ -611,14 +577,14 @@ E.Panels.prototype.tayfaYaz = function (c, h, g) {
   this.body.Add(Text("Tayfan güvertede balık tutar, korsana karşı dövüşür. Tuttuklarının üçte biri senindir. Hepsi yapay zekâ oyuncudur.", "text muted"));
 };
 PENCERE.deniz = function () {
-  const sk = (this.$dnSekme ??= "sefer");
+  const sk = ICERIK[this.$dnSekme] ? this.$dnSekme : (this.$dnSekme = "sefer");
   this.title.text = "Deniz";
   const g = el("div", "ay-sekme");
   for (const [k, ad] of SEKMELER) g.append(Btn(ad, "ay-sekme-btn" + (sk === k ? " on" : ""), () => ((this.$dnSekme = k), this.Clicked?.(), (this.body.scrollOffset = U.Vector2.zero.$c()), this.Rebuild())).el);
   this.body.el.append(g);
   ICERIK[sk].call(this);
+  this.foot.Add(Btn("Balıkçılık", "btn", () => this.Go("balikcilik")));
 };
-PENCERE.balik = function () { this.$dnSekme = "balik"; this.kind = "deniz"; PENCERE.deniz.call(this); };
 PENCERE.sefersonu = function () {
   const r = deniz.sonuc, B = this.body.el, l = kadro(this.s.Data);
   this.title.text = r?.kayip ? "Ambar boşaldı" : r?.erken ? "Erken döndün" : "Sefer bitti";
@@ -658,7 +624,7 @@ KONU.push(
 );
 CEVAP.unshift(
   [/gemi|sandal|yakamoz|liman|sefer/, () => [`Yakamoz ${yakamoz().de} Mavi Liman'dan kalkıyor. Menü'de Deniz'e bak`, "Kendi gemin için 10. seviyede Dülger Nuri'yle konuş"]],
-  [/olta|balık|levrek|orkinos|köpekbalığı/, () => ["Balığın seviyesi boyundan gelir, oltan ona yetmeli. Deniz penceresinde Olta sekmesine bak", "İskelede istavrit ve lüfer çok, irileri açık denizde"]],
+  [/olta|balık|levrek|orkinos|köpekbalığı/, () => ["Balığın seviyesi boyundan gelir, oltan ona yetmeli. Balıkçılık penceresinde yazıyor", "İskelede istavrit ve lüfer çok, irileri açık denizde"]],
 );
 /* Harita penceresinde liman */
 window.eldoria.$limanSatiri = (P) => {

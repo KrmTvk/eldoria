@@ -170,6 +170,10 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["altin_koi", "Balıkçılık bir meslek oldu", "Yetmiş beş seviye, beş rütbe: Acemi, Çırak, Usta, Uzman, Efsanevi. Yaratık kesmeden de seviye atlarsın. Her gün üç sipariş altın ve malzeme verir."],
+  ["yem_parlak", "Takım, yem, nokta", "Beş takım, altı yem, üç nokta. Su nerede kaynıyorsa oraya at. Doğru yem doğru balığı çağırır, vuruşu tam zamanında yakalarsan balık yarı yola gelir."],
+  ["kadim_ejder", "Yirmi balık", "Altın Koi, Mavi Ruh Balığı, Ateş Balığı ve Kadim Ejderha Balığı geldi. Yeşilova'dan lav göllerine beş yeni av yeri, altmış yıldızlık koleksiyon."],
+  ["yemek_koi", "Mutfak", "Tuttuğun balıktan beş yeni yemek, Kor İksiri, yoldaşına mama, gemine yağ. İstersen olta günde kırk balığı kendiliğinden tutar."],
   ["pt_demir_pence", "Sınıfının yoldaşı", "Altı sınıfın altı yoldaşı: Demir Pençe, Ayışığı Baykuşu, Gümüş Şahin, Gölge Parsı, Ruh Kartalı, Gece Ejderi. 10. seviyede başkentteki bakıcıyla konuş, yumurtanı al, avlandıkça ısıt."],
   ["pt_gece_ejderi", "Beş gelişim aşaması", "Yavru, Genç, Olgun, Kadim, Efsanevi. Yoldaşın seninle birlikte seviye atlar, zırhını kuşanır, üç yeteneğini sırayla açar. Büyütmek için Yoldaş Özü gerekir."],
   ["yoldas_mamasi", "Bakım ve bağ", "Besle, tımar et, oyna. Tok ve neşeli yoldaşın yetenekleri tam çalışır. Bağınız güçlendikçe yeni renkler açılır. Geziye yollarsan öz, taş ve deri getirir."],
