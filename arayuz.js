@@ -96,13 +96,13 @@ function ciz() {
   if (an < G.sonra) return;
   G.sonra = an + 38;
   const o = oyun(), v = o?.world?.Find?.(o.Session?.Latest?.SelfId);
-  const kok = v && !U.$dead(v) ? v.gameObject.$o : null;
+  const ay = G.ay, kok = ay ? ay.kok() : v && !U.$dead(v) ? v.gameObject.$o : null; // ay: başka bir şeyin vitrini (yoldaş penceresi)
   if (!kok) return;
   if (G.kok !== kok) {
-    if (G.kok) kat(G.kok, false);
+    if (G.kok && !ay) kat(G.kok, false);
     G.kok = kok;
   }
-  kat(kok, true);
+  if (!ay) kat(kok, true);
   const re = R.cizer(), dpr = Math.min(2.5, window.devicePixelRatio || 1);
   re.getDrawingBufferSize(BOY);
   const w = Math.min(Math.round(el.clientWidth * dpr), BOY.x | 0), h = Math.min(Math.round(el.clientHeight * dpr), BOY.y | 0);
@@ -116,11 +116,12 @@ function ciz() {
   G.hiz *= 0.9;
   kok.updateWorldMatrix(true, false);
   P0.setFromMatrixPosition(kok.matrixWorld);
-  const e = kok.matrixWorld.elements, a = Math.atan2(e[8], e[10]) + G.yaw, uz = 5.6;
+  const e = kok.matrixWorld.elements, a = (ay ? 0 : Math.atan2(e[8], e[10])) + G.yaw, uz = ay ? ay.uz() : 5.6;
   kam.aspect = w / h;
   kam.updateProjectionMatrix();
-  kam.position.set(P0.x + Math.sin(a) * uz, P0.y + 1.42, P0.z + Math.cos(a) * uz);
-  kam.lookAt(P0.x, P0.y + 0.90, P0.z);
+  const bak_ = ay ? ay.y() : 0.9;
+  kam.position.set(P0.x + Math.sin(a) * uz, P0.y + (ay ? bak_ + uz * (ay.tepe ?? 0.2) : 1.42), P0.z + Math.cos(a) * uz);
+  kam.lookAt(P0.x, P0.y + bak_, P0.z);
   kam.updateMatrixWorld();
   // gece bile stüdyo ışığı: yalnız bu çizim için
   const hv = R.hemi, gn = R.sun, sk = R.scene, y = { hi: hv.intensity, hc: hv.color.clone(), hg: hv.groundColor.clone(), gi: gn.intensity, gc: gn.color.clone(), gp: gn.position.clone(), si: gn.shadow.intensity, au: re.shadowMap.autoUpdate, tm: re.toneMapping, ac: re.autoClear, al: re.getClearAlpha(), cl: re.getClearColor(RENK).clone(), rt: re.getRenderTarget(), fog: sk.fog, bg: sk.background };
@@ -179,9 +180,11 @@ function ciz() {
   el.classList.add("hazir");
 }
 function birak() {
-  if (G.kok) kat(G.kok, false);
+  if (G.kok && !G.ay) kat(G.kok, false);
   G.hedef?.dispose();
   G.hedef = G.kok = G.el = G.g = null;
+  G.ay?.birak?.();
+  G.ay = null;
 }
 R.hooks.push(() => {
   if (G.el) ciz();
@@ -200,12 +203,28 @@ const surukle = (el) => {
   });
   for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, () => (x = null));
 };
+/** Pencereye canlı bir vitrin koyar. ay: { kok(): three nesnesi, uz(): kamera uzaklığı, y(): bakılan yükseklik, tepe, birak() } */
+export const VITRIN_KAT = KAT;
+export const vitrinTuval = (ay, sinif = "kusam-tuval") => {
+  if (G.el && G.ay !== ay) birak();
+  const el = G.el ?? document.createElement("canvas");
+  if (!G.el) {
+    el.className = sinif;
+    G.g = el.getContext("2d");
+    G.el = el;
+    G.ay = ay;
+    G.yaw = ay.yaw ?? 0.6;
+    surukle(el);
+  }
+  return el;
+};
 /* Kuşanılanlar karakterin iki yanında durur; altında can, saldırı, savunma yazar */
 yontem(E.Panels, "Bag", function (eski) {
   eski();
   const b = this.body.el, bas = [...b.querySelectorAll(":scope > .section")].find((e) => /^Kuşanılan/.test(e.textContent)), kap = bas?.nextElementSibling;
   if (!kap || kap.children.length < 4) return;
   const yuva = [...kap.children], c = this.s.Self;
+  if (G.ay) birak();
   const el = G.el ?? document.createElement("canvas");
   if (!G.el) {
     el.className = "kusam-tuval";

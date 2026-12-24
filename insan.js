@@ -284,6 +284,11 @@ assets.spawn = (ad, ...a) => {
     o.$kos = k;
     o.$changed();
   };
+  /* Yoldaş: aşamasına göre zırhının parçaları açılır (m Olgun, k Kadim, s Efsanevi) */
+  o.$gizle = (g) => {
+    gizle = g;
+    o.$changed();
+  };
   /* Karakter seçme ekranı: yüz ve zırh daha aydınlık dursun */
   o.$vitrin = () => {
     const s = o.$parla;

@@ -354,7 +354,7 @@ ETKINLIK.yarik = {
     for (const p of burada) {
       const L = p.C.Level, eksik = (p.C.Ek.y[0] & 30) !== 30;
       this.Dinlendir(p, 0.35, 0.6);
-      const esya = son ? [[EFSUN, 1], [TOZ, 1], ...(eksik && this.rng.Chance(0.14) ? [[YUMURTA, 1]] : [])] : [];
+      const esya = son ? [[EFSUN, 1], [TOZ, 1], ...(L >= 10 ? [["yoldas_ozu", 1]] : []), ...(eksik && this.rng.Chance(0.14) ? [[YUMURTA, 1]] : [])] : [];
       this.Odullendir(p, { altin: Math.round((son ? 30 + L * 9 : 10 + L * 3) * (k.altin ?? 1)), xp: Math.round(xpGerek(p.C) * (son ? 0.045 : 0.015)), esya });
     }
     return !son;
@@ -557,7 +557,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   taklaGeri(this);
   eski(dt);
   taklaCiz(this);
-  const s = this.session, no = s.Self?.Ek.y?.[1] ?? 0;
+  const s = this.session, no = window.eldoria.$petVar?.(s.Self) ? 0 : s.Self?.Ek.y?.[1] ?? 0; // sınıf yoldaşı yanındayken küçük dost evde kalır
   if ((this.$yoldas?.no ?? 0) !== no) {
     yoldasSil(this.$yoldas);
     this.$yoldas = no ? yoldasKur(no, this.transform) : null;
@@ -831,7 +831,7 @@ export const PENCERE = {
     const git = (k) => () => this.Go(k);
     const menu = (k) => () => (this.Close(), o.Menu(k));
     ekle("pazar", "Pazar", git("pazar"));
-    ekle("yoldas", "Yoldaşlar", git("yoldas"), c.CountOf(YUMURTA) > 0 || TILSIM.some((t, i) => t && c.CountOf(t) && !((c.Ek.y?.[0] ?? 0) & (1 << i))));
+    ekle("yoldas", "Yoldaşlar", git("yoldas"), window.eldoria.$petDurum?.(c) || c.CountOf(YUMURTA) > 0 || TILSIM.some((t, i) => t && c.CountOf(t) && !((c.Ek.y?.[0] ?? 0) & (1 << i))));
     ekle("pusula", "Rehber", git("rehber"));
     ekle("sohbet", "Sohbet", git("chat"));
     ekle("kupa", "Sıralama", git("siralama"));
@@ -859,7 +859,7 @@ export const PENCERE = {
     const c = this.s.Self, y = c.Ek.y ?? [1, 0, 0, 0, 0, 0], n = c.CountOf(YUMURTA);
     this.title.text = "Yoldaşlar";
     this.note.text = n ? n + " yumurta" : "";
-    this.body.Add(Text("Yoldaşlar tılsım olarak düşer. Seçtiğin yanında gezer, avlandıkça seviye atlar ve güç verir.", "text muted"));
+    this.body.Add(Text("Küçük dostlar tılsım olarak düşer, avlandıkça seviye atlar ve güç verir. Sınıf yoldaşın yanındayken evde kalırlar, güçleri sende kalır.", "text muted"));
     YOLDASLAR.forEach((d, i) => {
       if (!d) return;
       const var_ = y[0] & (1 << i), xp = y[1 + i], sv = yoldasSv(xp), guc = yoldasGuc(d, sv).toLocaleString("tr-TR");
@@ -949,7 +949,8 @@ export const PENCERE = {
     if (c.CountOf(YUMURTA)) oneri.push(["yumurta", "Yumurtan çatlamak üzere", "Kır ve yeni yoldaşınla tanış", "Aç", () => this.Go("yoldas")]);
     const tls = TILSIM.findIndex((t, i) => t && c.CountOf(t) && !((c.Ek.y?.[0] ?? 0) & (1 << i)));
     if (tls > 0) oneri.push([YOLDASLAR[tls].ikon, `${veri.Item(TILSIM[tls]).Name} sende`, `${YOLDASLAR[tls].ad} çağrılmayı bekliyor`, "Çağır", () => this.Go("yoldas")]);
-    else if (!((c.Ek.y?.[0] ?? 0) & 30)) oneri.push(["tilki", "İlk yoldaşını düşür", "Domuz ve goblinlerden Tilki Tılsımı çıkar", "Bak", () => this.Go("yoldas")]);
+    else if (!((c.Ek.y?.[0] ?? 0) & 30) && c.Level < 10) oneri.push(["tilki", "İlk dostunu düşür", "Domuz ve goblinlerden Tilki Tılsımı çıkar", "Bak", () => ((this.$ptSekme = 3), this.Go("yoldas"))]);
+    if (c.Level >= 10 && (c.Ek.pt?.d ?? 0) < 2) oneri.unshift([window.eldoria.$petIkon(c), "Sınıfının yoldaşı seni bekliyor", c.Ek.pt?.d ? "Yumurtan avlandıkça ısınıyor" : "Başkentteki bakıcıyla konuş", "Bak", () => ((this.$ptSekme = 0), this.Go("yoldas"))]);
     const guclen = c.Equip.find((s) => s?.Def.IsEquipment && s.Plus < 9 && c.CountOf(E.World.UpgradeMaterial(s.Def)) >= E.World.UpgradeMaterials(s) && c.Gold >= E.World.UpgradeCost(s) && c.CountOf(TOZ) >= tozGerek(s));
     if (guclen) oneri.push(["ors", `${guclen.Title} güçlenmeye hazır`, "Demirciye uğra, malzemen tamam", "Git", () => (this.Close(), o.WalkTo(veri.Zone.Npcs.a.find((n) => n.NpcId === "smith_" + c.Faction.Id).Pos, null))]);
     const d = patronZaman();

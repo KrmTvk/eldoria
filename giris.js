@@ -170,6 +170,9 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["pt_demir_pence", "Sınıfının yoldaşı", "Altı sınıfın altı yoldaşı: Demir Pençe, Ayışığı Baykuşu, Gümüş Şahin, Gölge Parsı, Ruh Kartalı, Gece Ejderi. 10. seviyede başkentteki bakıcıyla konuş, yumurtanı al, avlandıkça ısıt."],
+  ["pt_gece_ejderi", "Beş gelişim aşaması", "Yavru, Genç, Olgun, Kadim, Efsanevi. Yoldaşın seninle birlikte seviye atlar, zırhını kuşanır, üç yeteneğini sırayla açar. Büyütmek için Yoldaş Özü gerekir."],
+  ["yoldas_mamasi", "Bakım ve bağ", "Besle, tımar et, oyna. Tok ve neşeli yoldaşın yetenekleri tam çalışır. Bağınız güçlendikçe yeni renkler açılır. Geziye yollarsan öz, taş ve deri getirir."],
   ["c_vordak", "Beş zindan", "Örümcek Yuvası, Unutulmuş Mahzen, Ejderha Tapınağı, Karanlık Uçurum ve Kadim Mühür. Beş boss: Arachna, Vordak, Ignar, Morvax, Azhur. Her zindanın Normal ve Zor hâli, üçer görevi ve kendi ganimeti var. En çok beş kişiyle girilir."],
   ["c_arachna", "Oyun bilen kazanır", "Bosslar tavana çekilir, büyü okur, gruptan birini lanetler. Yazıyı izle: halkaya gir, mühürleri aynı anda tut, büyüyü becerilerinle boz."],
   ["sinir", "Kanlı Sınır", "Her gün dört savaş görevi ve bir savaş sandığı. Haftalık krallık sıralamasının ödülü pazartesi dağıtılır, haftayı kazanan krallık %4 fazla deneyim alır."],

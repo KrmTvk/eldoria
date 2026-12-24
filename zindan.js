@@ -580,6 +580,7 @@ W.ZindanOdul = function (p, i, zor, s, sure) {
   if (r.Chance(0.5)) esya.push([EFSUN, 1]);
   if (r.Chance(zor ? 1 : 0.42) || ilk) esya.push([OZEL[i](c, kk, r).replace(/~.$/, "") + nit, 1]);
   if (i >= 2) { const n = [0, 0, 1, 2, 4][i] * (zor ? 2 : 1); if (r.Chance(0.6) || zor) esya.push([PARCA, n]); }
+  if (L >= 10) esya.push(["yoldas_ozu", 1 + (i > 1) + (zor ? 1 + (i > 2) : 0)]); // yoldas.js: Yoldaş Özü
   const yildiz = yeni.filter(Boolean).length;
   if (yildiz) esya.push([z.dusen[0], yildiz * (zor ? 2 : 1)], [TOZ, yildiz * 2]);
   /* Aynı şeyler tek satırda toplansın */

@@ -300,7 +300,7 @@ const sandikOdul = (L) => ({
   xp: Math.max(60 + L * 15, Math.round(xpTaban(L) * 0.1)),
   altin: Math.round((100 + L * 25) * olc(L)),
   seref: L >= 7 ? 50 : 0,
-  esya: [...(L >= AYAR.sinamaSeviye ? [[TOZ, 2]] : []), ["health_potion", 3], ["mana_potion", 3]],
+  esya: [...(L >= AYAR.sinamaSeviye ? [[TOZ, 2]] : []), ...(L >= 10 ? [["yoldas_ozu", 1]] : []), ["health_potion", 3], ["mana_potion", 3]],
 });
 const alinabilir = (veri, c) => {
   const g = c.Ek.g;
@@ -1109,7 +1109,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "2.3.0";
+U.Application.version = "2.4.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);
