@@ -170,6 +170,7 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["talk", "Tezgâhtarlar konuşuyor", "Tezgâhın önünde dur, düğme satıcının adını söylesin. Yazı yazarken alan artık klavyenin altında kalmaz."],
   ["pusula", "Dümen sende", "Gemini artık sen sürüyorsun. Çubukla dön, yelkeni aç, deniz haritasında bir yere dokun, gemi oraya gitsin. Kamera arkandan bütün gemiyi gösterir."],
   ["gemi", "Beş deniz", "Krallığının körfezi, Sisli Deniz, Kanlı Okyanus, Ejderha Denizi ve Kadim Derinlikler. Yirmi sekiz yer, denizler arası geçitler. Gittikçe haritan dolar."],
   ["arrow", "Deniz savaşları", "Kaçakçılar, korsanlar, hayalet gemi, düşman donanması, Kara Yelken, Su Ejderi, Derinlerin Bekçisi. Gemiyi yan çevir, yaylım aç. Kaptanın varsa dövüşü ona bırak."],

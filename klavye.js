@@ -13,12 +13,17 @@ let bekci = 0;
 let bitis = 0;
 
 /* Alan hâlâ klavyenin altında ya da ekranın üstünde kalıyorsa arayüzü gerektiği kadar kaydır. */
-function yerlestir() {
-  const o = document.activeElement;
+/* Klavyenin boyunu telefon her zaman doğru söylemez: alan en geç ekranın üst kısmında bitsin */
+const sinir = () => { const h = globalThis.$ekran?.h ?? innerHeight; return h * (innerWidth > h ? 0.26 : 0.4); };
+let olcu = null;
+const cepUst = () => { olcu ??= document.body.appendChild(Object.assign(document.createElement("div"), { style: "position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none" })); return olcu.offsetHeight; };
+function yerlestir(e) {
+  const o = yazi(e) ? e : document.activeElement;
   if (!globalThis.$ekran || !yazi(o)) return;
+  if (scrollY) window.scrollTo(0, 0);
   const r = o.getBoundingClientRect();
-  const ust = (vv?.offsetTop ?? 0) + PAY;
-  const alt = (vv?.offsetTop ?? 0) + (vv?.height ?? innerHeight) - ALT;
+  const ust = (vv?.offsetTop ?? 0) + cepUst() + PAY;
+  const alt = (vv?.offsetTop ?? 0) + Math.min((vv?.height ?? innerHeight) - ALT, sinir());
   const a = r.top - kayma;
   const b = r.bottom - kayma;
   const yeni = Math.round(b > alt ? Math.max(alt - b, ust - a) : a < ust ? ust - a : 0);
@@ -48,6 +53,20 @@ function bak() {
   if (innerHeight >= globalThis.$ekran.h - 110 || performance.now() - bitis > 1200) birak();
 }
 
+/* iPhone klavyenin altında kalacak alana odaklanınca sayfayı kendi kaydırır, yazı gözden kaybolur.
+   Bu yüzden alan, odak verilmeden önce ekranın üst kısmına alınır. */
+let bas = null;
+document.addEventListener("touchstart", (e) => { const t = e.changedTouches[0]; bas = yazi(e.target) ? [e.target, t.clientX, t.clientY] : null; }, { capture: true, passive: true });
+document.addEventListener("touchend", (e) => {
+  const o = e.target, t = e.changedTouches[0];
+  if (!bas || bas[0] !== o || document.activeElement === o || Math.hypot(t.clientX - bas[1], t.clientY - bas[2]) > 12) return;
+  e.preventDefault();
+  bitis = 0;
+  globalThis.$ekran ??= { w: innerWidth, h: globalThis.$boy ?? innerHeight };
+  yerlestir(o);
+  o.focus({ preventScroll: true });
+  try { o.setSelectionRange(o.value.length, o.value.length); } catch {}
+}, { capture: true, passive: false });
 document.addEventListener("focusin", (o) => {
   if (!yazi(o.target)) return;
   bitis = 0;

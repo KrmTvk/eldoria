@@ -2,6 +2,7 @@
 // Tek kişilik dünyada satıcılar ve alıcılar yapay zekâdır; oyun bunu açıkça söyler.
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, TOZ, oyun, tam, esyaHavuzu } from "./yenilikler.js";
 import { TEZGAHLAR, tezgahYeri } from "./sehir.js";
+import { yontem as yon_, oyun as oy_ } from "./yenilikler.js";
 import { PENCERE, GUVEC, BALIKLAR, simdi, sureYaz } from "./yasam.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
@@ -260,3 +261,20 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
     o.$tezgahAc(t.no);
   }
 });
+
+/* 2.7.1: tezgâhın önünde durunca düğme satıcıyla konuşturur; bir köylü daha yakındaysa o kalır. Görev yürüyüşünde karışmaz. */
+yon_(E.GameRoot, "FindInteraction", function (eski) {
+  eski();
+  this.$tz = null;
+  const s = this.Session, n = performance.now(), p = s.SelfPos;
+  if (this.route != null) this.$rotaT = n;
+  if (this.Panels.Open || s.Latest.Dead || n - (this.$rotaT ?? -1e9) < 2500 || p.X * p.X + p.Z * p.Z > 90000) return;
+  let u = 3.4, t = null;
+  for (const q of TEZGAHLAR) { const d = E.Vec2.Distance(tezgahYeri(s.Self.Faction.Index, q, 1.6), p); if (d < u) (u = d), (t = q); }
+  if (!t || (this.interactKind === "npc" && this.world.Views.a.some((v) => v.Snap.Kind === 2 && E.Vec2.Distance(v.Pos, p) < u - 0.2))) return;
+  (this.interactKind = "tz"), (this.interactId = 0), (this.$tz = t);
+});
+yon_(E.GameRoot, "Interact", function (eski) { return this.interactKind === "tz" && this.$tz ? this.$tezgahAc(TEZGAHLAR.indexOf(this.$tz)) : eski(); });
+yon_(E.Hud, "Refresh", function (eski, s, ...a) { const o = oy_(); if (o?.interactKind === "tz" && o.$tz) (a[4] = `${o.$tz.satici} ile konuş`), (a[5] = "talk"); eski(s, ...a); });
+/* Mavi iksir düğmesi konuşma düğmesinin üstüne binmesin */
+document.head.append(Object.assign(document.createElement("style"), { textContent: `.portrait .hud:not(.tek-iksir) [data-n="interact"], .portrait .hud:not(.tek-iksir) [data-n="olta"], .portrait.hud:not(.tek-iksir) [data-n="interact"] { translate: 0 -34px; }` }));
