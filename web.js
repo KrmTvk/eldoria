@@ -39,6 +39,7 @@ window.addEventListener("eldoria-indi", async () => {
   const A = window.eldoria.$asama ?? {};
   for (const f in A.dam ?? {}) l.add(new URL("assets/" + f + "?v=" + A.dam[f], kok).href);
   for (const [f] of A.images ?? []) l.add(new URL("assets/" + f, kok).href);
+  for (const f of A.ui ?? []) l.add(new URL("assets/" + f, kok).href);
   sw.addEventListener("message", (o) => o.data?.t === "tamam" && (window.eldoria.cevrimdisi = true));
   k.active.postMessage({ t: "indir", l: [...l] });
 });
