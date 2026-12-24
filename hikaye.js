@@ -8,12 +8,15 @@ import { PLAN } from "./ekplan.js";
 import { ER, uz } from "./er.js";
 import { A } from "./sade.js";
 import { takip } from "./takip.js";
-import { HIKAYE, SV, SONEN_GECE } from "./hikaye_metin.js";
 import { sahne, sahneOynat, secimSor, perdeAc, sonra } from "./sahne.js";
 const { U, E, R, assets } = window.eldoria;
 const W = E.World.prototype, GR = E.GameRoot.prototype;
 const an = () => U.Time.unscaledTime;
+/* 2.0.0: altı ayrı sınıf hikâyesinin yerini iki krallığın ortak senaryosu aldı (senaryo.js). Bu dosyanın sahneleri, izleri, baskınları ve düelloları
+   o senaryonun bölümleri için duruyor: HIKAYE dolana kadar hiçbir adım açılmaz. Eski kayıttaki ilerleme ve yadigâr korunur. */
+const HIKAYE = {}, SV = [1, 10, 30, 40, 60, 80], SONEN_GECE = [];
 const SINIF = Object.keys(HIKAYE); // oda sırası: geçit, kitaplık, köy, halka, koru, ocak
+const ESKI_SINIF = ["warrior", "ninja", "shaman", "mage", "archer", "raven", "yalaz"];
 const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi";
 const USTA = [-4.2, 8.6];
 
@@ -38,7 +41,7 @@ const DUSMAN = [
   er("ulas", "Karakam Ulaş", "shaman", { ...BEY, behavior: "ranged", range: 8.5, shot: "spirit", hp: 2300, title: "Ruh bağlayan" }),
   er("balaban", "Balaban Bey", "archer", { ...BEY, behavior: "ranged", range: 9.5, shot: "arrow", interval: 1.5, hp: 2600, title: "Yolları kapatan av beyi" }),
   er("kulbaba", "Kül Baba", "mage", { ...BEY, behavior: "ranged", range: 8.5, shot: "ember", hp: 2500, tint: [0.75, 0.66, 0.64], title: "Ateşleri söndüren rahip" }),
-  ...["", "_k"].flatMap((k) => [er("yansi" + k, "Yansıman", "mage" + k, { ...BEY, behavior: "ranged", range: 9, shot: "spirit", hp: 1900, scale: 1, tint: [0.45, 0.55, 0.85] }), er("oteki" + k, "Öteki Sen", "yalaz" + k, { ...BEY, hp: 2300, scale: 1.05, tint: [2, 0.95, 0.5] })]),
+  ...["", "_k"].flatMap((k) => [er("yansi" + k, "Yansıman", "mage" + k, { ...BEY, behavior: "ranged", range: 9, shot: "spirit", hp: 1900, scale: 1, tint: [0.45, 0.55, 0.85] }), er("oteki" + k, "Öteki Sen", "raven" + k, { ...BEY, hp: 2300, scale: 1.05, tint: [2, 0.95, 0.5] })]),
   /* Yanında dövüşenler */
   er("d_kutay", "Kutay", "warrior"), er("d_ondort", "On Dört", "ninja"), er("d_nine", "Ayzıt Nine", "shaman_k", { tint: [0.75, 1.15, 1.3] }), er("d_karayele", "Karayele", "wolf", { scale: 1.9, tint: [0.24, 0.24, 0.34] }), er("d_sunay", "Sunay", "archer_k"),
 ];
@@ -70,6 +73,8 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
     const o = JSON.parse(ham.ToString()).hk;
     if (o) {
       c.Ek.hk = { g: o.g ? 1 : 0 };
+      for (const s of ESKI_SINIF)
+        if (!HIKAYE[s] && Array.isArray(o[s])) c.Ek.hk[s] = [tam(o[s][0], 0, 6), 0, 0, tam(o[s][3], 0, 2)];
       for (const s of SINIF)
         if (Array.isArray(o[s])) {
           const b = tam(o[s][0], 0, 6);
@@ -83,6 +88,7 @@ const kayit = (c) => ((c.Ek.hk ??= { g: 0 })[c.Class.Id] ??= [0, 0, 0, 0]);
 /** Sınıfının hikâyesi nerede? acik: bu bölüm seviyesine göre oynanabilir mi */
 export const hikaye = (c) => {
   const s = c.Class.Id, h = HIKAYE[s], k = c.Ek.hk?.[s] ?? [0, 0, 0, 0], [b, a, n, karar] = k;
+  if (!h) return { s, h: null, b: 0, a: 0, n: 0, karar: 0, bolum: null, adim: null, acik: false, anahtar: "" };
   const bolum = h.bolum[b] ?? null;
   return { s, h, b, a, n, karar, bolum, adim: bolum?.[2][a] ?? null, acik: !!bolum && c.Level >= SV[b], anahtar: s + b + "." + a };
 };
@@ -499,6 +505,7 @@ yontem(E.World, "RemovePlayer", function (eski, id) {
 /* ---------- Kişiler: yalnız o oyuncuya görünür ---------- */
 /** Şu an görünen kişiler: [kimlik, dünya noktası, duruş] */
 const kisiler = (c, q, f, suren = false) => {
+  if (!q.h) return [];
   const u = ustaYeri(f), l = [["usta", u, 0]];
   if (!q.adim || !q.acik) return l;
   const yer = yeri(q);
@@ -525,11 +532,11 @@ yontem(E.World, "BuildSnapshot", function (eski, p) {
 /* ================================================================ Yadigâr: hikâye ilerledikçe güçlenen aile yadigârı */
 export const YADIGAR = {
   warrior: ["Kırık Kalkan", "kalkan", "can ve savunma +%1", (s, n) => ((s.Hp = Math.trunc(s.Hp * (1 + 0.01 * n))), (s.Def = Math.round(s.Def * (1 + 0.01 * n)))), ["Kırkların Sesi", "Canın %30'un altına inince 5 saniye boyunca hasarın yarısını alırsın (45 saniyede bir)."], ["Sessiz Nöbet", "Savunma +%8, can +%4."]],
-  mage: ["Yanık Sayfa", "sayfa", "saldırı +%0,8, öz +%1,5", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.008 * n))), (s.Mp = Math.trunc(s.Mp * (1 + 0.015 * n)))), ["Küle Dönen Ad", "Yendiğin yaratık, dört kez alevle patlayıp çevresindekileri yakar (3 saniyede bir)."], ["Mühürlü Ad", "Saldırı +%4, öz +%12."]],
+  mage: ["Yanık Sayfa", "sayfa", "saldırı +%0,8, mana +%1,5", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.008 * n))), (s.Mp = Math.trunc(s.Mp * (1 + 0.015 * n)))), ["Küle Dönen Ad", "Yendiğin yaratık, dört kez alevle patlayıp çevresindekileri yakar (3 saniyede bir)."], ["Mühürlü Ad", "Saldırı +%4, mana +%12."]],
   ninja: ["Kapı Pervazı", "pervaz", "kritik +%0,5, kaçınma +%0,3", (s, n) => ((s.Crit += 0.005 * n), (s.Dodge = (s.Dodge || 0) + 0.003 * n)), ["Dağılan Ev", "Hız +%4, kaçınma +%2."], ["Adların Evi", "Canı dolu düşmana ilk vuruşun %50 daha sert."]],
-  shaman: ["Ninenin Tokmağı", "tokmak", "can +%1, öz +%1,5", (s, n) => ((s.Hp = Math.trunc(s.Hp * (1 + 0.01 * n))), (s.Mp = Math.trunc(s.Mp * (1 + 0.015 * n)))), ["Uğurlanan Ruhlar", "Dövüşürken her 8 saniyede bir canının %5'i kadar iyileşirsin."], ["Davuldaki Ses", "Yere düşeceğin an ninen seni tutar, canının %35'iyle ayakta kalırsın (3 dakikada bir)."]],
+  shaman: ["Ninenin Tokmağı", "tokmak", "can +%1, mana +%1,5", (s, n) => ((s.Hp = Math.trunc(s.Hp * (1 + 0.01 * n))), (s.Mp = Math.trunc(s.Mp * (1 + 0.015 * n)))), ["Uğurlanan Ruhlar", "Dövüşürken her 8 saniyede bir canının %5'i kadar iyileşirsin."], ["Davuldaki Ses", "Yere düşeceğin an ninen seni tutar, canının %35'iyle ayakta kalırsın (3 dakikada bir)."]],
   archer: ["Mavi Tüylü Ok", "tuy", "saldırı +%0,6, kritik gücü +%1,5", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.006 * n))), (s.CritPower += 0.015 * n)), ["Eve Dönen Ok", "Her sekizinci vuruşun mavi bir oka döner, %80 daha sert vurur."], ["Ormanın Gözü", "Patronlara gücün +%8."]],
-  yalaz: ["On Birin Koru", "kor", "saldırı +%0,8, can +%0,8", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.008 * n))), (s.Hp = Math.trunc(s.Hp * (1 + 0.008 * n)))), ["Paylaşılan Kor", "Yendiğin her yaratık canının %3'ünü geri verir."], ["Taşınan Yemin", "Canın azaldıkça gücün artar, en çok +%15."]],
+  raven: ["Kara Tüy", "tuy", "saldırı +%0,8, can +%0,8", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.008 * n))), (s.Hp = Math.trunc(s.Hp * (1 + 0.008 * n)))), ["Paylaşılan Kor", "Yendiğin her yaratık canının %3'ünü geri verir."], ["Taşınan Yemin", "Canın azaldıkça gücün artar, en çok +%15."]],
 };
 const guc = (c) => (c.$hkG = hikayeBitti(c) ? c.Class.Id + (c.Ek.hk[c.Class.Id][3] || 1) : "");
 yontem(E.Character, "ComputeStats", function (eski) {
@@ -546,7 +553,7 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   const g = p.C?.$hkG;
   if (g === "ninja2" && m.Hp >= m.MaxHp) n = Math.round(n * 1.5);
   else if (g === "archer2" && m.Def.Boss) n = Math.round(n * 1.08);
-  else if (g === "yalaz2") n = Math.round(n * (1 + 0.15 * (1 - p.Hp / Math.max(1, p.MaxHp))));
+  else if (g === "raven2") n = Math.round(n * (1 + 0.15 * (1 - p.Hp / Math.max(1, p.MaxHp))));
   else if (g === "archer1" && i < 2 && (p.$mavi = (p.$mavi ?? 0) + 1) >= 8) {
     p.$mavi = 0;
     n = Math.round(n * 1.8);
@@ -555,7 +562,7 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   const ayakta = !m.Dead;
   eski(p, m, n, i);
   if (!ayakta || !m.Dead) return;
-  if (g === "yalaz1" && !p.Dead) p.Hp = Math.min(p.MaxHp, p.Hp + Math.ceil(p.MaxHp * 0.03));
+  if (g === "raven1" && !p.Dead) p.Hp = Math.min(p.MaxHp, p.Hp + Math.ceil(p.MaxHp * 0.03));
   if (g === "mage1" && this.Time > (p.$kul ?? 0)) {
     p.$kul = this.Time + 3;
     this.Emit(olay({ T: "imp", Src: p.Id, S: "burst", X: m.Pos.X, Z: m.Pos.Z, R: 3.2 }));

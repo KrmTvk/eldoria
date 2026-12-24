@@ -301,7 +301,7 @@ window.eldoria.hazirla = (metin) => {
   const ilk = window.eldoria.$asama?.ilk;
   window.eldoria.dokuGetir = (hepsi) => {
     const l = [];
-    for (const k in assets.urls) if (k.startsWith("Insan/") && !k.startsWith("Insan/takim_") && (!/_k_/.test(k) || /npc_|warrior_k|mage_k|archer_k/.test(k)) && (hepsi || !ilk || ilk.includes(k.slice(6, -2)))) l.push(k);
+    for (const k in assets.urls) if (k.startsWith("Insan/") && !k.startsWith("Insan/takim_") && (!/_k_/.test(k) || /npc_|mage_k|shaman_k/.test(k)) && (hepsi || !ilk || ilk.includes(k.slice(6, -2)))) l.push(k);
     return l.map((k) => () => R.texture(k, { flip: false, srgb: k.endsWith("_r") }));
   };
   for (const f of window.eldoria.dokuGetir(false)) f();

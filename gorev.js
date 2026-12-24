@@ -11,8 +11,8 @@ const HIKAYE = {
     kim: ["Aybike", "Kervanbaşı", "npc_trainer_k", ["Bozkırda yol aranmaz, yıldız aranır.", "Kervan geç kalır ama kimseyi geride bırakmaz."]],
     sandik: [-29, 21, 120], canavar: ["bz_domuz", 8, "bz_haydut", 10],
     g: [
-      ["Ezilen Başaklar", "Domuz sürüsü hasadı çiğniyor. Sekizini hakla, yoksa kışın kampta ekmek pişmez.", "Başaklar doğruldu. Otur da anlatayım: bu ovada eskiden üç değil, dört sancak dalgalanırmış.", "Bozkır Domuzu yen"],
-      ["Gömülü Sandık", "Babam haydutlar gelmeden sandığını halka yolun kıyısına gömmüş. Kurt Tepesi'ne giden yolu izle.", "İçinden bir sancak resmi çıktı, dördüncü sancağın resmi. Ben onu masal sanırdım.", "Eski sandığı bul"],
+      ["Ezilen Başaklar", "Domuz sürüsü hasadı çiğniyor. Sekizini hakla, yoksa kışın kampta ekmek pişmez.", "Başaklar doğruldu. Otur da anlatayım: bu ovada eskiden iki değil, üç sancak dalgalanırmış.", "Bozkır Domuzu yen"],
+      ["Gömülü Sandık", "Babam haydutlar gelmeden sandığını halka yolun kıyısına gömmüş. Kurt Tepesi'ne giden yolu izle.", "İçinden bir sancak resmi çıktı, üçüncü sancağın resmi. Ben onu masal sanırdım.", "Eski sandığı bul"],
       ["Obanın Fısıltısı", "Haydutlar resmi duymuş, obalarında bizi konuşuyorlar. On tanesine konuşacak daha iyi bir konu ver.", "Sustular. Biri kaçarken bağırmış: Toynak Han'ın boynunda eski bir kumaş sallanıyormuş.", "Bozkır Haydudu yen"],
       ["Toynak Han", "Sancağın bir parçası o devin boynunda. Meydanına gir; yerde kırmızı görünce durma, kaç.", "İlk parça elimizde. Şu yosun lekesine bak, sıradaki bataklıkta olmalı.", "Toynak Han'ı yen"],
     ],
@@ -32,7 +32,7 @@ const HIKAYE = {
     sandik: [-29, 21, 60], canavar: ["cl_kurt", 8, "cl_iskelet", 10],
     g: [
       ["Kuyunun Başı", "Kum kurtları kuyunun başını tuttu, üç gündür su çekemiyoruz. Sekizini uzaklaştır.", "Al, ilk kova senin. Selman'ın gönderdiği defteri de okudum, doğru yerdesin.", "Kum Kurdu yen"],
-      ["Kumun Altı", "Fırtına dün gece yol kıyısında bir sandığın kapağını açığa çıkardı. Kum yine örtmeden yetiş.", "Bir ferman bu. Altında dört mühür var; dördüncünün üstünü kazımışlar.", "Kum altındaki sandığı bul"],
+      ["Kumun Altı", "Fırtına dün gece yol kıyısında bir sandığın kapağını açığa çıkardı. Kum yine örtmeden yetiş.", "Bir ferman bu. Altında üç mühür var; üçüncünün üstünü kazımışlar.", "Kum altındaki sandığı bul"],
       ["Gömülü Alay", "Gömülü askerler her gece boş bir direğe selam duruyor. Onunu yatır, belki huzur bulurlar.", "Biri düşerken \"Kağan bize yalan söyledi\" demiş. O krallığı yıkan savaş değilmiş demek.", "Gömülü Asker yen"],
       ["Kum Kağanı", "Kağan sancağı üstüne pelerin yapmış. Bin yıldır taşıdığı yalanı sırtından al.", "Üçüncü parça. Kenarı yanık, hâlâ kor kokuyor. Yolun derinliğe iniyor.", "Kum Kağanı'nı yen"],
     ],
@@ -42,19 +42,19 @@ const HIKAYE = {
     sandik: [29, 21, 300], canavar: ["kr_kurt", 8, "kr_golem", 10],
     g: [
       ["Közden Köpekler", "Köpekler nöbet yerimi üç kez bastı. Sekizini haklarsan bu gece sırtımı dönüp uyurum.", "İlk rahat uykum olacak. Zühre'nin fermanını gördüm, kazınan mührü tanıyorum.", "Kor Köpeği yen"],
-      ["Yanmayan Sandık", "Lavın kıyısında yıllardır duran bir sandık var, ne yanıyor ne batıyor. Elini çabuk tut.", "Mühür kalıbı bu: üç kuş, tek yuva. Üç krallığın sancağındaki kuşlarla aynı.", "Yanmayan sandığı bul"],
+      ["Yanmayan Sandık", "Lavın kıyısında yıllardır duran bir sandık var, ne yanıyor ne batıyor. Elini çabuk tut.", "Mühür kalıbı bu: iki kuş, tek yuva. İki krallığın sancağındaki kuşlarla aynı.", "Yanmayan sandığı bul"],
       ["Magma Yürekleri", "Kalıbı ısıtmak için golem yüreği gerek. Onunu yen, gerisini ocakta hallederim.", "Kalıp ısındı, arkasında yazı çıktı: \"Gökte buluşuruz.\" Harabeler'i kastetmiş olmalı.", "Magma Golemi yen"],
       ["Kızgan", "Dördüncü parça Kızgan'ın yuvasında. Alev solurken yanında durma, yanından geç.", "Dört parça oldu. Sonuncusu yukarıda, bulutların üstünde. Benim yerime de bak oraya.", "Kızgan'ı yen"],
     ],
   },
   gok: {
-    kim: ["İlay", "Yıldız Okuyan", "npc_trainer_k", ["Yıldızlar konuşmaz, tekrar eder. Dikkat edersen anlarsın.", "Buradan bakınca üç krallığın sınırı görünmüyor."]],
+    kim: ["İlay", "Yıldız Okuyan", "npc_trainer_k", ["Yıldızlar konuşmaz, tekrar eder. Dikkat edersen anlarsın.", "Buradan bakınca iki krallığın sınırı görünmüyor."]],
     sandik: [-29, 21, 150], canavar: ["gk_golem", 8, "gk_iskelet", 10],
     g: [
       ["Işığın Bekçileri", "Muhafızlar seni düşman sanıyor. Sekizini geç ki öbürleri yol versin.", "Yol verdiler. Seni bekliyordum, dört parçayı buraya kadar getiren ilk kişi sensin.", "Gök Muhafızı yen"],
-      ["Son Mektup", "Kraliçenin sandığı halka yolun kıyısında duruyor. Kimse açamadı, sen dene.", "Mektup şöyle: \"Üç çocuğuma üç sancak bıraktım. Dördüncüsü yeniden bir araya gelecekleri güne kalsın.\" Üç krallık kardeşmiş.", "Kraliçenin sandığını bul"],
+      ["Son Mektup", "Kraliçenin sandığı halka yolun kıyısında duruyor. Kimse açamadı, sen dene.", "Mektup şöyle: \"İki çocuğuma iki sancak bıraktım. Üçüncüsü yeniden bir araya gelecekleri güne kalsın.\" İki krallık kardeşmiş.", "Kraliçenin sandığını bul"],
       ["Yıldız Şövalyeleri", "Şövalyeler kraliçeye verdikleri sözü tutuyor, sancağa kimseyi yaklaştırmıyorlar. Onuna gücünü göster.", "Kılıçlarını indirdiler. Geriye yalnız Aybars kaldı.", "Yıldız Şövalyesi yen"],
-      ["Aybars", "Son parça Aybars'ın kanadının altında. Onu yıkman değil, layık olduğunu göstermen gerek. Yine de hafife alma.", "Beş parça birleşti. Üç krallığın mirası artık tek bir sancak ve onu sen taşıyorsun. Eldoria bunu unutmayacak.", "Aybars'ı yen"],
+      ["Aybars", "Son parça Aybars'ın kanadının altında. Onu yıkman değil, layık olduğunu göstermen gerek. Yine de hafife alma.", "Beş parça birleşti. İki krallığın mirası artık tek bir sancak ve onu sen taşıyorsun. Eldoria bunu unutmayacak.", "Aybars'ı yen"],
     ],
   },
   /* 21-80: sancak yandı, güneş kararmaya başladı */
@@ -103,9 +103,9 @@ const HIKAYE = {
     sandik: [18, 6, 210], canavar: ["kg_tazi", 10, "kg_muhafiz", 12],
     g: [
       ["Gölge Avı", "Tazılar ışık yiyor, her gece bir lamba eksiliyor. Onunu haklarsan yarın da on bir sayarım.", "On bir. Bir daha saydım, yine on bir. Asel'in anahtarını getirmişsin, kapı uzun zamandır bekliyor.", "Gölge Tazısı yen"],
-      ["Kraliçenin Borcu", "Kraliçe güneşten aldığını bir kâğıda yazmış, senet gibi. Sandığı yol kıyısında, bul getir.", "\"Borç üç krallığındır. Bir canla değil, bir sözle ödenir.\" Altında boş bir imza yeri var.", "Borç sandığını bul"],
+      ["Kraliçenin Borcu", "Kraliçe güneşten aldığını bir kâğıda yazmış, senet gibi. Sandığı yol kıyısında, bul getir.", "\"Borç iki krallığındır. Bir canla değil, bir sözle ödenir.\" Altında boş bir imza yeri var.", "Borç sandığını bul"],
       ["Kapının Bekçileri", "Muhafızlar söz dinlemez, emir dinler. Emri veren de çoktan ölmüş. On ikisini geç.", "Kapı aralandı, içeriden sıcak geliyor. İlk kez. Zulmet uyanmış olmalı.", "Kara Muhafız yen"],
-      ["Zulmet", "Güneşi o yuttu, borcun karşılığı diye. Onu yenersen güneş döner ama borç kalır. İmzayı da sen atacaksın.", "Gök açıldı. Üç krallık adına söz verdin, artık tutması hepimize düşer. Bir ışığım arttı, onu sana yakacağım.", "Zulmet'i yen"],
+      ["Zulmet", "Güneşi o yuttu, borcun karşılığı diye. Onu yenersen güneş döner ama borç kalır. İmzayı da sen atacaksın.", "Gök açıldı. İki krallık adına söz verdin, artık tutması hepimize düşer. Bir ışığım arttı, onu sana yakacağım.", "Zulmet'i yen"],
     ],
   },
 };

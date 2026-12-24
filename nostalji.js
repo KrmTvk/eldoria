@@ -682,7 +682,7 @@ yontem(E.Panels, "Specs", function (eski) {
   this.body.Add(Text("Rütbe ve kanatlar", "section"));
   this.body.Add(E.Panels.Stat("Rütben", RUTBELER[r][1], "up"));
   if (RUTBELER[r + 1]) this.body.Add(E.Panels.Stat(RUTBELER[r + 1][1] + " için", `${this.Num(h)}/${this.Num(RUTBELER[r + 1][0])} şeref`, ""));
-  this.body.Add(Text(`Şeref, düşman krallığın askerlerinden, sancak taşı almaktan, baskından ve lonca savaşından gelir. Harcanabilir şerefin: ${this.Num(c.Honor)}`, "text muted"));
+  this.body.Add(Text(`Şeref, düşman krallığın askerlerinden, savaş taşı almaktan, baskından ve lonca savaşından gelir. Harcanabilir şerefin: ${this.Num(c.Honor)}`, "text muted"));
   const w = c.Ek.w ?? [0, 0];
   KANATLAR.forEach((k, i) => {
     if (!k) return;

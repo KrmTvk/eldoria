@@ -11,7 +11,9 @@ export const TEZGAHLAR = [
   { id: "maden", ad: "Taş ve Tılsım", m: "tezgah_comlek", x: 11.9, z: -6.2, satici: "Yaman", model: "npc_merchant", ikon: "ore" },
   { id: "balik", ad: "Balıkçı", m: "tezgah_balik", x: -11.9, z: -3.4, satici: "Doruk", model: "npc_merchant", ikon: "balik" },
 ];
-const bak = (x, z) => (Math.atan2(-x, -z) * 180) / Math.PI;
+export const bak = (x, z) => (Math.atan2(-x, -z) * 180) / Math.PI;
+/** Diyarlara açılan geçidin başkentteki yeri (saray yolunun yanında) */
+export const GECIT = [10.4, -12.6];
 /** Krokideki noktayı ülke f'nin başkentine taşır. */
 export const yerlestir = (f, x, z) => {
   const a = (f * 120 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), X = x, Z = z - 108;
@@ -45,7 +47,7 @@ window.eldoria.hazirla = (metin) => {
     for (const s of [1, -1]) {
       koy("bank", 5.1 * s, 2.6, bak(5.1 * s, 2.6));
       koy("bank", 5.1 * s, -2.6, bak(5.1 * s, -2.6));
-      koy("saksi", 8.2 * s, -13.0, bak(8.2 * s, -13.0));
+      if (s < 0) koy("saksi", 8.2 * s, -13.0, bak(8.2 * s, -13.0));
       koy("saksi", 14.7 * s, 5.1, 90);
       koy("saksi", 4.9 * s, 14.4, 12 * s);
       koy("kiraz", 19.2 * s, -7.8, 40 * s, 0.95);
@@ -62,7 +64,7 @@ window.eldoria.hazirla = (metin) => {
     koy("saman", -18.0, -4.6, 120);
     koy("dummy", -18.4, 4.4, 90);
     koy("dummy", -18.9, 6.3, 80);
-    koy("cart", 8.6, -15.6, 60);
+    koy("cart", -8.6, -15.8, 300);
     for (let i = 0; i < 34; i++) {
       const a = i * 2.399, r = 17.4 + ((i * 7) % 11) * 0.42;
       const x = Math.sin(a) * r, y = Math.cos(a) * r;
@@ -91,7 +93,7 @@ yontem(E.CameraRig, "Snap", function (eski, y) {
 
 /* ---------- Kalabalık ---------- */
 const ADLAR = ["Alper", "Ceren", "Kutlu", "Defne", "Toprak", "Ayça", "Sarp", "Mira", "Çağan", "Nil", "Ilgaz", "Ece", "Bora Han", "Şirin", "Atlas", "Pelin"];
-const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "yalaz", "soldier", "npc_trainer_k"];
+const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "raven", "soldier", "npc_trainer_k"];
 const HALKA = 7.4;
 const adet = () => [6, [1, 4, 8][window.eldoria.ayar?.halk ?? 1]];
 let kalabalik = null;

@@ -10,7 +10,10 @@ const { U, E, R, assets } = window.eldoria;
 
 /* ---------- Kadro: en güçlüden başlayarak ---------- */
 const AD = "Kara Alper e|Ceren Han k|Demir Kutlu e|Gece Kuşu k|Boz Timur e|Ayça Su k|Kızıl Tuna e|Mira k|Yıldırım Efe e|Eylül k|Sarp Yamaç e|Defne Işık k|Kurt Bora e|Şirin k|Oğuz Ata e|Hazal k|Ilgaz e|Nehir k|Barlas e|Lara k|Toprak e|Azra k|Çağan e|Beren k|Koray e|Pelin k|Atlas e|İpek k|Rüzgâr e|Zehra k|Doğu e|Ada k|Yiğit e|Selin k|Cenk e|Bahar k|Taylan e|Duru k|Mert e|Ezgi k|Uras e|Melis k|Levent e|Asya k|Volkan e|Yonca k|Arda e|Gizem k|Emir e|Cemre k|Savaş e|Nil k|Berk e|Dilara k|Kaan e|Ece k|Yavuz e|Ilgın k|Deniz e|Su k".split("|");
-const LONCA = ["Kor Ocağı", "Buz Sancağı", "Gece Nöbeti", "Altın Pençe", "Son Kale"];
+/* Her loncanın krallığı bellidir: [boş, Valtheria, Drakonia] */
+const LONCA = [[], ["Altın Şafak", "Son Kale", "Ak Sancak"], ["Kara Taç", "Gece Nöbeti", "Kuzgun Yuvası"]];
+/** Sınıfların sırası: önce Valtheria'nın üçü, sonra Drakonia'nın üçü */
+export const SINIF_SIRA = ["warrior", "mage", "archer", "ninja", "shaman", "raven"];
 const DEVIR = 1797966000; // yarışın başladığı an
 const kar = (n) => {
   n = Math.imul(n ^ (n >>> 15), 2246822519);
@@ -18,12 +21,12 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 export const ADLAR = AD.map((x) => [x.slice(0, -2), x.endsWith("k")]);
-export const sinifNo = (i) => Math.floor(kar(i * 7 + 3) * 6), sancakNo = (i) => Math.floor(kar(i * 13 + 5) * 3);
+export const sinifNo = (i) => Math.floor(kar(i * 7 + 3) * 6), sancakNo = (i) => (sinifNo(i) < 3 ? 1 : 2);
 let KADRO = null;
 export const kadro = (veri) =>
   (KADRO ??= AD.map((x, i) => {
-    const s = veri.Classes.a[sinifNo(i)];
-    return { no: i, ad: x.slice(0, -2), kadin: x.endsWith("k"), sinif: s, f: sancakNo(i), lonca: LONCA[Math.floor(kar(i * 17 + 1) * LONCA.length)], bas: 31 * Math.pow(1 - i / 62, 1.35) + 2.5 + kar(i * 29) * 1.6, hiz: 0.25 + kar(i * 31 + 9) * 0.55, kalite: 0.35 + kar(i * 37 + 2) * 0.6 };
+    const s = veri.Class(SINIF_SIRA[sinifNo(i)]), f = sancakNo(i);
+    return { no: i, ad: x.slice(0, -2), kadin: x.endsWith("k"), sinif: s, f, lonca: LONCA[f][Math.floor(kar(i * 17 + 1) * LONCA[f].length)], bas: 31 * Math.pow(1 - i / 62, 1.35) + 2.5 + kar(i * 29) * 1.6, hiz: 0.25 + kar(i * 31 + 9) * 0.55, kalite: 0.35 + kar(i * 37 + 2) * 0.6 };
   }));
 /** Bugünkü hâli: her gün biraz ilerler, gün içinde de kıpırdar. */
 export const hal = (o) => {
@@ -106,7 +109,8 @@ PENCERE.siralama = function () {
 /* ---------- Başkentte ve yolda gezenler ---------- */
 window.eldoria.gezginler = (f, n) => {
   const veri = oyun().Data, t = Math.floor(simdi() / 900);
-  const l = kadro(veri).filter((o) => o.f === f || o.no % 5 === 0);
+  const l = kadro(veri).filter((o) => o.f === f); // iki krallık savaşta: başkentte yalnız kendi halkı gezer
+  if (!l.length) return [];
   const bas = Math.floor(kar(t * 3 + f) * l.length);
   return Array.from({ length: n }, (_, i) => {
     const o = l[(bas + i * 5) % l.length];
@@ -129,7 +133,9 @@ const yolSec = (zone, p) => {
   });
   if (en === null || Math.hypot(p.X, p.Z) > 118) return null;
   const r = Math.hypot(p.X, p.Z);
-  return { k: "yol" + en, sv: r > 85 ? [2, 8] : [6, 14], n: Array.from(zone.Paths.a[en]), halka: false };
+  /* Güney Kanlı Sınır'dır: orada yalnız yirmi beşin üstündekiler gezer */
+  const guney = p.Z < -20 && Math.abs(p.X) < -p.Z * 1.7;
+  return { k: "yol" + en, sv: guney ? [25, 50] : r > 85 ? [2, 8] : [6, 14], n: Array.from(zone.Paths.a[en]), halka: false };
 };
 /** Kahramanın içinden geçmesin: yanından dolanır */
 export const kac_ = (y, p, adim, r = 1.45) => {
@@ -272,7 +278,7 @@ export const CEVAP = [
   [/arena|lig\b|puan/, () => ["Arena Menü'de. Üç rakip çıkıyor, güçlüsünü yenersen puanı bol", "Haftalık lig sandığını açmayı unutma"]],
   [/boran|gök av|fırtına/, () => ["Boran alev solurken karşısında durma, takla düğmesi havada da çalışıyor", "Bineğin yoksa bile gidebilirsin, kartal ödünç veriyorlar"]],
   [/unvan|başarım/, () => ["Menü'de Başarımlar'a bak, ödülünü alınca unvanı da açılıyor"]],
-  [/hikaye|hikâye|sancağın|yitik|dördüncü/, () => ["Bozkır kampındaki Aybike ile konuş, dördüncü sancağın hikâyesi orada başlıyor"]],
+  [/hikaye|hikâye|sancağın|yitik|üçüncü/, () => ["Bozkır kampındaki Aybike ile konuş, üçüncü sancağın hikâyesi orada başlıyor"]],
   [/gece|gündüz|hava|yağmur/, () => ["Geceleri yarıklar daha sık açılıyor, yağmurda da balıklar iştahlı oluyor", "Saati Menü'nün altında görürsün"]],
   [/tilki/, () => ["Tilki Tılsımı domuz ve goblinlerden düşüyor. Bana altmışıncı avda çıktı", "Altın kasacaksan ilk onu düşür"]],
   [/baykuş/, () => ["Baykuş Tılsımı örümcek ve iskeletlerden düşüyor", "Seviye atlarken baykuş şart"]],

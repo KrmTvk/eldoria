@@ -28,7 +28,7 @@ const YARATIKLAR = [
   rakip("rakip_ninja", "Lonca Ninjası", "ninja", { hp: 330, atk: 34, speed: 5.6, onHit: "poison" }),
   rakip("rakip_okcu", "Lonca Okçusu", "archer", { hp: 320, behavior: "ranged", range: 9, shot: "arrow" }),
   rakip("rakip_buyucu", "Lonca Büyücüsü", "mage", { hp: 300, atk: 35, behavior: "ranged", range: 9, shot: "ember", onHit: "burn" }),
-  rakip("rakip_yalaz", "Lonca Yalazı", "yalaz", { hp: 430, atk: 33, behavior: "brute", onHit: "burn" }),
+  rakip("rakip_kuzgun", "Lonca Kuzgunu", "raven", { hp: 320, atk: 32, behavior: "ranged", range: 9, shot: "civata" }),
   rakip("rakip_bey", "Lonca Beyi", "warrior", { hp: 2300, atk: 40, def: 16, xp: 700, behavior: "boss", range: 3, interval: 2.3, windup: 0.95, radius: 0.8, scale: 1.3, boss: true, title: "Rakip lonca" }),
 ];
 const onceki = window.eldoria.hazirla;
@@ -198,7 +198,7 @@ KOMUT.gun = function (p, k) {
 /* ---------- Lonca savaşı ---------- */
 const KADRO = [
   ["rakip_savasci", "rakip_ninja", "rakip_okcu"],
-  ["rakip_yalaz", "rakip_ninja", "rakip_buyucu", "rakip_okcu"],
+  ["rakip_savasci", "rakip_kuzgun", "rakip_ninja", "rakip_buyucu"],
   ["rakip_bey", "rakip_savasci", "rakip_buyucu", "rakip_okcu"],
 ];
 ETKINLIK.lonca = {
@@ -312,7 +312,7 @@ E.Panels.prototype.Lonca = function () {
     bag("1.000 altın", 3, c.Gold >= 1000);
     bag(`Kadim Toz (${c.CountOf(TOZ)})`, 2, c.CountOf(TOZ) > 0);
     this.body.Add(sira);
-    this.body.Add(Text("Buyruklar, sınama, kule, patronlar ve sancak taşları da loncana deneyim kazandırır.", "text muted"));
+    this.body.Add(Text("Buyruklar, sınama, kule, patronlar ve savaş taşları da loncana deneyim kazandırır.", "text muted"));
   }
 
   this.body.Add(Text("Yoldaşın", "section"));

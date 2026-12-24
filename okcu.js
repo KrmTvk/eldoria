@@ -2,6 +2,7 @@
 // Model "archer" ile uçan ok "arrow" assets/pack3.json içindedir; simgeler assets/manifest.json içinde.
 import { sar, yontem, V, olay, Box, Text, Btn, Icon, KOMUT, aktifAlan } from "./yenilikler.js";
 const { U, E } = window.eldoria;
+const SINIF_SIRA = ["warrior", "mage", "archer", "ninja", "shaman", "raven"]; // ilk üçü Valtheria, son üçü Drakonia
 
 /* ---------- Veri ---------- */
 const SINIF = {
@@ -93,6 +94,7 @@ KOMUT.sinif = function (p, k) {
   const c = p.C;
   const yeni = this.Data.Class(k.S);
   if (!yeni || yeni === c.Class || this.NearNpc(p, "quest") == null) return;
+  if ((SINIF_SIRA.indexOf(yeni.Id) < 3) !== (SINIF_SIRA.indexOf(c.Class.Id) < 3)) return this.Fail(p, "O sınıf öteki krallığın.");
   if (this.Time < p.CombatUntil) return this.Fail(p, "Savaşın içindeyken sınıf değiştiremezsin.");
   if (c.Gold < sinifUcreti(c)) return this.Fail(p, "Altının yetmiyor.");
   c.Gold -= sinifUcreti(c);
@@ -118,7 +120,8 @@ KOMUT.sinif = function (p, k) {
 };
 
 /* ---------- Görünüm ---------- */
-const OKLAR = { arrow: 1, bone_arrow: 1, piercing_arrow: 1.35, heart_shot: 1.6 };
+/* Ok modeliyle uçanlar ve boyları; Kuzgun'un cıvataları kısa ve mordur */
+const OKLAR = { arrow: 1, bone_arrow: 1, piercing_arrow: 1.35, heart_shot: 1.6, civata: 0.7, cifte_atis: 0.85, kara_ok: 1.25, olumcul_firtina: 0.85, delici_civata: 1.35, golge_oku: 1.5 };
 const RENK = {
   arrow: [1, 0.9, 0.66],
   piercing_arrow: [1, 0.76, 0.32],
@@ -126,6 +129,7 @@ const RENK = {
   arrow_rain: [1, 0.84, 0.5],
   leap_shot: [0.55, 1, 0.78],
   hunter_trap: [0.82, 0.88, 1],
+  civata: [0.62, 0.42, 1], cifte_atis: [0.6, 0.5, 1], kara_ok: [0.72, 0.36, 1], olumcul_firtina: [0.7, 0.4, 1], delici_civata: [0.84, 0.46, 1], golge_oku: [0.78, 0.34, 1], kuzgun_yagmuru: [0.66, 0.44, 1],
 };
 sar(E.Effects, "KindColor", (eski, k) => (RENK[k] ? new U.Color(...RENK[k]) : eski(k)));
 yontem(E.Effects, "Shoot", function (eski, bas, son, hedef, bekle, sure, tur) {
@@ -157,7 +161,7 @@ yontem(E.Effects, "Tick", function (eski, dt) {
 
 const okcuMu = (r, id) => {
   const g = r.Views.a.find((x) => x.Snap.Id === id && x.Snap.Kind === 0);
-  return !!g && r.session.Data.Classes.a[g.Snap.Def].Id === "archer";
+  return !!g && /^(archer|raven)$/.test(r.session.Data.Classes.a[g.Snap.Def].Id);
 };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   const yer = V(o.X, o.Z);
@@ -286,7 +290,8 @@ E.Panels.prototype.Siniflar = function () {
       "text",
     ),
   );
-  for (const k of this.s.Data.Classes.a) {
+  /* Yalnız kendi krallığının üç sınıfı */
+  for (const k of this.s.Data.Classes.a.filter((k) => (SINIF_SIRA.indexOf(k.Id) < 3) === (SINIF_SIRA.indexOf(c.Class.Id) < 3))) {
     const simdi = k.Id === c.Class.Id;
     const kesin = this.$sec === k.Id;
     const b = simdi

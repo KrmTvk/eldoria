@@ -48,6 +48,14 @@ assets.material = (ad) => {
 
 /* Süs eşyası: içinden geçilebilen ya da kameranın girebildiği yüksek şeyler */
 const ARA = /^(bayrak_ip|banner_|gecit|tezgah_|tent|kece_cadir|torch|fener|cart|column|arch|statue|obelisk|gok_sutun|kule_|big_mushroom|palmiye|kumtasi|bazalt|dikit|ag$|ag_|koza|ribs|skull|gate_post|sancak_diregi|vinc|davul|kitaplik|lava_rock|ice_spike|crystal|rock_|barricade|palisade|mancinik|pervaz|brazier|cesme|kiraz|kapi_|monument|el_duvari|hazine)/;
+/* Seyrelen anıt, heykel ve sütunlar kamerayı da durdurmaz: yanından geçerken görüntü kahramanın ensesine yapışmaz */
+const onceki = window.eldoria.hazirla;
+window.eldoria.hazirla = (metin) => {
+  onceki(metin);
+  const z = JSON.parse(metin["Data/zone"]);
+  z.solid = z.solid.filter((m) => !/^(monument|statue|obelisk|column|arch)$/.test(m));
+  metin["Data/zone"] = JSON.stringify(z);
+};
 const F = R.field, kur = F.build;
 F.build = function () {
   kur.call(this);

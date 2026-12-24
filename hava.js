@@ -26,8 +26,10 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 /* Bölge: [hava, hava, ...]; uzun listede sık geçen daha olasıdır */
-const BOLGE = { 0: ["kul", "yagmur"], 1: ["kar", "kar", "sis"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], batak: ["yagmur", "sis"], col: ["kum"], kor: ["kul"], gok: ["yildiz"], yayla: ["kul"], kuf: ["sis", "yagmur"], tuz: ["kum"], ayaz: ["kar", "kar", "sis"], gunes: ["kul"] };
-const AD = { yagmur: "Yağmurlu", kar: "Kar yağıyor", sis: "Sisli", kul: "Kül yağıyor", kum: "Kum fırtınası", yildiz: "Yıldız tozu", firtina: "Fırtına", "": "Açık" };
+const BOLGE = { 0: ["kul", "kul", "yagmur"], 1: ["yagmur"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], batak: ["yagmur", "sis"], col: ["kum"], kor: ["kul"], gok: ["yildiz"], yayla: ["kul"], kuf: ["sis", "yagmur"], tuz: ["kum"], ayaz: ["kar", "kar", "sis"], gunes: ["kul"] };
+const AD = { yagmur: "Yağmurlu", kar: "Kar yağıyor", sis: "Sisli", kul: "Kül yağıyor", kum: "Kum fırtınası", yildiz: "Yıldız tozu", yaprak: "Yaprak dökümü", firtina: "Fırtına", "": "Açık" };
+/** Şenlik sürerken dünyanın havası (konsept.js): hava(bölge, zar) → ad ya da undefined; isik(diyar, oyunda) → {gece, aksam, sis, k, uzak, ortam, lamba}; lamba: ek ışıklar */
+export const MEVSIM = { hava: null, isik: null, lamba: [], giris: "" };
 const bolgeKim = (zone, yer) => {
   const d = diyar(yer);
   if (d) return d.id;
@@ -39,6 +41,8 @@ export const havaNe = (zone, yer) => {
   if (window.eldoria.$hava !== undefined) return window.eldoria.$hava;
   if (diyar(yer)?.ek) return diyar(yer).ek.yagis ?? "";
   const b = bolgeKim(zone, yer), blok = Math.floor(simdi() / BLOK), no = [...String(b)].reduce((t, c) => t * 31 + c.charCodeAt(0), 7);
+  const mv = MEVSIM.hava?.(b, kar(blok * 131 + no));
+  if (mv !== undefined && mv !== null) return mv;
   const l = BOLGE[b];
   return kar(blok * 131 + no) < 0.4 ? l[Math.floor(kar(blok * 57 + no * 3) * l.length)] : "";
 };
@@ -53,6 +57,7 @@ const ETKI = {
   sis: { sis: [0.72, 0.74, 0.84], uzak: 72, bulut: 0.7, isik: 0.62, ortam: 0.95 },
   kul: { sis: [0.66, 0.5, 0.44], uzak: 170, bulut: 0.55, isik: 0.72, ortam: 0.92 },
   kum: { sis: [0.93, 0.72, 0.46], uzak: 74, bulut: 0.8, isik: 0.62, ortam: 1 },
+  yaprak: { sis: [0.7, 0.55, 0.5], uzak: 260, bulut: 0.35, isik: 0.95, ortam: 1 },
   yildiz: { sis: [0.7, 0.74, 0.95], uzak: 260, bulut: 0, isik: 0.95, ortam: 1 },
 };
 const H = { k: 0, tur: "", e: null };
@@ -64,9 +69,9 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   const S = U.RenderSettings, { gece: g0, alaca: a0 } = saat(), I = R.isik();
   const ne0 = gokte(yer);
   const oyunda = !!window.eldoria.root?.Session?.InWorld;
-  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, g = Math.max(g0 * ic, yr?.karanlik ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
-  const alaca = Math.max(a0, (yr?.aksam ?? 0) * (1 - g0)); // Kanlı Yayla'da gün hep batıyor
-  const ne = oyunda ? havaNe(zone, yer) : "";
+  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, mi = ne0 || yr?.ek ? null : MEVSIM.isik?.(yr, oyunda, yer, zone) ?? null, g = Math.max(g0 * ic, yr?.karanlik ?? 0, mi?.gece ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  const alaca = Math.max(a0, Math.max(yr?.aksam ?? 0, mi?.aksam ?? 0) * (1 - g0)); // Kanlı Yayla'da gün hep batıyor
+  const ne = oyunda ? havaNe(zone, yer) : MEVSIM.giris;
   const simsek = window.eldoria.$simsek ?? 0;
   if (ne === "firtina" && H.tur !== ne) (H.tur = ne), (H.e = ETKI[ne]), (H.k = 1);
   if (ne !== H.tur) {
@@ -83,16 +88,25 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
     S.fogEndDistance = kar2(S.fogEndDistance, h.uzak, k);
     S.fogStartDistance = kar2(S.fogStartDistance, Math.min(S.fogStartDistance, h.uzak * 0.12), k);
   }
+  if (mi?.sis) {
+    const mk = mi.k ?? 0.5;
+    sis = new U.Color(kar2(sis.r, mi.sis[0], mk), kar2(sis.g, mi.sis[1], mk), kar2(sis.b, mi.sis[2], mk), 1);
+    if (mi.uzak) (S.fogEndDistance = Math.min(S.fogEndDistance, mi.uzak)), (S.fogStartDistance = Math.min(S.fogStartDistance, mi.yakin ?? mi.uzak * 0.1));
+  }
   const ks = (ne0 ? Math.max(0.8, alaca) : alaca) * (1 - g) * (1 - k * 0.6) * 0.5;
   sis = renk(sis, 1 + 0.12 * ks, 1 - 0.22 * ks, 1 - 0.34 * ks);
   S.fogColor = renk(sis, kar2(1, 0.125, g), kar2(1, 0.15, g), kar2(1, 0.225, g));
   const o = (h ? kar2(1, h.ortam, k) : 1) * (1 + 0.7 * simsek);
   S.ambientSkyColor = renk(S.ambientSkyColor, kar2(1, 0.58, g) * o, kar2(1, 0.62, g) * o, kar2(1, 0.77, g) * o);
   S.ambientGroundColor = renk(S.ambientGroundColor, kar2(1, 0.5, g) * o, kar2(1, 0.53, g) * o, kar2(1, 0.62, g) * o);
+  if (mi?.ortam) (S.ambientSkyColor = renk(S.ambientSkyColor, ...mi.ortam)), (S.ambientGroundColor = renk(S.ambientGroundColor, ...(mi.yer ?? mi.ortam)));
   S.ambientEquatorColor = U.Color.Lerp(S.ambientSkyColor, S.ambientGroundColor, 0.5);
   if (!U.$dead(this.sun)) this.sun.color = renk(this.sun.color, kar2(1, 0.56, g) * (1 + 0.1 * ks), kar2(1, 0.62, g) * (1 - 0.18 * ks), kar2(1, 0.84, g) * (1 - 0.42 * ks));
   I.gunes.intensity = 3.4 * kar2(1, 0.7, g) * (h ? kar2(1, h.isik, k) : 1) * (1 + 0.5 * simsek);
   if (I.gok) {
+    (I.gok.uTint.$renk ??= I.gok.uTint.value.clone()).setRGB(...(mi?.gok ?? [1, 1, 1])); // motor uTint'i sisten hesaplar, bununla çarpar
+    I.gok.uAy.value = mi?.ay ?? 1;
+    I.gok.uAyYon.value.set(...(mi?.ayYon ?? [0.4466, 0.516, -0.731]));
     I.gok.uGece.value = yr?.tutulma ? 1 : g;
     I.gok.uAlaca.value = Math.min(1, ne0 ? 1 : alaca) * (1 - g * 0.6);
     I.gok.uBulut.value = h ? h.bulut * k : 0;
@@ -101,13 +115,14 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   atesBocegi(fx, odak, zone, g * (1 - k), dt);
   const ek = oyunda ? diyar(yer)?.ek : null;
   if (ek) I.gunes.intensity *= ek.gunes;
-  lambalar(odak, zone, Math.max(g, ek?.lamba ?? 0, ne === "yagmur" || ne === "sis" ? 0.22 * k : 0), dt);
+  if (mi?.gunes) I.gunes.intensity *= mi.gunes;
+  lambalar(odak, zone, Math.max(g, ek?.lamba ?? 0, mi?.lamba ?? 0, ne === "yagmur" || ne === "sis" ? 0.22 * k : 0), dt);
 });
 /* Giriş ekranı ve oyundan çıkış: gök yine gündüz olsun */
 export const gunduzYap = () => {
   const I = R.isik();
   I.gunes.intensity = 3.4;
-  if (I.gok) I.gok.uGece.value = I.gok.uAlaca.value = I.gok.uBulut.value = 0;
+  if (I.gok) (I.gok.uGece.value = I.gok.uAlaca.value = I.gok.uBulut.value = 0), I.gok.uTint.$renk?.setRGB(1, 1, 1), (I.gok.uAy.value = 1);
   if (Y.m) Y.m.visible = false;
   if (D.m) D.m.visible = false;
   globalThis.$doku.islak.value = globalThis.$doku.lamba.uLambaN.value = 0;
@@ -138,7 +153,7 @@ const lambalar = (odak, zone, g, dt) => {
   if ((L.t -= dt) < 0 || L.zone !== zone) {
     L.t = 0.12;
     L.zone = zone;
-    const hep2 = window.eldoria.$ekLamba?.length ? hep.concat(window.eldoria.$ekLamba) : hep; // gemilerin fenerleri
+    const hep2 = window.eldoria.$ekLamba?.length || MEVSIM.lamba.length ? hep.concat(window.eldoria.$ekLamba ?? [], MEVSIM.lamba) : hep; // gemilerin fenerleri, şenlik ışıkları
     for (const q of hep2) q.d = Math.hypot(q.x - odak.x, q.z - odak.z) - q.r * 0.5;
     L.l = hep2.filter((q) => q.d < 42).sort((a, b) => a.d - b.d).slice(0, N + 1);
     L.son = L.l.length > N ? L.l.pop().d : 42;
@@ -177,6 +192,7 @@ const TUR = {
   kum: { cizgi: 0.016, hiz: [17, -1.4, 7], boy: 1.3, renk: [1.15, 0.92, 0.6], a: 0.5, n: 0.8 },
   kar: { hiz: [0.9, -1.7, 0.5], boy: 0.075, renk: [1, 1, 1], a: 0.95, n: 0.9, sal: 0.9 },
   kul: { hiz: [0.8, -0.8, 0.4], boy: 0.085, renk: [1, 0.45, 0.16], a: 0.95, n: 0.4, sal: 1.1, koz: 1 },
+  yaprak: { hiz: [1.5, -1.15, 0.8], boy: 0.17, renk: [1, 1, 1], a: 1, n: 0.3, sal: 1.3, yap: 1 },
   yildiz: { hiz: [0.2, -0.35, 0.15], boy: 0.075, renk: [0.75, 0.88, 1.4], a: 0.95, n: 0.35, sal: 0.7, koz: 1 },
 };
 const Y = { m: null, tur: "", t: 0 };
@@ -195,14 +211,14 @@ const yagisKur = (d) => {
   const m = new T.ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, side: T.DoubleSide, blending: d.koz ? T.AdditiveBlending : T.NormalBlending,
     uniforms: { uT: { value: 0 }, uG: { value: 0 }, uHiz: { value: new T.Vector3(...d.hiz) }, uBoy: { value: d.boy }, uEn: { value: d.cizgi || 0 }, uSal: { value: d.sal ?? 0 }, uRenk: { value: new T.Color(...d.renk) }, uPx: { value: 1 }, uOrta: { value: new T.Vector3() } },
-    vertexShader: `uniform float uT,uG,uBoy,uSal,uPx,uEn; uniform vec3 uHiz, uOrta; attribute float uc, yan; varying float vA; varying vec2 vC;
-void main(){ vC = vec2( uc, yan ); vec3 B = vec3( 21., 13., 21. ); float r = fract( position.x * 91.7 + position.z * 37.1 );
+    vertexShader: `uniform float uT,uG,uBoy,uSal,uPx,uEn; uniform vec3 uHiz, uOrta; attribute float uc, yan; varying float vA; varying vec2 vC; varying float vR;
+void main(){ vC = vec2( uc, yan ); vec3 B = vec3( 21., 13., 21. ); float r = fract( position.x * 91.7 + position.z * 37.1 ); vR = r;
 vec3 y = uHiz * uT * ( .8 + .4 * r ); vec3 p = position * B + y; p.x += sin( uT * 1.3 + r * 40. ) * uSal; p.z += cos( uT * 1.1 + r * 57. ) * uSal;
 p = mod( p - uOrta, B ) - .5 * B; float e = length( p.xz ); p += uOrta - cameraPosition;
 vA = uG * smoothstep( 10.4, 6.5, e ) * smoothstep( 2.2, 5.6, length( p ) ) * ( .55 + .45 * r );
 p += normalize( uHiz ) * uc * uBoy * ( .65 + .7 * r ); p += normalize( cross( uHiz, p + vec3( .001 ) ) ) * yan * uEn * ( .30 + .085 * length( p ) );
 vec4 mv = viewMatrix * vec4( p + cameraPosition, 1. ); gl_Position = projectionMatrix * mv; gl_PointSize = uBoy * ( .6 + .8 * r ) * uPx / max( .5, -mv.z ); ${d.ince ? "" : "vA *= 1. - uc * .75;"} }`,
-    fragmentShader: `uniform vec3 uRenk; uniform float uA; varying float vA; varying vec2 vC; void main(){ float a = vA;${d.ince ? " a *= ( 1. - vC.y * vC.y ) * smoothstep( 0., .55, vC.x ) * smoothstep( 1., .86, vC.x );" : d.cizgi ? "" : " vec2 q = gl_PointCoord - .5; a *= smoothstep( .5, .12, length( q ) );"} gl_FragColor = vec4( uRenk, a * ${d.a.toFixed(2)} ); }`.replace("uniform float uA; ", ""),
+    fragmentShader: `uniform vec3 uRenk; uniform float uA, uT; varying float vA; varying vec2 vC; varying float vR; void main(){ float a = vA; vec3 rk = uRenk;${d.ince ? " a *= ( 1. - vC.y * vC.y ) * smoothstep( 0., .55, vC.x ) * smoothstep( 1., .86, vC.x );" : d.cizgi ? "" : d.yap ? " vec2 q = gl_PointCoord - .5; float an = uT * ( 1.2 + 2.4 * fract( vR * 7.3 ) ) + vR * 40., cs = cos( an ), sn = sin( an ); q = vec2( q.x * cs - q.y * sn, q.x * sn + q.y * cs ); q.x /= max( .22, abs( sin( an * .7 + vR * 9. ) ) ); float yv = length( q / vec2( .20 * ( 1. - 1.1 * q.y ), .44 ) ); a *= smoothstep( 1., .86, yv ); rk *= mix( mix( vec3( .42, .10, .03 ), vec3( .60, .30, .05 ), fract( vR * 13.7 ) ), vec3( .22, .12, .05 ), fract( vR * 5.1 ) * .5 ) * ( .8 + .4 * smoothstep( .02, .0, abs( q.x ) ) );" : " vec2 q = gl_PointCoord - .5; a *= smoothstep( .5, .12, length( q ) );"} gl_FragColor = vec4( rk, a * ${d.a.toFixed(2)} ); }`.replace("uniform float uA; ", ""),
   });
   const o = d.cizgi ? new T.Mesh(g, m) : new T.Points(g, m);
   o.frustumCulled = false;

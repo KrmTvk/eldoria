@@ -419,7 +419,7 @@ const yonet = (o, s) => {
   if (D.oturum !== s) {
     temizle();
     Object.assign(D, BOS, { oturum: s, duyuru: new Set(), dekor: [], isik: [], fener: [], leke: [], sonra: n + 1.2 });
-    if (!testte && !c.Ek.hk?.g && c.Level === 1 && !c.Completed.Count) D.giris = true;
+    if (!testte && hikaye(c).h && !c.Ek.hk?.g && c.Level === 1 && !c.Completed.Count) D.giris = true;
   }
   const a = q.anahtar + (q.acik ? "" : "-");
   if (a !== D.anahtar) {
@@ -619,6 +619,7 @@ const yadigarGucu = (c, s) => {
 const carp = (yazi, n) => yazi.replace(/%(\d+(?:,\d+)?)/g, (_, x) => "%" + (parseFloat(x.replace(",", ".")) * n).toLocaleString("tr-TR", { maximumFractionDigits: 1 }));
 PENCERE.hikaye = function () {
   const c = this.s.Self, q = hikaye(c), h = HIKAYE[q.s], B = this.body.el;
+  if (!h) return;
   this.title.text = "Hikâyem";
   this.note.text = `${q.b}/6 bölüm`;
   if (this.$hkOku !== undefined && this.$hkOku < q.b) return okuma.call(this, c, q, h, this.$hkOku);

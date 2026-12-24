@@ -146,7 +146,8 @@ const cek = (q) => {
   if (!ben) return;
   const eski = K.cekim;
   let c;
-  if (q.nokta) {
+  if (q.kam) c = { kim: "kam" + q.kam.yaw + q.kam.h, gizle: true, ...q.kam }; // kendi çekimi (konsept_oyun.js)
+  else if (q.nokta) {
     const yon = (Math.atan2(q.nokta.x - ben.x, q.nokta.z - ben.z) * 180) / Math.PI;
     c = { kim: "nokta" + q.nokta.x, x: q.nokta.x, z: q.nokta.z, h: q.nokta.h, yaw: yon + 20, pitch: q.nokta.h > 0.8 ? 5 : 24, d: q.nokta.d ?? (q.nokta.h > 0.8 ? 3 : 3.3), fov: 42, gizle: true };
   } else {

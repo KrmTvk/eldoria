@@ -1,7 +1,7 @@
 // ELDORIA 1.12.0: yapay zekâ dövüşçüler. Grup yoldaşları, kuşatma ve köprübaşı askerleri aynı akılla dövüşür.
 //   m.$er = { o: kadro kaydı, s: sınıf ayarı, lider: oyuncu no ya da 0, ev: beklediği yer, gor: görüş uzaklığı, emir, sira }
 import { sar, yontem, V, olay, olc } from "./yenilikler.js";
-import { ADLAR, sinifNo, sancakNo, kadro, yzIsik } from "./oyuncular.js";
+import { ADLAR, SINIF_SIRA, sinifNo, sancakNo, kadro, yzIsik } from "./oyuncular.js";
 import { isikVer } from "./nostalji.js";
 import { PALET } from "./diyar.js";
 const { U, E, assets } = window.eldoria;
@@ -11,18 +11,18 @@ export const uz = (a, b) => Math.hypot(a.X - b.X, a.Z - b.Z);
 /* Menzil, vuruş arası, kurulum, hız, can, savunma, vuruş katı ve sınıfına özgü yetenek */
 export const ER = {
   warrior: { r: 2.2, ara: 1.35, kur: 0.3, hiz: 5.6, can: 1.5, sav: 1.35, vur: 1, on: true, yt: "whirlwind", tur: "nova", R: 3.6, guc: 0.9, rol: "Ön saf", yazi: "Düşmanı üstüne çeker" },
-  yalaz: { r: 2.4, ara: 1.45, kur: 0.32, hiz: 5.5, can: 1.3, sav: 1.15, vur: 1.1, on: true, yt: "flame_wave", tur: "nova", R: 4.2, guc: 0.95, rol: "Ön saf", yazi: "Kalabalığı yakar" },
   ninja: { r: 2.1, ara: 0.95, kur: 0.2, hiz: 6.3, can: 0.95, sav: 0.9, vur: 0.85, yt: "venom_blade", tur: "vurus", guc: 2.1, rol: "Suikastçı", yazi: "Tek hedefe sert vurur" },
   shaman: { r: 8, ara: 1.6, kur: 0.4, hiz: 5.4, can: 1, sav: 0.95, vur: 0.8, ok: "spirit_bolt", yt: "healing_wave", tur: "sifa", guc: 0.14, rol: "Şifacı", yazi: "Grubu iyileştirir" },
   mage: { r: 9, ara: 1.6, kur: 0.45, hiz: 5.4, can: 0.85, sav: 0.8, vur: 1.15, ok: "flame_orb", yt: "ash_storm", tur: "alan", R: 3.8, guc: 1.1, rol: "Büyücü", yazi: "Alana ateş yağdırır" },
   archer: { r: 10, ara: 1.25, kur: 0.32, hiz: 5.7, can: 0.95, sav: 0.9, vur: 0.95, ok: "arrow", yt: "arrow_rain", tur: "alan", R: 3.8, guc: 0.95, rol: "Okçu", yazi: "Uzaktan durmadan vurur" },
+  raven: { r: 9.8, ara: 1.1, kur: 0.26, hiz: 5.8, can: 0.95, sav: 0.9, vur: 0.85, ok: "civata", yt: "kuzgun_yagmuru", tur: "alan", R: 3.8, guc: 0.95, rol: "Nişancı", yazi: "Hızlı atar, kritik vurur" },
 };
 
 /* ---------- Veri: 62 yapay zekâ oyuncunun her biri için bir dövüşçü ---------- */
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
-  const s = JSON.parse(metin["Data/classes"]).map((c) => c.id), l = JSON.parse(metin["Data/monsters"]);
+  const s = SINIF_SIRA, l = JSON.parse(metin["Data/monsters"]);
   ADLAR.forEach(([ad, kadin], i) => {
     const c = s[sinifNo(i)], k = kadin && assets.models[c + "_k"] ? "_k" : "", a = ER[c];
     l.push({ id: "er_" + i, name: ad, model: c + k, level: 10, hp: 500, atk: 28, def: 9, xp: 0, gold: [0, 0], speed: a.hiz, aggro: 0, leash: 60, behavior: "pet", range: a.r, interval: a.ara, windup: a.kur, radius: 0.45, respawn: 1e9, scale: 1, boss: false, drops: [] });

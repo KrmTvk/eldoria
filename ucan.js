@@ -19,7 +19,7 @@ export const BINEKLER = [
   { ad: "Gece Kuzgunu", ikon: "kuzgun", model: "kuzgun", esya: "kuzgun_tuyu", hiz: 1.8, olcek: 0.95, ...KUS, yer: "Altın Bozkır", tur: ["bz_"], garanti: 120, dev: 0.2 },
   { ad: "Rüzgâr Kartalı", ikon: "kartal", model: "kartal", esya: "kartal_tuyu", hiz: 2, olcek: 1, ...KUS, yer: "Zümrüt Bataklık", tur: ["bt_"], garanti: 180, dev: 0.18 },
   { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Kızıl Çöl ve Kor Derinlik", tur: ["cl_", "kr_"], garanti: 250, dev: 0.16 },
-  { ad: "Sancak Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Göksel Harabeler", tur: ["gk_"], garanti: 300, dev: 0.15 },
+  { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Göksel Harabeler", tur: ["gk_"], garanti: 300, dev: 0.15 },
 ];
 const SANS = 0.006;
 const turu = (id) => BINEKLER.findIndex((b) => b.tur?.some((t) => id.startsWith(t)));
@@ -81,7 +81,7 @@ const erisim = (zone) => {
   const f = oyun()?.pathTask?.Result;
   if (!f?.blocked) return null;
   const n = f.size, g = new Uint8Array(n * n), s = [];
-  for (const i of [0, 1, 2]) {
+  for (const i of [1, 2]) {
     const k = f.NearestFree(zone.Home(i).Spawn);
     if (k >= 0 && !g[k]) (g[k] = 1), s.push(k);
   }

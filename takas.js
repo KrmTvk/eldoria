@@ -20,10 +20,10 @@ const MAL = [
 ];
 const DEVIR = 1800;
 const devir = () => Math.floor(simdi() / DEVIR);
-const teklifler = (veri, no) => {
-  const l = [];
+const teklifler = (veri, no, f) => {
+  const l = [], bizden = kadro(veri).filter((o) => o.f === f); // düşman krallıkla takas olmaz
   for (let i = 0; l.length < 6 && i < 40; i++) {
-    const z = (k) => kar(no * 131 + i * 17 + k * 7), o = kadro(veri)[Math.floor(z(1) * 62)], ver = MAL[Math.floor(z(2) * MAL.length)], al = MAL[Math.floor(z(3) * MAL.length)];
+    const z = (k) => kar(no * 131 + i * 17 + k * 7), o = bizden[Math.floor(z(1) * bizden.length)], ver = MAL[Math.floor(z(2) * MAL.length)], al = MAL[Math.floor(z(3) * MAL.length)];
     if (ver === al || l.some((t) => t.o === o || (t.ver[0] === ver[0] && t.al[0] === al[0]))) continue;
     const kat = 0.82 + z(4) * 0.36, toplam = Math.max(ver[1], al[1]) * (1 + Math.floor(z(5) * 3));
     const nv = Math.max(1, Math.round(toplam / ver[1])), na = Math.max(1, Math.round((nv * ver[1] * kat) / al[1]));
@@ -45,7 +45,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
 const takasDurum = (c) => { const a = c.Ek.tk ?? [0, 0, 0]; return a[0] === devir() ? [...a] : [devir(), 0, a[2]]; };
 /** N: teklif sırası, Id: teklifin devri (pencere açıkken değişmiş olabilir) */
 KOMUT.tks = function (p, k) {
-  const c = p.C, a = takasDurum(c), t = teklifler(this.Data, devir())[k.N];
+  const c = p.C, a = takasDurum(c), t = teklifler(this.Data, devir(), c.Faction.Index)[k.N];
   if (!t || k.Id !== devir() % 100000) return this.Fail(p, "Bu teklif az önce kalktı.");
   if (a[1] & (1 << k.N)) return;
   const d = this.Data.Item(t.ver[0]);
@@ -64,7 +64,7 @@ PENCERE.takas = function () {
   this.title.text = "Takas";
   this.note.text = `${sureYaz(Math.ceil(DEVIR - (simdi() % DEVIR)))} sonra yenilenir`;
   this.body.Add(Text("Altın geçmez, mal mala değişir. Teklifleri yapay zekâ oyuncular verir.", "text muted"));
-  teklifler(D, devir()).forEach((t, i) => {
+  teklifler(D, devir(), c.Faction.Index).forEach((t, i) => {
     const v = D.Item(t.ver[0]), al = D.Item(t.al[0]), n = c.CountOf(t.al[0]), bitti = a[1] & (1 << i), olur = n >= t.al[1];
     const d = document.createElement("div");
     d.className = "takas" + (bitti ? " bitti" : "");
@@ -198,7 +198,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     this.sound.Play("quest", 0.7, 0, 1.2);
     return;
   }
-  this.hud.Banner(`${s.Self.Name} ve ${k.ad}`, "Üç krallık şahit olsun", 5);
+  this.hud.Banner(`${s.Self.Name} ve ${k.ad}`, "Bütün Eldoria şahit olsun", 5);
   this.sound.Play("levelup", 1, 0, 0.8);
   this.$dugun = { t: 0, son: 0, x: o.X, z: o.Z, kim: k, bas: U.Time.unscaledTime };
   const davetli = kadro(s.Data).filter((q) => q !== k);
@@ -260,7 +260,7 @@ PENCERE.evlilik = function () {
     for (const [k, ad] of [[undefined, "Herkes"], [true, "Kadın"], [false, "Erkek"]]) sg.Add(Btn(ad, "seg-btn" + (this.$gKim === k ? " on" : ""), () => ((this.$gKim = k), this.Rebuild())));
     this.body.Add(sg);
     const t = gunNo();
-    kadro(D).filter((o) => this.$gKim === undefined || o.kadin === this.$gKim).sort((x, y) => kar(x.no * 13 + t) - kar(y.no * 13 + t)).slice(0, 8).forEach((o) => this.body.Add(Box("item-row yoldas-satir", [Icon(window.eldoria.yuz(o.sinif.Id, o.kadin), "bas-ikon"), Box("item-row-body", [Text(o.ad, "item-row-title"), Text(`Sv ${hal(o).sv} ${o.sinif.Name} · ${huy(o)}`, "item-row-sub")]), Btn("Tanış", "btn small primary", () => this.s.Request("gnl", 0, o.no, ""))])));
+    kadro(D).filter((o) => o.f === c.Faction.Index && (this.$gKim === undefined || o.kadin === this.$gKim)).sort((x, y) => kar(x.no * 13 + t) - kar(y.no * 13 + t)).slice(0, 8).forEach((o) => this.body.Add(Box("item-row yoldas-satir", [Icon(window.eldoria.yuz(o.sinif.Id, o.kadin), "bas-ikon"), Box("item-row-body", [Text(o.ad, "item-row-title"), Text(`Sv ${hal(o).sv} ${o.sinif.Name} · ${huy(o)}`, "item-row-sub")]), Btn("Tanış", "btn small primary", () => this.s.Request("gnl", 0, o.no, ""))])));
     this.body.Add(Text("Buradaki herkes yapay zekâ oyuncudur. Liste her gün değişir.", "text muted"));
     return;
   }

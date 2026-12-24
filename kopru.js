@@ -11,6 +11,8 @@ const W = E.World.prototype, Y = PLAN.kopru;
 const SEVIYE = 8, ACIK = 1200, HEDEF = 100, SURE = 270, KISI = 6;
 const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 const yer = (x, z) => V(Y.x + x, Y.z + z);
+/* Güney ucu Valtheria'nın, kuzey ucu Drakonia'nın: oyuncu kendi ucundan girer */
+const uc = (p) => (p.Side === 2 ? -1 : 1);
 /** Savaş saati: her saatin ilk yirmi dakikası */
 export const kopruZaman = () => {
   const t = (window.eldoria.$kopru ?? simdi()) % 3600;
@@ -31,10 +33,10 @@ const durum = (c) => { const a = c.Ek.kp ?? [0, 0, 0, 0]; return a[0] === gunNo(
 
 W.KopruEr = function (s, dost, p) {
   const sira = dost ? (s.dN = (s.dN ?? 0) + 1) : (s.kN = (s.kN ?? 0) + 1);
-  const bos = kadro(this.Data).filter((o) => !uyelik(p.C).includes(o.no) && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
+  const bos = kadro(this.Data).filter((o) => o.f === (dost ? p.Side : s.taraf) && !uyelik(p.C).includes(o.no) && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
   const o = bos[(sira * 17 + (dost ? 3 : 8)) % bos.length], x = ((sira * 5) % 11) - 5;
   const k = Math.max(0.8, Math.min(2, p.Stats.Atk / (14 + 7.2 * p.C.Level))); // güçlü oyuncunun karşısına dayanıklı erler çıkar
-  const m = this.ErKoy(o, { yer: yer(x, dost ? -46 : 46), taraf: dost ? p.Side : s.taraf, sv: p.C.Level + (dost ? 0 : 1), ev: yer(((sira * 7) % 13) - 6, dost ? -3 : 3), gor: 15, can: dost ? 0.9 : 1.55 * k, vur: dost ? 0.66 : 1.2, xp: dost ? 0 : 12 + p.C.Level * 6, sinama: true, yaw: dost ? 0 : 180 });
+  const m = this.ErKoy(o, { yer: yer(x, (dost ? -46 : 46) * uc(p)), taraf: dost ? p.Side : s.taraf, sv: p.C.Level + (dost ? 0 : 1), ev: yer(((sira * 7) % 13) - 6, (dost ? -3 : 3) * uc(p)), gor: 15, can: dost ? 0.9 : 1.55 * k, vur: dost ? 0.66 : 1.2, xp: dost ? 0 : 12 + p.C.Level * 6, sinama: true, yaw: dost === uc(p) > 0 ? 0 : 180 });
   m.$er.dost = dost;
   m.$er.kos = 1;
   if (!dost) s.kalan.add(m.Id);
@@ -54,7 +56,7 @@ ETKINLIK.kopru = {
   kur(burada, s) {
     s.puan = [0, 0];
     s.bitis = this.Time + SURE;
-    s.taraf ??= (burada[0].Side + 1) % 3;
+    s.taraf ??= 3 - burada[0].Side;
     for (let i = 0; i < KISI; i++) this.KopruEr(s, false, burada[0]);
     for (let i = 0; i < Math.max(2, KISI - 1 - (burada[0].Grup?.length ?? 0)); i++) this.KopruEr(s, true, burada[0]);
   },
@@ -113,7 +115,7 @@ KOMUT.kpr = function (p) {
   this.EtkinligeGir(p, "kopru");
   if (this.sinama?.tur !== "kopru") return;
   if (!suren) this.sinama.sonra = this.Time + 8;
-  this.Isinla(p, Y.x + Y.giris[0], Y.z + Y.giris[1], 0);
+  this.Isinla(p, Y.x + Y.giris[0], Y.z + Y.giris[1] * uc(p), uc(p) > 0 ? 0 : 180);
   this.Emit(olay({ T: "ekg", S: "kopru", X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
 };
 

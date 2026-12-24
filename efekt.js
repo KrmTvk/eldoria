@@ -844,7 +844,7 @@ const MERMI = {
 const MERMI_OGE = { kor: MERMI.ember, buz: MERMI.frost, ruh: MERMI.spirit, golge: MERMI.shadow, zehir: MERMI.venom, kan: EN.kure(RENK.kan, 0.4), altin: EN.kure(RENK.altin, 0.36), celik: EN.kure(RENK.celik, 0.34) };
 yontem(E.Effects, "Shoot", function (eski, bas, son, hedef, bekle, sure, tur) {
   const once = this.shots.Count;
-  if (tur === "rock" || /arrow|shot|trap|catal_ok/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
+  if (tur === "rock" || /arrow|shot|trap|catal_ok|civata|cifte_atis|kara_ok|olumcul|golge_oku/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
   const e = MERMI[tur] ?? MERMI_OGE[oge(E.Effects.KindColor(tur))];
   void once;
   atis({ x: -bas.x, y: bas.y, z: bas.z, son: [-son.x, son.y, son.z], hedef, bekle: bekle ?? 0, om: Math.max(0.06, sure), e, tur });
@@ -1186,7 +1186,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     const g = bilgi(this, o.Src), v = this.Find(o.Src);
     if (!g || !v || U.$dead(v) || v.$binekte) return;
     const ad = v.name.replace(/_k$/, "");
-    if (ad === "archer" || ad === "scout" || HAYVAN[ad]) return;
+    if (ad === "archer" || ad === "raven" || ad === "scout" || HAYVAN[ad]) return;
     const art = g.Snap.Flags & 4096 ? 1.15 : 0.85, r = IZRENK[ad] ?? [1, 0.86, 0.66];
     izBasla(v, r, { guc: ad === "mage" || ad === "shaman" ? 0.5 : art });
     if (ad === "ninja") izBasla(v, r, { guc: art, kemik: "propL" });

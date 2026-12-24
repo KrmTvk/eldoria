@@ -118,7 +118,7 @@ function palet(r, o = {}) {
   R.patch(m, {
     ...o,
     rim: Math.min(o.rim ?? 0.9, 0.45) * 0.5,
-    uniforms: { uRenk: renk, uNorm: norm, uIslak: islak, ...lamba, uDunya: { value: dunyaPalet(r) }, uKar: { value: r === "ice" ? 1 : 0 } },
+    uniforms: { uRenk: renk, uNorm: norm, uIslak: islak, ...lamba, uDunya: { value: dunyaPalet(r) }, uKar: { value: 0 } },
     extraV: (s) =>
       s
         .replace("#include <common>", "#include <common>\nattribute vec2 uv1; attribute vec4 _mal; varying vec3 vWN; varying vec2 vU1; varying vec4 vMal; varying vec3 vDP, vDN;")
@@ -328,7 +328,7 @@ function isiyan(r, guc) {
 const v3 = (a) => a.map((q) => new T.Vector3(...q));
 const ZEMIN = {
   "": { kat: ["cim", "toprak", "cakil", "kar"], boy: [2.6, 3.2, 3.4, 5], kol: 1, mey: [[0, -108, 16.6, 0], [93.53, 54, 16.6, 2.0944], [-93.53, 54, 16.6, -2.0944]],
-    a: [[0.36, 0.315, 0.255], [0.35, 0.375, 0.41], [0.30, 0.29, 0.325]], b: [[0.205, 0.105, 0.07], [0.12, 0.165, 0.245], [0.135, 0.105, 0.185]], c: [[0.45, 0.405, 0.335], [0.47, 0.50, 0.54], [0.38, 0.365, 0.41]] },
+    a: [[0.22, 0.185, 0.165], [0.44, 0.41, 0.35], [0.245, 0.23, 0.285]], b: [[0.17, 0.06, 0.045], [0.10, 0.155, 0.30], [0.13, 0.08, 0.215]], c: [[0.28, 0.235, 0.205], [0.55, 0.515, 0.44], [0.32, 0.30, 0.37]] },
   bozkir: { kaya: [0.30, 0.24, 0.17], kat: ["cim", "toprak", "cakil", "kar"], a: [0.34, 0.285, 0.215], b: [0.21, 0.115, 0.075] },
   batak: { kaya: [0.15, 0.16, 0.13], kat: ["cim", "toprak", "cakil", "kar"], a: [0.235, 0.235, 0.195], b: [0.12, 0.155, 0.115] },
   col: { kaya: [0.36, 0.19, 0.115], kat: ["cim", "kum", "kaya", "kar"], a: [0.43, 0.345, 0.24], b: [0.26, 0.13, 0.085] },

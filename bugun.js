@@ -10,7 +10,7 @@ import { evDurum } from "./takas.js";
 const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 
 KAYNAK.push(
-  [/^ruh_/, "Gök taşı, patronlar, damarlar, zindanlar"], [/^beceri_kitabi$/, "Yaratıklar, patronlar, Bilge Akça, zindanlar"], [/^cevher_/, "Dünyadaki damarları kaz"],
+  [/^ruh_/, "Gök taşı, patronlar, damarlar, zindanlar"], [/^beceri_kitabi$/, "Yaratıklar, patronlar, Bilge, zindanlar"], [/^cevher_/, "Dünyadaki damarları kaz"],
   [/^ejder_ozu$/, "Damarlar, patronlar, zindanlar, hisar"], [/^kure_ejder$/, "Ejder patronlar"], [/^kure_/, "Kendi türünden yaratıklar ve patronlar"],
 );
 
@@ -83,6 +83,6 @@ CEVAP.unshift(
   [/dönüş|küre|kurtadam/, () => ["Küreler kendi türünden yaratıklardan düşüyor. Ejder küresi yalnız ejder patronlarda"]],
   [/takas|değiş tokuş/, () => ["Menü'de Takas'a bak, yarım saatte bir yeni teklifler geliyor"]],
   [/evlen|evli|nikah|nikâh|eş\b|gönül/, () => ["Menü'de Evlilik'ten biriyle tanış, hediye ver, birlikte avlan. Sevgi yüz olunca çeşme başında nikâh"]],
-  [/depo|sandık/, () => ["Başkentte Depocu Rıza kırk eşyanı saklıyor"]],
-  [/bilge|araştırma|örnek/, () => ["Bilge Akça'nın araştırmaları kalıcı güç veriyor, önce domuz dişinden başla"]],
+  [/depo|sandık/, () => ["Başkentteki depocu kırk eşyanı saklıyor"]],
+  [/bilge|araştırma|örnek/, () => ["Başkentteki bilgenin araştırmaları kalıcı güç veriyor, önce domuz dişinden başla"]],
 );

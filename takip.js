@@ -150,7 +150,7 @@ GR.$buyrugaGit = function (i) {
   this.StopRoute();
   Object.assign(T, { acik: true, yol: null, git: 0, teslim: null, bos: an(), sonYer: null, is: () => this.$buyrugaGit(i) });
   const L = c.Level, yer = s.SelfPos;
-  if (b.tip === "guc") return s.Request("sk", s.Latest.TargetId, 4, ""), dur(), void this.Hud.Toast("Sancak gücün hazır oldukça sağ üstteki düğmeye bas", true);
+  if (b.tip === "guc") return s.Request("sk", s.Latest.TargetId, 4, ""), dur(), void this.Hud.Toast("Krallık gücün hazır oldukça sağ üstteki düğmeye bas", true);
   if (b.tip === "dalga") return dur(), void s.Request("sina", 0, 1, "");
   let hedef = null, is = "kill";
   if (b.tip === "tas") (hedef = this.WarGoal(true, yer)), (is = "capture");
@@ -278,7 +278,7 @@ const adim = (o, s, n) => {
   /* Sancak gücü bir nedenle çıkmadıysa söyle */
   if (T.guc && n > T.guc) {
     T.guc = 0;
-    if (o.GoalType() === "power") o.Hud.Toast("Sancak gücün: vuruşun üstündeki en üst düğme", true);
+    if (o.GoalType() === "power") o.Hud.Toast("Krallık gücün: vuruşun üstündeki en üst düğme", true);
   }
   /* Beklediğin sancak taşı artık senin krallığınınsa sıradaki taşa geç */
   if (T.acik && o.route == null && o.GoalType() === "capture") {
@@ -504,6 +504,6 @@ yontem(E.World, "StepWar", function (eski) {
     for (const x of p.C.Quests) if (this.Data.Quest(x.Key)?.ObjectiveType === "capture" && !p.C.QuestReady(this.Data.Quest(x.Key))) var_ = true;
     const hepsi = var_ && this.stones.a.every((t) => t.Owner === p.Side), yakin = hepsi && this.stones.a.some((t) => uz(t.Place.Pos, p.Pos) < 9);
     p.$nobet = yakin ? (p.$nobet ?? 0) + 1 : 0;
-    if (p.$nobet >= 12) (p.$nobet = 0), this.QuestProgress(p, "capture", ""), this.Toast(p, "Sancak taşını korudun", 1);
+    if (p.$nobet >= 12) (p.$nobet = 0), this.QuestProgress(p, "capture", ""), this.Toast(p, "Savaş taşını korudun", 1);
   }
 });

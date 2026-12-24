@@ -56,12 +56,12 @@ const OCAK = [
 ];
 /** Bilge'nin araştırmaları: hangi yaratıktan, kaç örnek, kaçıncı seviyede; g: kalıcı güç [can, saldırı, savunma, kritik] */
 const ARASTIRMA = [
-  { ad: "Yaban Azısı", kim: ["wild_boar", "snow_boar", "bz_domuz"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Domuzların dişi her kış uzuyor. Nedenini bulmam için on azı getir." },
-  { ad: "Kurt Pençesi", kim: ["ash_wolf", "frost_wolf", "alpha_wolf", "storm_wolf", "bz_kurt"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, üç krallıkta birden. Pençelerinde bir iz olmalı." },
-  { ad: "Goblin Tılsımı", kim: ["ember_goblin", "bog_goblin", "goblin_chief", "bt_goblin", "kr_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
-  { ad: "Zehir Kesesi", kim: ["ice_spider", "night_spider", "crystal_spider", "void_spider", "bt_orumcek", "cl_orumcek"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
-  { ad: "Yazılı Kemik", kim: ["skeleton", "bone_archer", "bone_knight", "cl_iskelet", "gk_iskelet"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde Orhun yazısı var. Hepsini yan yana dizince bir cümle çıkacak." },
-  { ad: "Taş Yürek", kim: ["magma_golem", "stone_golem", "obsidian_golem", "bt_golem", "cl_golem", "kr_golem", "gk_golem"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
+  { ad: "Yaban Azısı", kim: ["snow_boar", "bz_domuz"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Domuzların dişi her kış uzuyor. Nedenini bulmam için on azı getir." },
+  { ad: "Kurt Pençesi", kim: ["frost_wolf", "storm_wolf", "night_spider", "goblin_chief", "bz_kurt"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, iki krallıkta birden. Pençelerinde bir iz olmalı." },
+  { ad: "Goblin Tılsımı", kim: ["ice_spider", "bog_goblin", "bt_goblin", "kr_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
+  { ad: "Zehir Kesesi", kim: ["skeleton", "crystal_spider", "void_spider", "bt_orumcek", "cl_orumcek"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
+  { ad: "Yazılı Kemik", kim: ["cursed_knight", "bone_archer", "bone_knight", "cl_iskelet", "gk_iskelet"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde eski bir yazı var. Hepsini yan yana dizince bir cümle çıkacak." },
+  { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "bt_golem", "cl_golem", "kr_golem", "gk_golem"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
   { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "cl_iskelet"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
   { ad: "Balbal Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Bozkırın taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
   { ad: "Batak Sazı Kökü", kim: ["bt_ork", "bt_golem", "bt_ruh", "bt_goblin"], n: 16, sv: 17, g: [0, 2, 0, 0], soz: "Orkların kemerinde kurumuş kökler var. Batağın zehri onlara işlemiyor." },
@@ -454,7 +454,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       return this.sound.Play("anvil", 0.9, 0, 0.85);
     case "orn":
       this.sound.Play("loot", 0.7, 0, 1.3);
-      return h.Toast(`Örnek: ${o.S} ${o.N}/${o.Flag}${o.N >= o.Flag ? " · Bilge Akça bekliyor" : ""}`, true);
+      return h.Toast(`Örnek: ${o.S} ${o.N}/${o.Flag}${o.N >= o.Flag ? " · Bilge bekliyor" : ""}`, true);
     case "byo":
       this.fx.Column(b(), renk(0.5, 1, 0.6));
       this.sound.Play("levelup", 1, 0, 1.05);
@@ -663,7 +663,7 @@ PENCERE.depo = function () {
 const gucYaz = (g) => [g[0] && `can +%${g[0]}`, g[1] && `saldırı +%${sayi(g[1])}`, g[2] && `savunma +%${g[2]}`, g[3] && `kritik +%${g[3]}`].filter(Boolean).join(", ");
 PENCERE.bilge = function () {
   const c = this.s.Self, [no, n] = c.Ek.bi ?? [0, 0], a = ARASTIRMA[no], t = birikim(c);
-  this.title.text = "Bilge Akça";
+  this.title.text = this.s.Data.Npc("bilge_" + c.Faction.Id)?.Name ?? "Bilge";
   this.note.text = `${no}/${ARASTIRMA.length} araştırma`;
   if (a) {
     const adlar = [...new Set(a.kim.map((id) => this.s.Data.Monster(id)?.Name).filter(Boolean))];

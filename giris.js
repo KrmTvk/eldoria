@@ -9,7 +9,12 @@ const { U, E, assets } = window.eldoria;
 
 /* ---------- Sahne ---------- */
 const VITRIN = 6.1; // kahramanların meydandaki yeri (kapı yönünde)
-const UCLU = [["warrior", 0, 0, 0], ["mage_k", 1, -1.12, -0.85], ["archer_k", 2, 1.12, -0.85]];
+/* Asteron'da Valtheria'nın, Noxar'da Drakonia'nın üç sınıfı durur */
+const UCLU = {
+  1: [["warrior", 0, 0], ["mage_k", -1.12, -0.85], ["archer", 1.12, -0.85]],
+  2: [["raven", 0, 0], ["shaman_k", -1.12, -0.85], ["ninja", 1.12, -0.85]],
+};
+const DEGIS = 15; // giriş ekranı kaç saniyede bir öteki başkente geçer
 const KANAT = ["wing1L", "wing1R", "wing2L", "wing2R", "wing3L", "wing3R"];
 const BACAK = ["fupL", "fupR", "bupL", "bupR"];
 const yil = (n) => U.Vector3.op_Subtraction(n[1], n[0]);
@@ -28,12 +33,12 @@ const kurSahne = (o) => {
   try {
     kayit = o.Front.HasSave ? o.Saved() : null;
   } catch {}
-  const f = kayit ? kayit.Faction.Index : 0;
+  const f = kayit ? kayit.Faction.Index : (o.$girisF ??= 1);
   const s = (o.$sahne = { f, k: [], g: [], kayit });
-  const siniflar = kayit ? [[modelAdi(kayit.Class, kayit.Ek.c), f, 0, 0], ...(kayit.Ek.c ? ["warrior", "mage", "archer"] : ["warrior_k", "mage_k", "archer_k"]).filter((m) => !m.startsWith(kayit.Class.Model)).slice(0, 2).map((m, i) => [m, f, i ? 1.12 : -1.12, -0.9])] : UCLU;
-  for (const [m, ulke, x, z] of siniflar) {
+  const siniflar = kayit ? [[modelAdi(kayit.Class, kayit.Ek.c), 0, 0], ...UCLU[f].filter(([m]) => m.replace("_k", "") !== kayit.Class.Model).slice(0, 2).map(([m], i) => [m, i ? 1.12 : -1.12, -0.9])] : UCLU[f];
+  for (const [m, x, z] of siniflar) {
     const v = E.Art.Spawn(m, o.transform).GetComponent(E.EntityVisual);
-    v.Setup(1, ulke, U.Color.white);
+    v.Setup(1, f, U.Color.white);
     const arti = !x && kayit ? (kayit.Equip[0]?.Plus ?? 0) : 0;
     if (arti >= 7) window.eldoria.isikVer?.(v, arti >= 11 ? 3 : arti >= 9 ? 2 : 1);
     if (!x && kayit) v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.takimRengi(kayit, kayit.Ek.ko?.[1] ? "k" + kayit.Ek.ko[1] : null));
@@ -61,6 +66,11 @@ const kurSahne = (o) => {
   window.eldoria.girisSahne?.(s, o);
 };
 
+const perde = (ac) => {
+  let p = document.getElementById("giris-perde");
+  if (!p) (p = document.createElement("div")).id = "giris-perde", document.getElementById("c").after(p);
+  p.classList.toggle("on", ac);
+};
 let islendi = 0;
 yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
   if (islendi < 3) {
@@ -70,7 +80,7 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
   const dik = U.Screen.height > U.Screen.width;
   const n = U.Time.unscaledTime;
   const olustur = this.Front.Creating;
-  const f = olustur ? this.Front.PreviewFaction : (this.$sahne?.f ?? 0);
+  const f = olustur ? this.Front.PreviewFaction : (this.$sahne?.f ?? 1);
   const ev = this.Data.Zone.Home(f);
   const yer = (x, z, y) => {
     const [X, Z] = yerlestir(f, x, z);
@@ -84,18 +94,28 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
   this.air.Tick(ev.Center, this.Data.Zone, this.effects, yer(0, 6, 2), dt);
   this.sound.Music(E.Art.Factions[f], dt);
   if (olustur) {
+    perde(false);
     if (this.$sahne) yikSahne(this);
     if (this.preview && !U.$dead(this.preview) && !this.preview.$vitrin) {
       this.preview.$vitrin = true;
       this.preview.GetComponentInChildren(U.Renderer).$vitrin?.();
     }
     const s = Math.sin(n * 0.4);
-    if (dik) cek(yer(s * 0.35, VITRIN + 5.75, 1.3), yer(0, VITRIN, -0.24), 56); // baştan ayağa, pencerenin üstünde
+    if (dik) cek(yer(s * 0.35, VITRIN + 5.75, 1.3), yer(0, VITRIN, 0.2), 46); // baştan ayağa, pencerenin üstünde
     else cek(yer(s * 0.35, VITRIN + 5, 1.7), yer(-1.75, VITRIN, 1.3), 40);
     return;
   }
   if (this.Session) return;
   if (this.$sahne && this.$sahne.kim !== !!this.Front.HasSave) yikSahne(this);
+  /* Kaydı olmayan oyuncuya iki başkent sırayla görünür: perde iner, kamera öteki krallığa geçer */
+  if (this.$sahne && !this.$sahne.kim) {
+    const g = (this.$sahne.gecen = (this.$sahne.gecen ?? 0) + dt);
+    perde(g > DEGIS - 0.8);
+    if (g > DEGIS && window.eldoria.dokuHazir?.(UCLU[3 - this.$girisF].map(([m]) => m)) !== false) {
+      this.$girisF = 3 - this.$girisF;
+      yikSahne(this);
+    }
+  } else perde(false);
   if (!this.$sahne) kurSahne(this);
   const S = this.$sahne;
   for (const k of S.k) {
@@ -135,19 +155,27 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
 });
 /* Oluşturma ekranındaki kahraman çeşmenin önünde dursun. */
 yontem(E.GameRoot, "Preview", function (eski, t, f, ev, dt) {
-  const kaydir = V(ev.Center.X, ev.Center.Z);
-  const c = E.Vec2.FromYaw(ev.SpawnYaw + 180);
+  const yaw = ev.SpawnYaw + (t ? (this.Front.$don ?? 0) : 0); // parmakla çevirme
+  const c = E.Vec2.FromYaw(ev.SpawnYaw + 180), d = E.Vec2.FromYaw(yaw + 180);
   const sahte = Object.assign(Object.create(ev), {});
-  Object.defineProperty(sahte, "Center", { value: V(kaydir.X + c.X * (VITRIN - 4), kaydir.Z + c.Z * (VITRIN - 4)) });
+  Object.defineProperty(sahte, "SpawnYaw", { value: yaw });
+  Object.defineProperty(sahte, "Center", { value: V(ev.Center.X + c.X * VITRIN - d.X * 4, ev.Center.Z + c.Z * VITRIN - d.Z * 4) });
   eski(t, f, sahte, dt);
 });
 yontem(E.GameRoot, "StartSession", function (eski, s) {
+  perde(false);
   yikSahne(this);
   eski(s);
 });
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["arma_ice", "İki Krallığın Mirası", "Eldoria baştan yazıldı. Batıda Valtheria, kuzeydoğuda Drakonia. Krallığını seç, onun üç sınıfından biriyle başla."],
+  ["yuz_raven", "Yeni sınıf: Kuzgun", "Karanlık enerjili arbaletle uzaktan vurur. Hızlı atar, kritik vurur, yağmur gibi cıvata indirir."],
+  ["arma_shadow", "Asteron ve Noxar", "İki yeni başkent. Asteron ak taşlı ve güneşli, Noxar mor ışıkların altında. Kraliyet Sarayı'nda Kral Aldric, Karanlık Saray'da Hükümdar Velmora seni bekliyor."],
+  ["scroll", "Birinci bölüm: Yeni Bir Miras", "Hükümdarından emir al, ilk avına çık, silahını ve zırhını kazan, bir elit yen. Altı bölümlük hikâyenin ilk halkası."],
+  ["power_ice", "Kanlı Sınır", "Güneydeki eski topraklar artık kimsenin değil. İki krallık üç taş için burada savaşıyor. 25. seviyede açılır."],
+  ["basarim", "Eski kahramanın yerinde", "Seviyen, eşyaların ve altının duruyor. Kahramanın kendi krallığına taşındı."],
   ["celik_firtina", "Yirmi dört yeni yetenek", "20, 35, 50 ve 65. seviyede sınıfın yeni bir yetenek öğrenir. Dört düğmeye hangilerinin geçeceğini Beceriler penceresinden sen seçersin."],
   ["k50_eldiven", "Eldiven, çizme, kolye, küpe", "Kahramanın artık sekiz parça kuşanıyor. Eski kaydına ilk girişte seviyene uyan dört parça hediye."],
   ["k70_warrior", "Her kademenin kendi biçimi", "Silah ve miğfer kademe atladıkça yalnız renk değil biçim de değiştiriyor. Dokuz kostümün de kendi pelerini ve sırtlığı var."],
@@ -173,7 +201,7 @@ export const HABERLER = [
   ["pusula", "Teslime kendisi yürür", "Görev bitince ganimeti toplar ve ödülünü verecek kişiye gider. İstemezsen Ayarlar, Kontrol'den kapat."],
   ["izgara", "Sade ekran", "Çanta, Karakter, Görevler, Sohbet, Buyruklar ve Menü altta kutucuklu tek çubukta. Yetenekler küçüldü, yazılar azaldı, sağ taraf boşaldı."],
   ["gear", "Ayarlar haritanın köşesinde", "Netlik, gölge, çimen, görüş uzaklığı, isimler, düğme boyutu, solak düzeni ve daha fazlası tek pencerede."],
-  ["potion_mp", "Tek iksir düğmesi", "Hangisi gerekiyorsa onu içer: can mı azaldı, öz mü? İstersen Ayarlar'dan kendiliğinden içmesini aç."],
+  ["potion_mp", "Tek iksir düğmesi", "Hangisi gerekiyorsa onu içer: can mı azaldı, mana mı? İstersen Ayarlar'dan kendiliğinden içmesini aç."],
   ["simya", "Simya", "On Ejder Özü'nden bir taş çıkar. Altı yuvayı doldur, üç taşı birleştirip Ejder kademesine kadar yükselt."],
   ["donusum", "Dönüşüm küresi", "Kurt, golem ya da ejder ol: on dakika boyunca yaratığın gövdesini ve gücünü alırsın."],
   ["kostum", "Kostüm ve kuşak", "Dokuz kostüm, on kademeli kuşak. Kimi altınla alınır, kimi zindanda, köprüde ve hisarda kazanılır."],
@@ -188,13 +216,13 @@ export const HABERLER = [
   ["ruh_alp", "Ruh taşı", "Silahına ve zırhına yedi çeşit ruh taşı tak. Üç taş birleşince bir üst taş olur. Çantada eşyana dokun, Ruh taşı de."],
   ["beceri_kitabi", "Beceri kitabı", "Kitap okudukça yeteneğin Acemi'den Usta'ya, Büyük Usta'ya ve Kusursuz'a çıkar; daha sert vurur, daha çabuk dolar."],
   ["kazma", "Madencilik", "Haritadaki 43 damardan demir, gümüş, altın ve ay cevheri kaz; demircide eritip güçlendirme malzemesine çevir."],
-  ["bilge", "Bilge Akça, depo ve binek eğitimi", "Bilge Akça'nın on iki araştırması kalıcı güç verir. Depocu Rıza kırk eşyanı saklar. Bineğin de artık seviye atlıyor."],
+  ["bilge", "Bilge, depo ve binek eğitimi", "Bilgenin on iki araştırması kalıcı güç verir. Depocu kırk eşyanı saklar. Bineğin de artık seviye atlıyor."],
   ["loot", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; destansı ve efsanevi olanın üstünden ışık yükseliyor."],
   ["shop", "Yeni pazar ve eşyalar", "Tezgâhlarda gerçek meyve, cam iksir, balık, çelik ve kumaş var. Sandık, mezar taşı, kristal, mantar, saman, lav kayası ve ejder kafatası da baştan yapıldı."],
   ["sword", "Gerçek hareketler", "Duruş, koşu ve vuruşların hepsi baştan yapıldı. Her sınıfın kendi kombosu, her yeteneğin kendi hareketi var; pelerin savruluyor, düşman darbeyle sarsılıyor. Kurtlar ve domuzlar da artık gerçekten koşup saldırıyor."],
   ["ors", "Parlayan silahlar", "+7 silah mavi, +9 altın, +11 mor ışıldıyor. Güçlü yapay zekâ oyuncuların silahı da öyle."],
   ["power_fire", "Yeni dövüş efektleri", "33 yeteneğin hepsi yeniden çizildi: gerçek alev ve patlama, buz dikenleri, şimşek, kılıç izi ve Orhun yazılı büyü çemberleri. Büyüler çevresini aydınlatıyor."],
-  ["kartal", "Yeni binekler ve yoldaşlar", "Kuzgun, kartal, anka ve Sancak Ejderi tüy tüy, pul pul yeniden yapıldı; açılan kanatlarıyla gerçekten çırparak uçuyorlar. Tilki ile baykuş da yenilendi."],
+  ["kartal", "Yeni binekler ve yoldaşlar", "Kuzgun, kartal, anka ve Krallık Ejderi tüy tüy, pul pul yeniden yapıldı; açılan kanatlarıyla gerçekten çırparak uçuyorlar. Tilki ile baykuş da yenilendi."],
   ["ay", "Geceler ve yağmur", "Gece meşaleler, fenerler ve kristaller çevresini aydınlatıyor. Yağmurda taşlar ıslanıyor, su birikintileri göğü yansıtıyor."],
   ["takla", "Gerçek takla", "Kaçış düğmesine basınca karakterin toplanıp yerde yuvarlanıyor."],
   ["izgara", "Yeni arayüz", "Yüzden fazla simge baştan çizildi. Sol üstte karakterinin yüzü, çantada kuşandıklarıyla kendisi duruyor; parmağınla çevir."],
@@ -246,6 +274,7 @@ yontem(E.FrontScreens, "Start", function (eski) {
   alt.className = "giris-alt";
   alt.textContent = "İndirme yok · Reklam yok · Satın alma yok";
   el.append(alt);
+  if (!this.logo.el.querySelector(".giris-soz")) this.logo.el.append(Object.assign(document.createElement("p"), { className: "giris-soz", textContent: "İki Krallık. Altı Sınıf. Tek Kader." }));
 });
 yontem(E.FrontScreens, "Build", function (eski) {
   this.body.el.classList.remove("giris");

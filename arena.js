@@ -20,7 +20,7 @@ const DOVUS = {
   shaman: { behavior: "ranged", range: 8, interval: 1.7, windup: 0.5, speed: 4.8, shot: "ember" },
   mage: { behavior: "ranged", range: 9, interval: 1.75, windup: 0.55, speed: 4.5, shot: "ember", onHit: "burn" },
   archer: { behavior: "ranged", range: 9.5, interval: 1.45, windup: 0.4, speed: 5, shot: "arrow" },
-  yalaz: { behavior: "brute", range: 2.6, interval: 1.7, windup: 0.5, speed: 4.6, onHit: "burn" },
+  raven: { behavior: "ranged", range: 9.5, interval: 1.3, windup: 0.36, speed: 5, shot: "civata" },
 };
 const kimlik = (o) => "arena_" + o.sinif.Id + (o.kadin ? "_k" : "");
 const onceki = window.eldoria.hazirla;

@@ -210,31 +210,6 @@ Object.assign(YET, {
     void v;
   },
   ejder_oku: (c) => (el(c, RENK.kor, 1.6), halkaDik(c, RENK.kor), alevler(c.x + c.on[0], c.z + c.on[1], 0.6, 6, 1.2, { om: 0.6 })),
-  magma_yumrugu(c) {
-    izBasla(c.v, RENK.kor);
-    yildiz(c.x + c.on[0], c.y + 1.4, c.z + c.on[1], 2.4, RENK.kor, 0.2);
-  },
-  kor_zirhi(c) {
-    yerIz(0, c.x, c.z, 2.8, { renk: RENK.kor, om: 1.8, ac: 0.25, don: 1.8, ci: 0.5, guc: 0.7 });
-    alevler(c.x, c.z, 1.5, 9, 1.4, { halka: true, om: 1 });
-    kozler(c.x, c.y, c.z, 1.6, 26, RENK.kor, { hiz: 3.2, om: 1.5 });
-    kure(c.x, c.y + 1.05, c.z, 2.9, RENK.kor, 0.7, 0.4);
-    halka(c.x, c.z, 3.7, RENK.kor, 0.5, { p: 0.5 });
-    isik(c.x, c.y + 1.3, c.z, 9, RENK.kor, 2, 0.8);
-  },
-  volkan(c) {
-    const x = c.hx, z = c.hz;
-    yerIz(0, x, z, c.o.R, { renk: [1, 0.24, 0.05], om: 3.6, ac: 0.4, don: 1, ci: 0.6, koyu: 1 });
-    yanik(x, z, c.o.R * 0.75, 3.6);
-    sarsinti(x, z, 2.6, RENK.kor, 0.6);
-    kayalar(x, z, 1.4, 14, 0.34, 6);
-    if (R0) nesne(R0, "volcano", -x, z, { boy: 0.055, sure: 4 });
-    el(c, RENK.kor, 1.2);
-  },
-  kor_devi(c) {
-    yerIz(0, c.x, c.z, 4.4, { renk: [1, 0.22, 0.05], om: 2, ac: 0.3, don: 1.6, ci: 0.55, koyu: 1, guc: 0.7 });
-    alevler(c.x, c.z, 2.8, 10, 1.6, { om: 1.2, halka: true });
-  },
 });
 
 /* ---------- Alan vuruşları ("imp") ---------- */
@@ -326,37 +301,6 @@ Object.assign(IMP, {
     alevHalkasi(x, z, r);
     yanik(x, z, r * 0.9, 3);
   },
-  magma_yumrugu(x, z, r) {
-    const y = yuk(x, z);
-    sarsinti(x, z, r, RENK.kor, 0.8);
-    yanik(x, z, r * 0.95, 2.6);
-    patlama(x, y + 0.8, z, 1.5, { om: 0.7, k: 0.5 });
-    kayalar(x, z, r * 0.5, 13, 0.28, 7);
-    for (let i = kac(20); i--; ) { const a = Math.random() * TAU, h = ara(1.5, 4); zerre(S.kor, x, y + 0.3, z, { ...renkli([1, ara(0.35, 0.6), 0.1], 1.7), vx: Math.cos(a) * h, vy: ara(5, 9), vz: Math.sin(a) * h, g: 15, om: ara(0.7, 1.1), b0: ara(0.16, 0.34), b1: 0.08, gi: 0.02, ci: 0.3 }); }
-    alevler(x, z, r * 0.6, 8, 1.4, { bekle: 0.08 });
-    isik(x, y + 1, z, r * 3, RENK.kor, 3, 0.5);
-  },
-  volkan: (x, z, r) => IMP.volkan2(x, z, r * 0.8),
-  volkan2(x, z, r) {
-    const y = yuk(x, z);
-    patlama(x, y + 1.6, z, r * 0.6, { n: 2, om: 0.85 });
-    for (let i = kac(24); i--; ) { const a = Math.random() * TAU, h = ara(0.6, 3.4); zerre(S.kor, x, y + 1.8, z, { ...renkli([1, ara(0.32, 0.62), 0.08], 1.8), vx: Math.cos(a) * h, vy: ara(7, 13), vz: Math.sin(a) * h, g: 16, om: ara(0.9, 1.5), b0: ara(0.18, 0.4), b1: 0.1, gi: 0.02, ci: 0.3 }); }
-    kayalar(x, z, r * 0.4, 7, 0.26, 8);
-    alevHalkasi(x, z, r * 0.8);
-    yanik(x, z, r * 0.6, 1.8);
-    duman(x, y + 2.4, z, 0.7, 4, 1.5, { renk: [0.17, 0.14, 0.13], k: 0.55, om: 1.7, yuksel: 1.8 });
-    isik(x, y + 2, z, r * 3, RENK.kor, 3.2, 0.45);
-  },
-  kor_devi(x, z, r) {
-    const y = yuk(x, z);
-    sarsinti(x, z, r, RENK.kor, 0.8);
-    yanik(x, z, r * 0.9, 3);
-    kayalar(x, z, r * 0.6, 18, 0.34, 8);
-    patlama(x, y + 1.2, z, r * 0.42, { om: 0.9 });
-    alevHalkasi(x, z, r * 0.9);
-    kivilcim(x, y + 0.6, z, 24, RENK.kor, 9, { om: 0.9, b: 0.1 });
-    isik(x, y + 2, z, r * 2.6, RENK.kor, 2.8, 0.7);
-  },
 });
 
 /* ---------- Ara görüntüler ("bcr") ve sesler ---------- */
@@ -389,17 +333,16 @@ const ARA = {
     const x = -o.X, z = o.Z, y = yuk(x, z);
     atis({ x: x + 4, y: y + 13, z: z - 3, son: [x, y + 0.4, z], om: 0.38, e: EN.kure([0.86, 0.6, 1], 0.55, 2), sessiz: true, yay: 0 });
   },
-  kor_zirhi: (w, o) => (alevHalkasi(-o.X, o.Z, 2.1), isik(-o.X, yuk(-o.X, o.Z) + 1, o.Z, 6, RENK.kor, 1.2, 0.4)),
 };
 /* [ses, yükseklik, perde]; "imp" olayında oyunun hep çaldığı ateş sesinin yerine geçer */
 const SES = {
   yer_yaran: ["slam", 1, 0.8], yer_yaran2: ["slam", 0.6, 0.65], kirk_hucum: ["slam", 0.9, 1.1], celik_firtina: ["swing", 0.75, 0.75], bicak_dansi: ["swing", 0.7, 1.35],
   yildirim_totemi: ["simsek", 0.6, 1], gogun_ofkesi: ["simsek", 0.8, 0.9], buz_hapsi: ["ice", 1, 0.8], yildiz_yagmuru: ["ice", 0.6, 1.5], kara_delik: ["buff", 0.8, 0.5], kara_delik2: ["slam", 1, 0.6],
-  sahin_dalisi: ["slam", 0.9, 1.2], ejder_oku: ["fire", 1, 0.75], magma_yumrugu: ["fire", 0.9, 0.85], volkan: ["fire", 0.8, 0.7], volkan2: ["fire", 0.7, 0.8], kor_devi: ["slam", 1, 0.7],
+  sahin_dalisi: ["slam", 0.9, 1.2], ejder_oku: ["fire", 1, 0.75],
 };
 const BSES = { bin_kesik: ["swing", 0.6, 1.4], simsek_zinciri: ["simsek", 0.55, 1.25], yildirim_totemi: ["simsek", 0.45, 1.3] };
-const BAS = { sancak_andi: ["horn", 0.9, 0.95], golge_ikizi: ["buff", 0.8, 0.7], tas_ata: ["slam", 0.8, 0.7], yasam_agaci: ["heal", 0.9, 0.85], ruzgar_adimi: ["buff", 0.8, 1.3], kor_zirhi: ["fire", 0.8, 1.1], sahin_dalisi: ["growl", 0.6, 2.1], kara_delik: ["buff", 0.9, 0.45], gogun_ofkesi: ["simsek", 0.6, 0.6] };
-const SARS = { yer_yaran: 1.1, yer_yaran2: 0.6, kirk_hucum: 0.8, gogun_ofkesi: 0.45, kara_delik2: 1.1, sahin_dalisi: 0.8, ejder_oku: 0.9, magma_yumrugu: 0.6, volkan2: 0.5, kor_devi: 0.9 };
+const BAS = { sancak_andi: ["horn", 0.9, 0.95], golge_ikizi: ["buff", 0.8, 0.7], tas_ata: ["slam", 0.8, 0.7], yasam_agaci: ["heal", 0.9, 0.85], ruzgar_adimi: ["buff", 0.8, 1.3], sahin_dalisi: ["growl", 0.6, 2.1], kara_delik: ["buff", 0.9, 0.45], gogun_ofkesi: ["simsek", 0.6, 0.6] };
+const SARS = { yer_yaran: 1.1, yer_yaran2: 0.6, kirk_hucum: 0.8, gogun_ofkesi: 0.45, kara_delik2: 1.1, sahin_dalisi: 0.8, ejder_oku: 0.9 };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "bcr" && !((o.T === "imp" || o.T === "skl") && (o.S in SES || o.S in BAS))) return eski(o);
   R0 = this;
@@ -429,3 +372,4 @@ yontem(E.WorldRenderer, "Skill", function (eski, o, ...a) {
 });
 void V;
 void kanli;
+export { nesne, SES, BSES, BAS, SARS, ARA };

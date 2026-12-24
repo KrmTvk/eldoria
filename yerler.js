@@ -273,7 +273,7 @@ window.eldoria.hazirla = (metin) => {
       ekle("monument", 0, 0, 20, 1.15, 3); dolu.push([0, 0, 4]);
       for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283 + 0.4, u = 12.4; ekle(i % 3 ? "column" : "column_broken", Math.sin(a) * u, Math.cos(a) * u, 0, 1, 3); dolu.push([Math.sin(a) * u, Math.cos(a) * u, 1]); }
       for (const [x, w, don] of [[-24, -16, 30], [26, -20, -24], [-28, 18, 64], [22, 24, -50], [4, 34, 4], [-6, -31, 8]]) { ekle("wall_ruin", x, w, don, 1.3, 3); ekle("wall_ruin", x + 3.4 * Math.cos((don * Math.PI) / 180), w - 3.4 * Math.sin((don * Math.PI) / 180), don + 6, 1.1, 3); dolu.push([x, w, 4]); }
-      for (const [x, w, m, f] of [[-16, -33, "banner_fire", 0], [17, -34, "banner_ice", 1], [-37, 4, "banner_shadow", 2], [38, 6, "banner_fire", 0], [-14, 38, "banner_ice", 1], [16, 40, "banner_shadow", 2]]) { ekle(m, x, w, r() * 360, 1.15, f); dolu.push([x, w, 1]); }
+      for (const [x, w, m, f] of [[-16, -33, "banner_shadow", 2], [17, -34, "banner_ice", 1], [-37, 4, "banner_shadow", 2], [38, 6, "banner_ice", 1], [-14, 38, "banner_ice", 1], [16, 40, "banner_shadow", 2]]) { ekle(m, x, w, r() * 360, 1.15, f); dolu.push([x, w, 1]); }
       ekle("ribs", 32, -4, 40, 1.4, 3); ekle("skull", -34, -10, 120, 1.1, 3); dolu.push([32, -4, 3], [-34, -10, 3]);
       const sac = (m, n, a, b, s, ara, f = 3) => { for (let k = 0, i = 0; k < n && i < n * 90; i++) { const x = r() * 170 - 85, w = r() * 170 - 85, d = alan(y, x, w); if (d < a || d > b || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < ara + t)) continue; ekle(m, x, w, r() * 360, s[0] + (s[1] - s[0]) * r(), f); dolu.push([x, w, ara * 0.5]); k++; } };
       sac("grave", 9, -44, -8, [0.9, 1.1], 3); sac("dead_tree", 12, -40, -4, [0.9, 1.3], 3.4, 0); sac("bones", 16, -46, -3, [0.8, 1.2], 1.6); sac("brazier", 6, -36, -16, [1, 1.1], 5); sac("rock_b", 9, -42, -5, [0.7, 1.1], 3.6, 0); sac("rock_c", 26, -46, -1, [0.8, 1.4], 1.4, 0); sac("statue", 3, -34, -14, [1, 1.1], 5);
@@ -283,7 +283,7 @@ window.eldoria.hazirla = (metin) => {
       for (const [x, w, s] of [[-24, -30, 6], [26, -12, 6.5], [-28, 14, 6.5], [24, 34, 6], [-2, 72, 5], [2, -74, 5], [-52, -14, 6], [54, 14, 6]]) ekle("lav_gol", x, w, r() * 360, s, 0, 0.6);
       for (const k of [-1, 1]) {
         for (let i = 0; i < 4; i++) { ekle("gate_post", k * 5.5, -32 + i * 5.6, 0, 0.55, 3); ekle("gate_post", k * 5.5, 32 - i * 5.6, 0, 0.55, 3); }
-        for (const [q, f] of [[-1, 1], [1, 0]]) { ekle("tent", k * 8.6, q * 53, q < 0 ? k * -36 : k * 36 + 180, 1, f); ekle(f ? "banner_ice" : "banner_fire", k * 4.6, q * 57.4, q < 0 ? 0 : 180, 1.2, f); ekle("brazier", k * 9.8, q * 41, 0, 1.1, f); ekle("barricade", k * 7.4, q * 37.6, k * 24, 0.9, 3); }
+        for (const [q, f] of [[-1, 1], [1, 0]]) { ekle("tent", k * 8.6, q * 53, q < 0 ? k * -36 : k * 36 + 180, 1, f || 2); ekle(f ? "banner_ice" : "banner_shadow", k * 4.6, q * 57.4, q < 0 ? 0 : 180, 1.2, f); ekle("brazier", k * 9.8, q * 41, 0, 1.1, f); ekle("barricade", k * 7.4, q * 37.6, k * 24, 0.9, 3); }
         ekle("brazier", k * 9.6, 0, 0, 1.15, 3); ekle("banner_shadow", 0, k * 10.2, k < 0 ? 0 : 180, 0.01, 3);
       }
       ekle("arch", 0, -33.4, 0, 1.9, 3); ekle("arch", 0, 33.4, 0, 1.9, 3);

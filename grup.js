@@ -13,8 +13,8 @@ const kar = (n) => {
   n = Math.imul(n ^ (n >>> 13), 3266489917);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
-/* Her sınıf gruba ayrı bir şey katar: savaşçı, ninja, şaman, büyücü, okçu, yalaz */
-const UYUM = [["Savunma +%4", { Def: 0.04 }], ["Kritik +%1,5", { Crit: 0.015 }], ["Can +%4", { Hp: 0.04 }], ["Öz +%8", { Mp: 0.08 }], ["Saldırı +%3", { Atk: 0.03 }], ["Saldırı +%3", { Atk: 0.03 }]];
+/* Her sınıf gruba ayrı bir şey katar: savaşçı, büyücü, okçu, ninja, şaman, kuzgun */
+const UYUM = [["Savunma +%4", { Def: 0.04 }], ["Mana +%8", { Mp: 0.08 }], ["Saldırı +%3", { Atk: 0.03 }], ["Kritik +%1,5", { Crit: 0.015 }], ["Can +%4", { Hp: 0.04 }], ["Kritik +%1,5", { Crit: 0.015 }]];
 export const uyelik = (c) => c.Ek.gr ?? [];
 const uyum = (c) => [...new Set(uyelik(c).map(sinifNo))].map((i) => UYUM[i]);
 
@@ -44,7 +44,7 @@ yontem(E.Character, "ComputeStats", function (eski) {
 
 /** Şu an grup arayan altı oyuncu: seviyene yakın, her çeyrek saatte bir değişir. */
 export const adaylar = (veri, c) => {
-  const t = Math.floor(simdi() / 900), l = kadro(veri).filter((o) => !uyelik(c).includes(o.no)).map((o) => ({ o, sv: hal(o).sv }));
+  const t = Math.floor(simdi() / 900), l = kadro(veri).filter((o) => o.f === c.Faction.Index && !uyelik(c).includes(o.no)).map((o) => ({ o, sv: hal(o).sv }));
   l.sort((a, b) => Math.abs(a.sv - c.Level) - Math.abs(b.sv - c.Level) || kar(a.o.no * 7 + t) - kar(b.o.no * 7 + t));
   const havuz = l.slice(0, 18).sort((a, b) => kar(a.o.no * 31 + t * 7) - kar(b.o.no * 31 + t * 7));
   const sec = [];

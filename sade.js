@@ -293,7 +293,7 @@ yontem(E.Hud, "PopNumber", function (eski, yer, yazi, sinif) {
 });
 
 /* ---------- Her karede ---------- */
-const VURUS = { warrior: "attack", ninja: "attack", yalaz: "attack", archer: "class_archer", mage: "class_mage", shaman: "class_shaman" };
+const VURUS = { warrior: "attack", ninja: "attack", raven: "arbalet", archer: "class_archer", mage: "class_mage", shaman: "class_shaman" };
 const iksirVar = (c, ad) => c.CountOf(ad) > 0;
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
@@ -440,7 +440,7 @@ yontem(E.Panels, "Settings", function (eski) {
     ac("Ekran sarsıntısı", G.Shake, (v) => (G.Shake = v));
     ac("Görevde kendiliğinden yürü", A.takip, Z("takip"), "Bitince teslime, yeni görevi alınca hedefe");
     ac("Düşünce kendiliğinden kalk", A.kalk, Z("kalk"), "OTO ya da görev sürerken; günde üç kez bedava, sonra altınla");
-    ac("Kendiliğinden iksir", A.otoiksir, Z("otoiksir"), "Dövüşte canın ya da özün azalınca içer");
+    ac("Kendiliğinden iksir", A.otoiksir, Z("otoiksir"), "Dövüşte canın ya da manan azalınca içer");
     sec("İksir düğmesi", ["Tek", "İki"], A.iksir, Z("iksir"), "Tek düğme gerekeni seçer");
     sec("Düğmelerin yeri", ["Sağda", "Solda"], A.solak, Z("solak"), "Solak oyuncu için");
     if (E.Rooms.Current != null) sec("Dünyam", ["Bana özel", "Açık"], G.OpenWorld, (v) => (G.OpenWorld = v), "Arkadaşların girebilir");
@@ -560,6 +560,7 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .interact{height:38px;padding:0 13px 0 8px}.interact-icon{width:25px;height:25px;margin-right:6px}.interact-text{font-size:14px}
 .portrait .interact,.portrait .interact.olta{right:8px;bottom:calc(var(--ust) + 18px + var(--k)*196px)}
 .portrait.solak .interact,.portrait .solak .interact,.portrait .solak .interact.olta{right:auto;left:8px}
+.portrait .hud:not(.tek-iksir) .interact,.portrait.hud:not(.tek-iksir) .interact{bottom:calc(var(--ust) + 18px + var(--k)*211px)}
 .portrait .solak .feed{left:auto;right:10px;align-items:flex-end}
 
 /* Yatay ekran */
@@ -568,7 +569,7 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .landscape .stick{bottom:0;width:170px;height:170px}
 .landscape .soz{left:200px;right:210px;bottom:66px}
 .landscape .feed{left:200px;bottom:88px;height:60px;width:190px}
-.landscape .interact,.landscape .interact.olta{right:206px;bottom:70px}
+.landscape .interact,.landscape .interact.olta{right:max(206px,calc(var(--k)*206px));bottom:70px}
 .landscape .war,.landscape .gok{left:206px;top:54px;height:28px}.landscape .yarik{left:206px;top:86px}
 .landscape .sol-ust{display:contents}
 .landscape .hk-satir{position:absolute;left:8px;top:112px;margin:0}

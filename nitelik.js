@@ -26,7 +26,7 @@ export const KADEME = [
   [80, "k80", "Hükümdar", "Üç krallığın üçü de sahip çıktı. Hiçbirinin değil.", "Baş eğmeyenler için dökülmüş.", "Omuzları bir ordu taşımış.", "Mührü basılan söz geri alınmaz."],
 ];
 /* Takım adından sonra gelen söz: Kızılçelik Kılıç, ötekilerde Zehirdamar Kılıcı */
-const IYELIK = { Kılıç: "Kılıcı", Hançerler: "Hançerleri", Değnek: "Değneği", Asa: "Asası", Yay: "Yayı", Pala: "Palası", Miğfer: "Miğferi", Zırh: "Zırhı", Yüzük: "Yüzüğü", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi" };
+const IYELIK = { Kılıç: "Kılıcı", Hançerler: "Hançerleri", Değnek: "Değneği", Asa: "Asası", Yay: "Yayı", Arbalet: "Arbaleti", Miğfer: "Miğferi", Zırh: "Zırhı", Yüzük: "Yüzüğü", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi" };
 const YENI_AD = ["Eldiven", "Çizme", "Kolye", "Küpe"];
 /* Yeni parçaların sözü: eldiven, çizme, kolye, küpe */
 const YENI_SOZ = {
@@ -50,7 +50,7 @@ const SILAH = [
   ["shaman", "Değnek", "staff", 1, { hp: 3, mp: 4 }, 0.05],
   ["mage", "Asa", "staff", 1.06, { mp: 4.5 }, 0.08],
   ["archer", "Yay", "bow", 1, {}, 0.11],
-  ["yalaz", "Pala", "falchion", 1.02, { hp: 3.5 }, 0.06],
+  ["raven", "Arbalet", "raven_1", 0.98, {}, 0.12],
 ];
 /* Efsaneviler: hepsi 80. seviye, her birinin adı ve sahibi var */
 const EFSANE = [
@@ -59,7 +59,7 @@ const EFSANE = [
   ["ef_shaman", "Ulu Kayının Dalı", "Dikersen tutar. Vurursan unutmaz."],
   ["ef_mage", "Uyumayan Göz", "Sen kapatınca o bakmaya devam eder."],
   ["ef_archer", "Yedi Kirişli Yay", "Altısı gevşek görünür. Yedincisini duyan olmadı."],
-  ["ef_yalaz", "Cehennemin Ağzı", "Konuşmaz. Isırır."],
+  ["ef_raven", "Son Kuzgun", "Kundağında tek tüy var. Düşerse gece de düşer derler."],
   ["ef_migfer", "Boynuzlu Taç", "Takan son üç kişi kral oldu. Kısa sürdü."],
   ["ef_zirh", "Kırkların Zırhı", "Kırk ayrı zırhtan kalan kırk parça."],
   ["ef_yuzuk", "Kağan Mührü", "Bastığı yerde söz biter."],

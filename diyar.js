@@ -1,7 +1,7 @@
 // ELDORIA 0.9.0: beş yeni diyar. Her biri ayrı bir harita; seviyeye göre açılır ve giderek zorlaşır.
 // Diyarlar aynı dünyanın uzak köşelerinde durur; geçitten ya da Harita penceresinden gidilir.
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, oyun, tam, tasiGuc, kademe } from "./yenilikler.js";
-import { yerlestir } from "./sehir.js";
+import { yerlestir, bak, GECIT } from "./sehir.js";
 import { DEFTER, PATRONLAR, YUMURTA, tilsimEkle } from "./yasam.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
@@ -172,7 +172,7 @@ const GOKLER = [
   ["shaman", "gok_dal", "Gök Dalı", "staff", 47, { hp: 60, mp: 80, crit: 0.05 }],
   ["mage", "gok_goz", "Gök Gözü", "staff", 50, { mp: 90, crit: 0.08 }],
   ["archer", "gok_yay", "Gök Yayı", "bow", 47, { crit: 0.11 }],
-  ["yalaz", "gok_pala", "Gök Palası", "falchion", 48, { hp: 70, crit: 0.06 }],
+  ["raven", "gok_arbalet", "Gök Arbaleti", "raven_1", 46, { crit: 0.12 }],
 ];
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
@@ -346,9 +346,9 @@ window.eldoria.hazirla = (metin) => {
     }
   }
   /* Her başkentte bir geçit */
-  for (let f = 0; f < 3; f++) {
-    const [x, y] = yerlestir(f, 0, -12.9);
-    z.props.push({ m: "gecit", x: +x.toFixed(2), z: +y.toFixed(2), r: (f * 120) % 360, s: 0.92, f });
+  for (const f of [1, 2]) {
+    const [x, y] = yerlestir(f, ...GECIT);
+    z.props.push({ m: "gecit", x: +x.toFixed(2), z: +y.toFixed(2), r: +((bak(...GECIT) + f * 120 + 360) % 360).toFixed(1), s: 0.92, f });
   }
   yaz("zone", z);
   for (const d of DIYARLAR) {
@@ -439,7 +439,7 @@ yontem(E.Zone, "SafeAt", (eski, p) => {
 yontem(E.Zone, "Influence", (eski, f, p) => (diyar(p) ? 0 : eski(f, p)));
 yontem(E.Zone, "RegionName", (eski, p) => {
   const a = eski(p), d = diyar(p);
-  return d && a === "Üç Krallığın Sınırı" ? d.ad : a;
+  return d && a === "İki Krallığın Toprakları" ? d.ad : a;
 });
 /* Diyar içinde yol: engelin çevresinden dolaşan birkaç adımlık düz yol */
 yontem(E.PathFinder, "Find", function (eski, a, b) {
@@ -673,7 +673,7 @@ const diyarSatirlari = function (P) {
   };
   /* Önce sana uygun olanlar: son açılan iki diyar, sıradaki kilitli, bulunduğun yer. Kalanı düğmeyle açılır. */
   const acik = DIYARLAR.filter((d) => L >= d.ac), uygun = new Set([...acik.slice(-2), DIYARLAR.find((d) => L < d.ac), su]);
-  satir(0, "Üç Krallığın Sınırı", [1, 12], 1, "Başkentler, sancak taşları, Vorath", null, !su);
+  satir(0, "İki Krallığın Toprakları", [1, 12], 1, "Asteron, Noxar ve Kanlı Sınır", null, !su);
   DIYARLAR.forEach((d, i) => (P.$dyHepsi || uygun.has(d)) && satir(i + 1, d.ad, d.sv, d.ac, d.yazi, d.id, su === d));
   if (DIYARLAR.some((d) => !uygun.has(d))) {
     const b = Btn(P.$dyHepsi ? "Yalnız bana uygun olanlar" : `Bütün diyarlar (${DIYARLAR.length})`, "btn dy-hepsi", () => ((P.$dyHepsi = !P.$dyHepsi), P.OpenMap()));
@@ -685,7 +685,7 @@ yontem(E.Panels, "Map", function (eski) {
   const d = diyar(this.s.SelfPos);
   if (!d?.ek) diyarSatirlari(this);
   if (!d) {
-    this.body.Add(Text("Üç Krallığın Sınırı", "section"));
+    this.body.Add(Text("İki Krallığın Toprakları", "section"));
     const once = this.s.Data.Zone.Spawns;
     // Diyar patronları ana haritada görünmesin
     this.s.Data.Zone.Spawns = Object.assign(Object.create(Object.getPrototypeOf(once)), once, { a: once.a.filter((g) => !diyar(g.Center)) });
@@ -721,7 +721,7 @@ yontem(E.Panels, "Map", function (eski) {
 });
 
 /* Geçidin içine yürüyünce harita açılır */
-const gecitler = () => (S.gecit ??= [...[0, 1, 2].map((f) => yerlestir(f, 0, -12.9)), ...DIYARLAR.map((d) => [d.x, d.z - 64.5])]);
+const gecitler = () => (S.gecit ??= [...[1, 2].map((f) => yerlestir(f, ...GECIT)), ...DIYARLAR.map((d) => [d.x, d.z - 64.5])]);
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
   const p = s.SelfPos, ic = gecitler().some(([x, z]) => Math.hypot(p.X - x, p.Z - z) < 1.5);

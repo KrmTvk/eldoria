@@ -42,11 +42,11 @@ const L = {
     ["sahin_dalisi", "Şahin Dalışı", 34, 16, "aoe", 3.6, { range: 13, radius: 4.2, status: "stun", statusDur: 1.4, delay: 0.85 }, 2, "Çağırdığın şahin gökten dalar. İndiği yerdekiler yaralanır ve sersemler."],
     ["ejder_oku", "Ejder Oku", 48, 26, "bolt", 5.4, { range: 15, radius: 3.6, status: "burn", statusDur: 5, statusVal: 0.35 }, 0, "Ejder ateşi yüklü tek ok. Yolundakileri deler, vardığı yerde patlar."],
   ],
-  yalaz: [
-    ["magma_yumrugu", "Magma Yumruğu", 22, 10, "strike", 2.4, { range: 3.2, radius: 3.2, status: "burn", statusDur: 5, statusVal: 0.28 }, 0, "Yeri yumruklarsın, çatlaktan magma fışkırır. Yanındakiler yanar."],
-    ["kor_zirhi", "Kor Zırhı", 30, 30, "buff", 0, { status: "warcry", statusDur: 10, statusVal: 0.16, shield: 0.26 }, 1, "On saniye boyunca üstünde kor yanar: darbeleri emer, sana yaklaşanı yakar."],
-    ["volkan", "Volkan", 40, 18, "aoe", 1, { range: 9, radius: 4.6, status: "burn", statusDur: 4, statusVal: 0.22, delay: 0.6 }, 2, "Hedefin altında bir yanardağ ağzı açılır, üç saniye boyunca püskürür."],
-    ["kor_devi", "Kor Devi", 50, 42, "summon", 0, { statusDur: 22, summon: "yt_kordevi" }, 1, "Yer yarılır, içinden kordan bir dev çıkar. 22 saniye senin için dövüşür."],
+  raven: [
+    ["olumcul_firtina", "Ölümcül Fırtına", 30, 18, "bolt", 0.72, { range: 11.5 }, 0, "Arbaleti hiç indirmeden sekiz cıvata boşaltırsın. Son cıvata en ağırıdır."],
+    ["kara_kanat", "Kara Kanat", 26, 27, "buff", 0, { status: "evade", statusDur: 10, statusVal: 0.25 }, 1, "On saniye daha hızlı koşar, daha çabuk atar, daha zor vurulursun."],
+    ["kuzgun_dalisi", "Kuzgun Dalışı", 34, 16, "aoe", 3.6, { range: 13, radius: 4.2, status: "stun", statusDur: 1.4, delay: 0.85 }, 2, "Çağırdığın dev kuzgun gökten dalar. İndiği yerdekiler yaralanır ve sersemler."],
+    ["golge_oku", "Gölge Oku", 48, 26, "bolt", 5.4, { range: 15, radius: 3.6, status: "slow", statusDur: 4, statusVal: 0.45 }, 0, "Gölgeyle yüklü tek cıvata. Yolundakileri deler, vardığı yerde karanlık patlar."],
   ],
 };
 const HEPSI = {}, YUVASI = {};
@@ -55,13 +55,12 @@ for (const s in L) {
   L[s].forEach((y, i) => { HEPSI[y[0]] = { sinif: s, no: i }; YUVASI[y[0]] = y[7]; });
 }
 /* Çağrılanlar: sahibinin gücüyle vurur, bekleme ve vuruş payı burada */
-const PAY = { yt_ikiz: 0.75, yt_ikiz_k: 0.75, yt_tasata: 0.95, yt_kordevi: 1.55 };
+const PAY = { yt_ikiz: 0.75, yt_ikiz_k: 0.75, yt_tasata: 0.95 };
 const cagri = (id, name, model, o) => ({ id, name, model, level: 10, hp: 500, atk: 28, def: 9, xp: 0, gold: [0, 0], speed: 7.4, aggro: 6, leash: 22, behavior: "pet", range: 2.2, interval: 1.1, windup: 0.28, radius: 0.45, respawn: 18, scale: 0.96, boss: false, drops: [], ...o });
 const CAGRI = [
   cagri("yt_ikiz", "Gölge İkizi", "ninja", { tint: [0.34, 0.24, 0.62] }),
   cagri("yt_ikiz_k", "Gölge İkizi", "ninja_k", { tint: [0.34, 0.24, 0.62] }),
   cagri("yt_tasata", "Taş Ata", "guardian", { scale: 0.62, range: 2.9, interval: 1.7, windup: 0.5, radius: 0.8, speed: 6.6, tint: [0.75, 1.2, 0.95] }),
-  cagri("yt_kordevi", "Kor Devi", "guardian", { scale: 0.86, range: 3.4, interval: 1.6, windup: 0.5, radius: 1, speed: 6.6, tint: [2.1, 0.62, 0.22] }),
 ];
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
@@ -241,20 +240,6 @@ const YAP = {
       }
     });
   },
-  kor_zirhi(w, p, s) {
-    const k = kopya(s, { Radius: 0, Status: "burn", StatusDur: 2, StatusVal: 0.12, Shield: 0 });
-    for (let i = 1; i <= 10; i++) sonra(w, i, () => {
-      if (!sag(w, p)) return;
-      const l = dusmanlar(w, p, p.Pos, 3.7);
-      goster(w, p, s, 1, p.Pos);
-      for (const m of l) w.Hit(p, m, 0.36, k, false);
-    });
-  },
-  volkan(w, p, s, h) {
-    const y = h.Pos.$c();
-    for (let i = 0; i < 6; i++) alan(w, p, s, 1 + i * 0.42, s.Power * 0.85, () => { const l = dusmanlar(w, p, y, 4.4), a = i * 2.4; return l.length && i % 2 ? l[(i >> 1) % l.length].Pos : V(y.X + Math.cos(a) * 1.9, y.Z + Math.sin(a) * 1.9); }, 3.2, { Id: "volkan2", Status: "burn" });
-  },
-  kor_devi: (w, p, s) => alan(w, p, s, 0.35, 2.6, p.Pos.$c(), 5),
 };
 yontem(E.World, "UseSkill", function (eski, p, i, h) {
   const s = p.C.SkillAt(this.Data, i), once = p.SkillReady[i];
@@ -354,7 +339,7 @@ PENCERE.beceri = function () {
     ic.className = "yt-ic";
     const ad = Object.assign(document.createElement("b"), { textContent: q.Name });
     if (r) ad.append(Object.assign(document.createElement("i"), { textContent: RUTBE(r) }));
-    ic.append(ad, Object.assign(document.createElement("span"), { textContent: q.Desc }), Object.assign(document.createElement("small"), { textContent: acik ? `${q.Mp ? q.Mp + " öz · " : ""}${q.Cooldown.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sn` : `${j === 4 ? 2 : q.Level}. seviyede açılır` }));
+    ic.append(ad, Object.assign(document.createElement("span"), { textContent: q.Desc }), Object.assign(document.createElement("small"), { textContent: acik ? `${q.Mp ? q.Mp + " mana · " : ""}${q.Cooldown.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} sn` : `${j === 4 ? 2 : q.Level}. seviyede açılır` }));
     kap.append(Icon(q.Icon, "yt-ikon").el, ic);
     if (acik) {
       const d = document.createElement("div");
@@ -378,7 +363,7 @@ PENCERE.beceri = function () {
   for (const j of [0, 1, 2, 3]) satir(j);
   this.body.Add(Text("Usta yetenekleri", "section"));
   for (const j of [5, 6, 7, 8]) satir(j);
-  this.body.Add(Text("Sancak gücü", "section"));
+  this.body.Add(Text("Krallık gücü", "section"));
   satir(4);
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
 };

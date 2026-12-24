@@ -4,9 +4,9 @@ const { R, assets, gun } = window.eldoria;
 const T = R.THREE;
 /* Kademe (nitelik.js, MADEN sırası) → biçim; 0: modelin kendi silahı ve başlığı */
 const BICIM = [0, 1, 1, 0, 0, 2, 2, 3, 3, 4, 4, 5, 5, 5, 4, 5];
-const SINIF = /^(warrior|ninja|shaman|mage|archer|yalaz)(_k)?$/;
+const SINIF = /^(warrior|ninja|shaman|mage|archer|raven)(_k)?$/;
 /* Saçı örten başlıklar */
-const ORTER = { warrior: "12345", yalaz: "12345", ninja: "12345", archer: "12345", shaman: "34", mage: "24" };
+const ORTER = { warrior: "12345", raven: "12345", ninja: "12345", archer: "12345", shaman: "34", mage: "24" };
 const kutu = new Map();
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 

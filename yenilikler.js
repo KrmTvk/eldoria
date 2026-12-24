@@ -275,12 +275,12 @@ export function buyruklar(veri, c) {
     sec([
       { tip: "av", n: 30, ad: "Yaratık yen", ikon: "fang" },
       { tip: "altin", n: 100 + L * 30, ad: "Altın kazan", ikon: "coin" },
-      ...(L >= 7 ? [{ tip: "tas", n: 1, ad: "Sancak taşı ele geçir", ikon: "stone" }] : []),
+      ...(L >= 7 ? [{ tip: "tas", n: 1, ad: "Savaş taşı ele geçir", ikon: "stone" }] : []),
       ...(L >= 9 ? [{ tip: "asker", n: 8, ad: "Düşman askeri yen", ikon: "sword" }] : []),
     ]),
     sec([
       { tip: "yetenek", n: 25, ad: "Yetenek kullan", ikon: "circle" },
-      ...(L >= 2 ? [{ tip: "guc", n: 4, ad: "Sancak gücünü kullan", ikon: c.Faction.Power === "ember_fury" ? "power_fire" : c.Faction.Power === "ice_shield" ? "power_ice" : "power_shadow" }] : []),
+      ...(L >= 2 ? [{ tip: "guc", n: 4, ad: "Krallık gücünü kullan", ikon: c.Faction.Power === "ember_fury" ? "power_fire" : c.Faction.Power === "ice_shield" ? "power_ice" : "power_shadow" }] : []),
       ...(L >= AYAR.sinamaSeviye ? [{ tip: "dalga", n: 4, ad: "Kadim Sınama'da dalga geç", ikon: "whirl" }] : []),
       ...(L >= 14 ? [{ tip: "patron", n: 1, ad: "Bir bölge patronu yen", ikon: "helm" }] : []),
     ]),
@@ -541,7 +541,7 @@ E.World.prototype.GainXp = function (p, n) {
     if (!p.Dead) (p.Hp = p.MaxHp), (p.Mp = p.MaxMp);
     this.Emit(olay({ T: "lvl", Dst: p.Id, N: L, X: p.Pos.X, Z: p.Pos.Z }));
     for (const id of c.Class.Skills) if (this.Data.Skills.get_Item(id).Level === L) this.Toast(p, "Yeni yetenek: " + this.Data.Skills.get_Item(id).Name, 1);
-    if (L === 2) this.Toast(p, "Sancak gücün uyandı: " + this.Data.Skills.get_Item(c.Faction.Power).Name, 1);
+    if (L === 2) this.Toast(p, "Krallık gücün uyandı: " + this.Data.Skills.get_Item(c.Faction.Power).Name, 1);
     if (L === 10) this.Toast(p, "Uzmanlık açıldı. Karakter penceresinden seç.", 1);
     if (L === AYAR.binekSeviye) this.Toast(p, "Kurt bineğin geldi! Kurt düğmesine dokun.", 1);
     if (L === AYAR.sinamaSeviye) this.Toast(p, "Kadim Sınama açıldı. Buyruklar düğmesinden gir.", 1);
@@ -1134,7 +1134,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "1.19.0";
+U.Application.version = "2.0.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

@@ -1,7 +1,7 @@
 {
- "name": "ELDORIA: Üç Krallığın Mirası",
+ "name": "ELDORIA: İki Krallığın Mirası",
  "short_name": "ELDORIA",
- "description": "Üç krallıklı, dokunarak oynanan 3 boyutlu rol yapma oyunu.",
+ "description": "İki krallıklı, dokunarak oynanan 3 boyutlu rol yapma oyunu.",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",

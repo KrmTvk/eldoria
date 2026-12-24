@@ -882,7 +882,7 @@ export const PENCERE = {
     this.body.Add(Text(`Toplam: can +%${t[0]}, saldırı +%${t[1]}, savunma +%${t[2]}`, "text gold"));
     this.body.Add(Text("Her türün üç kademesi var. Her kademe kalıcı küçük bir güç bırakır.", "text muted"));
     /* Bölge bölge: yalnız bulunduğun yerin sayfası açık gelir */
-    const l = window.eldoria.diyarlar.map((d) => [d.id, d.ad, [...d.canavar.map((m) => m[0]), d.dev[0]]]), bolge = [["", "Üç Krallığın Sınırı", DEFTER.slice(0, ANA)], ...l];
+    const l = window.eldoria.diyarlar.map((d) => [d.id, d.ad, [...d.canavar.map((m) => m[0]), d.dev[0]]]), yasar = new Set(this.s.Data.Zone.Spawns.a.map((x) => x.MonsterId)), bolge = [["", "İki Krallığın Toprakları", DEFTER.slice(0, ANA).filter((id) => yasar.has(id))], ...(window.eldoria.defterEk ?? []), ...l];
     const acik = (this.$dfAcik ??= l.find(([id]) => id === window.eldoria.diyarNo?.(this.s.SelfPos))?.[0] ?? "");
     for (const [bid, ad, turler] of bolge) {
       const no = turler.map((id) => DEFTER.indexOf(id)), y = no.reduce((t, i) => t + kademe(i, c.Ek.d?.[i] ?? 0), 0), ac = acik === bid;
@@ -904,7 +904,7 @@ export const PENCERE = {
     this.body.Add(Text("Göl kıyısında \"Olta at\"a dokun.", "text"));
     if (u[2]) this.body.Add(Text(`Rekorun: ${(u[2] / 10).toLocaleString("tr-TR")} kilo`, "text gold"));
     BALIKLAR.forEach((id, i) => this.Satir("balik", this.s.Data.Item(id).Name, this.s.Data.Item(id).Desc, Text(var_[i] + " tane", "text")));
-    this.Satir("pismis", "Sıcak Güveç", "3 balıktan 1 güveç. Can ve öz yeniler, 10 dakika güç verir.", (() => {
+    this.Satir("pismis", "Sıcak Güveç", "3 balıktan 1 güveç. Can ve mana yeniler, 10 dakika güç verir.", (() => {
       const b = Btn("Pişir", "btn small primary", () => this.s.Request("gvc", 0, 1, ""));
       b.SetEnabled(toplam >= 3);
       return b;

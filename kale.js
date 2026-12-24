@@ -13,7 +13,7 @@ const W = E.World.prototype;
 const SEVIYE = 12, Y = PLAN.kale, SAVUN_GUN = 2;
 const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 const yer = (x, z) => V(Y.x + x, Y.z + z);
-const SAHIPLER = ["Kor Ocağı", "Buz Sancağı", "Gece Nöbeti", "Altın Pençe", "Son Kale"];
+const SAHIPLER = ["Kor Ocağı", "Demir Yemin", "Gece Nöbeti", "Altın Pençe", "Son Kale"];
 const sahibi = () => SAHIPLER[Math.floor(gunNo() / 2) % SAHIPLER.length];
 
 /* ---------- Veri ---------- */
@@ -61,14 +61,14 @@ W.KaleDost = function (s, burada, kac, ev) {
   if (l.length >= kac || this.Time < (s.dostAt ?? 0)) return;
   s.dostAt = this.Time + (s.dostN > 4 ? 6 : 0.6);
   s.dostN = (s.dostN ?? 0) + 1;
-  const L = p.C.Level, aday = kadro(this.Data).filter((o) => !uyelik(p.C).includes(o.no) && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
+  const L = p.C.Level, aday = kadro(this.Data).filter((o) => o.f === p.Side && !uyelik(p.C).includes(o.no) && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
   const o = aday[(s.dostN * 11 + 5) % aday.length];
   const kapi = s.mod === "savun" ? [((s.dostN * 7) % 16) - 8, 40] : [((s.dostN * 7) % 16) - 8, -58];
   const m = this.ErKoy(o, { yer: yer(...kapi), taraf: p.Side, sv: L, ev: yer(...ev), gor: 15, can: 0.95, vur: 0.8, sinama: true, yaw: 0 });
   m.$er.dost = true;
 };
 W.KaleDusman = function (s, p, x, z, o = {}) {
-  const L = p.C.Level, aday = kadro(this.Data).filter((k) => !uyelik(p.C).includes(k.no) && !this.monsters.a.some((m) => m.$er?.o === k && !m.Dead));
+  const L = p.C.Level, aday = kadro(this.Data).filter((k) => k.f === s.taraf && !uyelik(p.C).includes(k.no) && !this.monsters.a.some((m) => m.$er?.o === k && !m.Dead));
   const k = aday[(s.dusN = (s.dusN ?? 3) + 1) * 13 % aday.length];
   const n = p.Grup?.length ?? 0;
   const m = this.ErKoy(k, { yer: yer(x, z), taraf: s.taraf, sv: L, ev: o.ev ? yer(...o.ev) : null, gor: o.gor ?? 15, can: (o.can ?? 0.75) * (1 + 0.12 * n), vur: o.vur ?? 0.62, xp: Math.round((20 + L * 9) * 0.8), sinama: true, yaw: o.yaw ?? 180 });
@@ -95,7 +95,7 @@ ETKINLIK.kale = {
   kur(burada, s) {
     const p = burada[0], L = Math.max(...burada.map((q) => q.C.Level));
     s.mod = "kusat";
-    s.taraf ??= (p.Side + 1) % 3;
+    s.taraf ??= 3 - p.Side;
     s.kuyruk = [];
     asamaKur(this.Zone, "kale", s.dalga - 1);
     if (s.dalga === 1) {
@@ -196,7 +196,7 @@ ETKINLIK.savunma = {
   kur(burada, s) {
     const p = burada[0], L = Math.max(...burada.map((q) => q.C.Level));
     s.mod = "savun";
-    s.taraf ??= (p.Side + 1) % 3;
+    s.taraf ??= 3 - p.Side;
     asamaKur(this.Zone, "kale", 99);
     if (!s.sancak || s.sancak.Dead) s.sancak = sabit(this, s, "kale_sancak", ...AVLU, { sv: L, taraf: p.Side, dost: true, yaw: 0 });
     s.kuyruk = [];

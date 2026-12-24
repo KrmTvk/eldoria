@@ -1,51 +1,10 @@
-// ELDORIA 0.6.0: Yalaz sınıfı ve Kor Kulesi zindanı.
+// ELDORIA 0.6.0: Kor Kulesi zindanı ve efendisi Azgar (modeli "yalaz").
 // Modeller (yalaz, kule_*) assets/pack3.json içinde; simgeler assets/manifest.json içinde.
 import { yontem, V, Text, Btn, Box, KOMUT, ETKINLIK, BOLUMLER, DUZLUK, TOZ, xpTaban } from "./yenilikler.js";
 const { U, E } = window.eldoria;
 
-/* ---------- Yalaz ---------- */
-const SINIF = {
-  id: "yalaz",
-  name: "Yalaz",
-  role: "Yakın dövüş, geniş yıkım",
-  desc: "Damarlarında kor dolaşır. Palasını savurduğu yer yanar, kalabalığın ortasında güçlenir.",
-  model: "yalaz",
-  projectile: "",
-  hp: 140,
-  hpPerLevel: 22,
-  mp: 80,
-  mpPerLevel: 8,
-  atk: 13,
-  atkPerLevel: 2.45,
-  def: 5.5,
-  defPerLevel: 1.2,
-  crit: 0.07,
-  range: 2.9,
-  interval: 1.2,
-  speed: 5.4,
-  hitDelay: 0.3,
-  starter: "iron_falchion",
-  skills: ["ember_claw", "flame_wave", "hell_circle"],
-  specs: [
-    { id: "destroyer", name: "Yıkım Lordu", desc: "Alan etkileri %20 geniş, saldırı +%8. Yerden Kor Kapısı açar.", skill: "hell_gate", area: 0.2, atk: 0.08 },
-    { id: "oathblood", name: "Kan Yeminlisi", desc: "Can +%15, yanma +%40. Verdiği hasarla iyileşir.", skill: "blood_oath", hp: 0.15, dot: 0.4 },
-  ],
-};
-const yetenek = (o) => ({ cls: "yalaz", radius: 0, range: 0, status: "", statusDur: 0, statusVal: 0, ...o });
-const YETENEKLER = [
-  yetenek({ id: "ember_claw", name: "Kor Darbesi", level: 1, mp: 10, cooldown: 6, range: 3.1, power: 1.5, type: "strike", status: "burn", statusDur: 4, statusVal: 0.25, icon: "ember_claw", desc: "Palayı korlaştırıp vurur; hedef 4 saniye yanar." }),
-  yetenek({ id: "flame_wave", name: "Alev Dalgası", level: 3, mp: 17, cooldown: 10, radius: 4.2, power: 1.35, type: "nova", status: "burn", statusDur: 3, statusVal: 0.2, icon: "flame_wave", desc: "Çevrene alev halkası salar, yakındaki herkes yanar." }),
-  yetenek({ id: "hell_circle", name: "Kor Çemberi", level: 5, mp: 25, cooldown: 15, range: 8, radius: 4, power: 1.75, type: "aoe", status: "burn", statusDur: 5, statusVal: 0.25, icon: "hell_circle", desc: "Hedefin altındaki toprağı yarar, içindekiler yanmaya devam eder.", delay: 0.7 }),
-  yetenek({ id: "hell_gate", name: "Kor Kapısı", level: 10, mp: 34, cooldown: 19, range: 10, radius: 4.8, power: 3.1, type: "aoe", status: "burn", statusDur: 5, statusVal: 0.3, icon: "hell_gate", desc: "Kısa süre sonra yerden yükselen alev sütunları geniş bir alanı yıkar.", delay: 1.1 }),
-  yetenek({ id: "blood_oath", name: "Kan Yemini", level: 10, mp: 26, cooldown: 14, radius: 4.2, power: 2.0, type: "nova", icon: "blood_oath", desc: "Çevreni biçer; verdiğin hasarın %30'u can olarak döner.", leech: 0.3 }),
-];
-const pala = (id, name, level, rarity, price, atk, ek, desc) => ({ id, name, type: "weapon", cls: "yalaz", level, rarity, price, icon: "falchion", atk, ...ek, desc });
+/* ---------- Kulenin eşyaları ---------- */
 const ESYALAR = [
-  pala("iron_falchion", "Demir Pala", 1, "common", 12, 3, {}, "Ağır ve kör. Kor işin gerisini halleder."),
-  pala("ember_falchion", "Közlü Pala", 3, "rare", 70, 8, { hp: 10 }, "Kınında bile soğumaz."),
-  pala("hell_fang", "Kor Dişi", 6, "epic", 210, 14, { hp: 25, crit: 0.02 }, "Ağzı diş diş, izi yanık."),
-  pala("oath_breaker", "Yemin Bozan", 10, "epic", 620, 24, { hp: 50, crit: 0.02 }, "Son sahibi sözünü tutmamış. Kılıç tutmuş."),
-  pala("doom_falchion", "Kıyamet Palası", 15, "legendary", 1700, 38, { hp: 95, crit: 0.04 }, "Vorath'ın közünde dövüldü. Hâlâ fısıldar."),
   { id: "ember_crown", name: "Kor Tacı", type: "helm", level: 18, rarity: "ancient", price: 3000, icon: "helm", def: 21, hp: 150, atk: 5, crit: 0.03, desc: "Kor Kulesi'nin beşinci katında saklı." },
   { id: "ember_plate", name: "Kor Lordu Zırhı", type: "armor", level: 18, rarity: "ancient", price: 3600, icon: "armor", def: 37, hp: 260, atk: 6, desc: "Azgar'ın sırtından çıktı. Hâlâ ılık." },
 ];
@@ -83,8 +42,6 @@ const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const degis = (ad, fn) => (metin["Data/" + ad] = JSON.stringify(fn(JSON.parse(metin["Data/" + ad]))));
-  degis("classes", (l) => [...l, SINIF]);
-  degis("skills", (l) => [...l, ...YETENEKLER]);
   degis("items", (l) => [...l, ...ESYALAR]);
   degis("monsters", (l) => [...l, ...PATRONLAR]);
   degis("zone", (z) => {
@@ -218,47 +175,8 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     return;
   }
   eski(o);
-  if (o.T === "imp" && (o.S === "hell_gate" || o.S === "hell_circle" || o.S === "flame_wave")) {
-    const yer = this.fx.Ground(V(o.X, o.Z));
-    const n = o.S === "hell_gate" ? 9 : 5;
-    for (let i = 0; i < n * 4; i++) {
-      const a = Math.random() * 6.283;
-      const r = o.R * Math.sqrt(Math.random());
-      this.fx.Rise(new U.Vector3(yer.x + Math.cos(a) * r, yer.y + 0.1, yer.z + Math.sin(a) * r), KOR(), 0.7 + Math.random() * 0.7, 3 + Math.random() * 3, 0.5 + Math.random() * 0.5);
-    }
-    if (o.S === "hell_gate") {
-      this.fx.Column(yer, KOR());
-      if (E.Vec2.Distance(V(o.X, o.Z), this.session.SelfPos) < 14) this.rig.Shake(0.8);
-    }
-  }
 });
-yontem(E.WorldRenderer, "Skill", function (eski, o, v, uzak) {
-  const yer = V(o.X, o.Z);
-  switch (o.S) {
-    case "ember_claw":
-      if (v)
-        for (let i = -1; i < 2; i++)
-          this.fx.Slash(U.Vector3.op_Addition(U.Vector3.op_Addition(v.transform.position, new U.Vector3(0, 1.15 + i * 0.28, 0)), v.transform.forward), v.transform.eulerAngles.y + i * 14, KOR(), 3);
-      this.sound.Play("fire", 0.8, uzak, 1.3);
-      break;
-    case "flame_wave":
-      this.fx.Burst(yer, o.R, KOR(), true);
-      this.sound.Play("fire", 1, uzak, 0.8);
-      break;
-    case "blood_oath":
-      for (let i = 0; i < 5; i++) if (v) this.fx.Slash(U.Vector3.op_Addition(v.transform.position, new U.Vector3(0, 0.6 + i * 0.22, 0)), v.transform.eulerAngles.y + i * 72, new U.Color(1, 0.16, 0.12), 5.8);
-      this.sound.Play("swing", 1, uzak, 0.65);
-      break;
-    case "hell_circle":
-    case "hell_gate":
-      this.fx.WarnCircle(V(o.X2, o.Z2), o.R, o.Dur || 0.7);
-      this.sound.Play("growl", 0.8, uzak, o.S === "hell_gate" ? 0.6 : 0.9);
-      break;
-    default:
-      eski(o, v, uzak);
-  }
-});
-/* Yalazların elinden köz dökülür. */
+/* Azgar'ın elinden köz dökülür. */
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   for (const g of this.Views.a) {
