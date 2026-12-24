@@ -69,7 +69,7 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   const S = U.RenderSettings, { gece: g0, alaca: a0 } = saat(), I = R.isik();
   const ne0 = gokte(yer);
   const oyunda = !!window.eldoria.root?.Session?.InWorld;
-  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, mi = ne0 || yr?.ek ? null : MEVSIM.isik?.(yr, oyunda, yer, zone) ?? null, g = Math.max(g0 * ic, yr?.karanlik ?? 0, mi?.gece ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, mi = ne0 || (yr?.ek && !yr.gokRenk) ? null : MEVSIM.isik?.(yr, oyunda, yer, zone) ?? null, g = Math.max(g0 * ic, yr?.karanlik ?? 0, mi?.gece ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
   const alaca = Math.max(a0, Math.max(yr?.aksam ?? 0, mi?.aksam ?? 0) * (1 - g0)); // Ateş Dağı'nda gün hep batıyor
   const ne = oyunda ? havaNe(zone, yer) : MEVSIM.giris;
   const simsek = window.eldoria.$simsek ?? 0;

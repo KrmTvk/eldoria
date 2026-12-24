@@ -76,6 +76,7 @@ import "./hakimiyet.js";
 import "./ocak.js";
 import "./yoldas.js";
 import "./balikci.js";
+import "./gemi.js";
 import "./yukle.js";
 import "./yedek.js";
 import "./web.js";

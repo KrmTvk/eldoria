@@ -7,6 +7,7 @@ import { uyelik } from "./grup.js";
 import { ER, uz } from "./er.js";
 import { diyar } from "./diyar.js";
 import { LIMAN, DENIZ, GEMILER, ORTAK, BOLGELER, ROTA, BALIK, BALIK_ID, YAPIM, balikSeviye, kiloHesap, guverteYari, oltaYerleri, denizHal, denizYaz, ustalik, TUZLU } from "./deniz_veri.js";
+import { gmYaz, gemiNo, hizKat, araKat, ganimetKat, tutKat } from "./gemi_veri.js";
 import { deniz } from "./deniz_yer.js";
 import "./olta.js";
 const { E } = window.eldoria;
@@ -35,7 +36,7 @@ export const cevrimici = (veri, c) => { // yarım saatte bir değişir
 /** Bu çeyrekte davete gelir mi? */
 export const gelirMi = (no) => kar(no * 53 + Math.floor(simdi() / 1800) * 11) > 0.22;
 KOMUT.tyf = function (p, k) {
-  const d = denizYaz(p.C), g = GEMILER[d.g];
+  const d = denizYaz(p.C), g = GEMILER[gemiNo(p.C)];
   if (!g) return this.Fail(p, "Önce bir teknen olmalı.");
   if (d.y.includes(k.N)) d.y = d.y.filter((n) => n !== k.N);
   else {
@@ -67,7 +68,7 @@ ETKINLIK.sefer = {
     if (t >= s.bitis) return this.SeferBitir(p);
     if (s.olay) {
       const o = s.olay;
-      if (OLAY[o.tur].adim.call(this, p, s, o, t) === false) (s.olay = null), (s.sonraki = t + (s.ortak ? 38 : 58) + this.rng.Range(0, 24));
+      if (OLAY[o.tur].adim.call(this, p, s, o, t) === false) (s.olay = null), (s.sonraki = t + ((s.ortak ? 38 : 58) + this.rng.Range(0, 24)) * s.ara);
     } else if (t >= s.sonraki && t < s.bitis - 30) this.OlayBaslat(p, s);
     if (t >= s.tayfaAt) this.TayfaAv(s);
     if (this.Tick % 100 === 1) this.SinamaSupur((m) => m.Dead && !m.$er && t > m.StateUntil);
@@ -85,24 +86,23 @@ yontem(E.World, "GrupTut", function (eski, p) {
   for (const g of p.Grup ?? []) { const m = this.FindMonster(g.m); if (m) m.ExpireAt = 0; }
   p.Grup = [];
 });
-W.SeferBaslat = function (p, { ortak, B, gemi, tayfa }) {
+W.SeferBaslat = function (p, { ortak, B, gemi, tayfa, tic }) {
   if (this.sinama) return this.Fail(p, "Şu an başka bir mücadele sürüyor.");
   if (this.Time < p.CombatUntil) return this.Fail(p, "Önce savaştan çık.");
-  const g = GEMILER[gemi], hiz = [0, 1.7, 3.1, 3.7, 4.3, 4.6][gemi];
+  const g = GEMILER[gemi], hiz = g.hiz * (ortak ? 1 : hizKat(p.C, gemi));
   Object.assign(deniz, { gemi, bolge: B.id, ortak, hiz: hiz * 0.35, hizHedef: hiz, dalga: B.dalga * 0.6, dalgaHedef: gemi === 1 ? 0.13 : B.dalga, hava: "", olay: null, suru: null, enkaz: null, korsan: null, gorev: null, dev: null, sonuc: null });
   p.$sefer = true;
   this.GrupTut(p);
-  this.Isinla(p, DENIZ.x + (gemi === 1 ? 0 : 0.9), DENIZ.z + (gemi === 1 ? -0.1 : (g.z0 + g.z1) / 2 - 1), 0);
+  this.Isinla(p, DENIZ.x + (gemi === 1 ? 0.35 : 0.9), DENIZ.z + (gemi === 1 ? -0.6 : (g.z0 + g.z1) / 2 - 1), 0);
   p.Hp = p.MaxHp;
   p.Mp = p.MaxMp;
-  const s = (this.sinama = { tur: "sefer", dalga: 1, faz: "savas", sonra: 0, kalan: new Set(), bos: 0, kimler: new Set([p.Id]), ortak, B, gemi, bas: this.Time, bitis: ortak ? this.Time + SEFER.sure : 1e9, sonraki: this.Time + (ortak ? 34 : 40), tayfaAt: this.Time + 9, av: { [-1]: { n: 0, kg: 0, id: "", cm: 0 } }, yuk: {}, ganimet: {}, altin: 0, gecen: [] });
+  const s = (this.sinama = { tur: "sefer", dalga: 1, faz: "savas", sonra: 0, kalan: new Set(), bos: 0, kimler: new Set([p.Id]), ortak, B, gemi, bas: this.Time, bitis: ortak ? this.Time + SEFER.sure : tic ? this.Time + tic.sure : 1e9, sonraki: this.Time + (ortak ? 34 : 40), tayfaAt: this.Time + 9, av: { [-1]: { n: 0, kg: 0, id: "", cm: 0 } }, yuk: {}, ganimet: {}, altin: 0, gecen: [], hiz, ara: ortak ? 1 : araKat(p.C, gemi), kat: ortak ? 1 : ganimetKat(p.C, gemi), tut: ortak ? 1 : tutKat(p.C, gemi), tic: tic ?? null, hasar: 0 });
   const h = denizYaz(p.C), n = h.s[0] === gunNo() ? h.s[1] : 0;
   h.s = [gunNo(), n + 1];
   s.pay = n < 4 ? 1 : 0.4;
   /* Yolcular küpeşteye dizilir */
-  const yerler = [...oltaYerleri(g)].filter(([x, z]) => gemi === 1 || Math.hypot(x, z - (p.Pos.Z - DENIZ.z)) > 1.2);
+  const yerler = [...oltaYerleri(g)].filter(([x, z]) => Math.hypot(x, z - (p.Pos.Z - DENIZ.z)) > 1.2);
   for (let i = yerler.length - 1; i > 0; i--) { const j = this.rng.Int(0, i); [yerler[i], yerler[j]] = [yerler[j], yerler[i]]; }
-  if (gemi === 1) yerler.splice(0, yerler.length, [0, 1.36, 60]);
   s.yolcu = [];
   tayfa.forEach((o, i) => {
     const y = yerler[i % yerler.length];
@@ -130,7 +130,7 @@ yontem(E.World, "ErAdim", function (eski, m) {
 });
 W.TayfaAv = function (s) {
   const l = s.yolcu.map((id) => this.FindMonster(id)).filter((m) => m && !m.Dead && !m.$yatar && !m.Target);
-  s.tayfaAt = this.Time + (s.ortak ? 34 / Math.max(6, l.length) + 1 : 15 / Math.max(1, l.length) + 4) * (deniz.suru ? 0.5 : 1);
+  s.tayfaAt = this.Time + ((s.ortak ? 34 / Math.max(6, l.length) + 1 : 15 / Math.max(1, l.length) + 4) * (deniz.suru ? 0.5 : 1)) / s.tut;
   if (!l.length) return;
   const m = l[this.rng.Int(0, l.length - 1)], o = m.$er.o, ust = s.ortak ? 2 + Math.floor(hal(o).sv / 5) : 9;
   for (let i = 0; i < 6; i++) {
@@ -166,13 +166,13 @@ W.SeferVer = function (p, s, l) {
   }
 };
 const malzeme = (w, s, g) => {
-  const c = CARPAN[s.B.id] * s.pay * g, r = () => w.rng.Range(0.75, 1.25);
+  const c = CARPAN[s.B.id] * s.pay * g * (s.kat ?? 1), r = () => w.rng.Range(0.75, 1.25);
   return [["dn_kereste", say(5 * r(), c)], ["dn_civi", say(2.6 * r(), c)], ["dn_bez", say(1.8 * r(), c)]];
 };
 W.SeferBitir = function (p) {
   const s = this.sinama;
   if (s?.tur !== "sefer") return;
-  const d = denizYaz(p.C), ben = s.av[-1], L = p.C.Level, tamam = !s.kayip && (!s.ortak || this.Time >= s.bitis - 1);
+  const d = denizYaz(p.C), ben = s.av[-1], L = p.C.Level, tamam = !s.kayip && !s.batti && (!(s.ortak || s.tic) || this.Time >= s.bitis - 1);
   /* Tayfanın payı: ambardakilerin üçte biri senin */
   const pay = [];
   for (const [id, n] of Object.entries(s.yuk)) { const k = say(n, 0.34); if (k) pay.push([id, k]); }
@@ -186,9 +186,10 @@ W.SeferBitir = function (p) {
     d.t++;
     if (d.q[0] === 4) d.q[1] = 1;
   } else if (!s.ortak) d.t++;
+  const ticaret = this.GemiDondu?.(p, s, tamam) ?? 0;
   const altin = Math.round((30 + L * 6) * CARPAN[s.B.id] * s.pay * (tamam ? 1 : 0.3) * (sira === 1 ? 3 : sira === 2 ? 2.2 : sira === 3 ? 1.6 : 1));
   this.Odullendir(p, { altin, xp: Math.round((20 + L * 9) * s.pay * (tamam ? 1 : 0.3)) });
-  deniz.sonuc = { ortak: s.ortak, bolge: s.B.ad, gemi: s.gemi, ben, sira, kisi: l.length, l: l.slice(0, 5), pay, ganimet: Object.entries(s.ganimet), altin: altin + s.altin, erken: !tamam, kayip: !!s.kayip, sure: Math.round(this.Time - s.bas) };
+  deniz.sonuc = { ortak: s.ortak, bolge: s.B.ad, gemi: s.gemi, ben, sira, kisi: l.length, l: l.slice(0, 5), pay, ganimet: Object.entries(s.ganimet), altin: altin + s.altin + ticaret, ticaret, tic: s.tic, hasar: Math.round(s.hasar), erken: !tamam, kayip: !!s.kayip, sure: Math.round(this.Time - s.bas) };
   this.QuestProgress(p, "sefer", s.B.id);
   this.Isinla(p, LIMAN.x + (s.ortak ? 1 : -25), LIMAN.z + (s.ortak ? 20 : 15), 180);
   p.$sefer = false;
@@ -198,17 +199,19 @@ W.SeferBitir = function (p) {
 };
 
 /* ---------- Yolda olanlar ---------- */
-W.OlayBaslat = function (p, s, tur) {
+W.OlaySec = function (s) {
   const a = { ...s.B.olay }, son = s.gecen[s.gecen.length - 1];
   if (son) a[son] = (a[son] ?? 0) * 0.15;
   if (s.gemi === 1) a.dev = a.firtina = 0;
   /* Yakamoz'da her seferin sonuna doğru büyük bir iş çıkar */
-  if (s.ortak && s.bitis - this.Time < 190 && !s.buyuk) (s.buyuk = true), (tur ??= this.rng.Chance(0.55) ? "dev" : "korsan");
-  if (!tur) {
-    let t = Object.values(a).reduce((x, y) => x + y, 0) * this.rng.Range(0, 1);
-    for (const k in a) if ((t -= a[k]) <= 0 && a[k]) { tur = k; break; }
-  }
-  tur ??= "suru";
+  if (s.ortak && s.bitis - this.Time < 190 && !s.buyuk) return (s.buyuk = true), this.rng.Chance(0.55) ? "dev" : "korsan";
+  let t = Object.values(a).reduce((x, y) => x + y, 0) * this.rng.Range(0, 1);
+  for (const k in a) if ((t -= a[k]) <= 0 && a[k]) return k;
+  return "suru";
+};
+W.OlayBaslat = function (p, s, tur) {
+  tur ??= s.onTur ?? this.OlaySec(s);
+  s.onTur = null;
   s.gecen.push(tur);
   s.olay = { tur, bas: this.Time };
   OLAY[tur].kur.call(this, p, s, s.olay);
@@ -261,6 +264,7 @@ export const OLAY = {
           this.DenizDusman(p, s, id, o.yan * (guverteYari(g, z) - 0.7), z, id === "dz_reis" ? { can: 0.5, hasar: 0.8, xp: 0.35, fark: 1 } : {});
         });
         o.dalga++;
+        this.GemiHasar?.(p, s, 4 + s.gemi);
         o.at = t + 2.4;
         this.Emit(olay({ T: "sfr", S: "dalga", N: o.dalga, Flag: o.l.length, OnlyFor: p.Id }));
       } else if (s.kalan.size) o.at = t + 2.2;
@@ -300,6 +304,7 @@ export const OLAY = {
         const v = o.vur;
         o.vur = null;
         for (const q of this.players.Values) if (!q.Dead && uz(q.Pos, v.p) < 2.3) this.HurtPlayer(q, Math.round(q.MaxHp * 0.16), null, 0);
+        this.GemiHasar?.(p, s, 2 + s.gemi * 0.6);
         this.Emit(olay({ T: "sfr", S: "yildirim", X: v.p.X, Z: v.p.Z }));
       }
       if (t >= o.simsek && !o.vur && t < o.bitis - 3) {
@@ -310,6 +315,7 @@ export const OLAY = {
       }
       const biten = deniz.gorev?.every((q) => q.ok);
       if (!biten && t < o.bitis) return;
+      if (!biten) this.GemiHasar?.(p, s, deniz.gorev.filter((q) => !q.ok).length * (6 + s.gemi * 3));
       Object.assign(deniz, { hava: "", dalgaHedef: s.B.dalga, gorev: null, olay: null });
       if (biten) {
         const al = malzeme(this, s, 1.1);
@@ -350,11 +356,12 @@ export const OLAY = {
         this.TeleCircle(m, V(x, z), R, sr);
         this.delayed.Add(Object.assign(new E.World_DelayedArea(), { At: t + sr, MonsterId: m.Id, Center: V(x, z), Radius: R, Power: o.dev ? 1.7 : 1.5 }));
         o.vur = t + (o.dev ? 2.7 : 3.4) - 0.2 * Math.min(4, sag.length);
+        this.GemiHasar?.(p, s, 1.5 + s.gemi * 0.4);
       }
       if (!(o.dev && !sag.length) && t - o.bas < 230) return;
       const kazandi = !sag.length;
       if (!kazandi) { this.SinamaSupur((m) => [...o.kol, o.dev].includes(m.Id)); s.kalan.clear(); }
-      Object.assign(deniz, { dev: null, olay: null, dalgaHedef: s.B.dalga, hizHedef: [0, 1.7, 3.1, 3.7, 4.3, 4.6][s.gemi] });
+      Object.assign(deniz, { dev: null, olay: null, dalgaHedef: s.B.dalga, hizHedef: s.hiz });
       if (kazandi) {
         const al = malzeme(this, s, 2.1), L = p.C.Level;
         if (this.rng.Chance({ acik: 0.035, derin: 0.09, firtina: 0.15 }[s.B.id] ?? 0.02)) al.push(["dn_yurek", 1]);
@@ -409,9 +416,12 @@ KOMUT.sfr = function (p, k) {
   if (k.N === 2) {
     const B = BOLGELER.find((b) => b.id === k.S);
     if (!d.g || !B) return;
-    if (d.g < B.gemi) return this.Fail(p, `${B.ad} için ${GEMILER[B.gemi].ad} gerekir.`);
-    const l = kadro(this.Data), g = GEMILER[d.g];
-    return this.SeferBaslat(p, { ortak: false, B, gemi: d.g, tayfa: d.y.slice(0, g.kisi - 1).map((n) => l[n]) });
+    const no = gemiNo(p.C);
+    if (no < B.gemi) return this.Fail(p, `${B.ad} için ${GEMILER[B.gemi].ad} gerekir.`);
+    const hayir = this.GemiHazir?.(p, no);
+    if (hayir) return this.Fail(p, hayir);
+    const l = kadro(this.Data), g = GEMILER[no];
+    return this.SeferBaslat(p, { ortak: false, B, gemi: no, tic: k.tic, tayfa: d.y.slice(0, g.kisi - 1).map((n) => l[n]) });
   }
   if (k.N === 1) {
     if (p.C.Level < ROTA.sv) return this.Fail(p, `Poyraz Reis ${ROTA.sv}. seviyenin altını gemiye almıyor.`);
@@ -459,7 +469,7 @@ yontem(E.World, "Step", function (eski) {
 });
 W.GemiYap = function (p, d) {
   const no = d.g + 1, y = YAPIM[no];
-  if (!d.g) return this.Fail(p, "Önce sandalını al: Dülger Nuri'yle konuş.");
+  if (!d.g) return this.Fail(p, "Önce tekneni al: limandaki gemi ustasıyla konuş.");
   if (!y) return this.Fail(p, "Gemin en büyük hâlinde.");
   if (p.C.Level < y.sv) return this.Fail(p, `${y.sv}. seviye gerekiyor.`);
   if (ustalik(d.x).n < y.usta) return this.Fail(p, `${y.usta}. balıkçılık seviyesi gerekiyor.`);
@@ -468,6 +478,7 @@ W.GemiYap = function (p, d) {
   for (const [id, n] of Object.entries(y.mal)) p.C.RemoveItem(id, n);
   p.C.Gold -= y.altin;
   d.g = no;
+  gmYaz(p.C).s = no;
   p.Touch();
   this.Emit(olay({ T: "sfr", S: "gemi", N: no, OnlyFor: p.Id }));
 };

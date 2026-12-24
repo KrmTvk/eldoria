@@ -6,14 +6,15 @@ export const LIMAN = { x: 1200, z: -600, su: -1.3 };
 export const DENIZ = { x: 1200, z: -1200 };
 
 /* ---------- Gemiler: ölçüler tools/gemi_model.py ile aynıdır ---------- */
-const G = (id, ad, kisi, L, B, hd, dr, kup, o) => ({ id, ad, kisi, model: id === "sandal" ? "sandal" : "gemi_" + id, L, B, hd, dr, kup, burun: 1, pay: 0.42, ...o });
+/* 2.6.0: dört gemi türü. Kişi sayıları 2, 5, 7, 10 olarak kaldı. yuk: ambar gözü, can: gövde, hiz: yol (m/sn), is: ne işe yarar */
+const G = (id, ad, kisi, L, B, hd, dr, kup, o) => ({ id, ad, kisi, model: "gemi_" + id, L, B, hd, dr, kup, burun: 1, pay: 0.42, yuk: 10, can: 100, hiz: 3, ...o });
 export const GEMILER = [
   null,
-  G("sandal", "Sandal", 2, 5.4, 1.86, 0.1, 0.34, 0.46, { burun: 0.85, pay: 0.3, z0: -1.55, z1: 1.55, engel: [], otur: true, yazi: "Kıyıdan uzaklaşmaz ama senindir" }),
-  G("kucuk", "Küçük Gemi", 5, 11, 3.9, 0.95, 0.7, 0.62, { z0: -4.2, z1: 4.3, engel: [[0, 0.7, 0.42], [0.55, 0.1, 0.3]], yazi: "Mercan kayalığına kadar gider" }),
-  G("orta", "Orta Boy Gemi", 7, 17, 5.4, 1.45, 0.9, 0.78, { z0: -7.2, z1: 6.9, engel: [[0, 0.9, 0.5], [0, -5, 0.32], [0, -6.3, 0.5], [0.72, 0.3, 0.42], [-0.75, 0.2, 0.55]], yazi: "Derin suların gemisi" }),
-  G("buyuk", "Büyük Gemi", 10, 25, 7.2, 2, 1.1, 0.86, { z0: -7.7, z1: 10.4, engel: [[0, 5.6, 0.55], [0, -2.2, 0.6], [0, -7.2, 0.55], [0.85, -2.3, 0.85], [-0.95, -2, 0.75]], yazi: "Fırtına Burnu'na yelken açar" }),
-  G("ortak", "Yakamoz", 25, 36, 9.4, 2.6, 1.3, 0.92, { z0: -11.6, z1: 15.2, engel: [[0, 9.6, 0.65], [0, -1.6, 0.7], [0, -11.1, 0.6], [0, 13, 0.85], [1.2, -1.7, 1.05], [-1.2, -2.1, 0.95], [-1, 10.6, 0.5], [1.2, 10.7, 0.65]], yazi: "Üç krallığın ortak gemisi" }),
+  G("balikci", "Balıkçı Teknesi", 2, 7.6, 2.7, 0.46, 0.44, 0.54, { burun: 0.9, pay: 0.34, z0: -2.7, z1: 2.7, engel: [[0, 0.75, 0.2], [-0.52, -2.05, 0.34], [0.55, -2.2, 0.26]], yuk: 10, can: 80, hiz: 2.4, is: "Balıkçılık", yazi: "Balıkçılık ve kıyı keşfi için", ek: "Balık %15 daha çabuk vurur", direk: [[0.75, 5.2]] }),
+  G("tuccar", "Tüccar Gemisi", 5, 13.4, 5.2, 1.15, 0.85, 0.72, { z0: -5.2, z1: 5.3, engel: [[0, 1.1, 0.42], [1.48, 3.3, 0.85], [-1.45, 3.5, 0.85], [1.78, -0.55, 0.66], [-1.75, -0.35, 0.5], [0, -4.3, 0.3], [0.5, 4.4, 0.45], [1.5, -3.9, 0.36], [-1.35, -4.35, 0.5]], yuk: 28, can: 130, hiz: 3.1, is: "Ticaret", yazi: "En geniş ambar. Yük taşır, alır, satar", ek: "Ticaret kazancı +%20", direk: [[1.1, 9.4]] }),
+  G("savas", "Savaş Gemisi", 7, 19, 5.7, 1.55, 0.95, 0.88, { z0: -7.9, z1: 7.7, engel: [[0, 4.2, 0.46], [0, -2.9, 0.48], [0, -7.2, 0.45], [1.9, -5.2, 0.62], [-1.9, -5.2, 0.62], [1.92, 0.7, 0.62], [-1.92, 0.7, 0.62], [1.86, 2.1, 0.62], [-1.86, 2.1, 0.62], [0.78, -2.2, 0.36], [-0.78, -2.1, 0.46]], yuk: 18, can: 220, hiz: 3.9, is: "Savaş", yazi: "Demir mahmuzlu, altı balistalı", ek: "Balistalar korsanı güverteye çıkmadan vurur", direk: [[4.2, 10.8], [-2.9, 12.8]] }),
+  G("kadim", "Kadim Gemi", 10, 27, 7.6, 2.1, 1.15, 0.92, { z0: -8.4, z1: 11.2, engel: [[0, 6.2, 0.58], [0, -2.3, 0.64], [0, -8.0, 0.58], [1.0, -2.4, 0.8], [-1.0, -2.1, 0.7]], yuk: 24, can: 300, hiz: 4.6, is: "Uzak denizler", yazi: "Yazıları suda ışır. Kadim sulara yalnız o girer", ek: "Deniz ganimeti +%15", direk: [[6.2, 13.4], [-2.3, 16]] }),
+  G("ortak", "Yakamoz", 25, 36, 9.4, 2.6, 1.3, 0.92, { z0: -11.6, z1: 15.2, engel: [[0, 9.6, 0.65], [0, -1.6, 0.7], [0, -11.1, 0.6], [0, 13, 0.85], [1.2, -1.7, 1.05], [-1.2, -2.1, 0.95], [-1, 10.6, 0.5], [1.2, 10.7, 0.65]], hiz: 4.6, can: 999, yazi: "İki krallığın ortak gemisi" }),
 ];
 export const ORTAK = 5;
 const kis = (x) => Math.max(0, Math.min(1, x));
@@ -129,17 +130,17 @@ export const kaynayan = (k, sn) => { let h = 2166136261; for (const c of k + Mat
 /* Avlanma bölgeleri: balıkçılık seviyesiyle açılır; denizdekilere geminin yeter */
 export const AVLAK = {
   gol: { ad: "Kır gölleri", yer: "Başkentlerin çevresi", sv: 1 },
-  liman: { ad: "Mavi Liman", yer: "İskeleler ve kumsal", sv: 1 },
+  liman: { ad: "Liman", yer: "İskeleler ve kumsal", sv: 1 },
   yesil: { ad: "Yeşilova göletleri", yer: "Yeşilova", sv: 5 },
   kuzey: { ad: "Buzlu gölcükler", yer: "Kuzey Geçidi", sv: 11 },
   orman: { ad: "Karanlık göletler", yer: "Lanetli Orman", sv: 16 },
   havuz: { ad: "Kutsal Havuz", yer: "Kadim Tapınak", sv: 24 },
   lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Ejderha Tahtı", sv: 32 },
-  kiyi: { ad: "Kıyı Suları", yer: "Sandalla", gemi: 1 },
+  kiyi: { ad: "Kıyı Suları", yer: "Balıkçı Teknesi'yle", gemi: 1 },
   acik: { ad: "Kuzey Rotası", yer: "Yakamoz'la", gemi: 0 },
-  mercan: { ad: "Mercan Kayalığı", yer: "Küçük gemiyle", gemi: 2 },
-  derin: { ad: "Derin Mavi", yer: "Orta boy gemiyle", gemi: 3 },
-  firtina: { ad: "Fırtına Burnu", yer: "Büyük gemiyle", gemi: 4 },
+  mercan: { ad: "Mercan Kayalığı", yer: "Tüccar Gemisi'yle", gemi: 2 },
+  derin: { ad: "Derin Mavi", yer: "Savaş Gemisi'yle", gemi: 3 },
+  firtina: { ad: "Fırtına Burnu", yer: "Kadim Gemi'yle", gemi: 4 },
 };
 const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
 export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
@@ -147,16 +148,16 @@ export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
 /* ---------- Gemi yapımı: kolay değil ---------- */
 export const YAPIM = [
   null,
-  null, // sandal görevle gelir
+  null, // tekne görevle gelir
   { sv: 18, usta: 8, altin: 40000, mal: { dn_kereste: 60, dn_civi: 30, dn_bez: 20, dn_dumen: 1 } },
   { sv: 30, usta: 16, altin: 250000, mal: { dn_kereste: 180, dn_civi: 90, dn_bez: 60, dn_direk: 1 } },
-  { sv: 45, usta: 24, altin: 1000000, mal: { dn_kereste: 400, dn_civi: 220, dn_bez: 150, dn_yurek: 1 } },
+  { sv: 60, usta: 36, altin: 2000000, mal: { dn_kereste: 400, dn_civi: 220, dn_bez: 150, mavi_ruh: 3, dn_yurek: 1 } },
 ];
 export const MALZEME = {
   dn_kereste: ["Gemi Kerestesi", "common", 30, "Suya dayanıklı meşe. Enkazlardan ve korsanlardan çıkar."],
   dn_civi: ["Dövme Gemi Çivisi", "common", 60, "Paslanmasın diye yağda dövülmüş."],
   dn_bez: ["Yelken Bezi", "common", 80, "Kat kat dikilmiş keten."],
-  dn_dumen: ["Korsan Dümeni", "epic", 9000, "Küçük gemi bunsuz yapılmaz. Korsan reislerinden düşer."],
+  dn_dumen: ["Korsan Dümeni", "epic", 9000, "Tüccar Gemisi bunsuz yapılmaz. Korsan reislerinden düşer."],
   dn_direk: ["Fırtına Direği", "legendary", 30000, "Yıldırım görmüş, kırılmamış. Korsan reislerinden ve fırtınadan çıkar."],
   dn_yurek: ["Derya Yüreği", "ancient", 120000, "Hâlâ atıyor. Yalnız denizin dibindeki yaratıkta bulunur."],
 };
@@ -165,7 +166,7 @@ export const MALZEME = {
 export const USTA_TAVAN = 75;
 export const ustaGerek = (n) => Math.round(n <= 40 ? 18 * Math.pow(n, 1.75) : 11450 + (n - 40) * 260); // n'den n+1'e
 export const RUTBE = [
-  [1, "Acemi Balıkçı", "Kır gölleri ve Mavi Liman"],
+  [1, "Acemi Balıkçı", "Kır gölleri ve liman"],
   [11, "Çırak Balıkçı", "Derin nokta ve kendiliğinden tutma"],
   [21, "Usta Balıkçı", "Arada bir çift balık gelir"],
   [36, "Uzman Balıkçı", "Yemin dörtte biri harcanmaz"],

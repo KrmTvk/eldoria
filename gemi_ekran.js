@@ -3,7 +3,7 @@ import { yontem, sar, V, Text, Btn, Icon, Show, oyun } from "./yenilikler.js";
 import { PENCERE, MENU_EK, MENU_SAAT, sureYaz } from "./yasam.js";
 import { kadro, hal, KONU, CEVAP } from "./oyuncular.js";
 import { uyelik } from "./grup.js";
-import { diyar, DIYARLAR } from "./diyar.js";
+import { diyar, DIYARLAR, EKYER } from "./diyar.js";
 import { sahne, sahneOynat, perdeAc } from "./sahne.js";
 import { takip } from "./takip.js";
 import { LIMAN, DENIZ, GEMILER, ORTAK, BOLGELER, ROTA, BALIK, BALIK_ID, OLTA, YAPIM, MALZEME, ESIK, balikSeviye, boyYaz, kiloYaz, kiloHesap, denizHal, ustalik, guverteYari } from "./deniz_veri.js";
@@ -16,10 +16,11 @@ const an = () => U.Time.unscaledTime;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const sayi = (n) => Math.round(n).toLocaleString("tr-TR");
 const saat = () => oyun().Session?.World?.Time ?? 0;
-const nerede = (s) => diyar(s.SelfPos)?.id;
+const limAd = () => EKYER.find((d) => d.id === "liman").ad; // iki krallıkta başka (gemi.js)
+export const nerede = (s) => diyar(s.SelfPos)?.id;
 
 /* ================================================================ Sahnedeki eşyalar */
-const D = { kutu: new Map(), ucan: [], korsan: null, isik: [], tahta: [], kol: new Map(), reis: null, anahtar: "", simsek: 0, bilet: 0 };
+export const D = { kutu: new Map(), ucan: [], korsan: null, isik: [], tahta: [], kol: new Map(), reis: null, anahtar: "", simsek: 0, bilet: 0 };
 const isikYap = (x, y, z, r = 0.5, b = 2.6, renk = [1, 0.74, 0.34]) => {
   const m = new T.Mesh(new T.CylinderGeometry(r * 0.7, r, b, 26, 1, true), new T.ShaderMaterial({
     transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, uniforms: { uT: { value: 0 }, uR: { value: new T.Vector3(...renk) } },
@@ -216,7 +217,7 @@ const temizle = () => {
   window.eldoria.$ekLamba = null;
 };
 const lambaKur = (l) => (window.eldoria.$ekLamba = l.map(([x, y, z]) => ({ x, y, z, r: 8.5, guc: 1.25, c: [1.32, 0.64, 0.23], az: 0, f: Math.random() * 60 })));
-const LAMBALAR = [null, [[0, 1.3, 2.3]], [[0, 2.6, -4.9], [0, 2.9, 0.4]], [[0, 3.4, 0.5], [0, 2.9, -6.6]], [[0, 4, 5.2], [0, 4, -2.6], [0, 5.2, -11]], [[0, 4.6, 9.2], [0, 4.6, -2], [0, 5.6, -16], [0, 3.6, 2.6]]];
+const LAMBALAR = [null, [[0, 2.5, -2.9]], [[0, 3.2, 0.7], [0, 2.7, -5.8]], [[0, 3.7, 3.8], [0, 3.7, -3.3], [0, 3.1, -8.6]], [[0, 4.2, 5.7], [0, 4.2, -2.8], [0, 5.6, -12.4]], [[0, 4.6, 9.2], [0, 4.6, -2], [0, 5.6, -16], [0, 3.6, 2.6]]];
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const s = this.session, id = nerede(s), t = saat(), n = U.Time.time;
@@ -358,7 +359,7 @@ const isBasla = (o, s, no) => {
     if (t >= 1) s.Request("sfr", 0, 10 + no, ""), k.remove(), (D.is = null);
   } };
 };
-const denizAc = (sekme) => { const P = oyun().Panels; if (P.Open) P.Close(); if (sekme === "olta") return (P.$bkSekme = "meslek"), P.Begin("balikcilik"); P.$dnSekme = sekme; P.Begin("deniz"); };
+export const denizAc = (sekme) => { const P = oyun().Panels; if (P.Open) P.Close(); if (sekme === "olta") return (P.$bkSekme = "meslek"), P.Begin("balikcilik"); P.$dnSekme = sekme; P.Begin("deniz"); };
 
 /* ---------- Ekran satırları ---------- */
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
@@ -417,7 +418,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     }
     case "liman":
       this.rig.Snap(0);
-      return void h.Banner("Mavi Liman", "Gemiler, tersane, olta", 2.8);
+      return void h.Banner(limAd(), "Gemiler, tersane, ticaret, olta", 2.8);
     case "bilet":
       D.bilet = o.N;
       return void h.Toast(o.N ? "Yerin ayrıldı, limandan ayrılma" : "Yerini bıraktın", !!o.N);
@@ -468,7 +469,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     case "son":
       this.rig.Snap(180);
       D.simdi = false;
-      return void perdeKisa("Mavi Liman", "Geri döndün", () => { const P = oyun().Panels; if (P.Open) P.Close(); P.Begin("sefersonu"); });
+      return void perdeKisa(limAd(), "Geri döndün", () => { const P = oyun().Panels; if (P.Open) P.Close(); P.Begin("sefersonu"); });
     case "gemi": {
       const g = GEMILER[o.N];
       h.Banner(g.ad, o.N === 1 ? "Artık senin bir teknen var" : `${g.kisi} kişilik · ${g.yazi}`, 3.6);
@@ -484,7 +485,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       return void this.sound.Play("loot", 0.7, 0, 0.8);
     }
     case "kurek":
-      h.Banner("Kürekleri aldın", "Dülger Nuri'ye götür", 2.6);
+      h.Banner("Kürekleri aldın", "Gemi ustasına götür", 2.6);
       return void this.sound.Play("quest", 0.9, 0, 1);
   }
 });
@@ -492,8 +493,8 @@ const perdeKisa = (ad, alt, son) => perdeAc(ad, alt, () => {}, son, 1.1);
 
 /* ================================================================ Pencereler */
 const kapak = (model) => `linear-gradient(180deg, rgba(8,14,20,.05) 0%, rgba(8,14,20,.35) 48%, rgba(9,8,11,.96) 92%), url("${new URL(`./assets/ui/gemi_${model}.webp`, import.meta.url).href}")`;
-const kart = (gorsel, ad, sag, ...ic_) => { const d = el("div", "dn-kart", el("div", "dn-bas", el("b", "", ad), el("em", "", sag)), ...ic_); d.style.backgroundImage = kapak(gorsel); return d; };
-const gerekler = (P, c, o, ek) => {
+export const kart = (gorsel, ad, sag, ...ic_) => { const d = el("div", "dn-kart", el("div", "dn-bas", el("b", "", ad), el("em", "", sag)), ...ic_); d.style.backgroundImage = kapak(gorsel); return d; };
+export const gerekler = (P, c, o, ek) => {
   const l = el("div", "dn-gerek");
   const satir = (ikon, ad, var_, n) => l.append(el("div", "dn-g" + (var_ >= n ? " tamam" : ""), Icon(ikon, "dn-gi").el, el("span", "", ad), el("em", "", n >= 1000 ? `${sayi(Math.min(var_, 99999999))} / ${sayi(n)}` : `${var_} / ${n}`)));
   for (const [ikon, ad, v, n] of ek) satir(ikon, ad, v, n);
@@ -501,12 +502,12 @@ const gerekler = (P, c, o, ek) => {
   for (const [id, n] of Object.entries(o.mal ?? {})) satir(id, P.s.Data.Item(id).Name, c.CountOf(id), n);
   return l;
 };
-const yeter = (P, c, o) => c.Gold >= (o.altin ?? 0) && c.Level >= (o.sv ?? 0) && ustalik(denizHal(c).x).n >= (o.usta ?? 0) && Object.entries(o.mal ?? {}).every(([id, n]) => c.CountOf(id) >= n);
-const cubuk = (v, n) => { const b = el("div", "dn-cubuk", el("i")); b.firstChild.style.width = (n ? Math.min(1, v / n) : 1) * 100 + "%"; return b; };
-const limanda = (P) => nerede(P.s) === "liman";
-const limanaGit = (P) => Btn("Limana git", "btn primary", () => (P.s.Request("sfr", 0, 4, ""), P.Close()));
-const SEKMELER = [["sefer", "Sefer"], ["gemim", "Gemim"]];
-const ICERIK = {
+export const yeter = (P, c, o) => c.Gold >= (o.altin ?? 0) && c.Level >= (o.sv ?? 0) && ustalik(denizHal(c).x).n >= (o.usta ?? 0) && Object.entries(o.mal ?? {}).every(([id, n]) => c.CountOf(id) >= n);
+export const cubuk = (v, n) => { const b = el("div", "dn-cubuk", el("i")); b.firstChild.style.width = (n ? Math.min(1, v / n) : 1) * 100 + "%"; return b; };
+export const limanda = (P) => nerede(P.s) === "liman";
+export const limanaGit = (P) => Btn("Limana git", "btn primary", () => (P.s.Request("sfr", 0, 4, ""), P.Close()));
+export const SEKMELER = [["sefer", "Sefer"], ["gemim", "Gemim"]];
+export const ICERIK = {
   sefer() {
     const c = this.s.Self, y = yakamoz(), B = this.body.el;
     const durum = y.seferde && !y.yeni ? `Seferde. Sonraki kalkış ${y.saat}` : y.binis ? `Biniş açık, ${sureYaz(y.kalan)} sonra kalkıyor` : `Kalkış ${y.saat}, ${sureYaz(y.kalan)} sonra`;
@@ -523,12 +524,12 @@ const ICERIK = {
   gemim() {
     const c = this.s.Self, h = denizHal(c), g = GEMILER[h.g], B = this.body.el, u = ustalik(h.x).n;
     if (!g) {
-      B.append(kart("sandal", "Sandal", "2 kişi", el("p", "", "Dülger Nuri'nin kızağın arkasında bekleyen eski bir sandalı var. Onarırsan senin olur."), el("strong", "", c.Level < 10 ? "10. seviyede açılır" : ["Nuri'yle konuş", "Kumsaldan sekiz tahta topla", "Beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][h.q[0]] + (h.q[0] === 1 ? `  ${h.q[1]}/8` : h.q[0] === 2 ? `  ${h.q[1]}/5` : ""))));
+      B.append(kart("balikci", "Balıkçı Teknesi", "2 kişi", el("p", "", "Dülger ustasının kızağın arkasında bekleyen eski bir balıkçı teknesi var. Onarırsan senin olur."), el("strong", "", c.Level < 10 ? "10. seviyede açılır" : ["Nuri'yle konuş", "Kumsaldan sekiz tahta topla", "Beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][h.q[0]] + (h.q[0] === 1 ? `  ${h.q[1]}/8` : h.q[0] === 2 ? `  ${h.q[1]}/5` : ""))));
       this.body.Add(Text("Sonraki gemiler", "section"));
       for (let i = 2; i <= 4; i++) this.Satir("gemi", GEMILER[i].ad, `${GEMILER[i].kisi} kişi · ${YAPIM[i].sv}. seviye · ${GEMILER[i].yazi}`, Text("", "text"));
-      return void this.foot.Add(limanda(this) ? Btn("Nuri'ye git", "btn primary", () => (this.Close(), sandalGit())) : limanaGit(this));
+      return void this.foot.Add(limanda(this) ? Btn("Gemi ustasına git", "btn primary", () => (this.Close(), sandalGit())) : limanaGit(this));
     }
-    B.append(kart(g.id, h.g === 1 ? "Kadir" : g.ad, `${g.kisi} kişi`, el("p", "", h.g === 1 ? "Sandalın. Kıyıdan uzaklaşmaz ama senindir." : g.yazi)));
+    B.append(kart(g.id, g.ad, `${g.kisi} kişi`, el("p", "", g.yazi)));
     this.body.Add(Text("Nereye?", "section"));
     D.bolge = BOLGELER.some((b) => b.id === D.bolge && b.gemi <= h.g) ? D.bolge : BOLGELER[h.g - 1].id;
     const iz = el("div", "dn-bolgeler");
@@ -617,18 +618,18 @@ const sec = (l) => l[Math.floor(Math.random() * l.length)];
 KONU.push(
   () => ["Yakamoz'da birinci oldum, bir akya bütün işi bitirdi", sec(["Helal", "Kaç kiloydu?", "Bir dahakine ben varım"])],
   () => [`Yakamoz ${yakamoz().de} kalkıyor, gelen var mı?`, sec(["Limandayım", "Oltamı alıp geliyorum", "Bu sefer yatayım"])],
-  () => ["Kanca Reis'ten dümen düştü sonunda!", sec(["Küçük gemiyi yap artık", "Ben altı reistir bekliyorum", "Uğurlu olsun"])],
+  () => ["Kanca Reis'ten dümen düştü sonunda!", sec(["Tüccar Gemisi'ni yaptır artık", "Ben altı reistir bekliyorum", "Uğurlu olsun"])],
   () => ["Ahtapotun önce kollarını kesin, başı ondan sonra çıkıyor"],
   () => ["Meşe oltayla kalkan çekilir mi?", "Boyuna bağlı, doksan beş santimi geçerse misina gider"],
-  () => ["Dülger Nuri'nin sandalını onardım", sec(["Adını değiştirme sakın", "Kadir'e iyi bak", "Fırtınada beni de al"])],
+  () => ["Gemi ustasının teknesini onardım", sec(["Adını değiştirme sakın", "Kadir'e iyi bak", "Fırtınada beni de al"])],
 );
 CEVAP.unshift(
-  [/gemi|sandal|yakamoz|liman|sefer/, () => [`Yakamoz ${yakamoz().de} Mavi Liman'dan kalkıyor. Menü'de Deniz'e bak`, "Kendi gemin için 10. seviyede Dülger Nuri'yle konuş"]],
+  [/gemi|sandal|yakamoz|liman|sefer/, () => [`Yakamoz ${yakamoz().de} limandan kalkıyor. Menü'de Deniz'e bak`, "Kendi gemin için 10. seviyede limandaki gemi ustasıyla konuş"]],
   [/olta|balık|levrek|orkinos|köpekbalığı/, () => ["Balığın seviyesi boyundan gelir, oltan ona yetmeli. Balıkçılık penceresinde yazıyor", "İskelede istavrit ve lüfer çok, irileri açık denizde"]],
 );
 /* Harita penceresinde liman */
 window.eldoria.$limanSatiri = (P) => {
-  const L = P.s.Self.Level, b = nerede(P.s) === "liman", d = el("button", "diyar uygun" + (b ? " burada" : ""), el("div", "", el("b", "", "Mavi Liman"), el("span", "", "Gemiler, tersane, olta, kumsal")), el("em", "", "Barış"), el("i", "", b ? "Buradasın" : "Git"));
+  const L = P.s.Self.Level, b = nerede(P.s) === "liman", d = el("button", "diyar uygun" + (b ? " burada" : ""), el("div", "", el("b", "", limAd()), el("span", "", "Gemiler, tersane, ticaret, olta")), el("em", "", "Barış"), el("i", "", b ? "Buradasın" : "Git"));
   d.type = "button";
   d.style.backgroundImage = `linear-gradient(90deg,rgba(10,8,14,.92) 34%,rgba(10,8,14,.35)),url("${assets.urls["Textures/diyar_liman"]}")`;
   d.addEventListener("click", () => { if (!b) P.s.Request("sfr", 0, 4, ""), P.Close(); });
@@ -636,7 +637,7 @@ window.eldoria.$limanSatiri = (P) => {
 };
 
 /* ================================================================ Limandaki üç kişi */
-const KISILER = { nuri: ["dulger_nuri", "Dülger Nuri", "Gemi ustası"], reis: ["poyraz_reis", "Poyraz Reis", "Yakamoz'un reisi"], defne: ["oltaci_defne", "Oltacı Defne", "Olta ve yem"] };
+export const KISILER = { nuri: ["dulger_nuri", "Dülger Nuri", "Gemi ustası"], reis: ["poyraz_reis", "Poyraz Reis", "Yakamoz'un reisi"], defne: ["oltaci_defne", "Oltacı Defne", "Olta ve yem"] };
 const bulucu = (s) => (kim) => {
   if (kim === "ben") { const v = oyun().world.Find(s.PlayerId ?? s.Latest.SelfId), p = v?.transform.position; return { x: p?.x ?? s.SelfPos.X, z: p?.z ?? s.SelfPos.Z, yaw: s.Latest.Yaw }; }
   const v = oyun().world.Views.a.find((x) => x.Snap.Kind === 2 && s.Data.Npcs.a[x.Snap.Def].Id === KISILER[kim]?.[0]);
@@ -650,11 +651,11 @@ const konus = (l, son) => {
   sahneOynat({ satir: l.map((x) => { const m = /^(\w+): (.*)$/.exec(x), k = m && m[1], y = (m ? m[2] : x.replace(/^- /, "")).replaceAll("{ad}", c.Name); return { kim: k ?? "", ad: k === "ben" ? c.Name : k ? KISILER[k][1] : "", unvan: k && k !== "ben" ? KISILER[k][2] : "", yazi: y }; }), bul, bak: { x: o.x, z: o.z }, son });
 };
 const NURI = [
-  ["nuri: Dur bakayım ellerine. Kılıç tutmuş, hiç halat tutmamış.", "ben: Bir tekne istiyorum.", "nuri: Herkes ister. Kızağın arkasında bir sandal yatıyor. Kardeşim Kadir'indi. Bir sabah sandal döndü, o dönmedi.", "nuri: On iki yıldır kimseye vermedim. Onarırsan senin olsun. Ama benden kolay iş bekleme.", "nuri: Kumsala vuran tahtalardan sekiz sağlam parça getir. Çürüğünü getirme, anlarım."],
-  ["nuri: İkisi çürük ama fena değil.", "nuri: Zift, çivi, kalafat ipi beş bin altın tutar. Malzeme parası bu, ben almıyorum.", "ben: Al.", "nuri: Şimdi oltanı at, beş balık tut. Denizden ekmek çıkaramayanın sandalda işi yok."],
-  ["nuri: Kokundan belli, tutmuşsun.", "nuri: Kürekler yok. Dün gece korsanlar götürmüş, kumsaldaki çadırdalar. Kabzasında Kadir'in adı kazılıdır.", "nuri: Küreği alan sandalı da ister. Geri getir."],
+  ["nuri: Dur bakayım ellerine. Kılıç tutmuş, hiç halat tutmamış.", "ben: Bir tekne istiyorum.", "nuri: Herkes ister. Kızağın arkasında eski bir balıkçı teknesi yatıyor. Kardeşim Kadir'indi. Bir sabah tekne döndü, o dönmedi.", "nuri: On iki yıldır kimseye vermedim. Onarırsan senin olsun. Ama benden kolay iş bekleme.", "nuri: Kumsala vuran tahtalardan sekiz sağlam parça getir. Çürüğünü getirme, anlarım."],
+  ["nuri: İkisi çürük ama fena değil.", "nuri: Zift, çivi, kalafat ipi beş bin altın tutar. Malzeme parası bu, ben almıyorum.", "ben: Al.", "nuri: Şimdi oltanı at, beş balık tut. Denizden ekmek çıkaramayanın teknede işi yok."],
+  ["nuri: Kokundan belli, tutmuşsun.", "nuri: Kürekler yok. Dün gece korsanlar götürmüş, kumsaldaki çadırdalar. Kabzasında Kadir'in adı kazılıdır.", "nuri: Küreği alan tekneyi de ister. Geri getir."],
   ["- Nuri kürekleri aldı, başparmağını kazınmış adın üstünde gezdirdi.", "nuri: Sağ ol.", "nuri: Son bir şey kaldı. Açık denizi görmedin daha. Yakamoz'a bin, bir sefere çık, geri gel.", "nuri: Geri gel, duydun mu?"],
-  ["nuri: Döndün.", "- Başka bir şey demeden işinin başına geçti. Sandalın adını taze boyayla yazmıştı.", "nuri: Adı Kadir, değiştirme. Fırtınada adıyla çağır, seni duyar.", "ben: Ya ben de dönmezsem?", "nuri: Sandal döner, ben yine beklerim. Sen de dön."],
+  ["nuri: Döndün.", "- Başka bir şey demeden işinin başına geçti. Teknenin adını taze boyayla yazmıştı.", "nuri: Adı Kadir, değiştirme. Fırtınada adıyla çağır, seni duyar.", "ben: Ya ben de dönmezsem?", "nuri: Tekne döner, ben yine beklerim. Sen de dön."],
 ];
 const BEKLE = [
   ["nuri: On olmadan sana tekne vermem. Deniz çocuğu ayırmaz."],
@@ -681,7 +682,7 @@ yontem(E.Panels, "OpenNpc", function (eski, n) {
 const hedef = (s) => {
   const h = denizHal(s.Self), [a, i] = h.q, L = LIMAN;
   if (nerede(s) !== "liman" || h.g || s.Self.Level < 10) return null;
-  const nuri = { yazi: "Dülger Nuri'yle konuş", x: L.x - 25.6, z: L.z - 3.4, npc: "dulger_nuri" };
+  const nuri = { yazi: "Gemi ustasıyla konuş", x: L.x - 25.6, z: L.z - 3.4, npc: "dulger_nuri" };
   if (a === 0) return nuri;
   if (a === 1 && i < 8) { const p = s.SelfPos, q = [...D.tahta].sort((m, n) => Math.hypot(m.X - p.X, m.Z - p.Z) - Math.hypot(n.X - p.X, n.Z - p.Z))[0]; return { yazi: `Kumsaldan tahta topla  ${i}/8`, x: q?.X ?? L.x - 56, z: q?.Z ?? L.z - 7 }; }
   if (a === 2 && i < 5) return { yazi: `Balık tut  ${i}/5`, x: L.x + 28.6, z: L.z + 22 };
@@ -689,7 +690,7 @@ const hedef = (s) => {
   if (a === 4 && !i) { const y = yakamoz(); return { yazi: `Yakamoz'la sefere çık · ${y.binis ? "biniş açık" : y.saat}`, x: L.x - 1.4, z: L.z + 24 }; }
   return a < 9 ? nuri : null;
 };
-const sandalGit = () => {
+export const sandalGit = () => {
   const o = oyun(), h = hedef(o.Session);
   if (!h) return;
   if (o.route != null) return o.StopRoute(), void o.Hud.Toast("Durdun", true);
@@ -700,7 +701,7 @@ yontem(E.Hud, "Track", function (eski, s) {
   const h = hedef(s);
   this.$dnIz = !!h;
   if (!h) return;
-  this.trackTitle.text = "Kadir'in Sandalı";
+  this.trackTitle.text = "Kadir'in Teknesi";
   this.trackText.text = h.yazi;
   Show(this.trackHint, false);
 });

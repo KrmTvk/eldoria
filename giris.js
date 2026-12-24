@@ -170,6 +170,11 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["gemi", "Dört yeni gemi", "Balıkçı Teknesi, Tüccar Gemisi, Savaş Gemisi, Kadim Gemi. Hepsi baştan çizildi; hızı, ambarı, gövdesi ve işi ayrı. Eski gemin yeni türüne geçti."],
+  ["ors", "Tersane", "Yelken, gövde, ambar, balık donanımı ve balista beşer kademe gelişir. Gemin denizde yıpranır, limanda tamir edersin. Yelkeninin rengini ve bayrağını sen seçersin."],
+  ["dn_dumen", "Mürettebat", "Kaptan, balıkçı, tamirci, gözcü, denizci. Güvertede çalışırken görürsün. Kaptanın varsa gemin sen yokken de sefere çıkar."],
+  ["depo", "Ticaret ve ambar", "Altı saatte bir üç yük. Alışını öde, yolda koru, varışta sat. Ambarın eşyanı da saklar."],
+  ["arma_shadow", "İki krallığın limanı", "Valtheria Mavi Liman'dan, Drakonia mor göğün altındaki Kara Liman'dan denize açılır."],
   ["altin_koi", "Balıkçılık bir meslek oldu", "Yetmiş beş seviye, beş rütbe: Acemi, Çırak, Usta, Uzman, Efsanevi. Yaratık kesmeden de seviye atlarsın. Her gün üç sipariş altın ve malzeme verir."],
   ["yem_parlak", "Takım, yem, nokta", "Beş takım, altı yem, üç nokta. Su nerede kaynıyorsa oraya at. Doğru yem doğru balığı çağırır, vuruşu tam zamanında yakalarsan balık yarı yola gelir."],
   ["kadim_ejder", "Yirmi balık", "Altın Koi, Mavi Ruh Balığı, Ateş Balığı ve Kadim Ejderha Balığı geldi. Yeşilova'dan lav göllerine beş yeni av yeri, altmış yıldızlık koleksiyon."],
@@ -214,7 +219,7 @@ export const HABERLER = [
   ["kum", "Çabuk açılış", "Giriş ekranı eskisinin yarısı kadar dosyayla açılıyor, gerisi sen oynarken iniyor. Hepsi inince ana ekrandaki oyun internetsiz de çalışıyor."],
   ["ef_warrior", "Efsanevi eşyalar", "Yalnız en yüksek seviyede kuşanılır. Dünya bosslarından ve 70. seviyenin üstündeki bosslardan düşer ya da 60 Efsane Parçası'yla demircide dövülür."],
   ["gemi", "Mavi Liman ve Yakamoz", "Yirmi beş kişilik ortak gemi her saat başı ve buçukta kalkar. Açık denizde sürü, enkaz, korsan, fırtına ve dipte bir şey seni bekler."],
-  ["dn_dumen", "Kendi gemin", "10. seviyede Dülger Nuri'den sandal, sonra küçük, orta ve büyük gemi. Partini, loncanı ya da davet ettiklerini yanına al."],
+  ["dn_dumen", "Kendi gemin", "10. seviyede limandaki gemi ustasından ilk teknen, sonra daha büyükleri. Partini, loncanı ya da davet ettiklerini yanına al."],
   ["bl_kilic", "Büyük balığa büyük olta", "On üç balık türü, on balık seviyesi, on olta. Balığın seviyesi boyundan gelir, oltan yetmezse misina kopar."],
   ["scroll", "Göreve dokun, gitsin", "Görev kutusuna ya da Görevler penceresindeki bir göreve dokun: karakterin oraya yürür, gerekirse diyar değiştirir, varınca işe başlar."],
   ["pusula", "Teslime kendisi yürür", "Görev bitince ganimeti toplar ve ödülünü verecek kişiye gider. İstemezsen Ayarlar, Kontrol'den kapat."],

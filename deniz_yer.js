@@ -332,14 +332,18 @@ const yerles = (q, x, y, z, don, roll = 0, pitch = 0) => {
 const Lm = { l: [], anahtar: "" };
 const limanSil = () => { for (const q of Lm.l) q.sil(); Lm.l = []; Lm.anahtar = ""; };
 const limanKur = (s) => {
-  const h = denizHal(s.Self), a = `${h.g}|${s.Self.Faction.Index}|${deniz.yakamozYok ? 1 : 0}`;
+  const h = denizHal(s.Self), a = `${h.g}|${s.Self.Faction.Index}|${deniz.yakamozYok ? 1 : 0}|${window.eldoria.$gemiImza?.(s.Self) ?? ""}`;
   if (Lm.anahtar === a) return;
   limanSil();
   Lm.anahtar = a;
   const koy = (model, x, z, don, pal, sal) => Lm.l.push(Object.assign(gemiKoy(model, pal), { x, z, don, sal, f: Math.random() * 9 }));
   if (!deniz.yakamozYok) koy("gemi_ortak", -7.9, 27, 0, 3, 0.35);
-  if (h.g) { const g = GEMILER[h.g]; koy(g.model, -26 + 2.75 + g.B / 2 + 0.25, h.g > 2 ? 21 : 18, 0, s.Self.Faction.Index, h.g > 2 ? 0.5 : 1); }
-  koy("sandal", 31.4, 13, 176, 3, 1.3); koy("sandal", 31.2, 21.5, 8, 0, 1.3); koy("sandal", 23, 25, 184, 1, 1.3); koy("sandal", -53, 7.2, 30, 3, 1); koy("gemi_kucuk", 40, 24, 200, 3, 0.8);
+  /* Kendi filon: seçili gemi iskelenin doğusunda, ötekiler batısında ve ucunda bağlı */
+  const sec = window.eldoria.$gemiNo?.(s.Self) ?? h.g, diger = [1, 2, 3, 4].filter((n) => n <= h.g && n !== sec && window.eldoria.$gemiYolda?.(s.Self) !== n);
+  const bagla = (n, x, z, don) => { const g = GEMILER[n]; koy(g.model, x, z, don, s.Self.Faction.Index, n > 2 ? 0.5 : 1); window.eldoria.$gemiSus?.(Lm.l[Lm.l.length - 1], n, s); };
+  if (h.g && window.eldoria.$gemiYolda?.(s.Self) !== sec) bagla(sec, -26 + 2.75 + GEMILER[sec].B / 2 + 0.25, sec > 2 ? 21 : 18, 0);
+  diger.sort((a, b) => b - a).slice(0, 2).forEach((n, i) => bagla(n, i ? -47 : -26 - 2.75 - GEMILER[n].B / 2 - 0.25, i ? 25 : 21, i ? 24 : 0));
+  koy("sandal", 31.4, 13, 176, 3, 1.3); koy("sandal", 31.2, 21.5, 8, 0, 1.3); koy("sandal", 23, 27, 184, 1, 1.3); koy("sandal", -53, 7.2, 30, 3, 1); koy("gemi_kucuk", 40, 24, 200, 3, 0.8); koy("gemi_balikci", 20.6, 15, 4, 3, 1.1);
 };
 const limanKare = () => {
   for (const q of Lm.l) {
@@ -366,6 +370,7 @@ const denizKur = (s) => {
     const g = GEMILER[(D.no = deniz.gemi)];
     D.gemi = gemiKoy(g.model, D.no === ORTAK ? 3 : s.Self.Faction.Index, true);
     yerles(D.gemi, DENIZ.x, 0, DENIZ.z, 0);
+    if (D.no !== ORTAK) window.eldoria.$gemiSus?.(D.gemi, D.no, s);
   }
   if (D.adalar.length) return;
   /* [model, gemiye bakan yana uzaklık, boyuna yer, ölçü, dönüş]; ağaç: [türler, sayı, yarıçap] */
@@ -527,4 +532,4 @@ const onceKapali = kes.kapali;
 kes.kapali = () => onceKapali?.() || (D.gemi && deniz.kesYok);
 
 /* Haritada Mavi Liman, geçitte liman */
-sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Mavi Liman" ? "Gemiler, tersane, olta" : ad === "Yakamoz İskelesi" ? "Ortak gemi buradan kalkar" : ad === "Kumsal" ? "Kıyıya vuran tahtaları topla" : eski(veri, ad)));
+sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Mavi Liman" || ad === "Kara Liman" ? "Gemiler, tersane, ticaret, olta" : ad === "Yakamoz İskelesi" ? "Ortak gemi buradan kalkar" : ad === "Kumsal" ? "Kıyıya vuran tahtaları topla" : eski(veri, ad)));

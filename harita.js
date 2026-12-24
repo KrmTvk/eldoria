@@ -1,7 +1,7 @@
 // ELDORIA 2.0.0: dünya haritası. On bölge, dünya bosslarının inleri ve liman tek resimde; dokununca bilgisi açılır, "Git" deyince yola çıkılır.
 import { yontem, Btn, V, oyun } from "./yenilikler.js";
 import { sureYaz } from "./yasam.js";
-import { DIYARLAR, diyar, svAralik, acikMi } from "./diyar.js";
+import { DIYARLAR, EKYER, diyar, svAralik, acikMi } from "./diyar.js";
 import { KRALLIK } from "./krallik.js";
 import { BOSSLAR, bossDurum } from "./dunya_boss.js";
 import { SINIR_SV } from "./savas.js";
@@ -16,7 +16,7 @@ const ANA = [
   { id: "noxar", x: 78.5, y: 39.4, ad: "Noxar", sv: [1, 10], k: 2, f: 2, yazi: "Drakonia'nın merkezi. Karanlık pazar, silah ustası, zırh ustası ve görev alanları." },
   { id: "sinir", x: 50, y: 49.6, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "İki krallığın karşılaştığı savaş bölgesi. Savaş görevleri, kaynaklar ve bölge hâkimiyeti." },
 ];
-const NOKTA = [...ANA, ...DIYARLAR.filter((d) => YER[d.id]).map((d) => ({ id: d.id, x: YER[d.id][0], y: YER[d.id][1], ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." })), { id: "liman", x: 9.4, y: 67.4, ad: "Mavi Liman", liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
+const NOKTA = [...ANA, ...DIYARLAR.filter((d) => YER[d.id]).map((d) => ({ id: d.id, x: YER[d.id][0], y: YER[d.id][1], ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." })), { id: "liman", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
 const BOSS_YER = [[50, 70.6], [92.4, 9.4], [50, 14.5]];
 
 /** Dünyadaki bir noktanın haritadaki bölgesi */
