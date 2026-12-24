@@ -206,7 +206,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     if (g.Snap.Kind !== 1) continue;
     const id = this.session.Data.Monsters.a[g.Snap.Def].Id;
     if (!id.startsWith("er_")) continue;
-    const v = this.Find(g.Snap.Id), no = +id.slice(3), k = savas ? null : window.eldoria.svRengi(dolap(no) ?? ["fire", "ice", "shadow"][kadro(this.session.Data)[no]?.f] ?? "fire", g.Snap.Level);
+    const v = this.Find(g.Snap.Id), no = +id.slice(3), k = savas ? null : window.eldoria.svRengi(dolap(no) ?? ["fire", "ice", "shadow"][kadro(this.session.Data)[no]?.f] ?? "fire", g.Snap.Level, no % 5 < 2);
     if (v && v.$giysi !== k) (v.$giysi = k), v.GetComponentInChildren(U.Renderer).$giysi?.(k);
   }
 });

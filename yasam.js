@@ -6,7 +6,7 @@
 //   5. Sen yokken           en çok sekiz saatlik dinlenme kazancı
 //   6. Yarık ve Dünya Patronu
 //   7. Rehber ve toplu menü
-import { OZEL, yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, xpTaban, esyaHavuzu } from "./yenilikler.js";
+import { OZEL, yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, tozGerek, xpTaban, esyaHavuzu } from "./yenilikler.js";
 import { baskinZaman } from "./nostalji.js";
 const { U, E, assets } = window.eldoria;
 const W = E.World.prototype;
@@ -950,7 +950,7 @@ export const PENCERE = {
     const tls = TILSIM.findIndex((t, i) => t && c.CountOf(t) && !((c.Ek.y?.[0] ?? 0) & (1 << i)));
     if (tls > 0) oneri.push([YOLDASLAR[tls].ikon, `${veri.Item(TILSIM[tls]).Name} sende`, `${YOLDASLAR[tls].ad} çağrılmayı bekliyor`, "Çağır", () => this.Go("yoldas")]);
     else if (!((c.Ek.y?.[0] ?? 0) & 30)) oneri.push(["tilki", "İlk yoldaşını düşür", "Domuz ve goblinlerden Tilki Tılsımı çıkar", "Bak", () => this.Go("yoldas")]);
-    const guclen = c.Equip.find((s) => s?.Def.IsEquipment && s.Plus < 9 && c.CountOf(E.World.UpgradeMaterial(s.Def)) >= E.World.UpgradeMaterials(s) && c.Gold >= E.World.UpgradeCost(s) && c.CountOf(TOZ) >= Math.max(0, s.Plus - 4));
+    const guclen = c.Equip.find((s) => s?.Def.IsEquipment && s.Plus < 9 && c.CountOf(E.World.UpgradeMaterial(s.Def)) >= E.World.UpgradeMaterials(s) && c.Gold >= E.World.UpgradeCost(s) && c.CountOf(TOZ) >= tozGerek(s));
     if (guclen) oneri.push(["ors", `${guclen.Title} güçlenmeye hazır`, "Demirciye uğra, malzemen tamam", "Git", () => (this.Close(), o.WalkTo(veri.Zone.Npcs.a.find((n) => n.NpcId === "smith_" + c.Faction.Id).Pos, null))]);
     const d = patronZaman();
     if (d.acik && L >= PATRON.seviye && c.Ek.u?.[0] !== d.no) oneri.push(["patron", d.kim[1] + " meydanda", "Yumurta ve efsun taşı bırakabilir", "Katıl", () => (this.s.Request("dev", 0, 1, ""), this.Close())]);
@@ -1021,7 +1021,7 @@ BOLUMLER.push(function (c) {
   const b = Btn(yendi && d.acik ? "Yendin" : "Katıl", "btn small" + (d.acik && !yendi ? " primary" : ""), () => (this.s.Request("dev", 0, 1, ""), this.Close()));
   b.SetEnabled(d.acik && !yendi && L >= PATRON.seviye);
   this.Satir("patron", d.kim[1], L < PATRON.seviye ? PATRON.seviye + ". seviyede açılır" : d.acik ? `${sn(d.kalan)} daha meydanda` : `${sn(d.kalan)} sonra iner`, b);
-  this.body.Add(Text("Yarım saatte bir iner. Efsun Taşı, Kadim Toz, şeref ve şansın varsa Yoldaş Yumurtası bırakır.", "text muted"));
+  this.body.Add(Text("Yarım saatte bir iner. Efsun Taşı, Kadim Kristal, şeref ve şansın varsa Yoldaş Yumurtası bırakır.", "text muted"));
   this.body.Add(Text("Yarıklar", "section"));
   this.body.Add(Text("5. seviyeden sonra avlanırken aniden açılır. Üç kat, her seferinde başka bir kural. Üstte çıkan düğmeye 60 saniye içinde dokun.", "text"));
 });

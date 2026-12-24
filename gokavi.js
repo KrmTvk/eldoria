@@ -443,7 +443,7 @@ PENCERE.gokavi = function () {
   this.Satir("class_archer", "2. Yağmacılar", "Binekli okçular ve bir büyücü", Text("", "text"));
   this.Satir("gokavi", "3. Boran", "Alev soluğu, yıldırım yağmuru, yardıma gelen sürü", Text("", "text"));
   this.body.Add(Text("Ganimet", "section"));
-  this.body.Add(Text("Altın, 50 şeref, 3 Kadim Toz, Efsun Taşı; şansın varsa sağlam bir eşya ya da sende olmayan bir bineğin tüyü.", "text"));
+  this.body.Add(Text("Altın, 50 şeref, 3 Kadim Kristal, Efsun Taşı; şansın varsa sağlam bir eşya ya da sende olmayan bir bineğin tüyü.", "text"));
   this.body.Add(Text(kalan ? `Bugün tam ganimetli ${kalan} avın kaldı.` : "Bugünün tam ganimeti bitti, av yine de açık.", "text muted"));
   if (q[1]) this.body.Add(Text(`En hızlı avın: ${(q[1] / 10).toLocaleString("tr-TR")} saniye`, "text gold"));
   if (!c.Ek.n?.[1]) this.body.Add(Text("Uçan bineğin yok ya da seçili değil: bir savaş kartalı ödünç alırsın.", "text muted"));

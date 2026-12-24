@@ -53,17 +53,17 @@ export const xpTaban = (L) => E.GameData.XpForNext(Math.min(L, AYAR.tavan - 1));
 /** Etkinlik ödülü ve pazar için bu seviyenin donanımı. 16-20 arası takım Göksel Harabeler'e ve kuleye özeldir. */
 export const esyaHavuzu = (veri, c, turler) => {
   const L = c.Level, alt = L < 18 ? L - 6 : L < 30 ? 12 : Math.floor(L / 10) * 10;
-  return [...veri.Items.Values].filter((d) => d.IsEquipment && !d.Honor && !d.Efsane && d.Level <= L && d.Level >= alt && !(d.Level >= 16 && d.Level <= 20) && (!d.ClassId || d.ClassId === c.Class.Id) && (!turler || turler.includes(d.Type)));
+  return [...veri.Items.Values].filter((d) => d.IsEquipment && !d.Honor && !d.Efsane && !d.Ozel && d.Level <= L && d.Level >= alt && !(d.Level >= 16 && d.Level <= 20) && (!d.ClassId || d.ClassId === c.Class.Id) && (!turler || turler.includes(d.Type)));
 };
-/** Bu seviyede düşen takım: [silah, miğfer, zırh, yüzük]. 26'dan sonra her on seviyede yeni kademe (nitelik.js) */
+/** Bu seviyede düşen takım: [silah, miğfer, zırh, bilezik]. 26'dan sonra her on seviyede yeni kademe (nitelik.js) */
 export const kademe = (lv) => {
   const i = lv < 26 ? -1 : Math.min(6, Math.floor((lv - 26) / 10)), k = "k" + (30 + i * 10);
   return i < 0 ? ["class_weapon_6", "gok_migfer", "gok_zirh", "gok_muhur"] : [`class_weapon_${7 + i}`, k + "_migfer", k + "_zirh", k + "_yuzuk"];
 };
-/** Bu seviyede düşen yeni parçalar: eldiven, çizme, kolye, küpe (nitelik.js) */
+/** Bu seviyede düşen öteki parçalar: eldiven, çizme, kolye, küpe, pantolon, sınıfın ikinci ekipmanı (nitelik.js) */
 export const yeniKademe = (lv) => {
   const k = lv < 7 ? "k04" : lv < 12 ? "k09" : lv < 17 ? "k14" : lv < 26 ? "k19" : "k" + (30 + Math.min(6, Math.floor((lv - 26) / 10)) * 10);
-  return ["eldiven", "cizme", "kolye", "kupe"].map((x) => `${k}_${x}`);
+  return ["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci"].map((x) => `${k}_${x}`);
 };
 /** Tavanda deneyim barı dolunca bir Efsane Parçası gelir (nitelik.js) */
 export const KAP_XP = 300000;
@@ -103,21 +103,21 @@ const HIKAYE = {
     canavar: "spider_queen",
     g18: ["Kuzeyin İpliği", "Kemik Kral'ı uyandıran şey hâlâ konuşuyor. İzler kuzeydeki Kristal Oyuk'a gidiyor. Örümcek Ana'yı sustur.", "Ağın ucunda bir ses varmış, öyle mi? O sesi tanıyorum.", "Örümcek Ana'yı yen"],
     g19: ["Kadim Meydan", "Atalarımız bu sesi Kadim Sınama'da yenmiş. Meydana çık, beş dalgayı geç. Buyruklar düğmesinden gidebilirsin.", "Beş dalga! Dedem üçünü anlatır dururdu."],
-    g20: ["Yedi Kere Dövülen", "Vorath'ın külleri kıpırdıyor. Ona sıradan çelik yetmez. Bir eşyanı +7 yap; Kadim Toz'u sınamadan ve buyruklardan toplarsın.", "Yedi kere dövdüm, yedisinde de yanardağ cevap verdi."],
+    g20: ["Yedi Kere Dövülen", "Vorath'ın külleri kıpırdıyor. Ona sıradan çelik yetmez. Bir eşyanı +7 yap; Kadim Kristal'i sınamadan ve buyruklardan toplarsın.", "Yedi kere dövdüm, yedisinde de yanardağ cevap verdi."],
     g21: ["Külden Doğan", "Vorath geri döndü. Bu sefer külünü de bırakma.", "Korhisar bu gece ilk kez kapılarını kilitlemeden uyuyacak. Mühür senin."],
   },
   ice: {
     canavar: "bone_king",
     g18: ["Taçlı Uyku", "Bekçiyi uyandıran ses doğudaki Kral Mezarlığı'ndan geliyor. Kemik Kral'ı geri yatır.", "Demek kral da yalnızca bir kapıcıymış.", "Kemik Kral'ı yen"],
     g19: ["Kadim Meydan", "Eski Karakule savaşçıları sabrını Kadim Sınama'da ölçerdi. Beş dalgayı geç. Buyruklar düğmesinden gidebilirsin.", "Beşinci dalgada bile acele etmedin. İşte Karakule budur."],
-    g20: ["Yedi Kat Buz", "Vorath'ın külleri soğumuyor. Bir eşyanı +7 yap; Kadim Toz'u sınamadan ve buyruklardan toplarsın.", "Yedi kat buz, yedi kat çelik. Bunu ben bile kıramam."],
+    g20: ["Yedi Kat Buz", "Vorath'ın külleri soğumuyor. Bir eşyanı +7 yap; Kadim Kristal'i sınamadan ve buyruklardan toplarsın.", "Yedi kat buz, yedi kat çelik. Bunu ben bile kıramam."],
     g21: ["Külden Doğan", "Vorath geri döndü. Kışı ona da öğret.", "Kül bile dondu. Mühür artık senin."],
   },
   shadow: {
     canavar: "ruin_guardian",
     g18: ["Taşın Fısıltısı", "Ana'yı uyandıran ses batıdaki Kadim Taşocağı'nda yankılanıyor. Harabe Bekçisi'ni durdur.", "Taş sustu ama yankısı sürüyor. Daha derinden geliyor.", "Harabe Bekçisi'ni yen"],
     g19: ["Kadim Meydan", "Sisorman'ın ustaları yüzlerini ilk kez Kadim Sınama'da gösterirdi. Beş dalgayı geç. Buyruklar düğmesinden gidebilirsin.", "Beş dalga geçti, seni gören olmadı. Neredeyse."],
-    g20: ["Yedi Gölge", "Vorath'ın külleri kıpırdıyor. Bir eşyanı +7 yap; Kadim Toz'u sınamadan ve buyruklardan toplarsın.", "Yedi kere karanlıkta dövdüm. Kıvılcımı hâlâ gözümde."],
+    g20: ["Yedi Gölge", "Vorath'ın külleri kıpırdıyor. Bir eşyanı +7 yap; Kadim Kristal'i sınamadan ve buyruklardan toplarsın.", "Yedi kere karanlıkta dövdüm. Kıvılcımı hâlâ gözümde."],
     g21: ["Külden Doğan", "Vorath geri döndü. Bu sefer gölgesini bile bırakma.", "Sis bu gece bizim için dans ediyor. Mühür senin."],
   },
 };
@@ -129,13 +129,13 @@ window.eldoria.hazirla = (metin) => {
     ...l,
     {
       id: TOZ,
-      name: "Kadim Toz",
+      name: "Kadim Kristal",
       type: "material",
       level: 9,
       rarity: "rare",
       price: 60,
       icon: "spirit",
-      desc: "Ekipmanı +5'ten sonra güçlendirmek için gerekir. Kadim Sınama, günün buyrukları ve bölge bossları verir.",
+      desc: "İleri seviye geliştirme: ekipmanı +5'ten sonra yükseltmek için gerekir. Elitler, bosslar, Kadim Sınama ve günün buyrukları verir.",
       stack: 99,
     },
   ]);
@@ -539,16 +539,12 @@ E.World.prototype.GainXp = function (p, n) {
   while (c.Level < AYAR.tavan && c.Xp >= E.GameData.XpForNext(c.Level)) {
     c.Xp -= E.GameData.XpForNext(c.Level);
     const L = ++c.Level;
-    if (L > AYAR.ustaSeviye && e.m < AYAR.ustaTavan) e.m++;
     p.RefreshStats();
     if (!p.Dead) (p.Hp = p.MaxHp), (p.Mp = p.MaxMp);
     this.Emit(olay({ T: "lvl", Dst: p.Id, N: L, X: p.Pos.X, Z: p.Pos.Z }));
-    for (const id of c.Class.Skills) if (this.Data.Skills.get_Item(id).Level === L) this.Toast(p, "Yeni yetenek: " + this.Data.Skills.get_Item(id).Name, 1);
     if (L === 2) this.Toast(p, "Krallık gücün uyandı: " + this.Data.Skills.get_Item(c.Faction.Power).Name, 1);
-    if (L === 10) this.Toast(p, "Uzmanlık açıldı. Karakter penceresinden seç.", 1);
     if (L === AYAR.binekSeviye) this.Toast(p, "Kurt bineğin geldi! Kurt düğmesine dokun.", 1);
     if (L === AYAR.sinamaSeviye) this.Toast(p, "Kadim Sınama açıldı. Buyruklar düğmesinden gir.", 1);
-    if (L === AYAR.ustaSeviye) this.Toast(p, "Ustalık açıldı: bundan sonra her seviye bir güç puanı verir.", 1);
     if (L === AYAR.tavan) this.Toast(p, "En üst seviyedesin. Artık efsanevi eşya kuşanabilirsin.", 1);
   }
   if (c.Level >= AYAR.tavan) (c.Xp = 0), (e.x = 0);
@@ -583,8 +579,9 @@ yontem(E.World, "BuildSnapshot", function (eski, p) {
   return s;
 });
 
-/* +5'ten sonra güçlendirme: aynı malzeme, üstüne Kadim Toz. */
-const tozGerek = (s) => Math.max(0, s.Plus - 4);
+/* +5'ten sonra geliştirme: aynı malzeme, üstüne Kadim Kristal. */
+/** +6: 1, +7: 3, +8: 5, +9: 8 Kadim Kristal */
+export const tozGerek = (s) => (s.Plus < 5 ? 0 : [1, 3, 5, 8][Math.min(3, s.Plus - 5)]);
 sar(E.World, "UpgradeCost", (eski, s) => eski(s) * (s.Plus >= 5 ? 2 : 1));
 yontem(E.World, "UpgradeItem", function (eski, p, i, ustunde) {
   const s = ustunde ? p.C.Equip[i] : p.C.Bag[i];
@@ -596,7 +593,7 @@ yontem(E.World, "UpgradeItem", function (eski, p, i, ustunde) {
     const altin = E.World.UpgradeCost(s);
     if (p.C.Gold < altin) return this.Fail(p, "Altının yetmiyor.");
     if (p.C.CountOf(m) < n) return this.Fail(p, `${n} ${this.Data.Item(m).Name} gerekiyor.`);
-    if (!p.C.RemoveItem(TOZ, tozGerek(s))) return this.Fail(p, `${tozGerek(s)} Kadim Toz gerekiyor.`);
+    if (!p.C.RemoveItem(TOZ, tozGerek(s))) return this.Fail(p, `${tozGerek(s)} Kadim Kristal gerekiyor.`);
     p.C.RemoveItem(m, n);
     p.C.Gold -= altin;
     s.Plus++;
@@ -964,7 +961,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   if (this.$surum !== s.SelfVersion) {
     this.$surum = s.SelfVersion;
     dugme.EnableInClassList("alert", alinabilir(s.Data, c));
-    this.root.Q("btn-char").EnableInClassList("alert", bosPuan(c) > 0 || (c.Level >= 10 && !c.Spec));
+    this.root.Q("btn-char").EnableInClassList("alert", !!window.eldoria.$becHazir?.(c));
   }
   const d = this.$sinama;
   const acik = !!d && U.Time.unscaledTime - d.an < 2.5 && !s.Latest.Dead;
@@ -979,7 +976,7 @@ yontem(E.Hud, "Track", function (eski, s) {
   eski(s);
   const q = s.Self.Tracked(s.Data, {});
   if (q?.ObjectiveType === "trial" && s.Self.Quests.ContainsKey(q.Id) && !s.Self.QuestReady(q)) this.trackHint.text = "Dokun: Kadim Sınama'yı aç";
-  if (!q && s.Self.Completed.Contains(s.Self.Faction.Id + "_21")) this.trackText.text = "Ustalık, sınama ve cephe seni bekliyor";
+  if (!q && s.Self.Completed.Contains(s.Self.Faction.Id + "_21")) this.trackText.text = "Dünya bossları, zindanlar ve cephe seni bekliyor";
 });
 const MEYDAN_YAZI = { sinama: "Dalga dalga gelirler, ayakta kal", arena: "Bire bir maç, son ayakta kalan kazanır", lonca: "Lonca savaşı" };
 sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Kadim Meydan" ? MEYDAN_YAZI[oyun()?.Session?.World?.sinama?.tur] ?? "Eski savaşçıların meydanı" : eski(veri, ad)));
@@ -1047,7 +1044,7 @@ P.Etkinlik = function () {
   this.body.Add(Text("Üç ödülü de alınca sandık açılır. Buyruklar her gece yarısı yenilenir.", "text muted"));
 
   this.body.Add(Text("Kadim Sınama", "section"));
-  this.body.Add(Text("Meydanda dalga dalga gelen düşmanlara karşı ne kadar dayanırsın? Her dalga altın ve deneyim, her üçüncüsü Kadim Toz, her beşincisi bir boss ve ekipman getirir.", "text"));
+  this.body.Add(Text("Meydanda dalga dalga gelen düşmanlara karşı ne kadar dayanırsın? Her dalga altın ve deneyim, her üçüncüsü Kadim Kristal, her beşincisi bir boss ve ekipman getirir.", "text"));
   const suren = !!oyun().Hud.$sinama;
   if (L < AYAR.sinamaSeviye) this.body.Add(Text(AYAR.sinamaSeviye + ". seviyede açılır.", "text gold"));
   for (const b of BOLUMLER) b.call(this, c, suren);
@@ -1076,36 +1073,12 @@ yontem(E.Panels, "Bag", function (eski) {
   this.foot.Add(Btn("En iyisini kuşan", "btn primary", () => this.s.Request("eniyi", 0, 0, "")));
 });
 
-yontem(E.Panels, "Specs", function (eski) {
-  const c = this.s.Self;
-  const e = c.Ek;
-  if (c.Level < AYAR.ustaSeviye) {
-    eski();
-    this.body.Add(Text(`Ustalık ${AYAR.ustaSeviye}. seviyede açılır: ondan sonra her seviye bir güç puanı verir.`, "text muted"));
-    return;
-  }
-  const bos = bosPuan(c);
-  this.body.Add(Text(`Ustalık ${e.m}` + (bos ? ` · ${bos} puanın var` : ""), "section"));
-  this.body.Add(E.Panels.Stat("Sonraki puan", e.m >= AYAR.ustaTavan ? "en üst" : c.Level < AYAR.tavan ? `${c.Level + 1}. seviyede` : "en üst", ""));
-  DALLAR.forEach((d, i) => {
-    const b = Btn("+1", "btn small" + (bos ? " primary" : ""), () => this.s.Request("ust", 0, i, ""));
-    b.SetEnabled(bos > 0 && e.p[i] < AYAR.dalTavan);
-    this.Satir(d.ikon, `${d.ad}  ${e.p[i]}/${AYAR.dalTavan}`, d.yazi, b);
-  });
-  if (e.p.some(Boolean)) {
-    const b = Btn("Puanları geri al (500 altın)", "btn small", () => this.s.Request("ust", 0, 9, ""));
-    b.SetEnabled(c.Gold >= 500);
-    this.body.Add(b);
-  }
-  eski();
-});
-
 P.Smith = function () {
   const c = this.s.Self;
   this.title.text = "Demirci";
   this.note.text = this.Num(c.Gold) + " altın";
   this.foot.Add(Btn("Geri", "btn", () => this.Go("npc")));
-  this.body.Add(Text(`+9'a kadar güçlendirme her zaman başarılıdır ve her seviye eşyanın değerlerini %10 artırır. +5'ten sonra Kadim Toz gerekir (sende ${c.CountOf(TOZ)}). `, "text muted"));
+  this.body.Add(Text(`Ekipman +0'dan +9'a yükselir, her deneme tutar. +5'te değerleri 1,5 katına, +9'da 2,2 katına çıkar. +5'ten sonra Kadim Kristal de gerekir (sende ${c.CountOf(TOZ)}).`, "text muted"));
   let var_ = false;
   const satir = (s, i, ustunde) => {
     if (!s?.Def.IsEquipment) return;
@@ -1115,13 +1088,12 @@ P.Smith = function () {
     const n = E.World.UpgradeMaterials(s);
     const altin = E.World.UpgradeCost(s);
     const toz = tozGerek(s);
-    const b = Btn(son ? "Örste" : "Güçlendir", "btn small" + (son ? "" : " primary"), () => this.s.Request("upg", 0, i, ustunde ? "e" : ""));
-    b.SetEnabled(!son && c.Gold >= altin && c.CountOf(m.Id) >= n && c.CountOf(TOZ) >= toz);
+    const b = Btn(son ? "En üst" : "Geliştir", "btn small" + (!son && c.Gold >= altin && c.CountOf(m.Id) >= n && c.CountOf(TOZ) >= toz ? " primary" : ""), () => this.Gelistir(i, ustunde));
     this.body.Add(
       this.Row(
         s.Def,
         s.Title + (ustunde ? " · üstünde" : ""),
-        son ? (s.Plus >= 12 ? "En üst seviyede" : "Devamı aşağıda, Kadim Örs'te") : `+${s.Plus + 1} için ${n} ${m.Name} (sende ${c.CountOf(m.Id)})${toz ? `, ${toz} Kadim Toz` : ""} ve ${this.Num(altin)} altın`,
+        son ? "En üst seviyede" : c.CountOf(m.Id) < n ? `+${s.Plus + 1} için ${m.Name} eksik` : c.CountOf(TOZ) < toz ? `+${s.Plus + 1} için Kadim Kristal eksik` : c.Gold < altin ? `+${s.Plus + 1} için altın eksik` : `+${s.Plus + 1} için malzemen hazır`,
         b,
       ),
     );
@@ -1137,7 +1109,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "2.1.0";
+U.Application.version = "2.2.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

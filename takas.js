@@ -86,7 +86,7 @@ PENCERE.takas = function () {
 
 /* ---------- Gönül bağı: Ek.ev = [kadro no, sevgi, evli, gün, bugünkü hediye, birlikte av] ---------- */
 const NIKAH = 100, TAVAN = 1000, YUZUK = ["cevher_altin", 4], UCRET = 2500;
-const SEVER = [["cevher_gumus", "gümüş takı"], [BALIKLAR[0], "balık"], ["ruh_can_1", "ruh taşı"], ["beceri_kitabi", "kitap"], ["cevher_demir", "demir işi"], ["kadim_toz", "kadim toz"]];
+const SEVER = [["cevher_gumus", "gümüş takı"], [BALIKLAR[0], "balık"], ["ruh_can_1", "ruh taşı"], ["beceri_kitabi", "kitap"], ["cevher_demir", "demir işi"], ["kadim_toz", "kadim kristal"]];
 const HUY = ["Sakin, sözünü tutar", "Şakacı, yolu kısaltır", "Cesur, geri adım atmaz", "Meraklı, her taşı kaldırır", "Sabırlı, dinlemeyi bilir", "Neşeli, ateş başında türkü söyler"];
 const huy = (o) => HUY[Math.floor(kar(o.no * 41 + 3) * HUY.length)], sever = (o) => SEVER[Math.floor(kar(o.no * 57 + 11) * SEVER.length)];
 export const evDurum = (c) => { const a = c.Ek.ev; if (!a) return null; return a[3] === gunNo() ? [...a] : [a[0], a[1], a[2], gunNo(), 0, a[5]]; };

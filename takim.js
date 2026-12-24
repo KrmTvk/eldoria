@@ -68,11 +68,13 @@ const kutuAl = (ad, son) => {
 };
 export const takimYukle = (ad) => void kutuAl(ad);
 
-/** Görünüş yazısından ("z:kumaş:zırh:silah:başlık") takılacak parçaları bulur */
+/* Aynı sınıfın öteki silahı (nitelik.js, Alt): balta ve çift bıçak kendi kutularında */
+const OTEKI = { warrior: "balta", ninja: "cift" };
+/** Görünüş yazısından ("z:kumaş:zırh:silah:başlık"; silahın sonundaki b öteki silahtır) takılacak parçaları bulur */
 const parcalar = (sinif, gor) => {
   if (!gor?.startsWith("z:")) return [];
-  const [, k, , w, m] = gor.split(":"), l = [], sb = BICIM[+w] ?? 0, mb = m === undefined || m === "" ? 0 : +m === 0 ? -1 : BICIM[+m] ?? 0;
-  if (sb) l.push([sinif, "s" + sb, "s"]);
+  const [, k, , w, m] = gor.split(":"), l = [], b = w?.endsWith("b") && OTEKI[sinif], sb = BICIM[parseInt(w)] || (b ? 1 : 0), mb = m === undefined || m === "" ? 0 : +m === 0 ? -1 : BICIM[+m] ?? 0;
+  if (sb) l.push([b || sinif, "s" + sb, "s"]);
   if (mb > 0) l.push([sinif, "m" + mb, "m"]);
   if (/^k\d$/.test(k)) l.push(["kostum", k, "k"]);
   return l;
@@ -94,7 +96,7 @@ export function giydir(ad, gor, govde, ekler, malzeme, yeniden) {
     if (tur === "m" && ORTER[sinif].includes(p[1])) gizle += "c";
     ist.set(tur, [kt, p, g]);
   }
-  for (const [tur, m] of ekler) if (ist.get(tur)?.[1] !== m.userData.parca) m.removeFromParent(), ekler.delete(tur);
+  for (const [tur, m] of ekler) { const i = ist.get(tur); if (!i || i[0] + i[1] !== m.userData.parca) m.removeFromParent(), ekler.delete(tur); }
   for (const [tur, [kt, p, g]] of ist) {
     let m = ekler.get(tur);
     if (!m) {
@@ -103,7 +105,7 @@ export function giydir(ad, gor, govde, ekler, malzeme, yeniden) {
       m.frustumCulled = false;
       m.receiveShadow = true;
       m.castShadow = tur === "k";
-      m.userData.parca = p;
+      m.userData.parca = kt + p;
       m.name = "takim";
       govde.parent.add(m);
       ekler.set(tur, m);

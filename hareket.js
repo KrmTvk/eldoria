@@ -1038,6 +1038,10 @@ const YETENEK = {
   /* 20, 35, 50, 65. seviye yetenekleri */
   yer_yaran: "YerVur", sancak_andi: "Nara", kirk_hucum: "Darbe", celik_firtina: "Kasirga", bicak_dansi: "V4", golge_ikizi: "Duman", akrep_ignesi: "Savur", bin_kesik: "Infaz", V2: "V2", V3: "V3", V4: "V4",
   yildirim_totemi: "Vur", tas_ata: "Cagir", yasam_agaci: "Sifa", gogun_ofkesi: "Gok", simsek_zinciri: "Firlat", buz_hapsi: "Cagir", yildiz_yagmuru: "Gok", kara_delik: "Em",
+  /* 2.2.0: altı beceri */
+  guclu_darbe: "Darbe", kilic_dansi: "V4", kalkan_savunmasi: "Guc", son_direnis: "Nara", buz_mizragi: "Firlat", alev_cemberi: "Cagir", gizemli_kalkan: "Guc",
+  keskin_atis: "Keskin", cifte_ok: "Cifte", hizli_yay: "Guc", olumcul_nisan: "Keskin", golge_kesisi: "Infaz", cift_bicak: "V3", sessiz_av: "Duman", olum_dansi: "Infaz",
+  ruh_kalkani: "Sifa", lanet: "Em", karanlik_patlama: "Cagir", ruh_cagrisi: "Gok",
   catal_ok: "Keskin", ruzgar_adimi: "Guc", sahin_dalisi: "Yagmur", ejder_oku: "Keskin",
 };
 const simdi = () => U.Time.time;

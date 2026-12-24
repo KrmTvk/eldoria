@@ -38,7 +38,7 @@ export function mallar(veri, c, no) {
     const havuz = esyaHavuzu(veri, c, turler);
     for (let i = 0; i < adet && havuz.length; i++) {
       const d = havuz[r.Int(0, havuz.length - 1)];
-      const ef = L >= 6 && r.Chance(0.35) ? W.EfsunAt.call({ rng: r }, r.Int(1, 2)) : null;
+      const ef = L >= 6 && r.Chance(0.35) ? W.EfsunAt.call({ rng: r }, r.Int(1, 2), [], { C: c }) : null;
       koy(d.Id, 1, r.Int(1, Math.min(6, 2 + Math.floor(L / 3))), ef, r.Range(0.95, 1.5));
     }
   };

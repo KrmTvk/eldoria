@@ -344,7 +344,7 @@ PENCERE.kale = function () {
   if (a[0]) {
     const v = Btn(a[2] === g ? "Alındı" : "Topla", "btn small" + (a[2] === g ? "" : " primary"), () => this.s.Request("kver", 0, 0, ""));
     v.SetEnabled(a[2] !== g);
-    this.Satir("coin", `Günün vergisi: ${this.Num(vergi(c))} altın`, "Savunduğun gün iki katı, yanında bir Kadim Toz", v);
+    this.Satir("coin", `Günün vergisi: ${this.Num(vergi(c))} altın`, "Savunduğun gün iki katı, yanında bir Kadim Kristal", v);
     this.body.Add(Text("Hisar sendeyken saldırın +%2, canın +%3. İki gün savunmazsan el değiştirir.", "text muted"));
   }
   this.body.Add(E.Panels.Stat("Fetih", String(a[4]), ""));

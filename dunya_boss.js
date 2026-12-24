@@ -5,7 +5,7 @@ import { yontem, sar, olay, tam, Text, Btn, KOMUT, oyun } from "./yenilikler.js"
 import { PENCERE, MENU_EK, MENU_SAAT, sureYaz, simdi, KAYNAK } from "./yasam.js";
 import { DIYARLAR, diyar } from "./diyar.js";
 import { kadro } from "./oyuncular.js";
-import { nitelikli } from "./nitelik.js";
+import { nitelikli, SINIF_EF } from "./nitelik.js";
 import { takip } from "./takip.js";
 import { FX } from "./efekt.js";
 const { U, E } = window.eldoria;
@@ -13,19 +13,19 @@ const SURE = 1800, PARCA = "efsane_parcasi";
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
 
-/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, niteliği Destansı) */
+/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, nadirliği Epik) */
 export const BOSSLAR = [
   {
     id: "yy_bork", yer: "yayla", ad: "Ignar", unvan: "Ateş Ejderhası", sv: 45, ac: 40, resim: "boss_ignar",
     yazi: "Ateş Dağı'nda ortaya çıkar. Yerdeki kızıl halkadan çık, soluğu oraya iner.",
     dusen: "Ejderha pulları ve nadir silah malzemeleri", malzeme: "ejderha_pulu", adet: [2, 3], parca: 2, yardim: 4, cagri: [["kr_goblin", 2, 0.66], ["kr_goblin", 3, 0.33]],
-    takas: ["Silah döv", () => "class_weapon_8~d"], kesin: ["class_weapon_8", "k40_eldiven", "k40_cizme"], renk: [1, 0.42, 0.12],
+    takas: ["Silah döv", () => "class_weapon_8~d"], kesin: ["class_weapon_8", "k40_ikinci", "k40_eldiven", "k40_cizme"], renk: [1, 0.42, 0.12],
   },
   {
     id: "bt_ana", yer: "batak", ad: "Morvax", unvan: "Gölge Efendisi", sv: 65, ac: 58, resim: "boss_morvax",
     yazi: "Kara Vadi'nin derinliklerinde bulunur. Çağırdığı gölgeleri önce temizle.",
     dusen: "Karanlık zırh ve özel aksesuarlar", malzeme: "karanlik_plaka", adet: [2, 3], parca: 4, yardim: 5, cagri: [["bt_goblin", 3, 0.7], ["bt_goblin", 4, 0.4]],
-    takas: ["Zırh döv", (c) => ["zirh", "migfer", "eldiven", "cizme"].map((x, i) => ["k60_" + x + "~d", c.Equip[[2, 1, 6, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0]], kesin: ["k60_zirh", "k60_yuzuk", "k60_kolye", "k60_kupe"], renk: [0.7, 0.25, 1],
+    takas: ["Zırh döv", (c) => ["zirh", "migfer", "eldiven", "pantolon", "cizme"].map((x, i) => ["k60_" + x + "~d", c.Equip[[2, 1, 6, 10, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0]], kesin: ["k60_zirh", "k60_pantolon", "k60_yuzuk", "k60_kolye", "k60_kupe"], renk: [0.7, 0.25, 1],
   },
   {
     id: "gk_ejder", yer: "gok", ad: "Azhur", unvan: "Kadim Varlık", sv: 100, ac: 80, resim: "boss_azhur",
@@ -43,8 +43,8 @@ window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const l = JSON.parse(metin["Data/items"]);
   l.push(
-    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 40, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 40. seviyenin Destansı silahı dövülür.` },
-    { id: "karanlik_plaka", name: "Karanlık Zırh Parçası", type: "material", level: 60, rarity: "epic", price: 1600, icon: "dark_ore", stack: 99, desc: `Morvax'ın zırhından koptu, hâlâ soğuk. ${TAKAS_ADET} tanesinden 60. seviyenin Destansı zırh parçası dövülür.` },
+    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 40, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 40. seviyenin Epik silahı dövülür.` },
+    { id: "karanlik_plaka", name: "Karanlık Zırh Parçası", type: "material", level: 60, rarity: "epic", price: 1600, icon: "dark_ore", stack: 99, desc: `Morvax'ın zırhından koptu, hâlâ soğuk. ${TAKAS_ADET} tanesinden 60. seviyenin Epik zırh parçası dövülür.` },
   );
   metin["Data/items"] = JSON.stringify(l);
 };
@@ -92,7 +92,7 @@ yontem(E.World, "KillMonster", function (eski, m) {
   }
   this.DbDagit(m, 9);
 });
-/* Boss ganimeti: malzeme, Efsane Parçası, kendi sınıfına uygun Destansı bir parça */
+/* Boss ganimeti: malzeme, Efsane Parçası, kendi sınıfına uygun Epik bir parça */
 yontem(E.World, "RollLoot", function (eski, p, m) {
   eski(p, m);
   const i = NO.get(m.Def.Id);
@@ -103,12 +103,12 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
   if (b.malzeme) koy(this.Data.Item(b.malzeme), this.rng.Int(...b.adet));
   koy(this.Data.Item(PARCA), b.parca);
   const s = new E.ItemStack().$ctor(this.Data.ResolveItem(b.kesin[this.rng.Int(0, b.kesin.length - 1)], p.C.Class), 1, 0);
-  this.Nitele(s, "patron");
-  s.Def = nitelikli(this.Data, s.Def, 2);
+  this.Nitele(s, "dunya", p);
+  s.Def = nitelikli(this.Data, s.Def, 3);
   k.Items.Add(s);
   if (b.efsane && this.rng.Chance(b.efsane)) {
-    const l = ["ef_" + p.C.Class.Id, "ef_migfer", "ef_zirh", "ef_yuzuk", "ef_eldiven", "ef_cizme", "ef_kolye", "ef_kupe"];
-    koy(this.Data.Item(l[this.rng.Int(0, l.length - 1)]));
+    const l = SINIF_EF(p.C);
+    k.Items.Add(this.EfsaneVer(l[this.rng.Int(0, l.length - 1)], p));
   }
 });
 /* Yardıma gelenler ve çağrılanlar bir süre sonra çekilir */

@@ -135,7 +135,7 @@ function sarEk() {
 
 BOLUMLER.push(function (c, suren) {
   this.body.Add(Text("Kor Kulesi", "section"));
-  this.body.Add(Text("On kat, on bekçi. Tepede Kor Lordu Azgar oturur. Onu yenince kule baştan, daha güçlü bekçilerle açılır. İlk geçişte 3, 5, 7 ve 10. katlar destansı parça verir.", "text"));
+  this.body.Add(Text("On kat, on bekçi. Tepede Kor Lordu Azgar oturur. Onu yenince kule baştan, daha güçlü bekçilerle açılır. İlk geçişte 3, 5, 7 ve 10. katlar epik parça verir.", "text"));
   if (c.Level < KULE_SEVIYE) return void this.body.Add(Text(KULE_SEVIYE + ". seviyede açılır.", "text gold"));
   let tur = this.$kuleTur ?? TUR_SV.reduce((a, _, t) => (turAcik(c, t) ? t : a), 0);
   if (!turAcik(c, tur)) tur = 0;

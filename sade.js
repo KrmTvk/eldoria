@@ -205,7 +205,8 @@ yontem(E.Hud, "Track", function (eski, s) {
   eski(s);
   if (this.trackHint.text.startsWith("Dokun")) Show(this.trackHint, false);
 });
-sar(E.Tips, "Text", (eski, t) => (t === "spec" ? "Uzmanlık seçebilirsin: alttaki Karakter kutusuna dokun" : eski(t)));
+sar(E.Tips, "Text", (eski, t) => (t === "spec" ? "Beceri puanın kendiliğinden dağılıyor. Kendin vermek istersen Menü, Beceriler" : eski(t)));
+sar(E.Tips, "Ready", (eski, t, s) => (t === "spec" ? s.Self.Level >= 5 : eski(t, s)));
 
 /* ---------- İsimler ---------- */
 /* Motor listesi gibi davranan süzgeç: hem .a hem .Count okunuyor */
@@ -452,7 +453,7 @@ yontem(E.Panels, "Settings", function (eski) {
 /* Denemelerde sürekli dönen süsler durur (yazılımla çizilen ekranı yavaşlatıyor) */
 if (location.hash.startsWith("#test")) document.documentElement.classList.add("deneme");
 /* Vuruş düğmesinin çevresi: [düğme, çap, merkezden uzaklık, açı (0 sağ, 90 yukarı)] */
-const HALKA = [["attack", 82, 0, 0], ["skill-0", 49, 77, 196], ["skill-1", 49, 77, 152], ["skill-2", 49, 77, 108], ["skill-3", 49, 77, 64], ["skill-4", 49, 117, 87], ["takla", 41, 113, 174], ["potion-hp", 41, 113, 130], ["potion-mp", 41, 157, 118]];
+const HALKA = [["attack", 82, 0, 0], ["skill-0", 49, 77, 196], ["skill-1", 49, 77, 152], ["skill-2", 49, 77, 108], ["skill-3", 49, 77, 64], ["skill-5", 45, 124, 155], ["skill-6", 45, 124, 131.5], ["skill-4", 45, 124, 108], ["potion-hp", 40, 122, 85.5], ["takla", 40, 123, 178], ["potion-mp", 40, 167, 96]];
 const yer = (yon) => HALKA.map(([ad, c, u, a]) => {
   const x = 57 - u * Math.cos((a * Math.PI) / 180) - c / 2, y = 49 + u * Math.sin((a * Math.PI) / 180) - c / 2;
   return `.actions .${ad}{width:calc(var(--k)*${c}px);height:calc(var(--k)*${c}px);border-radius:50%;${yon}:calc(var(--k)*${x.toFixed(1)}px);${yon === "right" ? "left" : "right"}:auto;bottom:calc(var(--k)*${y.toFixed(1)}px)}`;
@@ -575,10 +576,10 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .landscape .hk-satir{position:absolute;left:8px;top:112px;margin:0}
 .landscape .grup-cerceve:not(.hidden) ~ .hk-satir{top:auto;bottom:182px}
 .landscape .card:has(.kusam){width:min(730px,92vw)!important;max-width:none!important}
-.landscape .card-body:has(>.kusam){display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:14px;align-content:start}
+.landscape .card-body:has(>.kusam){display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);grid-auto-rows:max-content;column-gap:14px;align-content:start}
 .landscape .card-body>.kusam{grid-column:1;grid-row:1/span 40;align-self:start;position:sticky;top:0}
 .landscape .card-body:has(>.kusam)>:not(.kusam){grid-column:2;margin-top:0}
-.landscape .kusam-yan .slot{width:48px;height:48px}.landscape .kusam-yan .slot-icon{width:42px;height:42px}.landscape .kusam-yan{gap:5px}
+.landscape .kusam-yan .slot{width:39px;height:39px}.landscape .kusam-yan .slot-icon{width:35px;height:35px}.landscape .kusam-yan{gap:4px}
 .landscape .target{left:206px;top:8px;width:190px}
 .landscape .tracker{top:64px;left:8px;width:auto;max-width:210px;padding:4px 14px 5px 11px}
 .landscape .grup-cerceve{top:108px!important;left:8px}

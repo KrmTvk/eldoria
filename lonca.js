@@ -89,12 +89,12 @@ KOMUT.lkur = function (p, k) {
   p.Touch();
   this.Emit(olay({ T: "lon", Src: p.Id, S: ad, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
 };
-/** N 1: 100 altın, 2: 1 Kadim Toz, 3: 1000 altın. */
+/** N 1: 100 altın, 2: 1 Kadim Kristal, 3: 1000 altın. */
 KOMUT.lbag = function (p, k) {
   const l = p.C.Ek.l;
   if (!l || l.v >= TAVAN) return;
   if (k.N === 2) {
-    if (!p.C.RemoveItem(TOZ, 1)) return this.Fail(p, "Kadim Tozun yok.");
+    if (!p.C.RemoveItem(TOZ, 1)) return this.Fail(p, "Kadim Kristalin yok.");
     return this.LoncaKazan(p, 20);
   }
   const altin = k.N === 3 ? 1000 : 100;
@@ -310,7 +310,7 @@ E.Panels.prototype.Lonca = function () {
     };
     bag("100 altın", 1, c.Gold >= 100);
     bag("1.000 altın", 3, c.Gold >= 1000);
-    bag(`Kadim Toz (${c.CountOf(TOZ)})`, 2, c.CountOf(TOZ) > 0);
+    bag(`Kadim Kristal (${c.CountOf(TOZ)})`, 2, c.CountOf(TOZ) > 0);
     this.body.Add(sira);
     this.body.Add(Text("Buyruklar, sınama, kule, bosslar ve savaş taşları da loncana deneyim kazandırır.", "text muted"));
   }

@@ -50,10 +50,10 @@ export const yzDurum = (veri, o, h = hal(o)) => {
   if (!gucKap.has(k)) {
     const c = E.Character.Create(veri, "x", ["fire", "ice", "shadow"][o.f], o.sinif.Id);
     c.Level = h.sv;
-    const nit = o.kalite > 0.8 ? 2 : o.kalite > 0.5 ? 1 : 0;
+    const nit = o.kalite > 0.8 ? 3 : o.kalite > 0.55 ? 2 : o.kalite > 0.45 ? 1 : 0;
     for (const d of veri.Items.Values)
-      if (d.IsEquipment && !d.Honor && !d.Efsane && d.Level <= h.sv && (!d.ClassId || d.ClassId === o.sinif.Id) && (!c.Equip[d.Type] || d.Level > c.Equip[d.Type].Def.Level)) c.Equip[d.Type] = new E.ItemStack().$ctor(window.eldoria.nitelikli(veri, d, nit), 1, arti);
-    if (h.usta) c.Ek.p = [0, 1, 2, 3].map((i) => Math.min(AYAR.dalTavan, Math.floor((h.usta + i) / 4)));
+      if (d.IsEquipment && !d.Honor && !d.Efsane && !d.Ozel && !d.Alt && d.Level <= h.sv && (!d.ClassId || d.ClassId === o.sinif.Id) && (!c.Equip[d.Type] || d.Level > c.Equip[d.Type].Def.Level)) c.Equip[d.Type] = new E.ItemStack().$ctor(window.eldoria.nitelikli(veri, d, nit), 1, arti);
+    window.eldoria.$becDagit?.(c); // beceri ve pasif puanları önerilen biçimde
     gucKap.set(k, c.ComputeStats());
   }
   return gucKap.get(k);
@@ -168,7 +168,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
           const v = E.Art.Spawn(modelAdi(o.sinif, o.kadin), this.transform).GetComponent(E.EntityVisual);
           v.Setup(1, o.f, U.Color.white);
           isikVer(v, yzIsik(o));
-          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], hal(o).sv));
+          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], hal(o).sv, o.no % 5 < 2));
           yuru(v);
           const el = document.createElement("div");
           el.className = "gezgin-ad";
@@ -230,13 +230,13 @@ const sirala = (x) => x;
 /* Konuşan oyuncular senin krallığından: kendi bölgeleri ve ortak topraklar */
 const YER = { get l() { return oyun().Session?.Self?.Faction.Index === 2 ? ["Lanetli Orman", "Kara Vadi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"] : ["Yeşilova", "Kuzey Geçidi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"]; } };
 const drak = () => oyun().Session?.Self?.Faction.Index === 2;
-const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu yüzük", "Kurt Tılsımı", "10 Kara Cevher", "+6 asa", "Ejder Miğferi"];
+const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu bilezik", "Kurt Tılsımı", "10 Geliştirme Taşı", "+6 asa", "Ejder Miğferi"];
 /* Tek satır ya da soru cevap; her biri bir işlev, o anki dünyaya göre konuşur. */
 export const KONU = [
   () => [`Pazara ${sec(ESYA)} koydum, bakan var mı?`],
   () => [`${sec(YER.l)} için grup arıyorum`, sec(["Geliyorum", "Beş dakikaya oradayım", "Ben de katılayım"])],
   () => ["Golemden Ejder Tılsımı düştü!", sec(["Tebrikler, ben hâlâ baykuştayım", "Şanslısın", "Uğurlu olsun"])],
-  () => ["Örste +10'u tutturdum sonunda", sec(["Kaçıncı denemede?", "Helal olsun", "Benimki iki kere geri düştü"])],
+  () => ["Silahım +9 oldu sonunda", sec(["Kaç kristal gitti?", "Helal olsun", "Mor mor parlıyor, gördüm"])],
   () => ["Balık tutmak bayağı dinlendirici", sec(["Ay Balığı yakaladın mı?", "Göl kenarı en sevdiğim yer"])],
   () => ["Takla atmadan bossa girmeyin, yere kırmızı çıkınca kaçın"],
   () => ["Oyunu kapatınca da deneyim geliyor, sabah iyi birikmiş"],
@@ -261,7 +261,7 @@ export const KONU = [
   () => ["Kadim Tapınak'taki havuzun yanında mola verdim, ne güzel yer"],
   () => ["Yarık açıldı, Cam Savaşı çıktı. Zor ama hızlı bitti"],
   () => [`${sec(["Kor Taşı", "Rüzgâr Taşı", "Ay Taşı"])} elimizden gidiyor, yardım!`, "Yoldayım"],
-  () => ["Pahalıya koyduğum yüzük gece satılmış"],
+  () => ["Pahalıya koyduğum bilezik gece satılmış"],
   () => ["Kurt yavrusu mu tilki mi?", "Altın için tilki, vuruş için kurt"],
   () => ["Kor Kulesi'nde kaçıncı kattasınız?", sec(["Yedideyim", "Azgar'da takıldım", "Dörtte dönüyorum"])],
 ];
@@ -294,8 +294,14 @@ export const CEVAP = [
   [/patron|boss|dev\b|dünya patron/, () => [patronZaman().acik ? `${patronZaman().kim[1]} şu an meydanda, Buyruklar'dan katıl` : `${patronZaman().kim[1]} ${sureYaz(patronZaman().kalan)} sonra iner. 8. seviye gerekiyor`]],
   [/baskın/, () => [baskinZaman().acik ? "Baskın sürüyor, Buyruklar'dan savunmaya katıl" : `Sıradaki baskın ${sureYaz(baskinZaman().kalan)} sonra`]],
   [/balık|olta|göl/, () => ["Menüde Deniz'e bak, seni limana götürür. Her su kıyısında Olta düğmesi çıkar; şamandıra batınca çek, misina gerilince bırak"]],
+  [/nadir|epik|efsanevi|gelişmiş/, () => ["Beş nadirlik var: Sıradan, Gelişmiş, Nadir, Epik, Efsanevi. Güçlü yaratıktan ve bosstan iyisi düşüyor", "Efsanevi yalnız 100. seviyede kuşanılır"]],
+  [/kristal/, () => ["Kadim Kristal'i elitler, bosslar, Kadim Sınama ve buyruklar verir. +5'ten sonra lazım"]],
+  [/geliştirme taş|taş nerede|malzeme/, () => ["Geliştirme Taşı güçlü yaratıklardan düşüyor, golem ve şövalye gibilerden. Eldiven, ayakkabı ve pantolon için deri yetiyor"]],
+  [/sandık|sandığ/, () => ["Boss Sandığı'nı çantandan aç, içinden en az Nadir bir takı çıkıyor"]],
+  [/yangın otu|iksir/, () => ["Yangın Otu'nu şifacıya götür, üçünden bir iksir kaynatıyor"]],
+  [/balta|çift bıçak|kalkan/, () => ["Savaşçı kılıç da balta da kullanır, ninja hançer de çift bıçak da. Güçleri eşit, zevkine kalmış"]],
   [/efsun/, () => ["Efsun Taşı gök taşından, yarıktan ve Meydan Devi'nden düşer. Çantada eşyaya dokunup Efsun'u aç"]],
-  [/örs|\+ ?1?\d|basma|güçlendir|upgrade/, () => ["+9'a kadar hep tutuyor, demircide yap. Sonrası Kadim Örs, orada düşebilir"]],
+  [/örs|\+ ?1?\d|basma|güçlendir|upgrade/, () => ["+9'a kadar hep tutuyor, demircide yap. +5'ten sonra Kadim Kristal ister"]],
   [/yarık|portal|geçit/, () => ["5. seviyeden sonra avlanırken aniden açılıyor. Üstte mor düğme çıkınca 60 saniyen var"]],
   [/altın|para|zengin|fakir/, () => ["Fazla eşyanı kendi tezgâhına koy, tüccardan çok kazandırıyor. Kor Tilkisi de altını artırır"]],
   [/harita|diyar|nereye git|nerede kas|nerede avlan|nereden kas|nerede level/, () => ["Harita'dan seviyene uygun bölgeyi seç, yeşil yazan sana göre", "Rehber'de de seviyene göre av yerleri var"]],

@@ -89,7 +89,7 @@ const SIRA = [0, 1, 2, 6, 7, 8, 9, 3];
 export const mal = (veri, c) => {
   const en = new Map();
   for (const d of veri.Items.Values) {
-    if (!d.IsEquipment || d.Honor || d.Efsane || d.Kok || d.Level > c.Level || (d.Level >= 16 && d.Level <= 20) || (d.ClassId && d.ClassId !== c.Class.Id) || /^ember_/.test(d.Id)) continue;
+    if (!d.IsEquipment || d.Honor || d.Efsane || d.Ozel || d.Kok || d.Level > c.Level || (d.Level >= 16 && d.Level <= 20) || (d.ClassId && d.ClassId !== c.Class.Id) || /^ember_/.test(d.Id)) continue;
     if (!en.has(d.Type) || en.get(d.Type).Level < d.Level) en.set(d.Type, d);
   }
   return [...IKSIR, ...SIRA.map((t) => en.get(t)?.Id).filter(Boolean)];

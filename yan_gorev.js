@@ -30,7 +30,7 @@ window.eldoria.hazirla = (metin) => {
         const no = yanNo(f, id, i + 1), T = takim(sv), kim = "yol_" + id;
         const objective = { type: tur === "ac" ? "open" : "kill", target: tur === "sec" ? seckinNo(id) : tur === "ac" ? "sandik2_" + id : hedef, count: adet, label: etiket };
         if (tur === "bul") SANS.set(no, BUL_SANS);
-        const items = { av: [{ item: T[4 + (i % 4)] + "~n", n: 1 }, { item: TOZ, n: sv > 22 ? 3 : 1 }], bul: [{ item: T[3] + "~n", n: 1 }], ac: [{ item: EFSUN, n: 2 }, { item: KITAP, n: 1 }], sec: [{ item: T[1] + "~d", n: 1 }, { item: EFSUN, n: 1 }] }[tur];
+        const items = { av: [{ item: T[4 + (i % 6)] + "~n", n: 1 }, { item: TOZ, n: sv > 22 ? 3 : 1 }], bul: [{ item: T[3] + "~n", n: 1 }], ac: [{ item: EFSUN, n: 2 }, { item: KITAP, n: 1 }], sec: [{ item: T[1] + "~d", n: 1 }, { item: EFSUN, n: 1 }] }[tur];
         yeni.push({ id: no, faction: f, name: ad, giver: kim, turnin: kim, minLevel: sv, text: yazi, done: son, objective, rewards: { xp: Math.round(xpTaban(sv) * { av: 0.13, bul: 0.15, ac: 0.08, sec: 0.18 }[tur]), gold: Math.round((70 + sv * 22) * (tur === "sec" ? 2 : 1)), items }, next: i < l.length - 1 ? yanNo(f, id, i + 2) : "" });
       });
   }

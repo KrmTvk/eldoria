@@ -845,7 +845,7 @@ const MERMI = {
 const MERMI_OGE = { kor: MERMI.ember, buz: MERMI.frost, ruh: MERMI.spirit, golge: MERMI.shadow, zehir: MERMI.venom, kan: EN.kure(RENK.kan, 0.4), altin: EN.kure(RENK.altin, 0.36), celik: EN.kure(RENK.celik, 0.34) };
 yontem(E.Effects, "Shoot", function (eski, bas, son, hedef, bekle, sure, tur) {
   const once = this.shots.Count;
-  if (tur === "rock" || /arrow|shot|trap|catal_ok|civata|cifte_atis|kara_ok|olumcul|golge_oku/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
+  if (tur === "rock" || /arrow|shot|trap|_ok$|civata|_atis|olumcul|golge_oku/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
   const e = MERMI[tur] ?? MERMI_OGE[oge(E.Effects.KindColor(tur))];
   void once;
   atis({ x: -bas.x, y: bas.y, z: bas.z, son: [-son.x, son.y, son.z], hedef, bekle: bekle ?? 0, om: Math.max(0.06, sure), e, tur });
@@ -1333,7 +1333,7 @@ const suzulenYaprak = (x, y, z, renk) => {
   zerre(S.yaprak, x, y, z, { ...renkli(renk, 0.85), vy: -ara(0.6, 0.95), om: 3.4, b0: ara(0.13, 0.2), b1: 0.13, a: f, da: ara(-2.4, 2.4), gi: 0.08, ci: 0.2, one: 0.2, bagli: (p, dt) => ((p.vx = Math.sin(p.t * 2.2 + f) * g), (p.vz = Math.cos(p.t * 1.7 + f) * g)) });
 };
 /** beceri_efekt.js'in kullandığı parçalar */
-export const FX = { S, RENK, zerre, renkli, dumanli, yay, yerIz, isik, kac, kivilcim, kozler, parla, yildiz, duman, tozHalkasi, alevler, halka, kayalar, buzlar, cicek, sutun, simsek, kure, patlama, yanik, AN, sarsinti, sonraYap: setTimeoutOyun, atis, EN, MERMI, alevHalkasi, IMP, YET, kanli, el, halkaDik, izBasla, yuk, ara, yer: (z) => (zemin = z) };
+export const FX = { S, RENK, zerre, renkli, dumanli, yay, yerIz, isik, kac, kivilcim, kozler, parla, yildiz, duman, tozHalkasi, alevler, halka, kayalar, buzlar, cicek, sutun, simsek, kure, patlama, yanik, AN, sarsinti, goktasi, sonraYap: setTimeoutOyun, atis, EN, MERMI, alevHalkasi, IMP, YET, kanli, el, halkaDik, izBasla, yuk, ara, yer: (z) => (zemin = z) };
 window.eldoria.efekt = { izAyar, fisek, suzulenYaprak, izVur, haleTak, S, RENK, zerre, yay, patlama, alevler, duman, halka, buzlar, kayalar, sutun, simsek, kure, yerIz, isik, kivilcim, kozler, sayi: () => canli.length };
 void sar;
 void V;

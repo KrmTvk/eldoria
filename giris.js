@@ -40,7 +40,7 @@ const kurSahne = (o) => {
     const v = E.Art.Spawn(m, o.transform).GetComponent(E.EntityVisual);
     v.Setup(1, f, U.Color.white);
     const arti = !x && kayit ? (kayit.Equip[0]?.Plus ?? 0) : 0;
-    if (arti >= 7) window.eldoria.isikVer?.(v, arti >= 11 ? 3 : arti >= 9 ? 2 : 1);
+    if (arti >= 7) window.eldoria.isikVer?.(v, arti >= 9 ? 3 : arti >= 8 ? 2 : 1);
     if (!x && kayit) v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.takimRengi(kayit, kayit.Ek.ko?.[1] ? "k" + kayit.Ek.ko[1] : null));
     v.GetComponentInChildren(U.Renderer).$vitrin?.();
     s.k.push({ v, x, z, faz: s.k.length * 1.3 });
@@ -170,11 +170,17 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["guclu_darbe", "Altı beceri, beş kademe", "Her sınıfın altı becerisi var. Her beceri beş kademe gelişir, beşincide ustalaşır. Yanında sınıfının üç pasifi. Menü, Beceriler."],
+  ["k60_ikinci_warrior", "On ekipman yuvası", "Pantolon ve sınıfının ikinci ekipmanı geldi: kalkan, büyü kitabı, ok kesesi, ikinci hançer, tılsım, enerji cıvatası. Yüzükler bilezik oldu."],
+  ["k80_warrior_b", "Balta ve çift bıçak", "Savaşçı baltayla, ninja çift bıçakla da dövüşür. Gücü kılıçla ve hançerle eşit, vuruşu başka."],
+  ["boss_sandigi_5", "Beş yaratık türü", "Normal yaratık Yangın Otu ve deri, güçlüsü silah, zırh ve Geliştirme Taşı, eliti kendine özel bir ekipman, boss ise Boss Sandığı düşürür."],
+  ["ef_ikinci_archer", "Beş nadirlik", "Sıradan, Gelişmiş, Nadir, Epik, Efsanevi. Nadirlik arttıkça eşya daha güçlü olur ve daha çok özellikle düşer."],
+  ["ors", "+9'a kadar geliştir", "+5'te değerler 1,5 katına, +9'da 2,2 katına çıkar. Kadim Örs kapandı; +10, +11 ve +12 eşyaların +9 oldu, gücü düşmedi."],
   ["map", "On bölge, tek harita", "Yeşilova, Kuzey Geçidi, Lanetli Orman, Kara Vadi, Kanlı Sınır, Kadim Tapınak, Ejderha Tahtı ve Mühür Yarığı baştan kuruldu. Harita'da bölgeye dokun, yaratıklarını ve seviyesini gör, Git de."],
   ["c_morvax", "Üç dünya bossu", "Ateş Dağı'nda Ignar, Kara Vadi'nin dibinde Morvax, Mühür Yarığı'nda Azhur. Dövüş başlayınca çevredeki yapay zekâ savaşçılar yardımına koşar."],
   ["hikaye", "Hikâyenin altı bölümü", "Her krallığın kendi gözünden, Yeşilova'dan Azhur'un karşısına kadar. Okuduğun bütün sahneler Menü, Hikâye'de."],
-  ["k90_warrior", "En yüksek seviye 100", "Yirmi yeni seviye, yirmi ustalık puanı daha ve 90. seviyenin Kadim takımı. Efsanevi eşya artık 100. seviyede kuşanılır."],
-  ["ejder_ozu", "Bossun malzemesi", "Beş Ejderha Pulu bir Destansı silah, beş Karanlık Zırh Parçası bir Destansı zırh eder. Dünya Bossları penceresinden dövdür."],
+  ["k90_warrior", "En yüksek seviye 100", "Yirmi yeni seviye ve 90. seviyenin kendi takımı. Efsanevi eşya artık 100. seviyede kuşanılır."],
+  ["ejder_ozu", "Bossun malzemesi", "Beş Ejderha Pulu bir Epik silah, beş Karanlık Zırh Parçası bir Epik zırh eder. Dünya Bossları penceresinden dövdür."],
   ["scroll", "Yeni yan görevler", "Her bölgede yeni görevler, seçkin yaratıklar ve gizli sandıklar. Eski diyarların görevleri yerini bunlara bıraktı."],
   ["arma_ice", "İki Krallığın Mirası", "Eldoria baştan yazıldı. Batıda Valtheria, kuzeydoğuda Drakonia. Krallığını seç, onun üç sınıfından biriyle başla."],
   ["yuz_raven", "Yeni sınıf: Kuzgun", "Karanlık enerjili arbaletle uzaktan vurur. Hızlı atar, kritik vurur, yağmur gibi cıvata indirir."],
@@ -182,8 +188,6 @@ export const HABERLER = [
   ["scroll", "Birinci bölüm: Yeni Bir Miras", "Hükümdarından emir al, ilk avına çık, silahını ve zırhını kazan, bir elit yen. Altı bölümlük hikâyenin ilk halkası."],
   ["power_ice", "Kanlı Sınır", "Güneydeki eski topraklar artık kimsenin değil. İki krallık üç taş için burada savaşıyor. 25. seviyede açılır."],
   ["basarim", "Eski kahramanın yerinde", "Seviyen, eşyaların ve altının duruyor. Kahramanın kendi krallığına taşındı."],
-  ["celik_firtina", "Yirmi dört yeni yetenek", "20, 35, 50 ve 65. seviyede sınıfın yeni bir yetenek öğrenir. Dört düğmeye hangilerinin geçeceğini Beceriler penceresinden sen seçersin."],
-  ["k50_eldiven", "Eldiven, çizme, kolye, küpe", "Kahramanın artık sekiz parça kuşanıyor. Eski kaydına ilk girişte seviyene uyan dört parça hediye."],
   ["k70_warrior", "Her kademenin kendi biçimi", "Silah ve miğfer kademe atladıkça yalnız renk değil biçim de değiştiriyor. Dokuz kostümün de kendi pelerini ve sırtlığı var."],
   ["skull", "Daha diri bir dünya", "Yaratıklar ve bosslar sertleşti, ilk yirmi seviye ağırlaştı. Tüccar seviyene uyan takım satıyor; zindanlar ve Kor Kulesi seninle birlikte büyüyor."],
   ["auto", "OTO artık durmuyor", "Süre sınırı kalktı. Düşersen günde üç kez yerinde bedava kalkarsın. Oyun kapalıyken de kahramanın avlanır, kazandığını dönünce görürsün."],
@@ -192,8 +196,7 @@ export const HABERLER = [
   ["izgara", "Toplu menü", "Menü dört sekmeye ayrıldı, başarım ödülleri tek dokunuşla alınıyor. Konuşurken kamera karşındakine yaklaşıyor."],
   ["depo", "Kaydın yedekte", "Oyun her gün kendiliğinden yedek alıyor. Ayarlar, Kayıt'tan eski bir güne dön ya da kaydını dosya olarak sakla."],
   ["kum", "Çabuk açılış", "Giriş ekranı eskisinin yarısı kadar dosyayla açılıyor, gerisi sen oynarken iniyor. Hepsi inince ana ekrandaki oyun internetsiz de çalışıyor."],
-  ["k40_migfer", "Sıradan, Nadir, Destansı", "Aynı eşya üç nitelikte düşer; nadirlik arttıkça gücü yükselir. 30'dan 90'a yedi takım, her eşyanın kendi resmi var."],
-  ["ef_warrior", "Dokuz efsanevi eşya", "Yalnız en yüksek seviyede kuşanılır. Dünya bosslarından ve 70. seviyenin üstündeki bosslardan düşer ya da 60 Efsane Parçası'yla demircide dövülür."],
+  ["ef_warrior", "Efsanevi eşyalar", "Yalnız en yüksek seviyede kuşanılır. Dünya bosslarından ve 70. seviyenin üstündeki bosslardan düşer ya da 60 Efsane Parçası'yla demircide dövülür."],
   ["gemi", "Mavi Liman ve Yakamoz", "Yirmi beş kişilik ortak gemi her saat başı ve buçukta kalkar. Açık denizde sürü, enkaz, korsan, fırtına ve dipte bir şey seni bekler."],
   ["dn_dumen", "Kendi gemin", "10. seviyede Dülger Nuri'den sandal, sonra küçük, orta ve büyük gemi. Partini, loncanı ya da davet ettiklerini yanına al."],
   ["bl_kilic", "Büyük balığa büyük olta", "On üç balık türü, on balık seviyesi, on olta. Balığın seviyesi boyundan gelir, oltan yetmezse misina kopar."],
@@ -217,13 +220,12 @@ export const HABERLER = [
   ["kopru", "Kızıl Köprü", "Her saat başı altıya altı savaş. Ortadaki sancağın çevresini tutan taraf puan toplar."],
   ["pusula", "Düzenli menü", "Menü artık Savaş, Karakter, Dünya ve Topluluk diye öbeklere ayrılıyor. OTO zindanda ve kuşatmada da çalışıyor."],
   ["ruh_alp", "Ruh taşı", "Silahına ve zırhına yedi çeşit ruh taşı tak. Üç taş birleşince bir üst taş olur. Çantada eşyana dokun, Ruh taşı de."],
-  ["beceri_kitabi", "Beceri kitabı", "Kitap okudukça yeteneğin Acemi'den Usta'ya, Büyük Usta'ya ve Kusursuz'a çıkar; daha sert vurur, daha çabuk dolar."],
   ["kazma", "Madencilik", "Haritadaki 43 damardan demir, gümüş, altın ve ay cevheri kaz; demircide eritip güçlendirme malzemesine çevir."],
   ["bilge", "Bilge, depo ve binek eğitimi", "Bilgenin on iki araştırması kalıcı güç verir. Depocu kırk eşyanı saklar. Bineğin de artık seviye atlıyor."],
-  ["loot", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; destansı ve efsanevi olanın üstünden ışık yükseliyor."],
+  ["loot", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; epik ve efsanevi olanın üstünden ışık yükseliyor."],
   ["shop", "Yeni pazar ve eşyalar", "Tezgâhlarda gerçek meyve, cam iksir, balık, çelik ve kumaş var. Sandık, mezar taşı, kristal, mantar, saman, lav kayası ve ejder kafatası da baştan yapıldı."],
   ["sword", "Gerçek hareketler", "Duruş, koşu ve vuruşların hepsi baştan yapıldı. Her sınıfın kendi kombosu, her yeteneğin kendi hareketi var; pelerin savruluyor, düşman darbeyle sarsılıyor. Kurtlar ve domuzlar da artık gerçekten koşup saldırıyor."],
-  ["ors", "Parlayan silahlar", "+7 silah mavi, +9 altın, +11 mor ışıldıyor. Güçlü yapay zekâ oyuncuların silahı da öyle."],
+  ["ors", "Parlayan silahlar", "+7 silah mavi, +8 altın, +9 mor ışıldıyor. Güçlü yapay zekâ oyuncuların silahı da öyle."],
   ["power_fire", "Yeni dövüş efektleri", "33 yeteneğin hepsi yeniden çizildi: gerçek alev ve patlama, buz dikenleri, şimşek, kılıç izi ve Orhun yazılı büyü çemberleri. Büyüler çevresini aydınlatıyor."],
   ["kartal", "Yeni binekler ve yoldaşlar", "Kuzgun, kartal, anka ve Krallık Ejderi tüy tüy, pul pul yeniden yapıldı; açılan kanatlarıyla gerçekten çırparak uçuyorlar. Tilki ile baykuş da yenilendi."],
   ["ay", "Geceler ve yağmur", "Gece meşaleler, fenerler ve kristaller çevresini aydınlatıyor. Yağmurda taşlar ıslanıyor, su birikintileri göğü yansıtıyor."],

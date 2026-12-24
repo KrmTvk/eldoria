@@ -75,7 +75,7 @@ const kart = (P, n, su) => {
   const K = el("div", "dh-kart", el("div", "dh-bas", el("b", "", n.ad), n.sv ? el("em", "", svAralik(n.sv)) : ""), el("div", "dh-alt", el("span", "dh-durum " + k, burada && k !== "zor" ? "Şu an buradasın" : yazi), b.el), el("p", "", n.yazi));
   if (!n.liman) {
     const l = el("div", "dh-yaratik");
-    for (const m of yaratiklar(s, n)) l.append(el("span", m.Title ? "elit" : "", m.Name, el("i", "", String(m.Level))));
+    for (const m of yaratiklar(s, n)) l.append(el("span", ["", "guclu", "elit", "elit", "elit"][m.Tur ?? 0], m.Name, el("i", "", String(m.Level))));
     if (n.d && !n.d.dunya) { const m = s.Data.Monster(n.d.dev[0]); l.append(el("span", "elit", `${m.Name}${/Elit/.test(m.Title) ? "" : " · boss"}`, el("i", "", String(m.Level)))); }
     K.append(l);
   }

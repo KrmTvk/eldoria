@@ -1,10 +1,10 @@
 // ELDORIA 0.7.0: klasik MMORPG'lerin sevilen yanlarından esinlenen sistemler.
 //   1. Gök taşı        gökten düşer, vurdukça yaratık çağırır, kırılınca ganimet verir
 //   2. Efsun           eşyaya rastgele güçler eklenir ve yenilenir
-//   3. Kadim Örs       +9'dan sonrası riskli basılır; silah +7, +9 ve +11'de başka renkte parlar
+//   3. Geliştirme      +0'dan +9'a demircide dövülür; silah +7, +8 ve +9'da başka renkte parlar
 //   4. Köy baskını     saati gelince krallığa saldırılır
 //   5. Kanatlar ve rütbeler (şerefle)
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, xpTaban, olc, esyaHavuzu } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, tozGerek, xpTaban, olc, esyaHavuzu } from "./yenilikler.js";
 import { malzeme } from "./insan.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
@@ -13,21 +13,24 @@ const P = E.Panels.prototype;
 
 const EFSUN = "efsun_tasi";
 const GOK = "gok_tasi";
-const ORS_TAVAN = 12;
-const ORS_SANS = [0.6, 0.45, 0.3]; // +10, +11, +12
-const KUTSA = { toz: 4, sans: 0.2 };
 const EFSUN_SANS = [1, 0.9, 0.7, 0.5];
 const TURLER = [
   { yazi: (n) => `Can +%${n}`, a: 2, b: 10 },
-  { yazi: (n) => `Saldırı +%${n}`, a: 1, b: 6 },
+  { yazi: (n) => `Fiziksel saldırı +%${n}`, a: 1, b: 6 },
   { yazi: (n) => `Savunma +%${n}`, a: 2, b: 9 },
-  { yazi: (n) => `Kritik +%${n}`, a: 1, b: 4 },
+  { yazi: (n) => `Kritik vuruş +%${n}`, a: 1, b: 4 },
   { yazi: (n) => `Yaratıklara karşı güç +%${n}`, a: 3, b: 12 },
   { yazi: (n) => `Krallık askerlerine karşı güç +%${n}`, a: 3, b: 12 },
   { yazi: (n) => `Verdiğin hasarın %${n}'i can olur`, a: 1, b: 4 },
   { yazi: (n) => `Deneyim +%${n}`, a: 2, b: 8 },
   { yazi: (n) => `Yaratıklardan altın +%${n}`, a: 4, b: 15 },
+  { yazi: (n) => `Büyü saldırısı +%${n}`, a: 1, b: 6 },
+  { yazi: (n) => `Saldırı hızı +%${n}`, a: 1, b: 5 },
+  { yazi: (n) => `Mana +%${n}`, a: 3, b: 12 },
+  { yazi: (n) => `Element direnci +%${n}`, a: 2, b: 10 },
 ];
+/* Fiziksel saldırı savaşçı, okçu, ninja ve kuzguna; büyü saldırısı büyücü ve şamana işler. Eşya, bulanın işine yarayanla gelir */
+const BUYU = /^(mage|shaman)$/, FIZ_NO = 1, BUYU_NO = 9;
 const KANATLAR = [
   null,
   { ad: "Kartal Kanadı", seref: 250, yazi: "Can +%3", g: { hp: 0.03 } },
@@ -66,7 +69,7 @@ sar(E.Character, "StackJson", (eski, s) => {
 sar(E.Character, "StackFrom", (eski, veri, j) => {
   const s = eski(veri, j);
   if (s?.Def.IsEquipment) {
-    s.Plus = tam(j.$get$String("p").Int(0), 0, ORS_TAVAN);
+    s.Plus = tam(j.$get$String("p").Int(0), 0, 12); // +9 üstü eski eşyalar nitelik.js'te +9 olur
     const f = j.$get$String("f");
     if (!f.IsNull) s.Ef = efsunOku(f.Str(""));
   }
@@ -93,7 +96,10 @@ yontem(E.Character, "ComputeStats", function (eski) {
   this.$ef = t;
   const k = kanatli(this)?.g ?? {};
   s.Hp = Math.trunc(s.Hp * (1 + t[0] / 100 + (k.hp ?? 0)));
-  s.Atk = Math.round(s.Atk * (1 + t[1] / 100 + (k.atk ?? 0)));
+  s.Atk = Math.round(s.Atk * (1 + t[BUYU.test(this.Class.Id) ? BUYU_NO : FIZ_NO] / 100 + (k.atk ?? 0)));
+  s.Mp = Math.trunc(s.Mp * (1 + t[11] / 100));
+  s.AtkHiz = (s.AtkHiz ?? 0) + t[10] / 100;
+  s.Diren = (s.Diren ?? 0) + t[12] / 100;
   s.Def = Math.round(s.Def * (1 + t[2] / 100));
   s.Crit += t[3] / 100 + (k.crit ?? 0);
   return s;
@@ -116,14 +122,15 @@ KOMUT.efs = function (p, k) {
   if (k.Id === 1 ? !l.length : l.length >= 4) return;
   if (!p.C.RemoveItem(EFSUN, 1)) return this.Fail(p, "Efsun Taşın yok. Gök taşı kır ya da baskına katıl.");
   let oldu = true;
-  if (k.Id === 1) s.Ef = this.EfsunAt(l.length);
-  else if ((oldu = this.rng.Chance(EFSUN_SANS[l.length]))) l.push(this.EfsunAt(1, l.map((e) => e[0]))[0]);
+  if (k.Id === 1) s.Ef = this.EfsunAt(l.length, [], p);
+  else if ((oldu = this.rng.Chance(EFSUN_SANS[l.length]))) l.push(this.EfsunAt(1, l.map((e) => e[0]), p)[0]);
   if (k.S === "e") p.RefreshStats();
   p.Touch();
   this.Emit(olay({ T: "efs", Flag: oldu ? 1 : 0, S: s.Title, OnlyFor: p.Id }));
 };
-W.EfsunAt = function (n, dolu = []) {
-  const bos = TURLER.map((_, i) => i).filter((i) => !dolu.includes(i));
+W.EfsunAt = function (n, dolu = [], p = null) {
+  const yok = p?.C ? (BUYU.test(p.C.Class.Id) ? FIZ_NO : BUYU_NO) : -1;
+  const bos = TURLER.map((_, i) => i).filter((i) => i !== yok && !dolu.includes(i));
   return Array.from({ length: n }, () => {
     const t = bos.splice(this.rng.Int(0, bos.length - 1), 1)[0];
     return [t, this.rng.Int(TURLER[t].a, TURLER[t].b)];
@@ -145,26 +152,6 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
 yontem(E.World, "GainXp", function (eski, p, n) {
   eski(p, n > 0 ? Math.round(n * (1 + (p.C.$ef?.[7] ?? 0) / 100)) : n);
 });
-
-/* ---------- Kadim Örs ---------- */
-export const orsTutar = (s) => ({ altin: E.World.UpgradeCost(s), malzeme: E.World.UpgradeMaterial(s.Def), n: E.World.UpgradeMaterials(s), toz: s.Plus - 4 });
-/** Id 1: kutsanmış. Başarısızlıkta eşya yanmaz, bir basamak iner. */
-KOMUT.ors = function (p, k) {
-  const s = eskiYer(p, k);
-  if (!s?.Def.IsEquipment || s.Plus < AYAR.gucTavan || s.Plus >= ORS_TAVAN || this.NearNpc(p, "smith") == null) return;
-  const g = orsTutar(s);
-  const toz = g.toz + (k.Id ? KUTSA.toz : 0);
-  if (p.C.Gold < g.altin || p.C.CountOf(g.malzeme) < g.n || p.C.CountOf(TOZ) < toz) return this.Fail(p, "Malzemen yetmiyor.");
-  p.C.Gold -= g.altin;
-  p.C.RemoveItem(g.malzeme, g.n);
-  p.C.RemoveItem(TOZ, toz);
-  const oldu = this.rng.Chance(ORS_SANS[s.Plus - AYAR.gucTavan] + (k.Id ? KUTSA.sans : 0));
-  s.Plus += oldu ? 1 : -1;
-  if (k.S === "e") p.RefreshStats();
-  p.Touch();
-  this.Emit(olay({ T: "ors", Flag: oldu ? 1 : 0, N: s.Plus, S: s.Title, OnlyFor: p.Id }));
-  if (oldu) for (const q of this.players.Values) if (q !== p) this.Toast(q, `${p.C.Name}, ${s.Title} bastı!`, 1);
-};
 
 /* ---------- Gök taşı ---------- */
 W.GokDusur = function () {
@@ -382,7 +369,7 @@ sar(E.World, "FlagsOf", (eski, a) => {
   let n = eski(a);
   if (!(a instanceof E.Player)) return n;
   const p = a.C.Equip[0]?.Plus ?? 0;
-  const k = p >= 11 ? 3 : p >= 9 ? 2 : p >= 7 ? 1 : 0;
+  const k = p >= 9 ? 3 : p >= 8 ? 2 : p >= 7 ? 1 : 0;
   const w = a.C.Ek.w?.[1] ?? 0;
   n &= ~(ISIK[0] | ISIK[1] | KNT[0] | KNT[1]);
   return n | (k & 1 ? ISIK[0] : 0) | (k & 2 ? ISIK[1] : 0) | (w & 1 ? KNT[0] : 0) | (w & 2 ? KNT[1] : 0);
@@ -484,11 +471,14 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       }
       h.$gok = null;
     }
-  } else if (o.T === "ors") {
-    const b = this.fx.Ground(this.session.SelfPos);
-    this.fx.Column(b, o.Flag ? new U.Color(1, 0.8, 0.35) : new U.Color(0.5, 0.1, 0.05));
-    this.sound.Play(o.Flag ? "levelup" : "die", 1, 0, o.Flag ? 1 : 0.8);
-    oyun().Panels.OrsSonuc?.(!!o.Flag, o.N, o.S);
+  } else if (o.T === "upg") {
+    eski(o);
+    const P_ = oyun().Panels;
+    if (P_.Kind === "ors") {
+      this.fx.Column(this.fx.Ground(this.session.SelfPos), new U.Color(1, 0.8, 0.35));
+      if (/^\+(5|9) /.test(o.S)) this.sound.Play("levelup", 1, 0, 1);
+      P_.OrsSonuc?.(o.S);
+    }
   } else if (o.T === "efs") {
     this.sound.Play(o.Flag ? "buff" : "hurt", 0.9, 0, 1.1);
     h.Toast(o.Flag ? "Efsun tuttu" : "Efsun tutmadı, taş söndü", !!o.Flag);
@@ -497,7 +487,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     this.sound.Play("horn", 1, 0, 0.85);
   } else if (o.T === "rut") {
     this.fx.Column(this.fx.Ground(yer), new U.Color(1, 0.8, 0.35));
-    h.Banner(RUTBELER[o.N][1], "Rütben yükseldi, 2 Kadim Toz kazandın", 3);
+    h.Banner(RUTBELER[o.N][1], "Rütben yükseldi, 2 Kadim Kristal kazandın", 3);
     this.sound.Play("levelup", 1, 0, 0.95);
   } else eski(o);
 });
@@ -606,72 +596,63 @@ P.Efsun = function () {
   this.foot.Add(y);
   this.foot.Add(e);
 };
-yontem(E.Panels, "Smith", function (eski) {
-  eski();
-  const c = this.s.Self;
-  const l = [...c.Equip.map((s, i) => [s, i, true]), ...c.Bag.map((s, i) => [s, i, false])].filter(([s]) => s?.Def.IsEquipment && s.Plus >= AYAR.gucTavan);
-  this.body.Add(Text("Kadim Örs", "section"));
-  this.body.Add(Text("+9 olan eşya burada +12'ye kadar basılır. Tutmazsa eşya yanmaz, bir basamak iner. Silah +7'de mavi, +9'da kor, +11'de mor parlar.", "text muted"));
-  for (const [s, i, kus] of l) {
-    const son = s.Plus >= ORS_TAVAN;
-    const b = Btn(son ? "En üst" : "Örse koy", "btn small" + (son ? "" : " primary"), () => {
-      this.$is = { i, kus };
-      this.$kutsa = false;
-      this.$sonuc = null;
-      this.Go("ors");
-    });
-    b.SetEnabled(!son);
-    this.body.Add(this.Row(s.Def, s.Title + (kus ? " · üstünde" : ""), son ? "Efsane oldu" : `+${s.Plus + 1} şansı %${Math.round(ORS_SANS[s.Plus - 9] * 100)}`, b));
-  }
-  if (!l.length) this.body.Add(Text("Örse koyacak +9 eşyan henüz yok.", "text"));
-});
+/* ---------- Geliştirme penceresi: eşya örste, ne kazanacağı ve ne istediği altında ---------- */
+const hucre = (sinif, ...ic) => {
+  const d = document.createElement("div");
+  d.className = sinif;
+  d.append(...ic);
+  return d;
+};
+P.Gelistir = function (i, kus) {
+  this.$is = { i, kus };
+  this.$sonuc = null;
+  this.Go("ors");
+};
 P.Ors = function () {
-  const s = this.$Is();
-  const c = this.s.Self;
-  this.title.text = "Kadim Örs";
+  const s = this.$Is(), c = this.s.Self;
+  this.title.text = "Geliştirme";
   this.note.text = this.Num(c.Gold) + " altın";
   const geri = Btn("Geri", "btn", () => this.Go("smith"));
   this.foot.Add(geri);
-  if (!s?.Def.IsEquipment || s.Plus < AYAR.gucTavan - 1) return;
-  const kutu = Box("ors", [Icon("ors", "ors-resim"), Icon(s.Def.Icon, "ors-esya")]);
-  this.body.Add(kutu);
-  this.body.Add(Text(s.Title, "ors-ad"));
-  if (this.$sonuc) this.body.Add(Text(this.$sonuc.yazi, "ors-sonuc " + (this.$sonuc.oldu ? "up" : "down")));
-  if (s.Plus >= ORS_TAVAN) return void this.body.Add(Text("Bu eşya artık bir efsane.", "text gold"));
-  if (s.Plus < AYAR.gucTavan) return void this.body.Add(Text("+9'un altına indi. Demircide yeniden +9 yapabilirsin.", "text"));
-  const g = orsTutar(s);
-  const toz = g.toz + (this.$kutsa ? KUTSA.toz : 0);
-  const sans = Math.round((ORS_SANS[s.Plus - 9] + (this.$kutsa ? KUTSA.sans : 0)) * 100);
-  this.body.Add(E.Panels.Stat(`+${s.Plus + 1} şansı`, `%${sans}`, "up"));
-  this.body.Add(E.Panels.Stat(this.s.Data.Item(g.malzeme).Name, `${c.CountOf(g.malzeme)}/${g.n}`, ""));
-  this.body.Add(E.Panels.Stat("Kadim Toz", `${c.CountOf(TOZ)}/${toz}`, ""));
-  this.body.Add(E.Panels.Stat("Altın", this.Num(g.altin), ""));
-  this.body.Add(
-    Btn(this.$kutsa ? "Kutsandı (+%20)" : `Kutsa: +%20 şans, ${KUTSA.toz} Kadim Toz`, "btn small" + (this.$kutsa ? " primary" : ""), () => {
-      this.$kutsa = !this.$kutsa;
-      this.Rebuild();
-    }),
-  );
-  const bas = Btn("Bas!", "btn primary", () => {
+  if (!s?.Def.IsEquipment) return;
+  const son = s.Plus >= AYAR.gucTavan, kutu = Box("ors", [Icon("ors", "ors-resim"), Icon(s.Def.Icon, "ors-esya")]);
+  /* Yatay ekranda örs solda, değerler ve malzeme sağda durur */
+  const ad = Text(s.Title, "ors-ad"), sol = hucre("gel-sol"), sag = hucre("gel-sag"), koy = (x) => sag.append(x.el);
+  ad.el.style.color = s.Def.Rarity.Color;
+  this.body.el.append(hucre("gel", sol, sag));
+  sol.append(kutu.el, ad.el, hucre("gel-yol", ...Array.from({ length: 10 }, (_, k) => { const e = document.createElement("i"); e.className = (k <= s.Plus ? "dolu" : "") + (k === 5 || k === 9 ? " buyuk" : ""); if (k === 0 || k === 5 || k === 9) e.dataset.n = "+" + k; return e; })));
+  if (this.$sonuc) sol.append(Text(this.$sonuc, "ors-sonuc up").el);
+  const y = new E.ItemStack().$ctor(s.Def, 1, Math.min(AYAR.gucTavan, s.Plus + 1));
+  for (const [isim, a, b] of [["Saldırı", s.Atk, y.Atk], ["Savunma", s.Defense, y.Defense], ["Can", s.Hp, y.Hp], ["Mana", s.Mp, y.Mp]]) if (a) koy(E.Panels.Stat(isim, son ? this.Num(a) : `${this.Num(a)}  ▸  ${this.Num(b)}`, son ? "" : "up"));
+  if (son) return void koy(Text("En üst seviyede. Değerleri ilk hâlinin 2,2 katı.", "text gold"));
+  const m = E.World.UpgradeMaterial(s.Def), n = E.World.UpgradeMaterials(s), altin = E.World.UpgradeCost(s), toz = tozGerek(s);
+  koy(Text(`+${s.Plus + 1} için`, "section"));
+  for (const [id, gerek] of [[m, n], ...(toz ? [[TOZ, toz]] : [])]) {
+    const d = this.s.Data.Item(id), var_ = c.CountOf(id);
+    koy(this.Row(d, d.Name, `${var_}/${gerek}`, Text(var_ >= gerek ? "✓" : "eksik", var_ >= gerek ? "text up" : "text down")));
+  }
+  koy(E.Panels.Stat("Altın", this.Num(altin), c.Gold >= altin ? "" : "down"));
+  const bas = Btn("Geliştir", "btn primary", () => {
     if (this.$dov) return;
     this.$dov = true;
     this.$sonuc = null;
     bas.SetEnabled(false);
     geri.SetEnabled(false);
+    const vur = s.Plus >= 5 ? 3 : 1;
+    kutu.el.style.setProperty("--vur", vur);
     kutu.AddToClassList("dov");
     const { i, kus } = this.$is;
-    const kutsa = this.$kutsa ? 1 : 0;
-    [0, 420, 840].forEach((t, n) => setTimeout(() => oyun().sound.Play("anvil", 1, 0, 0.9 + n * 0.12), t + 180));
+    for (let k = 0; k < vur; k++) setTimeout(() => oyun().sound.Play("anvil", 1, 0, 0.9 + k * 0.12), 180 + 420 * k);
     setTimeout(() => {
       this.$dov = false;
-      this.s?.Request("ors", kutsa, i, kus ? "e" : "");
-    }, 1350);
+      this.s?.Request("upg", 0, i, kus ? "e" : "");
+    }, 90 + 420 * vur);
   });
-  bas.SetEnabled(!this.$dov && c.Gold >= g.altin && c.CountOf(g.malzeme) >= g.n && c.CountOf(TOZ) >= toz);
+  bas.SetEnabled(!this.$dov && c.Gold >= altin && c.CountOf(m) >= n && c.CountOf(TOZ) >= toz);
   this.foot.Add(bas);
 };
-P.OrsSonuc = function (oldu, n, ad) {
-  this.$sonuc = { oldu, yazi: oldu ? `Tuttu! Artık ${ad}` : `Çatladı. ${ad} oldu` };
+P.OrsSonuc = function (ad) {
+  this.$sonuc = `Tuttu! ${ad} hazır`;
   if (this.kind === "ors") this.Rebuild();
 };
 yontem(E.Panels, "Specs", function (eski) {

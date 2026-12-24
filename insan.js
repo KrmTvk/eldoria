@@ -40,7 +40,7 @@ export const MADEN = [
 const coz = (s) => {
   if (s[0] !== "z" || s[1] !== ":") return [s];
   const [, k, z, w, m] = s.split(":");
-  return [k, MADEN[z], MADEN[w]];
+  return [k, MADEN[z], MADEN[parseInt(w)]];
 };
 
 /* Özel boyalı ejderler: Aybars ak, Boran fırtına rengi */

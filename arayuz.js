@@ -116,7 +116,7 @@ function ciz() {
   G.hiz *= 0.9;
   kok.updateWorldMatrix(true, false);
   P0.setFromMatrixPosition(kok.matrixWorld);
-  const e = kok.matrixWorld.elements, a = Math.atan2(e[8], e[10]) + G.yaw, uz = 5.35;
+  const e = kok.matrixWorld.elements, a = Math.atan2(e[8], e[10]) + G.yaw, uz = 5.6;
   kam.aspect = w / h;
   kam.updateProjectionMatrix();
   kam.position.set(P0.x + Math.sin(a) * uz, P0.y + 1.42, P0.z + Math.cos(a) * uz);
@@ -215,9 +215,12 @@ yontem(E.Panels, "Bag", function (eski) {
     surukle(el);
   }
   const sol = Object.assign(document.createElement("div"), { className: "kusam-yan" }), sag = Object.assign(document.createElement("div"), { className: "kusam-yan" }), orta = Object.assign(document.createElement("div"), { className: "kusam-orta " + c.Faction.Id });
-  /* Sol: başlık, kolye, zırh, eldiven. Sağ: silah, küpe, yüzük, çizme */
-  sol.append(...[1, 6, 2, 4].map((i) => yuva[i]).filter(Boolean));
-  sag.append(...[0, 7, 3, 5].map((i) => yuva[i]).filter(Boolean));
+  /* Yuvalar SlotSira sırasında gelir. Sol: başlık, kolye, göğüslük, pantolon, ayakkabı. Sağ: silah, ikinci ekipman, küpe, eldiven, bilezik */
+  const sira = E.Panels.SlotSira, al = (l) => l.map((t) => yuva[sira.indexOf(t)]).filter(Boolean);
+  const bos = yuva[sira.indexOf(11)]?.querySelector(".slot-empty");
+  if (bos) bos.textContent = window.eldoria.$ikinciAd?.(c) ?? "İkinci";
+  sol.append(...al([1, 8, 2, 10, 7]));
+  sag.append(...al([0, 11, 9, 6, 3]));
   orta.append(el);
   const n = Object.assign(document.createElement("div"), { className: "kusam-guc" });
   const g = c.ComputeStats();

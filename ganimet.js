@@ -6,7 +6,7 @@ const T = R.THREE;
 
 /* ---------- Hangi eşya, hangi model ---------- */
 const TAS = /taş|toz|cevher|mühür|yumurta|kristal/i;
-const RENK = ["#FFD45E", "#E4E6EA", "#6FB6FF", "#C595FF", "#FFB945", "#FF7B68"]; // altın, sıradan, nadir, destansı, efsanevi, kadim
+const RENK = ["#FFD45E", "#E4E6EA", "#8BE07F", "#6FB6FF", "#C595FF", "#FFB945"]; // altın, sıradan, gelişmiş, nadir, epik, efsanevi
 const bul = (s, id) => {
   const L = s?.World?.loot;
   for (let i = 0; L && i < L.Count; i++) if (L.a[i].Id === id) return L.a[i];
@@ -21,10 +21,10 @@ const bas = (k) => {
 };
 export const ganimetModeli = (s, id, def) => {
   const k = bul(s, id), e = k && bas(k);
-  if (def >= 4) return "loot_kutu";
+  if (def >= 5) return "loot_kutu";
   if (!e) return def === 0 ? "loot_altin" : "loot_bag";
   const t = e.Def.Type;
-  return t === 0 ? "loot_silah" : t === 1 || t === 2 ? "loot_zirh" : t === 3 ? "loot_tas" : t === 4 ? "loot_iksir" : TAS.test(e.Def.Name) ? "loot_tas" : "loot_bag";
+  return t === 0 || t === 11 ? "loot_silah" : t === 1 || t === 2 || t === 10 ? "loot_zirh" : t === 3 || t === 8 || t === 9 ? "loot_tas" : t === 4 ? "loot_iksir" : TAS.test(e.Def.Name) ? "loot_tas" : "loot_bag";
 };
 export const ganimetAdi = (s, id, def) => {
   const k = bul(s, id), e = k && bas(k);
@@ -49,7 +49,7 @@ const geo = (() => {
 const isikM = new Map();
 function isikMalz(def) {
   if (isikM.has(def)) return isikM.get(def);
-  const c = new T.Color(RENK[Math.min(def, 5)]), [boy, guc] = [[0, 0.32], [0, 0.22], [1.5, 0.55], [2.7, 0.8], [4.2, 1.05], [5, 1.2]][Math.min(def, 5)];
+  const c = new T.Color(RENK[Math.min(def, 5)]), [boy, guc] = [[0, 0.32], [0, 0.22], [0, 0.4], [1.6, 0.58], [2.9, 0.85], [4.8, 1.2]][Math.min(def, 5)];
   const m = new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { uR: { value: c }, uB: { value: new T.Vector2(boy, guc) }, uT },
     vertexShader: `attribute float aT; varying vec2 vU; varying float vK, vF; uniform vec2 uB;

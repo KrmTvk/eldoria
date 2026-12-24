@@ -121,11 +121,11 @@ KOMUT.sinif = function (p, k) {
 
 /* ---------- Görünüm ---------- */
 /* Ok modeliyle uçanlar ve boyları; Kuzgun'un cıvataları kısa ve mordur */
-const OKLAR = { arrow: 1, bone_arrow: 1, piercing_arrow: 1.35, heart_shot: 1.6, civata: 0.7, cifte_atis: 0.85, kara_ok: 1.25, olumcul_firtina: 0.85, delici_civata: 1.35, golge_oku: 1.5 };
+const OKLAR = { arrow: 1, keskin_atis: 1.4, cifte_ok: 1.1, olumcul_nisan: 1.75, bone_arrow: 1, piercing_arrow: 1.35, heart_shot: 1.6, civata: 0.7, cifte_atis: 0.85, kara_ok: 1.25, olumcul_firtina: 0.85, delici_civata: 1.35, golge_oku: 1.5 };
 const RENK = {
   arrow: [1, 0.9, 0.66],
   piercing_arrow: [1, 0.76, 0.32],
-  heart_shot: [1, 0.32, 0.28],
+  heart_shot: [1, 0.32, 0.28], keskin_atis: [1, 0.72, 0.26], cifte_ok: [1, 0.84, 0.42], olumcul_nisan: [1, 0.26, 0.2],
   arrow_rain: [1, 0.84, 0.5],
   leap_shot: [0.55, 1, 0.78],
   hunter_trap: [0.82, 0.88, 1],

@@ -21,7 +21,7 @@ export const BASARIM = [
   ["Dev Deviren", "60 boss yen", "patron", patron, 60, 2000, 8, "Dev Deviren"],
   ["Yola Çıkan", "10. seviyeye ulaş", "sword", (c) => c.Level, 10, 300, 2],
   ["Eşik", "20. seviyeye ulaş", "sword", (c) => c.Level, 20, 1500, 6, "Usta"],
-  ["Ustalık Yolu", "10 ustalık kazan", "kupa", (c) => c.Ek.m, 10, 1500, 6, "Büyük Usta"],
+  ["Ustalık Yolu", "Bir beceride ustalaş", "kupa", (c) => Math.max(...(c.Ek.yt?.k ?? [1])), 5, 1500, 6, "Büyük Usta"],
   ["Sıcak Demir", "Bir eşyanı +7 yap", "ors", arti, 7, 500, 4],
   ["Efsane Demir", "Bir eşyanı +9 yap", "ors", arti, 9, 2000, 8, "Demir Dövücü"],
   ["İlk Dost", "Bir yoldaş kazan", "yoldas", (c) => bit((c.Ek.y?.[0] ?? 0) & 30), 1, 200, 1],

@@ -113,7 +113,7 @@ window.eldoria.defterEk = [["sinir", "Kanlı Sınır", SINIR.map((m) => m[0])]];
 /* Sınırda düşenler seviyeye göre: 35'e kadar 30'luk, sonrası 40'lık takım */
 const SINIR_ESYA = (lv, elit) => {
   const k = lv < 36 ? 30 : 40, s = elit ? 9 : 1, o = (item, chance, min = 1, max = 1) => ({ item, chance: Math.min(1, +(chance * s).toFixed(3)), min, max });
-  return [{ item: "dark_ore", chance: elit ? 1 : 0.5, min: 1, max: elit ? 4 : 2 }, { item: "health_potion", chance: 0.05, min: 1, max: 1 }, { item: "mana_potion", chance: 0.04, min: 1, max: 1 }, o(`class_weapon_${k === 30 ? 7 : 8}`, 0.022), o(`k${k}_migfer`, 0.022), o(`k${k}_zirh`, 0.02), o(`k${k}_yuzuk`, 0.013), ...["eldiven", "cizme", "kolye", "kupe"].map((x) => o(`k${k}_${x}`, 0.009)), ...(elit ? [{ item: TOZ, chance: 0.6, min: 1, max: 2 }] : [])];
+  return [{ item: "dark_ore", chance: elit ? 1 : 0.5, min: 1, max: elit ? 4 : 2 }, { item: "health_potion", chance: 0.05, min: 1, max: 1 }, { item: "mana_potion", chance: 0.04, min: 1, max: 1 }, o(`class_weapon_${k === 30 ? 7 : 8}`, 0.022), o(`k${k}_migfer`, 0.022), o(`k${k}_zirh`, 0.02), o(`k${k}_yuzuk`, 0.013), ...["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci"].map((x) => o(`k${k}_${x}`, 0.009)), ...(elit ? [{ item: TOZ, chance: 0.6, min: 1, max: 2 }] : [])];
 };
 /* Güneydeki eski sürülerin yerine kim geçer */
 const SINIR_YER = { wild_boar: ["ks_sirtlan"], ash_wolf: ["ks_firari", "ks_firari", "ks_okcu"], ember_goblin: ["ks_yagmaci"], magma_golem: ["ks_hortlak", "ks_golem", "ks_hortlak"], alpha_wolf: ["ks_avci"] };

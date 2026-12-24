@@ -409,7 +409,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
           const o = uygun[Math.floor(Math.random() * uygun.length)], sv = hal(o).sv;
           const v = E.Art.Spawn(modelAdi(o.sinif, o.kadin), this.transform).GetComponent(E.EntityVisual);
           v.Setup(1, o.f, U.Color.white);
-          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], sv));
+          v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi(["fire", "ice", "shadow"][o.f], sv, o.no % 5 < 2));
           const no = sv >= 19 ? 4 : sv >= 15 ? 3 : sv >= 11 ? 2 : 1;
           const m = d ? { x: d.x, z: d.z, a: 44, b: 38 } : { x: ev.Center.X * 0.72, z: ev.Center.Z * 0.72, a: 46, b: 30 };
           G.l.push({ v, b: ucanKur(no, this.transform, o.f), m, t: Math.random() * 6.28, yon: i ? -1 : 1, y: 6 + i * 4, hiz: 7 + no });
