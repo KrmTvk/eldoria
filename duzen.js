@@ -131,6 +131,7 @@ yontem(E.CameraRig, "Follow", function (eski, t, zone, hareket, dt) {
 /* ---------- Sohbet: kanallar, renkli isimler, fısıltı ---------- */
 export const KANAL = { genel: ["Genel", "#ffd98a"], krallik: ["Krallık", "#ff9a7a"], lonca: ["Lonca", "#8fe39a"], grup: ["Grup", "#8fc8ff"], ticaret: ["Ticaret", "#f0b45a"], fisilti: ["Fısıltı", "#d9a4ff"] };
 const SANCAK = ["#ff9a7a", "#8fc4ff", "#c9a2ff"];
+window.eldoria.$sohbetKanal = (k) => (D.kanal = k); // lonca penceresi kendi kanalını açar
 const D = { kanal: "genel", log: [], kime: "", sira: 0 };
 sar(E.ChatLine.prototype, "$c", function (eski) {
   const t = eski();

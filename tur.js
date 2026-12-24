@@ -134,7 +134,7 @@ yontem(E.World, "Nitele", function (eski, s, tur, p) {
 const TAKI_AD = { k14: ["ancient_seal", "k14_kolye", "k14_kupe"], k19: ["gok_muhur", "k19_kolye", "k19_kupe"] };
 const SILAH_NO = { k14: 5, k19: 6, k30: 7, k40: 8, k50: 9, k60: 10, k70: 11, k80: 12, k90: 13 };
 const GERI = { k14: ["dragon_helm", "dragon_plate"], k19: ["gok_migfer", "gok_zirh"] };
-KOMUT.snd = function (p, k) {
+KOMUT.bsd = function (p, k) {
   const s = SANDIK.find((x) => x.id === k.S), c = p.C, r = this.rng;
   if (!s || !c.CountOf(s.id)) return;
   if (c.Bag.filter((x) => !x).length < 4) return this.Fail(p, "Sandığı açmak için çantanda dört boş yer aç.");
@@ -161,7 +161,7 @@ KOMUT.snd = function (p, k) {
     else ver(ruhId(ruh[r.Int(0, ruh.length - 1)], s.sv >= 50 && r.Chance(0.4) ? 2 : 1), 1);
   }
   p.Touch();
-  this.Emit(olay({ T: "snd", S: JSON.stringify({ s: s.id, a: altin, l }), OnlyFor: p.Id }));
+  this.Emit(olay({ T: "bsd", S: JSON.stringify({ s: s.id, a: altin, l }), OnlyFor: p.Id }));
 };
 
 /* ---------- Şifacı: ottan iksir ---------- */
@@ -194,7 +194,7 @@ yontem(E.Panels, "Bag", function (eski) {
   eski();
   const s = this.bagSlot >= 0 && this.equipSlot < 0 ? this.s.Self.Bag[this.bagSlot] : null;
   if (!s || !SANDIK.some((x) => x.id === s.Def.Id)) return;
-  this.foot.Add(Btn("Aç", "btn primary", () => ((this.bagSlot = -1), this.s.Request("snd", 0, 0, s.Def.Id))));
+  this.foot.Add(Btn("Aç", "btn primary", () => ((this.bagSlot = -1), this.s.Request("bsd", 0, 0, s.Def.Id))));
 });
 PENCERE.sandik = function () {
   const o = this.$sandik, D = this.s.Data, c = this.s.Self, s = SANDIK.find((x) => x.id === o?.s);
@@ -212,12 +212,12 @@ PENCERE.sandik = function () {
   });
   this.body.el.append(l);
   o.yeni = false;
-  const n = c.CountOf(s.id), b = Btn(n ? `Bir tane daha aç (${n})` : "Sandığın kalmadı", "btn primary", () => this.s.Request("snd", 0, 0, s.id));
+  const n = c.CountOf(s.id), b = Btn(n ? `Bir tane daha aç (${n})` : "Sandığın kalmadı", "btn primary", () => this.s.Request("bsd", 0, 0, s.id));
   b.SetEnabled(n > 0);
   this.foot.Add(b);
 };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
-  if (o.T !== "snd") return eski(o);
+  if (o.T !== "bsd") return eski(o);
   const g = oyun();
   g.Panels.$sandik = { ...JSON.parse(o.S), yeni: true };
   this.sound.Play("open", 1, 0, 0.9);

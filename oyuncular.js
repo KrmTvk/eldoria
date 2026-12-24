@@ -11,7 +11,7 @@ const { U, E, R, assets } = window.eldoria;
 /* ---------- Kadro: en güçlüden başlayarak ---------- */
 const AD = "Kara Alper e|Ceren Han k|Demir Kutlu e|Gece Kuşu k|Boz Timur e|Ayça Su k|Kızıl Tuna e|Mira k|Yıldırım Efe e|Eylül k|Sarp Yamaç e|Defne Işık k|Kurt Bora e|Şirin k|Oğuz Ata e|Hazal k|Ilgaz e|Nehir k|Barlas e|Lara k|Toprak e|Azra k|Çağan e|Beren k|Koray e|Pelin k|Atlas e|İpek k|Rüzgâr e|Zehra k|Doğu e|Ada k|Yiğit e|Selin k|Cenk e|Bahar k|Taylan e|Duru k|Mert e|Ezgi k|Uras e|Melis k|Levent e|Asya k|Volkan e|Yonca k|Arda e|Gizem k|Emir e|Cemre k|Savaş e|Nil k|Berk e|Dilara k|Kaan e|Ece k|Yavuz e|Ilgın k|Deniz e|Su k".split("|");
 /* Her loncanın krallığı bellidir: [boş, Valtheria, Drakonia] */
-const LONCA = [[], ["Altın Şafak", "Son Kale", "Ak Sancak"], ["Kara Taç", "Gece Nöbeti", "Kuzgun Yuvası"]];
+export const LONCA = [[], ["Altın Şafak", "Son Kale", "Ak Sancak", "Demir Yemin", "Şahin Ocağı"], ["Kara Taç", "Gece Nöbeti", "Kuzgun Yuvası", "Kor Yemini", "Sessiz Bıçak"]];
 /** Sınıfların sırası: önce Valtheria'nın üçü, sonra Drakonia'nın üçü */
 export const SINIF_SIRA = ["warrior", "mage", "archer", "ninja", "shaman", "raven"];
 const DEVIR = 1797966000; // yarışın başladığı an
@@ -323,6 +323,7 @@ const kanalda = (k) => {
   const c = oyun().Session?.Self;
   if (!c || !["krallik", "lonca", "grup"].includes(k)) return () => true;
   if (k === "grup" && c.Ek.gr?.length) return (o) => c.Ek.gr.includes(o.no);
+  if (k === "lonca" && c.Ek.l?.u?.length) return (o) => c.Ek.l.u.some((x) => x[0] === o.no);
   return (o) => o.f === c.Faction.Index;
 };
 const kisi = (yok = [], kanal = "genel") => {

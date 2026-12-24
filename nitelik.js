@@ -194,6 +194,7 @@ const zarla = (rng, l) => {
 export const nitelikSec = (veri, def, rng, tur) => nitelikli(veri, def, zarla(rng, SANS[tur]));
 window.eldoria.nitelikSec = nitelikSec; // pazar.js önce yüklenir
 window.eldoria.nitelikli = nitelikli;
+window.eldoria.$sinifEf = (c) => SINIF_EF(c); // zindan.js nitelikten önce yüklenir
 export { kademe };
 export const kokId = (def) => def?.Kok ?? def?.Id;
 

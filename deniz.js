@@ -26,12 +26,8 @@ export const yakamoz = (t = simdi()) => {
 };
 
 /* ---------- Tayfa: partin, loncan, davet ettiklerin ---------- */
-export const loncaUyeleri = (veri, c) => {
-  if (!c.Ek.l) return [];
-  let h = 7;
-  for (const x of c.Ek.l.a) h = Math.imul(h, 31) + x.charCodeAt(0);
-  return kadro(veri).map((o) => [kar(h + o.no * 131), o]).sort((a, b) => a[0] - b[0]).slice(0, Math.min(16, 7 + c.Ek.l.v)).map((x) => x[1]);
-};
+/** Lonca üyelerin (lonca.js) */
+export const loncaUyeleri = (veri, c) => (c.Ek.l?.u ?? []).map(([no]) => kadro(veri)[no]).filter(Boolean);
 export const cevrimici = (veri, c) => { // yarım saatte bir değişir
   const t = Math.floor(simdi() / 1800), dis = new Set([...uyelik(c), ...loncaUyeleri(veri, c).map((o) => o.no)]);
   return kadro(veri).filter((o) => !dis.has(o.no)).map((o) => [kar(o.no * 17 + t * 7) + Math.abs(hal(o).sv - c.Level) * 0.03, o]).sort((a, b) => a[0] - b[0]).slice(0, 8).map((x) => x[1]);

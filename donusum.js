@@ -2,8 +2,8 @@
 import { yontem, sar, olay, Box, Text, Btn, Icon, KOMUT, TOZ, tam, oyun } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi, DEFTER } from "./yasam.js";
 import { KESE, keseye } from "./gelisim.js";
-import { zindanDurum } from "./zindan.js";
-import { kaleDurum } from "./kale.js";
+import { zindanSayi } from "./zindan.js";
+import { kaleSayi } from "./kale.js";
 import { giysiEkle } from "./insan.js";
 import { diyar } from "./diyar.js";
 import { kadro } from "./oyuncular.js";
@@ -44,10 +44,22 @@ export const KOSTUM = [
   { ad: "Zümrüt Yemin", renk: [0.015, 0.17, 0.075], metal: [0.95, 0.68, 0.38], g: { Def: 0.04 }, altin: 9000 },
   { ad: "Gün Batımı", renk: [0.62, 0.15, 0.02], metal: [1.2, 0.84, 0.42], g: { Crit: 0.02 }, altin: 16000 },
   { ad: "Köprü Eri", renk: [0.3, 0.02, 0.015], metal: [0.52, 0.44, 0.42], g: { Atk: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.kp?.[3] ?? 0, 5, "Kızıl Köprü'de 5 galibiyet") },
-  { ad: "Ağ Dokuyan", renk: [0.13, 0.12, 0.17], metal: [0.72, 0.56, 1.0], g: { Dodge: 0.02 }, kosul: kosul((c) => zindanDurum(c)[5], 5, "Örümcek Mağarası'nı 5 kez temizle") },
-  { ad: "Hisar Beyi", renk: [0.1, 0.02, 0.19], metal: [1.3, 0.96, 0.44], g: { Atk: 0.02, Def: 0.03 }, kosul: kosul((c) => kaleDurum(c)[4], 3, "Kara Hisar'ı 3 kez fethet") },
-  { ad: "Zifir Pulu", renk: [0.02, 0.022, 0.055], metal: [0.36, 0.46, 0.92], g: { Atk: 0.03, Crit: 0.01 }, kosul: kosul((c) => zindanDurum(c)[6], 3, "Ejder İni'ni 3 kez temizle") },
+  { ad: "Ağ Dokuyan", renk: [0.13, 0.12, 0.17], metal: [0.72, 0.56, 1.0], g: { Dodge: 0.02 }, kosul: kosul((c) => zindanSayi(c, 0), 5, "Örümcek Yuvası'nı 5 kez temizle") },
+  { ad: "Hisar Beyi", renk: [0.1, 0.02, 0.19], metal: [1.3, 0.96, 0.44], g: { Atk: 0.02, Def: 0.03 }, kosul: kosul((c) => kaleSayi(c), 3, "Kara Hisar'ı 3 kez fethet") },
+  { ad: "Ejder Pulu", renk: [0.02, 0.022, 0.055], metal: [0.36, 0.46, 0.92], g: { Atk: 0.03, Crit: 0.01 }, kosul: kosul((c) => zindanSayi(c, 2), 3, "Ejderha Tapınağı'nı 3 kez temizle") },
   { ad: "Ay Işığı", renk: [0.3, 0.36, 0.5], metal: [0.92, 1.0, 1.2], g: { Hp: 0.02, Atk: 0.02 }, cevher: ["cevher_ay", 6] },
+  /* 2.3.0: Kanlı Sınır, lonca, zindan ve bölge kostümleri */
+  { ad: "Kan Sancağı", renk: [0.34, 0.012, 0.02], metal: [0.62, 0.60, 0.66], g: { Atk: 0.03 }, madalya: 900 },
+  { ad: "Sınır Beyi", renk: [0.045, 0.045, 0.06], metal: [1.25, 0.52, 0.28], g: { Atk: 0.02, Hp: 0.02 }, madalya: 2200 },
+  { ad: "Lonca Kaftanı", renk: [0.02, 0.11, 0.17], metal: [1.12, 0.86, 0.46], g: { Hp: 0.03 }, loncaPuani: 800 },
+  { ad: "Vordak'ın Mirası", renk: [0.035, 0.10, 0.085], metal: [0.66, 0.52, 0.28], g: { Def: 0.04 }, kosul: kosul((c) => zindanSayi(c, 1, true), 3, "Unutulmuş Mahzen'i Zor'da 3 kez bitir") },
+  { ad: "Mühür Muhafızı", renk: [0.50, 0.47, 0.58], metal: [1.25, 1.0, 0.55], g: { Hp: 0.03, Def: 0.03 }, kosul: kosul((c) => zindanSayi(c, 4), 3, "Kadim Mühür'ü 3 kez bitir") },
+  { ad: "Azhur'un Işığı", renk: [0.15, 0.055, 0.34], metal: [1.2, 1.05, 1.5], g: { Atk: 0.03, Crit: 0.015 }, kosul: kosul((c) => zindanSayi(c, 4, true), 3, "Kadim Mühür'ü Zor'da 3 kez bitir") },
+  { ad: "Kor Yürüyüşçüsü", renk: [0.30, 0.07, 0.018], metal: [0.55, 0.36, 0.28], g: { Atk: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[1] ?? 0, 8, "Ateş Dağı itibarı") },
+  { ad: "Kum Bekçisi", renk: [0.46, 0.35, 0.19], metal: [1.1, 0.85, 0.5], g: { Def: 0.02, Hp: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[2] ?? 0, 8, "Kadim Tapınak itibarı") },
+  { ad: "Dip Karanlığı", renk: [0.045, 0.028, 0.105], metal: [0.5, 0.42, 0.8], g: { Dodge: 0.015, Atk: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[3] ?? 0, 8, "Kara Vadi Derinlikleri itibarı") },
+  { ad: "Taht Muhafızı", renk: [0.19, 0.018, 0.018], metal: [1.25, 0.8, 0.3], g: { Hp: 0.02, Atk: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[4] ?? 0, 8, "Ejderha Tahtı itibarı") },
+  { ad: "Yarık Gezgini", renk: [0.23, 0.15, 0.44], metal: [0.95, 0.9, 1.25], g: { Crit: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[5] ?? 0, 8, "Mühür Yarığı itibarı") },
 ];
 KOSTUM.forEach((k, i) => k && giysiEkle("k" + i, k.renk, k.metal));
 /* ---------- Kuşak ---------- */
@@ -81,7 +93,7 @@ yontem(E.Character, "ComputeStats", function (eski) {
   if (d) uygula(s, d.g);
   if (ko) {
     if (ko[1]) uygula(s, KOSTUM[ko[1]].g);
-    s.Hp = Math.trunc(s.Hp * (1 + 0.005 * say(ko[0]))); // her kostüm dolapta dururken de biraz can verir
+    s.Hp = Math.trunc(s.Hp * (1 + 0.005 * Math.min(12, say(ko[0])))); // on iki kostüme kadar her biri dolapta dururken de biraz can verir
   }
   if (ku) s.Hp = Math.trunc(s.Hp * (1 + 0.01 * ku));
   return s;
@@ -139,8 +151,12 @@ KOMUT.kal = function (p, k) {
   if (!q || a[0] & (1 << k.N)) return;
   if (q.kosul && q.kosul.olcu(c) < q.kosul.n) return this.Fail(p, q.kosul.yazi);
   if (q.altin && c.Gold < q.altin) return this.Fail(p, "Altının yetmiyor.");
+  if (q.madalya && c.Honor < q.madalya) return this.Fail(p, "Madalyan yetmiyor.");
+  if (q.loncaPuani && (c.Ek.l?.p ?? 0) < q.loncaPuani) return this.Fail(p, "Lonca Puanın yetmiyor.");
   if (q.cevher && !c.RemoveItem(...q.cevher)) return this.Fail(p, `${q.cevher[1]} Ay Cevheri gerekiyor.`);
   if (q.altin) c.Gold -= q.altin;
+  if (q.madalya) c.Honor -= q.madalya;
+  if (q.loncaPuani) c.Ek.l.p -= q.loncaPuani;
   a[0] |= 1 << k.N;
   a[1] = k.N;
   p.RefreshStats();
@@ -273,6 +289,22 @@ PENCERE.donusum = function () {
   if (d) this.foot.Add(Btn("Eski hâline dön", "btn", () => this.s.Request("dns", 0, -1, "")));
 };
 const css = ([r, g, b], k = 1) => `rgb(${[r, g, b].map((v) => Math.round(255 * Math.min(1, Math.pow(v * k, 1 / 2.2)))).join()})`;
+/* Bir kostüm şimdi alınabilir mi, düğmesinde ne yazar */
+const kosOlur = (c, k) => (k.kosul ? k.kosul.olcu(c) >= k.kosul.n : k.altin ? c.Gold >= k.altin : k.madalya ? c.Honor >= k.madalya : k.loncaPuani ? (c.Ek.l?.p ?? 0) >= k.loncaPuani : c.CountOf(k.cevher[0]) >= k.cevher[1]);
+const kosFiyat = (c, k) => { const n = (x) => x.toLocaleString("tr-TR"); return k.altin ? n(k.altin) : k.madalya ? n(k.madalya) : k.loncaPuani ? n(k.loncaPuani) : k.cevher ? `${k.cevher[1]} Ay` : kosOlur(c, k) ? "Al" : `${Math.min(k.kosul.n, k.kosul.olcu(c))}/${k.kosul.n}`; };
+const kosPara = (k) => (k.madalya ? " · Krallık Madalyası" : k.loncaPuani ? " · Lonca Puanı" : k.altin ? " · altın" : "");
+/* Madalya ve lonca dükkânının kostüm satırları */
+const dukkanKostum = (alan) => (P) => {
+  const c = P.s.Self, var_ = c.Ek.ko?.[0] ?? 0;
+  KOSTUM.forEach((k, i) => {
+    if (!k?.[alan]) return;
+    const al = !!(var_ & (1 << i)), b = Btn(al ? "Dolabında" : kosFiyat(c, k), "btn small" + (!al && kosOlur(c, k) ? " primary" : ""), () => P.s.Request("kal", 0, i, ""));
+    b.SetEnabled(!al && kosOlur(c, k));
+    P.Satir("kos_" + i, `${k.ad} kostümü`, yaz(k.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")), b);
+  });
+};
+window.eldoria.$madalyaKostum = dukkanKostum("madalya");
+window.eldoria.$loncaKostum = dukkanKostum("loncaPuani");
 PENCERE.kostum = function () {
   const c = this.s.Self, [var_, giy] = c.Ek.ko ?? [0, 0], n = say(var_), ku = c.Ek.ku ?? 0;
   this.title.text = "Kostüm ve kuşak";
@@ -295,10 +327,10 @@ PENCERE.kostum = function () {
   KOSTUM.forEach((k, i) => {
     if (!k) return;
     const sahip = var_ & (1 << i), m = k.kosul ? Math.min(k.kosul.n, k.kosul.olcu(c)) : 0;
-    const olur = k.kosul ? m >= k.kosul.n : k.altin ? c.Gold >= k.altin : c.CountOf(k.cevher[0]) >= k.cevher[1];
-    const b = sahip ? (giy === i ? Text("Üstünde", "text gold") : Btn("Giy", "btn small", () => this.s.Request("kos", 0, i, ""))) : Btn(k.altin ? this.Num(k.altin) : k.cevher ? `${k.cevher[1]} Ay` : olur ? "Al" : `${m}/${k.kosul.n}`, "btn small" + (olur ? " primary" : ""), () => this.s.Request("kal", 0, i, ""));
+    const olur = kosOlur(c, k);
+    const b = sahip ? (giy === i ? Text("Üstünde", "text gold") : Btn("Giy", "btn small", () => this.s.Request("kos", 0, i, ""))) : Btn(kosFiyat(c, k), "btn small" + (olur ? " primary" : ""), () => this.s.Request("kal", 0, i, ""));
     if (!sahip) b.SetEnabled(olur);
-    satir(k.renk, "kos_" + i, k.ad, yaz(k.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")) + (sahip || !k.kosul ? "" : ` · ${k.kosul.yazi}`), b, giy === i, !!sahip);
+    satir(k.renk, "kos_" + i, k.ad, yaz(k.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")) + (sahip ? "" : k.kosul ? ` · ${k.kosul.yazi}` : kosPara(k)), b, giy === i, !!sahip);
   });
   this.body.Add(Text(`Dolabındaki her kostüm canını %0,5 artırır${n ? ` (şimdi +%${(n * 0.5).toLocaleString("tr-TR")})` : ""}.`, "text muted"));
   this.body.Add(Text("Kuşak", "section"));

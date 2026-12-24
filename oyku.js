@@ -143,7 +143,7 @@ const esya = (m, k, don, boy, no = -1, sonuk = false) => {
 const PARLA = () => new T.ShaderMaterial({
   transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, uniforms: { uT: { value: 0 } },
   vertexShader: "varying vec2 vU; varying float vK; void main(){ vU = uv; vec4 p = modelViewMatrix * vec4( position, 1. ); vec3 n = normalize( normalMatrix * normal ); vK = abs( dot( n, normalize( p.xyz ) ) ); gl_Position = projectionMatrix * p; }",
-  fragmentShader: "uniform float uT; varying vec2 vU; varying float vK; void main(){ float a = pow( 1. - vU.y, 1.6 ) * smoothstep( 0., .16, vU.y ) * pow( vK, 1.7 ) * ( .78 + .22 * sin( uT * 2.4 ) ); gl_FragColor = vec4( vec3( 1., .72, .32 ) * a * .7, 1. ); }",
+  fragmentShader: "uniform float uT; varying vec2 vU; varying float vK; void main(){ float a = pow( max( 1. - vU.y, 0. ), 1.6 ) * smoothstep( 0., .16, vU.y ) * pow( max( vK, 0. ), 1.7 ) * ( .78 + .22 * sin( uT * 2.4 ) ); gl_FragColor = vec4( vec3( 1., .72, .32 ) * a * .7, 1. ); }",
 });
 const isikKoy = (k, no) => {
   const m = new T.Mesh(new T.CylinderGeometry(0.34, 0.5, 2.5, 26, 1, true), PARLA());

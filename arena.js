@@ -207,7 +207,7 @@ PENCERE.arena = function () {
   });
   const kalan = Math.max(0, TAM - (a[3] === gunNo() ? a[4] : 0)), acik = a[5] !== haftaNo() && a[1] + a[2] > 0;
   this.body.Add(Text(kalan ? `Bugün tam ödüllü ${kalan} maçın kaldı.` : "Bugünün tam ödülleri bitti. Puan için dövüşmeye devam edebilirsin.", "text muted"));
-  this.Satir("chest", "Haftalık lig sandığı", a[5] === haftaNo() ? "Bu haftakini açtın" : `${LIG[l][0]} sandığı: altın, şeref, toz ve efsun taşı`, acik ? Btn("Aç", "btn small primary", () => this.s.Request("ars", 0, 1, "")) : Text("", "text"));
+  this.Satir("chest", "Haftalık lig sandığı", a[5] === haftaNo() ? "Bu haftakini açtın" : `${LIG[l][0]} sandığı: altın, Krallık Madalyası, Kadim Kristal ve efsun taşı`, acik ? Btn("Aç", "btn small primary", () => this.s.Request("ars", 0, 1, "")) : Text("", "text"));
   this.body.Add(Text("Rakiplerin yapay zekâ oyunculardır. Arenada ölmezsin, son darbede maç biter.", "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
   this.foot.Add(Btn("Sıralama", "btn", () => ((this.$olcu = "arena"), this.Go("siralama"))));

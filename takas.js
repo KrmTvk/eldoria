@@ -173,7 +173,7 @@ sar(E.RoomHost, "Must", (eski, t) => eski(t) || t === "gnl" || t === "tks");
 const davet = KOMUT.gdv;
 KOMUT.gdv = function (p, k) {
   const l = uyelik(p.C);
-  if (k.N !== p.C.Ek.ev?.[0] || l.includes(k.N) || l.length >= 3) return davet.call(this, p, k);
+  if (k.N !== p.C.Ek.ev?.[0] || l.includes(k.N) || l.length >= 4) return davet.call(this, p, k);
   p.C.Ek.gr = [...l, k.N];
   (p.$grupAt ??= {})[k.N] = this.Time + 1;
   p.RefreshStats();

@@ -60,8 +60,8 @@ export const MENU_EK = [];
 /** Rehber'de aranan eşyanın nereden geldiği: [kimlik deseni, yazı] */
 export const KAYNAK = [];
 const MENU_BOLUM = [
-  ["Savaş", ["Grup", "Dünya Bossları", "Zindanlar", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı", "Lonca"]],
-  ["Karakter", ["Karakter", "Hikâye", "Çanta", "Beceriler", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
+  ["Savaş", ["Grup", "Zindanlar", "Dünya Bossları", "Lonca", "Kanlı Sınır", "Hâkimiyet", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı"]],
+  ["Karakter", ["Karakter", "Hikâye", "Çanta", "Beceriler", "Cüzdan", "Zindan ocağı", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
   ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Deniz", "Madenler", "Bilge", "Depo"]],
   ["Topluluk", ["Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
 ];
@@ -987,7 +987,7 @@ export const PENCERE = {
       if (!esya.length) sonuc.Add(Text(q ? "Bu adla bir eşya yok. Adının bir parçasını yazman yeter." : "Aradığın eşyanın adını yaz, nereden düştüğünü söyleyeyim.", "text muted"));
       for (const i of esya) {
         const l = [...new Set((kaynak.get(i.Id) ?? []).map((m) => m.Name))].slice(0, 4);
-        const ek = { [YUMURTA]: "Meydan Devi, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, bosslar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden şerefle" : "");
+        const ek = { [YUMURTA]: "Meydan Devi, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, bosslar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden madalyayla" : "");
         sonuc.Add(this.Row(i, i.Name + (i.IsEquipment ? " · Sv " + i.Level : ""), [l.join(", "), ek].filter(Boolean).join(" · ") || "Tüccar ve pazar", Text("", "text")));
       }
     };
@@ -1021,7 +1021,7 @@ BOLUMLER.push(function (c) {
   const b = Btn(yendi && d.acik ? "Yendin" : "Katıl", "btn small" + (d.acik && !yendi ? " primary" : ""), () => (this.s.Request("dev", 0, 1, ""), this.Close()));
   b.SetEnabled(d.acik && !yendi && L >= PATRON.seviye);
   this.Satir("patron", d.kim[1], L < PATRON.seviye ? PATRON.seviye + ". seviyede açılır" : d.acik ? `${sn(d.kalan)} daha meydanda` : `${sn(d.kalan)} sonra iner`, b);
-  this.body.Add(Text("Yarım saatte bir iner. Efsun Taşı, Kadim Kristal, şeref ve şansın varsa Yoldaş Yumurtası bırakır.", "text muted"));
+  this.body.Add(Text("Yarım saatte bir iner. Efsun Taşı, Kadim Kristal, Krallık Madalyası ve şansın varsa Yoldaş Yumurtası bırakır.", "text muted"));
   this.body.Add(Text("Yarıklar", "section"));
   this.body.Add(Text("5. seviyeden sonra avlanırken aniden açılır. Üç kat, her seferinde başka bir kural. Üstte çıkan düğmeye 60 saniye içinde dokun.", "text"));
 });

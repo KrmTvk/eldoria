@@ -112,7 +112,7 @@ const F = (s) =>
     .replace(
       "#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
-{ float fr = pow( 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 1.6 );
+{ float fr = pow( max( 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) ), 0. ), 1.6 );
   totalEmissiveRadiance += diffuseColor.rgb * vMaske.y * 1.25 + diffuseColor.rgb * vec3( .10, .035, .02 ) * vMaske.w;
   /* artı silah: metal görünür kalır, kabzadan uca ışık dalgası akar, kenarlar ışır */
   float bc = vYer.z * 1.4 + vYer.y * .8, b1 = pow( .5 + .5 * sin( bc * 5. - uAn * 3.4 ), 7. ), b2 = .5 + .5 * sin( bc * 23. + uAn * 2.1 + sin( bc * 7. ) * 2. );

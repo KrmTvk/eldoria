@@ -216,7 +216,7 @@ const yayKur = () => {
 void main(){ float h = vY.x * 1.32, u = vU.x, v = vU.y, dar = 1. - pow( abs( u * 2. - 1. ), 2.6 );
   float bas = smoothstep( h, h - .05, u ), kuy = smoothstep( h - .92, h - .04, u ), s = textureLod( uDoku, vec2( .8125, .625 ) + vec2( fract( u * .5 + vY.y ) * .98 + .01, v * .94 + .03 ) * vec2( .125 ), 0. ).r;
   v = clamp( ( v - ( 1. - dar ) * .85 ) / max( dar + .15, .05 ), 0., 1. );
-  float e = bas * kuy * kuy * ( pow( v, 1.8 ) * ( .20 + .95 * s ) * smoothstep( 1., .95, v ) + exp( - pow( ( v - .93 ) / .035, 2. ) ) * .75 ) * ( 1. - smoothstep( .5, 1., vY.x ) );
+  float e = bas * kuy * kuy * ( pow( v, 1.8 ) * ( .20 + .95 * s ) * smoothstep( 1., .95, v ) + exp( - pow( abs( v - .93 ) / .035, 2. ) ) * .75 ) * ( 1. - smoothstep( .5, 1., vY.x ) );
   gl_FragColor = vec4( korRenk( vRenk.rgb, min( e, 1. ) ) * vRenk.a, 0. ); ${SON} }`,
   }), YAY);
   yMesh.frustumCulled = false;
@@ -264,7 +264,7 @@ const izKur = () => {
     ...CARPIK, side: T.DoubleSide, uniforms: { uDoku },
     vertexShader: `attribute vec4 aRenk; attribute vec2 aU; varying vec4 vRenk; varying vec2 vU; void main(){ vRenk = aRenk; vU = aU; gl_Position = projectionMatrix * viewMatrix * vec4( position, 1. ); }`,
     fragmentShader: `uniform sampler2D uDoku; varying vec4 vRenk; varying vec2 vU;${PARLAK}
-void main(){ float s = textureLod( uDoku, vec2( .8125, .625 ) + vec2( fract( vU.x * .6 ) * .98 + .01, vU.y * .94 + .03 ) * vec2( .125 ), 0. ).r, e = ( 1. - vU.x ) * ( 1. - vU.x ) * ( pow( vU.y, 1.6 ) * ( .22 + .9 * s ) * smoothstep( 1., .95, vU.y ) + exp( - pow( ( vU.y - .95 ) / .035, 2. ) ) * .7 );
+void main(){ float s = textureLod( uDoku, vec2( .8125, .625 ) + vec2( fract( vU.x * .6 ) * .98 + .01, vU.y * .94 + .03 ) * vec2( .125 ), 0. ).r, e = ( 1. - vU.x ) * ( 1. - vU.x ) * ( pow( max( vU.y, 0. ), 1.6 ) * ( .22 + .9 * s ) * smoothstep( 1., .95, vU.y ) + exp( - pow( abs( vU.y - .95 ) / .035, 2. ) ) * .7 );
   gl_FragColor = vec4( korRenk( vRenk.rgb, min( e, 1. ) ) * vRenk.a, 0. ); ${SON} }`,
   }));
   iMesh.frustumCulled = false;
@@ -461,12 +461,12 @@ const katiKur = () => {
       ...CARPIK, depthWrite: !buz, side: buz ? T.FrontSide : T.DoubleSide, uniforms: { uIsik, uGun: { value: R.look?.sun ?? new T.Vector3(0.4, 0.8, 0.4) } },
       vertexShader: `attribute vec4 iRenk; varying vec4 vRenk; varying vec3 vN, vW, vP; varying float vY; void main(){ vRenk = iRenk; vY = position.y; vP = position; vec4 w = instanceMatrix * vec4( position, 1. ); vW = w.xyz; vN = normalize( mat3( instanceMatrix ) * normal ); gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: buz
-        ? `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW; varying float vY; void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); float f = pow( 1. - abs( dot( n, v ) ), 1.6 ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 24. ), d = .5 + .5 * dot( n, uGun );
+        ? `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW; varying float vY; void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); float f = pow( max( 1. - abs( dot( n, v ) ), 0. ), 1.6 ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 24. ), d = .5 + .5 * dot( n, uGun );
   vec3 c = mix( vec3( .10, .34, .60 ), vec3( .74, .92, 1. ), clamp( f * .75 + d * .35 + vY * .25, 0., 1. ) ) * ( uIsik * .9 + .28 ) + ( s * 1.8 + f * .35 ) * vec3( .85, .95, 1. ); float a = vRenk.a * ( .72 + .28 * f ); gl_FragColor = vec4( c * vRenk.rgb * a, a ); ${SON} }`
         : `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW, vP; varying float vY;
 float tH( vec3 p ){ p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float tG( vec3 x ){ vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( tH( i ), tH( i + vec3( 1, 0, 0 ) ), f.x ), mix( tH( i + vec3( 0, 1, 0 ) ), tH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( tH( i + vec3( 0, 0, 1 ) ), tH( i + vec3( 1, 0, 1 ) ), f.x ), mix( tH( i + vec3( 0, 1, 1 ) ), tH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
-void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); if( dot( n, v ) < 0. ) n = -n; float d = .45 + .75 * max( dot( n, uGun ), 0. ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 18. ); float lav = step( 1.5, vRenk.r ); vec3 rk = vRenk.rgb - vec3( 2. * lav, 0., 0. ); vec3 c = rk * uIsik * d${ad === "tas" ? " * ( .45 + 1.1 * ( tG( vP * 7. ) * .6 + tG( vP * 19. ) * .4 ) ) + lav * ( vec3( 1.9, .62, .12 ) * pow( 1. - smoothstep( 0., .11, abs( tG( vP * 5.2 + 3. ) - .5 ) ), 2. ) + vec3( 1.1, .3, .05 ) * pow( 1. - abs( dot( n, v ) ), 2.2 ) )" : ""}${ad === "hancer" ? " + uIsik * s * 2.2 + vec3( .30, .42, .8 ) * .22" : ""}; gl_FragColor = vec4( c * vRenk.a, vRenk.a ); ${SON} }`,
+void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); if( dot( n, v ) < 0. ) n = -n; float d = .45 + .75 * max( dot( n, uGun ), 0. ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 18. ); float lav = step( 1.5, vRenk.r ); vec3 rk = vRenk.rgb - vec3( 2. * lav, 0., 0. ); vec3 c = rk * uIsik * d${ad === "tas" ? " * ( .45 + 1.1 * ( tG( vP * 7. ) * .6 + tG( vP * 19. ) * .4 ) ) + lav * ( vec3( 1.9, .62, .12 ) * pow( 1. - smoothstep( 0., .11, abs( tG( vP * 5.2 + 3. ) - .5 ) ), 2. ) + vec3( 1.1, .3, .05 ) * pow( max( 1. - abs( dot( n, v ) ), 0. ), 2.2 ) )" : ""}${ad === "hancer" ? " + uIsik * s * 2.2 + vec3( .30, .42, .8 ) * .22" : ""}; gl_FragColor = vec4( c * vRenk.a, vRenk.a ); ${SON} }`,
     }), n));
     o.frustumCulled = false;
     o.renderOrder = 38;
@@ -525,7 +525,7 @@ const yerMalz = () => new T.ShaderMaterial({
   vertexShader: `uniform float uOn; varying vec2 vU; void main(){ vU = uv; vec4 mv = viewMatrix * vec4( position, 1. ); gl_Position = projectionMatrix * mv; vec4 o = projectionMatrix * vec4( mv.xy, mv.z + uOn, 1. ); if( mv.z + uOn < -.5 ) gl_Position.z = o.z / o.w * gl_Position.w; }`,
   fragmentShader: `uniform sampler2D uDoku, uCem; uniform vec4 uBol; uniform vec3 uRenk, uIsik; uniform float uTur, uGuc, uDon, uAc, uKoyu, uYol; varying vec2 vU;${PARLAK}
 void main(){ vec2 q = vU * 2. - 1.; float r = length( q ), e = 0., a = 0.; vec3 sm = vec3( 0. );
-  if( uTur < 3.5 ){ float d = r > .772 ? uDon : - uDon * 1.5, c = cos( d ), s = sin( d ); vec2 u = clamp( vec2( c * q.x - s * q.y, s * q.x + c * q.y ) * .5 + .5, 0., 1. ); e = r < 1. ? texture2D( uCem, uBol.xy + u * uBol.zw ).r : 0.; e = e * smoothstep( uAc, uAc - .22, r ) + exp( - pow( ( r - uAc ) / .05, 2. ) ) * .5 * step( uAc, .99 ) * step( r, 1. ); e += .10 * smoothstep( 1., .2, r ) * step( r, .985 ); a = .30 * smoothstep( 1., .75, r ) * uKoyu; }
+  if( uTur < 3.5 ){ float d = r > .772 ? uDon : - uDon * 1.5, c = cos( d ), s = sin( d ); vec2 u = clamp( vec2( c * q.x - s * q.y, s * q.x + c * q.y ) * .5 + .5, 0., 1. ); e = r < 1. ? texture2D( uCem, uBol.xy + u * uBol.zw ).r : 0.; e = e * smoothstep( uAc, uAc - .22, r ) + exp( - pow( abs( r - uAc ) / .05, 2. ) ) * .5 * step( uAc, .99 ) * step( r, 1. ); e += .10 * smoothstep( 1., .2, r ) * step( r, .985 ); a = .30 * smoothstep( 1., .75, r ) * uKoyu; }
   else if( uTur < 4.5 ){ float c = cos( uDon ), s = sin( uDon ); vec2 u = clamp( vec2( c * q.x - s * q.y, s * q.x + c * q.y ) / max( uAc, .05 ) * .5 + .5, 0., 1. ); vec3 d = texture2D( uDoku, uBol.xy + u * uBol.zw ).rgb; e = d.r; a = d.b * uKoyu; sm = mix( vec3( .045, .035, .03 ), vec3( .70, .86, .98 ), d.g ) * uIsik; }
   else if( uTur < 5.5 ){ float k = fwidth( r ) * 1.5 + .004; e = smoothstep( k * 2.5, 0., abs( r - .965 ) ) * .85 + smoothstep( k * 1.6, 0., abs( r - .90 ) ) * .28; float d = step( r, .95 ); e += d * ( smoothstep( uAc - .16, uAc, r ) * step( r, uAc ) * .42 + step( r, uAc ) * .15 + pow( r, 5. ) * .22 ); a = d * .22 * uKoyu; }
   else { float x = abs( q.x ), k = fwidth( q.x ) * 1.5 + .006; e = smoothstep( k * 2., 0., abs( x - .95 ) ) * .8; float y = vU.y * uYol, o = fract( y - x * .55 - uDon ); e += step( x, .93 ) * ( step( vU.y, uAc ) * .16 + smoothstep( .16, .0, abs( o - .5 ) - .06 ) * .26 * smoothstep( .95, .5, x ) ); a = step( x, .95 ) * .18 * uKoyu; e *= smoothstep( 0., .03, vU.y ) * smoothstep( 1., .97, vU.y ); }

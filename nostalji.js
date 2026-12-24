@@ -3,7 +3,7 @@
 //   2. Efsun           eşyaya rastgele güçler eklenir ve yenilenir
 //   3. Geliştirme      +0'dan +9'a demircide dövülür; silah +7, +8 ve +9'da başka renkte parlar
 //   4. Köy baskını     saati gelince krallığa saldırılır
-//   5. Kanatlar ve rütbeler (şerefle)
+//   5. Kanatlar ve rütbeler (Krallık Madalyası ve krallık puanıyla)
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, ETKINLIK, BOLUMLER, TOZ, AYAR, adli, oyun, tam, tozGerek, xpTaban, olc, esyaHavuzu } from "./yenilikler.js";
 import { malzeme } from "./insan.js";
 const { U, E, R, assets } = window.eldoria;
@@ -339,7 +339,7 @@ KOMUT.knt = function (p, k) {
   if (!d) return;
   if (w[0] & (1 << k.N)) w[1] = w[1] === k.N ? 0 : k.N;
   else {
-    if (p.C.Honor < d.seref) return this.Fail(p, "Şerefin yetmiyor.");
+    if (p.C.Honor < d.seref) return this.Fail(p, "Madalyan yetmiyor.");
     p.C.Ek.h = Math.max(p.C.Ek.h ?? 0, p.C.Honor);
     p.C.Honor -= d.seref;
     w[0] |= 1 << k.N;
@@ -536,7 +536,7 @@ const dk = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 BOLUMLER.push(function (c) {
   const z = baskinZaman();
   this.body.Add(Text("Köy baskını", "section"));
-  this.body.Add(Text("Her çeyrek saatte bir düşman krallık cepheye saldırır. Üç akını püskürt, Efsun Taşı ve şeref kazan.", "text"));
+  this.body.Add(Text("Her çeyrek saatte bir düşman krallık cepheye saldırır. Üç akını püskürt, Efsun Taşı ve Krallık Madalyası kazan.", "text"));
   if (c.Level < BASKIN.seviye) return void this.body.Add(Text(BASKIN.seviye + ". seviyede açılır.", "text gold"));
   const bitti = c.Ek.b === z.no;
   const b = Btn(z.acik && !bitti ? "Savunmaya koş" : "Bekle", "btn small" + (z.acik && !bitti ? " primary" : ""), () => {
@@ -662,13 +662,13 @@ yontem(E.Panels, "Specs", function (eski) {
   const r = rutbe(h);
   this.body.Add(Text("Rütbe ve kanatlar", "section"));
   this.body.Add(E.Panels.Stat("Rütben", RUTBELER[r][1], "up"));
-  if (RUTBELER[r + 1]) this.body.Add(E.Panels.Stat(RUTBELER[r + 1][1] + " için", `${this.Num(h)}/${this.Num(RUTBELER[r + 1][0])} şeref`, ""));
-  this.body.Add(Text(`Şeref, düşman krallığın askerlerinden, savaş taşı almaktan, baskından ve lonca savaşından gelir. Harcanabilir şerefin: ${this.Num(c.Honor)}`, "text muted"));
+  if (RUTBELER[r + 1]) this.body.Add(E.Panels.Stat(RUTBELER[r + 1][1] + " için", `${this.Num(h)}/${this.Num(RUTBELER[r + 1][0])} puan`, ""));
+  this.body.Add(Text(`Rütben krallık puanınla yükselir, harcadıkça düşmez. Düşman krallığın askerlerinden, savaş taşlarından, zindanlardan ve kale savaşından gelir. Harcanabilir madalyan: ${this.Num(c.Honor)}`, "text muted"));
   const w = c.Ek.w ?? [0, 0];
   KANATLAR.forEach((k, i) => {
     if (!k) return;
     const var_ = w[0] & (1 << i);
-    const b = Btn(var_ ? (w[1] === i ? "Çıkar" : "Tak") : `${this.Num(k.seref)} şeref`, "btn small" + (var_ && w[1] !== i ? " primary" : ""), () => this.s.Request("knt", 0, i, ""));
+    const b = Btn(var_ ? (w[1] === i ? "Çıkar" : "Tak") : `${this.Num(k.seref)} madalya`, "btn small" + (var_ && w[1] !== i ? " primary" : ""), () => this.s.Request("knt", 0, i, ""));
     b.SetEnabled(!!var_ || c.Honor >= k.seref);
     this.Satir("kanat" + i, k.ad, k.yazi, b);
   });

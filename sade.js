@@ -146,7 +146,7 @@ yontem(E.UiRoot, "Refresh", function (eski, t) {
 });
 
 /* ---------- Yazılar ---------- */
-const KAZANC = { deneyim: "#d9c2ff", altın: "#ffd778", şeref: "#ffb380" };
+const KAZANC = { deneyim: "#d9c2ff", altın: "#ffd778", madalya: "#ffb380" };
 const htmlYaz = (l) => l.map(([ad, n]) => `<span style="color:${KAZANC[ad]}">+${n.toLocaleString("tr-TR")} ${ad}</span>`).join("  ");
 yontem(E.Hud, "Line", function (eski, yazi, renk) {
   const S = this.$sade, n = U.Time.unscaledTime;
@@ -156,7 +156,7 @@ yontem(E.Hud, "Line", function (eski, yazi, renk) {
   /* Uzaktaki savaş taşlarının haberi yalnız istenirse ya da cephedeyken */
   const s = oyun()?.Session;
   if (!A.haber && s && !E.Hud.$cephe(s) && s.Data.Zone.Stones.a.some((t) => yazi.startsWith(t.Name))) return;
-  const k = /^\+(\d+) (altın|deneyim|şeref)$/.exec(yazi);
+  const k = /^\+(\d+) (altın|deneyim|madalya)$/.exec(yazi);
   if (!A.kazanc) return;
   if (k && A.kazanc === 1) {
     let z = S.kazanc;

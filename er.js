@@ -69,7 +69,7 @@ W.ErVur = function (m, h, guc) {
   if (!this.ErDusman(m, h)) return;
   const l = m.$er?.lider ? this.FindPlayer(m.$er.lider) : null;
   if (l) return this.Hit(l, h, 0.32 * m.$er.s.vur * guc, null, false);
-  if (h instanceof E.Player) return this.DamagePlayer(h, m, guc);
+  if (h instanceof E.Player) return this.DamagePlayer(h, m, guc * (m.$er?.oy ?? 1));
   this.ErYara(h, m, guc);
 };
 /* Oyuncudan darbe yiyen dövüşçü de yaralı sayılır, dövüşürken canı kendiliğinden dolmaz */
@@ -135,6 +135,7 @@ W.ErHedef = function (m, l) {
   for (const p of this.players.Values) if (this.ErDusman(m, p) && uz(p.Pos, m.Pos) < u) (u = uz(p.Pos, m.Pos)), (en = p);
   for (const i of this.monsters.a) {
     if (i.Dead || !this.ErDusman(m, i)) continue;
+    if (!i.$er && (m.$blg || (m.Sinama && !i.Sinama))) continue; // savaşan asker çevredeki yaban hayvanının peşine düşmez
     const k = uz(i.Pos, m.Pos) + (i.$hedef ? 3 : 0);
     if (k < u) (u = k), (en = i);
   }
@@ -172,6 +173,13 @@ W.ErAdim = function (m) {
       m.Pos = this.Zone.Resolve(E.Vec2.op_Addition(l.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(l.Yaw + 150 + e.sira * 30), 2.2)), 0.45);
       m.Target = 0;
     }
+  }
+  /* Bir halkaya yollandıysa önce oraya gider ve içinde bekler */
+  if (e.git) {
+    const g = e.git;
+    if (g.bit && t >= g.bit) e.git = null;
+    else if (uz(m.Pos, g) > g.R * 0.55) return void ((m.State = 1), this.WalkTo(m, V(g.X, g.Z), s.hiz * 1.2, 0.45, 0.4), (m.Anim = 1));
+    else if (!s.ok) return void (t >= m.AnimUntil && (m.Anim = 0));
   }
   if (t >= (m.$sec ?? 0)) {
     m.$sec = t + 0.4 + this.rng.Range(0, 0.3);
@@ -212,7 +220,7 @@ W.ErAdim = function (m) {
   m.Target = 0;
   if (l) {
     /* Liderin iki yanında ve arkasında yürürler */
-    const y = E.Vec2.op_Addition(l.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(l.Yaw + [138, 222, 180][e.sira % 3]), [2.3, 2.3, 3.2][e.sira % 3])), u = uz(y, m.Pos);
+    const y = E.Vec2.op_Addition(l.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(l.Yaw + [138, 222, 163, 197][e.sira % 4]), [2.3, 2.3, 3.4, 3.4][e.sira % 4])), u = uz(y, m.Pos);
     if (e.emir === 2 && u < 14) return void (t >= m.AnimUntil && (m.Anim = 0));
     if (u > (m.$yurur ? 0.5 : 1.7)) {
       m.$yurur = !this.WalkTo(m, y, Math.max(hiz, u > 5 ? l.Speed * 1.12 : l.Speed), 0.45, 0.4);
@@ -243,7 +251,7 @@ W.ErYetenek = function (m, l) {
     m.Play(3, t + 0.6);
     skl({ R: 6 });
     for (const i of dost) {
-      const n = Math.round(i.MaxHp * s.guc);
+      const n = Math.round(l ? i.MaxHp * s.guc : Math.min(i.MaxHp, m.MaxHp * 1.3) * s.guc * 0.45); // karşı tarafın şifacısı savaşı uzatmasın
       if (i instanceof E.Player) this.HealPlayer(i, n);
       else {
         i.Hp = Math.min(i.MaxHp, i.Hp + n);

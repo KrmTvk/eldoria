@@ -1,4 +1,4 @@
-// ELDORIA 1.12.0: grup. Yapay zekâ oyunculardan en çok üçü yanına gelir; seninle yürür, dövüşür, yaralanır, seni iyileştirir.
+// ELDORIA 1.12.0: grup. Yapay zekâ oyunculardan en çok dördü yanına gelir (beş kişilik grup); seninle yürür, dövüşür, yaralanır, seni iyileştirir.
 import { yontem, sar, olay, Box, Text, Btn, Icon, Show, KOMUT, oyun, tam } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { kadro, hal, sinifNo, soyle } from "./oyuncular.js";
@@ -6,7 +6,7 @@ import { ER, uz, erGuc } from "./er.js";
 import { modelAdi } from "./kadin.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
-const SEVIYE = 3, YER = 3;
+const SEVIYE = 3, YER = 4;
 const EMIR = ["Saldır", "Koru", "Bekle"];
 const kar = (n) => {
   n = Math.imul(n ^ (n >>> 15), 2246822519);
@@ -118,8 +118,8 @@ W.GrupTut = function (p) {
   if (tekBasina || p.Dead) return;
   l.forEach((no) => {
     if (p.Grup.some((g) => g.no === no) || this.Time < (p.$grupAt?.[no] ?? 0)) return;
-    const o = kadro(this.Data)[no], sira = [0, 1, 2].find((i) => !p.Grup.some((g) => g.sira === i)) ?? 0;
-    const yer = this.Zone.Resolve(E.Vec2.op_Addition(p.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(p.Yaw + [138, 222, 180][sira]), 2.4)), 0.45);
+    const o = kadro(this.Data)[no], sira = [0, 1, 2, 3].find((i) => !p.Grup.some((g) => g.sira === i)) ?? 0;
+    const yer = this.Zone.Resolve(E.Vec2.op_Addition(p.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(p.Yaw + [138, 222, 163, 197][sira]), 2.4)), 0.45);
     const m = this.ErKoy(o, { yer, taraf: p.Side, sv: c.Level, lider: p.Id, sira, yaw: p.Yaw });
     m.$er.emir = c.Ek.ge ?? 0;
     p.Grup.push({ no, m: m.Id, sira });
@@ -195,6 +195,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const g = this.$grup, l = uyelik(s.Self), n = U.Time.unscaledTime;
   const gor = l.length > 0 && !window.eldoria.havada?.(s) && !oyun().Panels.Open;
   g.el.classList.toggle("hidden", !gor);
+  if (g.dort !== (gor && l.length > 3)) this.root.el.classList.toggle("dort-yoldas", (g.dort = gor && l.length > 3));
   if (!gor) return;
   const k = l.join();
   if (g.k !== k) {
@@ -231,7 +232,7 @@ PENCERE.grup = function () {
   this.title.text = "Grup";
   this.note.text = `${l.length}/${YER} yoldaş`;
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
-  if (c.Level < SEVIYE) return void this.body.Add(Text(`Grup ${SEVIYE}. seviyede açılır. Yapay zekâ oyunculardan üç kişi seninle dövüşür.`, "text"));
+  if (c.Level < SEVIYE) return void this.body.Add(Text(`Grup ${SEVIYE}. seviyede açılır. Yapay zekâ oyunculardan dört kişiye kadar seninle dövüşür.`, "text"));
   const satir = (o, alt, dugme) => this.body.Add(Box("item-row yoldas-satir", [Icon(window.eldoria.yuz(o.sinif.Id, o.kadin), "bas-ikon"), Box("item-row-body", [Text(o.ad, "item-row-title"), Text(alt, "item-row-sub")]), dugme]));
   if (l.length) {
     this.body.Add(Text("Yoldaşların", "section first"));
@@ -258,6 +259,11 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .grup-cerceve.hidden { display: none; }
 .grup-uye { display: flex; align-items: center; gap: 5px; padding: 2px 6px 2px 2px; border-radius: 15px; background: linear-gradient(90deg, #120c0ee0, #120c0e55); box-shadow: inset 0 0 0 1px #000a; transition: filter .3s; }
 .grup-uye.yerde { filter: grayscale(1) brightness(.6); }
+/* Dört yoldaş varken satırlar incelir, ekranın ortasına taşmaz */
+.dort-yoldas .grup-cerceve { gap: 2px; }
+.dort-yoldas .grup-uye { padding: 1px 6px 1px 1px; }
+.dort-yoldas .grup-uye .grup-yuz { width: 23px; height: 23px; flex-basis: 23px; }
+.portrait .dort-yoldas .toast, .portrait.dort-yoldas .toast { top: 226px; }
 .grup-uye .grup-yuz { width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; box-shadow: 0 0 0 1.5px #a87a3c, 0 1px 3px #000; background-size: cover; }
 .grup-uye > div:last-child { width: 74px; }
 .grup-uye b { display: block; font: 800 11px/12px 'AlegreyaSans-ExtraBold', sans-serif; color: #f3e6cb; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px #000; }

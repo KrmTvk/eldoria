@@ -44,7 +44,7 @@ const getir = (ad) => {
 for (const ad of [...Object.keys(DON), ...KISA, ...ESKI]) klip(ad);
 
 /* ---------- Hangi müzik? ---------- */
-const DIYAR = { bozkir: "diyar", col: "diyar", yayla: "zindan", batak: "zindan", kuf: "ayaz", ayaz: "ayaz", gok: "ayaz", kor: "zindan", gunes: "ayaz", liman: "deniz", deniz: "deniz", magara: "zindan", in: "zindan", kale: "war", kopru: "war", ova: "war" };
+const DIYAR = { bozkir: "diyar", col: "diyar", yayla: "zindan", batak: "zindan", kuf: "ayaz", ayaz: "ayaz", gok: "ayaz", kor: "zindan", gunes: "ayaz", liman: "deniz", deniz: "deniz", magara: "zindan", in: "zindan", mahzen: "zindan", ucurum: "zindan", muhur: "zindan", kale: "war", kopru: "war", ova: "war" };
 const S = { patron: -99, bak: 0, muzik: null, yer: ["", 0], hava: ["", 0], gece: 0, gurle: 0 };
 const patronVar = (o, L) => {
   if (!L.InCombat || !L.TargetId) return false;
@@ -52,7 +52,7 @@ const patronVar = (o, L) => {
   return !!v && v.Kind === 1 && v.Anim !== 7 && !!o.Data.Monsters.a[v.Def]?.Boss;
 };
 /* ---------- Hangi ortam sesi? [ad, yükseklik] ---------- */
-const YER = { bozkir: ["kir", 0.5], batak: ["magara", 0.6], col: ["ruzgar", 0.32], kor: ["kor", 0.6], gok: ["goksel", 0.6], yayla: ["kor", 0.5], kuf: ["batak", 0.4], ayaz: ["ruzgar", 0.62], gunes: ["ruzgar", 0.4], liman: ["deniz", 0.75], deniz: ["deniz", 0.8], magara: ["magara", 0.65], in: ["magara", 0.55], kale: ["ruzgar", 0.2], kopru: ["ruzgar", 0.4], ova: ["ruzgar", 0.25] };
+const YER = { bozkir: ["kir", 0.5], batak: ["magara", 0.6], col: ["ruzgar", 0.32], kor: ["kor", 0.6], gok: ["goksel", 0.6], yayla: ["kor", 0.5], kuf: ["batak", 0.4], ayaz: ["ruzgar", 0.62], gunes: ["ruzgar", 0.4], liman: ["deniz", 0.75], deniz: ["deniz", 0.8], magara: ["magara", 0.65], in: ["kor", 0.5], mahzen: ["magara", 0.6], ucurum: ["ruzgar", 0.4], muhur: ["goksel", 0.6], kale: ["ruzgar", 0.2], kopru: ["ruzgar", 0.4], ova: ["ruzgar", 0.25] };
 const HAVA = { yagmur: ["yagmur", 0.55], firtina: ["yagmur", 0.6], kar: ["ruzgar", 0.34], kum: ["ruzgar", 0.6], kul: ["ruzgar", 0.18] };
 const bak = (o) => {
   const s = o?.Session, n = U.Time.unscaledTime;

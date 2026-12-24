@@ -30,7 +30,7 @@ export const AYAR = {
 };
 export const TOZ = "kadim_toz";
 /** Sınama ve yarıkların rastgele düşmanı olamayacak yaratıklar */
-export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|kale_|kopru_|ova_)/;
+export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|mz_|uc_|mu_|hk_|kale_|kopru_|ova_)/;
 
 /* ---------- Seviye ölçeği ----------
    20. seviyeye kadar her şey eskisi gibi. Ondan sonra oyuncunun, eşyanın ve yaratığın sayıları aynı oranla büyür: 80'de yaklaşık dört buçuk, 100'de altı kat. */
@@ -677,7 +677,7 @@ W.SinamaAdim = function () {
   if (this.Tick % 20 === 0 && s.faz === "savas" && burada.length && s.kalan.size)
     for (const id of s.kalan) {
       const m = this.FindMonster(id);
-      if (!m || m.Dead || m.$sabit) continue;
+      if (!m || m.Dead || m.$sabit || m.$asili || m.$sersem > this.Time) continue;
       let y = null;
       for (const p of burada) if (!y || E.Vec2.Distance(p.Pos, m.Pos) < E.Vec2.Distance(y.Pos, m.Pos)) y = p;
       if (E.Vec2.Distance(y.Pos, m.Pos) < 11) { m.$uzakta = 0; continue; }
@@ -1018,7 +1018,7 @@ P.Satir = function (ikon, baslik, alt, sag) {
   this.body.Add(Box("item-row", [Icon(ikon, "slot-icon"), Box("item-row-body", [Text(baslik, "item-row-title"), Text(alt, "item-row-sub")]), sag]));
 };
 P.Odul = function (o) {
-  return [`${this.Num(o.xp)} deneyim`, `${this.Num(o.altin)} altın`, ...(o.seref ? [o.seref + " şeref"] : []), ...o.esya.map(([id, n]) => `${n} ${this.s.Data.Item(id).Name}`)].join(", ");
+  return [`${this.Num(o.xp)} deneyim`, `${this.Num(o.altin)} altın`, ...(o.seref ? [o.seref + " madalya"] : []), ...o.esya.map(([id, n]) => `${n} ${this.s.Data.Item(id).Name}`)].join(", ");
 };
 /** Buyruklar penceresine eklenen bölümler. */
 export const BOLUMLER = [];
@@ -1109,7 +1109,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "2.2.0";
+U.Application.version = "2.3.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

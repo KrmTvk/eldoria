@@ -50,7 +50,7 @@ ETKINLIK.ova = {
     satir: (d) => `Seri ${Math.floor(d.kalan / 1000)} · Bugün ${d.kalan % 1000}`,
     basla: () => ["Kızıl Ova", "Burada dost yok"],
     gecti: () => ["", ""],
-    son: () => ["Ovadan ayrıldın", "Şerefin seninle"],
+    son: () => ["Ovadan ayrıldın", "Madalyaların seninle"],
   },
   flag: (s, p) => Math.min(99, s.seri?.[p.Id] ?? 0) * 1000 + Math.min(999, durum(p.C)[1]),
   kur(burada, s) {
@@ -126,7 +126,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   } else if (SERI[o.N]) {
     this.hud.Banner(SERI[o.N], `${o.N} kişilik seri`, 2.4);
     this.sound.Play("horn", 0.9, 0, 1 + o.N * 0.02);
-  } else this.hud.Toast(o.R ? `Ödül avcısı ${o.S} düştü · iki kat şeref` : `${o.S} düştü${o.N > 1 ? ` · seri ${o.N}` : ""}`, true);
+  } else this.hud.Toast(o.R ? `Ödül avcısı ${o.S} düştü · iki kat madalya` : `${o.S} düştü${o.N > 1 ? ` · seri ${o.N}` : ""}`, true);
 });
 
 /* ---------- Pencere: bugünün en çok devirenleri ---------- */
@@ -138,7 +138,7 @@ PENCERE.ova = function () {
   const c = this.s.Self, a = durum(c), acik = c.Level >= SEVIYE;
   this.title.text = "Kızıl Ova";
   this.note.text = `Bugün ${a[1]} devirme`;
-  kart(this, { gorsel: "ova", ad: "Serbest dövüş", sag: "Sv 10+", kapali: !acik, yazi: "Dost yok, kural yok. Serin beşe varınca başına ödül konur, peşine avcı düşer; devirirsen iki kat şeref alırsın. Ölünce serin sıfırlanır, eşyan gitmez.", alt: acik ? `En iyi serin ${a[2]} · toplam ${a[3]}` : `${SEVIYE}. seviyede açılır`, dugme: acik ? Btn("Gir", "btn small primary", () => (this.Close(), this.s.Request("ova", 0, 0, ""))) : null });
+  kart(this, { gorsel: "ova", ad: "Serbest dövüş", sag: "Sv 10+", kapali: !acik, yazi: "Dost yok, kural yok. Serin beşe varınca başına ödül konur, peşine avcı düşer; devirirsen iki kat madalya alırsın. Ölünce serin sıfırlanır, eşyan gitmez.", alt: acik ? `En iyi serin ${a[2]} · toplam ${a[3]}` : `${SEVIYE}. seviyede açılır`, dugme: acik ? Btn("Gir", "btn small primary", () => (this.Close(), this.s.Request("ova", 0, 0, ""))) : null });
   this.body.Add(Text("Bugünün en çok devirenleri", "section"));
   const l = bugunku(this.s.Data, c), ben = l.findIndex((x) => x.ben);
   l.slice(0, 7).concat(ben >= 7 ? [l[ben]] : []).forEach((x) => {
@@ -148,7 +148,7 @@ PENCERE.ova = function () {
     d.querySelector("b").textContent = x.ad;
     this.body.el.append(d);
   });
-  this.body.Add(Text(`İlk ${TAM} devirme tam şeref verir. Buraya grubunla değil, tek başına girersin. Dövüştüklerin yapay zekâ oyunculardır.`, "text muted"));
+  this.body.Add(Text(`İlk ${TAM} devirme tam madalya verir. Buraya grubunla değil, tek başına girersin. Dövüştüklerin yapay zekâ oyunculardır.`, "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
 };
 MENU_EK.push(["ova", "Kızıl Ova", "ova"]);
