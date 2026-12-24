@@ -8,7 +8,7 @@ const T = R.THREE;
 const W = E.World.prototype;
 const YARI = 100; // zemin karesinin yarısı
 const R0 = 76; // yürünebilen yarıçap
-const KAMP = { x: 0, z: -56, r: 10.5 };
+const KAMP = { x: 0, z: -56, r: 13.5 }; // 2.7.5: kamplar genişledi, görevliler birbirinden sekiz metre uzakta
 const DEV = { x: 0, z: 55 };
 const YERLER = [[-34, -18], [34, -16], [-36, 25], [36, 27], [0, 6]];
 /* 21-80 arası diyarların yolu başkadır: iki kol ve aradaki geçit. gorsel/yeni_zemin.py ile aynı noktalar */
@@ -220,21 +220,21 @@ window.eldoria.hazirla = (metin) => {
   Object.assign(z.colliders, { kaktus: c(0.45), tapinak: { t: "b", a: 11.4, b: 6.8 }, ejder_taht: { t: "b", a: 6.8, b: 4.8 }, muhur_halka: { t: "b", a: 7.5, b: 3.7 }, lanetli_agac: c(2.7), kara_kule: c(4.6), degirmen: c(3), palmiye: c(0.32), kece_cadir: c(2.45), kumtasi: c(2.3), saz: null, nilufer: null, lav_gol: c(2.95), bazalt: c(1.7), gok_sutun: c(0.85), ucan_ada: null, bulut: null, gecit: { t: "b2", a: 2.25, b: 0.42 }, gemi_kucuk: c(2.6), samandira: c(0.7), baba: c(0.3), ag_aski: c(1.2), koza: c(0.9) });
   for (const d of DIYARLAR) {
     const r = tohum(d.x * 7 + d.z * 13 + 5);
-    const dolu = [[KAMP.x, KAMP.z, KAMP.r + 1], [DEV.x, DEV.z, 15.5]];
+    const dolu = [[KAMP.x, KAMP.z, 11.5], [DEV.x, DEV.z, 15.5]];
     const ekle = (m, x, y, don = r() * 360, s = 1, f = d.pal, yuk) => z.props.push({ m, x: +(d.x + x).toFixed(2), z: +(d.z + y).toFixed(2), r: +don.toFixed(1), s: +s.toFixed(2), f, ...(yuk !== undefined ? { y: yuk } : {}) });
     /* Kamp */
     ekle("gecit", 0, -64.5, 0, 1, 3);
     const yurt = "tent";
-    ekle(yurt, -7.6, -60.4, 50, 0.95, 3);
-    ekle(yurt, 7.6, -60.4, -50, 0.95, 3);
-    ekle("torch", -4.2, -49.4, 0, 1, 3);
-    ekle("torch", 4.2, -49.4, 0, 1, 3);
-    ekle("crate", -9.2, -55, 20, 1, 3);
-    ekle("barrel", -9.6, -53.8, 0, 1, 3);
-    ekle("cart", 9.4, -54.6, 110, 1, 3);
+    ekle(yurt, -11.8, -61.6, 60, 0.95, 3);
+    ekle(yurt, 11.8, -61.6, -60, 0.95, 3);
+    ekle("torch", -5.0, -45.4, 0, 1, 3);
+    ekle("torch", 5.0, -45.4, 0, 1, 3);
+    ekle("crate", -12.8, -53.6, 20, 1, 3);
+    ekle("barrel", -12.4, -55.2, 0, 1, 3);
+    ekle("cart", 13, -53.8, 110, 1, 3);
     /* Krallığın kendi toprağında kampta onun sancağı dalgalanır, ortak bölgelerde ikisi de */
     for (const s of [1, -1]) { const f = d.k ?? (s > 0 ? 2 : 1); ekle(f === 1 ? "banner_ice" : "banner_shadow", 3.4 * s, -62.6, 0, 1.05, f); dolu.push([3.4 * s, -62.6, 0.8]); }
-    z.npcs.push({ id: "merchant_yol", x: d.x + 5.6, z: d.z - 55.2, yaw: 290 }, { id: "smith_yol", x: d.x - 5.6, z: d.z - 55.2, yaw: 70 }, { id: "healer_yol", x: d.x - 3.4, z: d.z - 60.6, yaw: 25 });
+    z.npcs.push({ id: "merchant_yol", x: d.x + 9.4, z: d.z - 53, yaw: 285 }, { id: "smith_yol", x: d.x - 9.4, z: d.z - 53, yaw: 75 }, { id: "healer_yol", x: d.x - 7.4, z: d.z - 60.9, yaw: 30 });
     dolu.push([0, -64.5, 4], [-7.6, -60.4, 4], [7.6, -60.4, 4], [9.4, -54.6, 2]);
     /* Bölgeler ve sürüler */
     yerleri(d).forEach(([x, y], i) => {

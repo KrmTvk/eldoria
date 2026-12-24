@@ -72,8 +72,8 @@ const ARASTIRMA = [
 const ORNEK_SANS = 0.45;
 
 const NPC = [
-  { on: "bilge_", role: "bilge", name: "Bilge Akça", title: "Araştırmacı", model: "npc_healer", x: 14.9, z: -1.4, lines: ["Her yaratığın bir hikâyesi var. Ben sonunu değil, başını merak ediyorum.", "Defterim doldu, bana yeni sayfa getir.", "Bildiğim kadar yaşarım, bilmediğim kadar yürürüm."] },
-  { on: "depocu_", role: "depocu", name: "Depocu Rıza", title: "Eşyana gözü gibi bakar", model: "npc_merchant", x: -14.9, z: 1.6, lines: ["Kırk göz, kırk kilit. Anahtarı bende, eşyası sende.", "Sandığa giren çıkar ama eksilmez.", "Kılıcını bana bırak, uykunu rahat uyu."] },
+  { on: "bilge_", role: "bilge", name: "Bilge Akça", title: "Araştırmacı", model: "npc_healer", x: 12.08, z: -10.5, lines: ["Her yaratığın bir hikâyesi var. Ben sonunu değil, başını merak ediyorum.", "Defterim doldu, bana yeni sayfa getir.", "Bildiğim kadar yaşarım, bilmediğim kadar yürürüm."] },
+  { on: "depocu_", role: "depocu", name: "Depocu Rıza", title: "Eşyana gözü gibi bakar", model: "npc_merchant", x: 11.89, z: 10.71, lines: ["Kırk göz, kırk kilit. Anahtarı bende, eşyası sende.", "Sandığa giren çıkar ama eksilmez.", "Kılıcını bana bırak, uykunu rahat uyu."] },
 ];
 const onceki = window.eldoria.hazirla;
 /** Kesede duran eşyalar: kimlik -> kayıt */

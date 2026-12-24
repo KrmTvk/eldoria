@@ -1,7 +1,7 @@
 // ELDORIA 1.1.0 giriş ekranı: başkent meydanında duran kahramanlar, arkada çarşı, kale ve uçan Vorath.
 import { yontem, Box, Text, Btn, Icon, V, adli } from "./yenilikler.js";
 import { dunyaPuruz } from "./insan.js";
-import { kur, yurut, kalabalikSil, yerlestir } from "./sehir.js";
+import { kur, yurut, kalabalikSil, kroki as yerlestir } from "./sehir.js"; // sahnenin ölçüsü meydanla büyümez
 import { modelAdi } from "./kadin.js";
 /* Bağlanacak sunucu yok: yarım kalan çevrim içi sayfaları hiç açılmasın */
 Object.defineProperty(window.eldoria.E.GameSettings, "OnlineAllowed", { get: () => false, set() {}, configurable: true });
@@ -170,6 +170,7 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["harita", "Başkentler büyüdü", "Asteron ve Noxar'ın meydanı genişledi, surlar dışarı açıldı. Depocu, eğitmen, silah ustası, tezgâhlar ve ötekiler artık kendi köşesinde duruyor. Dokuz bölgedeki kamplar da ferahladı."],
   ["talk", "Tezgâhtarlar konuşuyor", "Tezgâhın önünde dur, düğme satıcının adını söylesin. Yazı yazarken alan artık klavyenin altında kalmaz. Limandaki ilk tekne görevinde kahraman artık kızağa takılmaz. Görev alırken ve verirken binekten iner, konuşanlar birbirine bakar."],
   ["pusula", "Dümen sende", "Gemini artık sen sürüyorsun. Çubukla dön, yelkeni aç, deniz haritasında bir yere dokun, gemi oraya gitsin. Kamera arkandan bütün gemiyi gösterir."],
   ["gemi", "Beş deniz", "Krallığının körfezi, Sisli Deniz, Kanlı Okyanus, Ejderha Denizi ve Kadim Derinlikler. Yirmi sekiz yer, denizler arası geçitler. Gittikçe haritan dolar."],

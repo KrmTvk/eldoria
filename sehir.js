@@ -4,20 +4,67 @@ const { U, E, R } = window.eldoria;
 
 /* Başkentin krokisi: Ateş ülkesine göre yazılır (x sağ, z kapıya doğru), öteki ülkeler için döndürülür. */
 export const TEZGAHLAR = [
-  { id: "azik", ad: "Azık Tezgâhı", m: "tezgah_meyve", x: 11.4, z: 5.9, satici: "Gökçe", model: "npc_merchant_k", ikon: "azik" },
-  { id: "silah", ad: "Çelik Tezgâhı", m: "tezgah_silah", x: 8.0, z: 10.2, satici: "Baran", model: "npc_smith", ikon: "sword" },
-  { id: "kumas", ad: "Zırh ve Kumaş", m: "tezgah_kumas", x: -8.0, z: 10.2, satici: "Selcen", model: "npc_trainer_k", ikon: "armor" },
-  { id: "iksir", ad: "İksir Tezgâhı", m: "tezgah_iksir", x: -11.6, z: 6.1, satici: "Umay", model: "npc_healer", ikon: "potion_hp" },
-  { id: "maden", ad: "Taş ve Tılsım", m: "tezgah_comlek", x: 11.9, z: -6.2, satici: "Yaman", model: "npc_merchant", ikon: "ore" },
-  { id: "balik", ad: "Balıkçı", m: "tezgah_balik", x: -11.9, z: -3.4, satici: "Doruk", model: "npc_merchant", ikon: "balik" },
+  { id: "azik", ad: "Azık Tezgâhı", m: "tezgah_meyve", x: 13.07, z: 5.02, satici: "Gökçe", model: "npc_merchant_k", ikon: "azik" },
+  { id: "silah", ad: "Çelik Tezgâhı", m: "tezgah_silah", x: 5.92, z: 12.69, satici: "Baran", model: "npc_smith", ikon: "sword" },
+  { id: "kumas", ad: "Zırh ve Kumaş", m: "tezgah_kumas", x: -5.02, z: 13.07, satici: "Selcen", model: "npc_trainer_k", ikon: "armor" },
+  { id: "iksir", ad: "İksir Tezgâhı", m: "tezgah_iksir", x: -6.36, z: -12.47, satici: "Umay", model: "npc_healer", ikon: "potion_hp" },
+  { id: "maden", ad: "Taş ve Tılsım", m: "tezgah_comlek", x: 13.07, z: -5.02, satici: "Yaman", model: "npc_merchant", ikon: "ore" },
+  { id: "balik", ad: "Balıkçı", m: "tezgah_balik", x: -13.07, z: -5.02, satici: "Doruk", model: "npc_merchant", ikon: "balik" },
 ];
 export const bak = (x, z) => (Math.atan2(-x, -z) * 180) / Math.PI;
 /** Diyarlara açılan geçidin başkentteki yeri (saray yolunun yanında) */
-export const GECIT = [10.4, -12.6];
+export const GECIT = [7.26, -14.26];
+/* 2.7.5: meydan büyüdü. Kroki aynı kalır, iki başkentte 1,3 katına açılır; surların dışında açılma yavaş yavaş biter. */
+export const BUYUK = 1.3;
+const SUR = 27, DIS = 44;
+export const buyut = (x, z) => {
+  const r = Math.hypot(x, z);
+  if (r >= DIS) return [x, z];
+  const k = r <= SUR ? BUYUK : (SUR * BUYUK + ((r - SUR) * (DIS - SUR * BUYUK)) / (DIS - SUR)) / r;
+  return [x * k, z * k];
+};
 /** Krokideki noktayı ülke f'nin başkentine taşır. */
-export const yerlestir = (f, x, z) => {
+export const yerlestir = (f, x, z) => kroki(f, ...(f === 1 || f === 2 ? buyut(x, z) : [x, z]));
+/** Büyütmeden, metresi metresine */
+export const kroki = (f, x, z) => {
   const a = (f * 120 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), X = x, Z = z - 108;
   return [X * c + Z * s, -X * s + Z * c];
+};
+
+/* Kanlı Kale'deki eski tezgâh yerleri (TEZGAHLAR sırasıyla) */
+const ESKI_YER = [[11.4, 5.9], [8.0, 10.2], [-8.0, 10.2], [-11.6, 6.1], [11.9, -6.2], [-11.9, -3.4]];
+/* Görevlilerin yeri: herkesin kendi köşesi var, en yakın iki kişinin arası yedi metre. Kalanları krallik.js, gelisim.js ve yoldas.js koyar. */
+const GOREVLI = { officer: [-10.2, 0], merchant: [10.2, 0], smith: [-11.17, 6.45], healer: [-12.08, -10.5] };
+const TASI = { forge: [-12.99, 7.5], well: [18.6, 6] };
+/** İki başkentin surunu, evini, ağacını dışa açar. Saray, göller ve kayalık yerinde kalır. */
+const buyutKent = (z) => {
+  const goller = z.props.filter((p) => p.m === "pool");
+  for (const f of [1, 2]) {
+    const a = (f * 120 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), yerel = (p) => [p.x * c - p.z * s, p.x * s + p.z * c + 108];
+    const yaz = (p, x, y) => (([X, Z]) => ((p.x = +X.toFixed(2)), (p.z = +Z.toFixed(2)), p))(yerlestir(f, x, y));
+    z.props = z.props.filter((p) => {
+      const [x, y] = yerel(p), r = Math.hypot(x, y);
+      if (r >= DIS || /^(castle|cliff|pool|maden)/.test(p.m)) return true;
+      if (/^banner_/.test(p.m) && Math.abs(Math.abs(x) - 6.2) < 0.3 && y < -13) return false; // hükümdarın yanı ferah kalsın
+      if (TASI[p.m]) return yaz(p, ...TASI[p.m]), p.m === "forge" && (p.r = +((bak(...TASI.forge) + f * 120 + 360) % 360).toFixed(1)), true;
+      if (/^house_/.test(p.m) && y < 0) return yaz(p, 16 * Math.sign(x), -12), true;
+      yaz(p, x, y);
+      if (/^(wall|tower|gatehouse)$/.test(p.m)) p.s = +((p.s ?? 1) * BUYUK).toFixed(2);
+      else if (r > SUR - 2 && goller.some((g) => Math.hypot(g.x - p.x, g.z - p.z) < 4.2 * (g.s ?? 1) + 0.8)) return false; // suya giren ağaç
+      return true;
+    });
+    for (const [rol, [x, y]] of Object.entries(GOREVLI)) {
+      const n = z.npcs.find((q) => q.id === rol + ["_fire", "_ice", "_shadow"][f]);
+      if (n) yaz(n, x, y), (n.yaw = +((bak(x, y) + f * 120 + 360) % 360).toFixed(1));
+    }
+    for (const q of z.spawns) { // surların dibindeki sürüler bir adım geriler
+      const [x, y] = yerel(q), r = Math.hypot(x, y);
+      if (r < 46) { const [X, Z] = kroki(f, (x * (r + 3)) / r, (y * (r + 3)) / r); (q.x = +X.toFixed(2)), (q.z = +Z.toFixed(2)); }
+    }
+    const ev = z.safe.find((q) => q.f === f);
+    ev.r = 33;
+    for (const q of z.regions) if (Math.hypot(q.x - ev.x, q.z - ev.z) < 1 && q.r > 20) q.r = 34;
+  }
 };
 
 const onceki = window.eldoria.hazirla;
@@ -32,12 +79,13 @@ window.eldoria.hazirla = (metin) => {
   // Meydanda tezgâhların yerini tutan eski parçalar kalkar
   const eskiler = new Set(["stall", "barrel", "crate", "cart", "dummy"]);
   z.props = z.props.filter((p) => !(eskiler.has(p.m) && z.safe.some((s) => Math.hypot(p.x - s.x, p.z - s.z) < 18)));
-  for (let f = 0; f < 3; f++) {
+  { // Kanlı Kale'nin eski düzeni yerinde kalır
+    const f = 0;
     const koy = (m, x, y, r = 0, s = 1) => {
       const [X, Z] = yerlestir(f, x, y);
       z.props.push({ m, x: +X.toFixed(2), z: +Z.toFixed(2), r: +(((r + f * 120) % 360) + 360).toFixed(1) % 360, s, f });
     };
-    for (const t of TEZGAHLAR) koy(t.m, t.x, t.z, bak(t.x, t.z));
+    TEZGAHLAR.forEach((t, i) => koy(t.m, ...ESKI_YER[i], bak(...ESKI_YER[i])));
     koy("cesme", 0, 0);
     for (const a of [17, 73, 107, 163]) for (const s of [1, -1]) koy("fener", Math.sin((a * s * Math.PI) / 180) * 15.6, Math.cos((a * s * Math.PI) / 180) * 15.6, a * s + 90);
     koy("bayrak_ip", 0, -16.2);
@@ -69,6 +117,43 @@ window.eldoria.hazirla = (metin) => {
       const a = i * 2.399, r = 17.4 + ((i * 7) % 11) * 0.42;
       const x = Math.sin(a) * r, y = Math.cos(a) * r;
       if (Math.min(Math.abs(x), Math.abs(y)) > 4.8) koy(i % 3 ? "flowers" : "bush", x, y, i * 50, 0.9 + (i % 4) * 0.12);
+    }
+  }
+  buyutKent(z);
+  const cem = (a, r) => [Math.sin((a * Math.PI) / 180) * r, Math.cos((a * Math.PI) / 180) * r];
+  for (const f of [1, 2]) {
+    const koy = (m, x, y, r = 0, s = 1) => {
+      const [X, Z] = yerlestir(f, x, y);
+      z.props.push({ m, x: +X.toFixed(2), z: +Z.toFixed(2), r: +(((r + f * 120) % 360) + 360).toFixed(1) % 360, s, f });
+    };
+    for (const t of TEZGAHLAR) koy(t.m, t.x, t.z, bak(t.x, t.z));
+    koy("cesme", 0, 0);
+    for (const a of [14, 76, 104, 142]) for (const s of [1, -1]) koy("fener", ...cem(a * s, 15.6), a * s + 90);
+    koy("bayrak_ip", 0, -17.6);
+    koy("bayrak_ip", 16.4, 0, 90);
+    koy("bayrak_ip", -16.4, 0, 90);
+    koy("bayrak_ip", 0, 16.2);
+    for (const a of [36.5, 58.5, 121, -121, -30.5]) koy("saksi", ...cem(a, 16.6), bak(...cem(a, 16.6)));
+    for (const [m, a, r] of [["crate", 34.5, 35], ["crate", 60, 12], ["barrel", 119.5, 70], ["barrel", -119.5, 20], ["crate", -30, 50]]) koy(m, ...cem(a, 14.9), r);
+    for (const s of [1, -1]) {
+      koy("bank", 5.1 * s, 2.6, bak(5.1 * s, 2.6));
+      koy("bank", 5.1 * s, -2.6, bak(5.1 * s, -2.6));
+      koy("kiraz", 19.2 * s, -7.8, 40 * s, 0.95);
+      koy("kiraz", 9.6 * s, 18.4, 220 * s, 0.92);
+      koy("kiraz", 11.2 * s, -17.0, 310 * s, 1);
+      koy("flowers", 7.2 * s, 17.0, 0, 1.2);
+    }
+    koy("kiraz", 19.6, 10.2, 130, 0.88);
+    koy("dummy", -20.8, 5.0, 95);
+    koy("dummy", -21.1, 7.2, 105);
+    koy("cart", 17.4, -4.9, 300);
+    koy("saman", 19.8, -4.4, 60);
+    /* Bahçe: görevlilerin, talim yerinin ve kuyunun çevresi açık kalır */
+    const acik = [[-19.4, 7.4, 4.6], [4.6, 18.6, 2.4], [18.6, 6, 1.8], [17.8, -4.7, 2.2]];
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.399, r = 17.6 + ((i * 7) % 11) * 0.42;
+      const x = Math.sin(a) * r, y = Math.cos(a) * r;
+      if (Math.min(Math.abs(x), Math.abs(y)) > 4.4 && !acik.some(([p, q, w]) => Math.hypot(x - p, y - q) < w)) koy(i % 3 ? "flowers" : "bush", x, y, i * 50, 0.9 + (i % 4) * 0.12);
     }
   }
   // Büyük göllere iskele
@@ -106,8 +191,8 @@ const sil = () => {
   kalabalik = null;
 };
 export const tezgahYeri = (f, t, d = 0) => {
-  const u = Math.hypot(t.x, t.z);
-  return V(...yerlestir(f, t.x - (t.x / u) * d, t.z - (t.z / u) * d));
+  const u = Math.hypot(t.x, t.z), k = f === 1 || f === 2 ? d / BUYUK : d; // d metre olarak verilir
+  return V(...yerlestir(f, t.x - (t.x / u) * k, t.z - (t.z / u) * k));
 };
 /* Yürüyüş: koşu hareketinin yarısı, ayakta duruşla karıştırılır. */
 const Q = new R.THREE.Quaternion(), Q0 = new R.THREE.Quaternion();
@@ -242,7 +327,7 @@ export function yurut(dt, zone, kamera, ben) {
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const s = this.session, veri = s.Data, ben = s.SelfPos;
-  const ev = veri.Zone.SafeZones.a.find((z) => z.Faction < 3 && E.Vec2.Distance(z.Center, ben) < 48);
+  const ev = veri.Zone.SafeZones.a.find((z) => z.Faction < 3 && E.Vec2.Distance(z.Center, ben) < 56);
   if (!ev) return void (kalabalik && sil());
   if (!kalabalik || kalabalik.f !== ev.Faction || kalabalik.q !== (window.eldoria.ayar?.halk ?? 1)) {
     const kok = (this.$levhalar ??= (() => {

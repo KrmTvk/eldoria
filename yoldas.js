@@ -104,9 +104,9 @@ const RENK_BAG = [1, 3, 5, 7, 9];
 export const petGerek = (l) => Math.round(xpTaban(l) * 0.8);
 
 /* ================================================================ Veri: eşyalar ve bakıcılar */
-const BAKICI = [4.6, 8.4];
+const BAKICI = [4.6, 18.6];
 const BAKICILAR = {
-  ice: ["Elowen", "Yoldaş Bakıcısı", ["Hayvan yalan söylemez. O yüzden onlarla konuşurum.", "Aç karnına sadakat olmaz. Beslemeyi unutma."]],
+  ice: ["Linnea", "Yoldaş Bakıcısı", ["Hayvan yalan söylemez. O yüzden onlarla konuşurum.", "Aç karnına sadakat olmaz. Beslemeyi unutma."]],
   shadow: ["Nythera", "Yoldaş Bakıcısı", ["Karanlıkta doğan, karanlıktan korkmaz.", "Yaklaşırken elini göster. Isırırsa seni sevmiştir."]],
 };
 const onceki = window.eldoria.hazirla;

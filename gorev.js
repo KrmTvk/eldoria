@@ -45,8 +45,9 @@ window.eldoria.hazirla = (metin) => {
   for (const d of DIYARLAR) {
     const [ad, unvan, model, sozler] = KISILER[d.id], npc = "yol_" + d.id;
     kisi.push({ ...asil, id: npc, name: ad, title: unvan, model, lines: sozler, role: "quest", shop: undefined });
-    z.npcs.push({ id: npc, x: d.x + 3.6, z: d.z - 60.4, yaw: 335 });
-    z.props = z.props.filter((p) => Math.hypot(p.x - d.x - 3.6, p.z - d.z + 60.4) > 1.6);
+    z.npcs.push({ id: npc, x: d.x + 7.4, z: d.z - 60.9, yaw: 330 });
+    /* Genişleyen kampın taşına sıçramış çalı, kaya ve moloz kalkar; görevlinin çevresi açık kalır */
+    z.props = z.props.filter((p) => Math.hypot(p.x - d.x - 7.4, p.z - d.z + 60.9) > 1.8 && !(Math.hypot(p.x - d.x, p.z - d.z + 56) < 14.4 && /^(rock|rubble|bones|ribs|skull|big_mushroom|mushroom|bush|fern|crystal|dead_tree|grass|flowers|stump|log|grave)/.test(p.m)));
     sandikKoy(z, d, "sandik_" + d.id, SANDIK[d.id]);
   }
   yaz("npcs", kisi);

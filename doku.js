@@ -327,7 +327,7 @@ function isiyan(r, guc) {
 // [katman no, karo boyu (m)] x4: maskenin çim, toprak, taş, kar kanalları
 const v3 = (a) => a.map((q) => new T.Vector3(...q));
 const ZEMIN = {
-  "": { kat: ["cim", "toprak", "cakil", "kar"], boy: [2.6, 3.2, 3.4, 5], kol: 1, mey: [[0, -108, 16.6, 0], [93.53, 54, 16.6, 2.0944], [-93.53, 54, 16.6, -2.0944]],
+  "": { kat: ["cim", "toprak", "cakil", "kar"], boy: [2.6, 3.2, 3.4, 5], kol: 1, mey: [[0, -108, 16.6, 0], [93.53, 54, 22, 2.0944], [-93.53, 54, 22, -2.0944]],
     a: [[0.22, 0.185, 0.165], [0.44, 0.41, 0.35], [0.245, 0.23, 0.285]], b: [[0.17, 0.06, 0.045], [0.10, 0.155, 0.30], [0.13, 0.08, 0.215]], c: [[0.28, 0.235, 0.205], [0.55, 0.515, 0.44], [0.32, 0.30, 0.37]] },
   bozkir: { kaya: [0.27, 0.25, 0.20], kat: ["cim", "toprak", "cakil", "kar"], a: [0.38, 0.35, 0.29], b: [0.10, 0.155, 0.30] },
   batak: { kaya: [0.075, 0.068, 0.105], kat: ["cim", "cakil", "kaya", "kar"], a: [0.15, 0.135, 0.20], b: [0.20, 0.07, 0.36], lav: 2 },
@@ -365,7 +365,7 @@ const yer = {}; // diyar -> merkez; diyar.js bildirir
 function zemin(ad) {
   const id = ad.includes("diyar_") ? ad.split("diyar_")[1] : "", z = ZEMIN[id];
   const mer = yer[id] ?? { x: 0, z: 0 };
-  const mey = z.mey?.length === 0 ? [[0, 0, -99, 0], [0, 0, -99, 0], [0, 0, -99, 0]] : z.mey ?? [[-mer.x, mer.z - 56, 10.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
+  const mey = z.mey?.length === 0 ? [[0, 0, -99, 0], [0, 0, -99, 0], [0, 0, -99, 0]] : z.mey ?? [[-mer.x, mer.z - 56, 13.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
   const uc = (q) => (Array.isArray(q[0]) ? v3(q) : v3([q, q, q]));
   const m = new T.MeshLambertMaterial({ map: R.texture(ad) }), mask = R.texture(ad + "_mask", { srgb: false }), hazir = { value: 0 };
   R.patch(m, {
@@ -415,7 +415,7 @@ void katman( vec2 q, float i, float m, vec2 dx, vec2 dy, float pz, out vec3 c, o
         al = 1. - smoothstep( R0 - .2, R0, e + eg * 2. ); kr = fract( sin( ks * 127.1 + ti * 311.7 ) * 43758.5453 ); vec2 rh = dd / max( e, .01 ), th = vec2( rh.y, - rh.x ); float d1 = min( f, 1. - f ) * .82, d2 = min( tf, 1. - tf ) * en;
         if( e > R0 - .5 ){ d1 = min( abs( e - R0 + .5 ), max( R0 - e, 0. ) ); kr = .9; }
         der = min( d1, d2 ); yon = d1 < d2 ? rh * ( f < .5 ? -1. : 1. ) : th * ( tf < .5 ? -1. : 1. );
-        bant = float( ks == 7. || ks == 8. || ks == floor( R0 / .82 ) - 3. ); float kol = abs( fract( an / .7853982 ) - .5 ) * 2.; bant = max( bant, smoothstep( .05, -.02, e / 5.6 - ( .32 + .68 * pow( kol, 1.6 ) ) ) ); g3 = step( .8, kr ) * .55 + step( R0 - .5, e ); }
+        bant = float( ks == 7. || ks == 8. || ks == floor( R0 / .82 ) - 3. || ( R0 > 20. && ks == 16. ) ); float kol = abs( fract( an / .7853982 ) - .5 ) * 2.; bant = max( bant, smoothstep( .05, -.02, e / 5.6 - ( .32 + .68 * pow( kol, 1.6 ) ) ) ); g3 = step( .8, kr ) * .55 + step( R0 - .5, e ); }
       else if( uKol > .5 ){ bool yx = abs( rr.x ) > abs( rr.y ); float il = yx ? abs( rr.x ) : abs( rr.y ), yy = yx ? rr.y : rr.x; float sr = floor( il / .82 ), qq = ( yy + mod( sr, 2. ) * .5 ) / .94, f1 = fract( il / .82 ), f2 = fract( qq ), d1 = min( f1, 1. - f1 ) * .82, d2 = min( f2, 1. - f2 ) * .94;
         der = min( d1, d2 ); kr = fract( sin( sr * 91.7 + floor( qq ) * 37.3 ) * 43758.5 ); bant = 1. - smoothstep( .3, .34, abs( abs( yy ) - 3.75 ) ); al = ( 1. - smoothstep( 3.85, 4.15, abs( yy ) + eg * 3. ) ) * ( 1. - smoothstep( 24.2, 25.4, e + ( h.z - .5 ) * 3. + kr ) ); g3 = step( .8, kr ) * .5;
         vec2 y2 = d1 < d2 ? ( yx ? vec2( sign( rr.x ) * ( f1 < .5 ? -1. : 1. ), 0. ) : vec2( 0., sign( rr.y ) * ( f1 < .5 ? -1. : 1. ) ) ) : ( yx ? vec2( 0., f2 < .5 ? -1. : 1. ) : vec2( f2 < .5 ? -1. : 1., 0. ) ); yon = vec2( y2.x * cy + y2.y * sy, - y2.x * sy + y2.y * cy ); }

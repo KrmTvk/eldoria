@@ -80,7 +80,7 @@ const KISI = {
   },
 };
 /* Başkentteki yerleri (krokide, meydanın ortasına göre) */
-export const HUKUMDAR = [0, -14.4], ZIRHCI = [-4.7, 10.4], EGITMEN = [-15.6, 4.6];
+export const HUKUMDAR = [0, -14.4], ZIRHCI = [-10.28, 12.26], EGITMEN = [-17.6, 4.6];
 
 /* ================================================================ Yaratıklar */
 /* Eski kimlik -> yeni hâli. Kimlik değişmez ki defter, ganimet ve görevler bozulmasın. */
@@ -212,8 +212,8 @@ const zemin = (z, veri) => {
   for (const k of [1, 2]) {
     const koy = (m, x, y, r = 0, s = 1) => { const [X, Z] = yerlestir(k, x, y); ekle(m, X, Z, r + k * 120, s, k); };
     for (const s of [1, -1]) koy("brazier", 2.7 * s, -14.8), koy(k === 1 ? "banner_ice" : "banner_shadow", 3.9 * s, -15.2, 0, 1.1);
-    koy("dummy", -19.6, 2.2, 92); koy("dummy", -17.6, 8.6, 70); koy("saman", -18.4, 9.8, 140);
-    if (k === 2) for (const [x, y, s] of [[-8.6, 13.2, 1.1], [8.9, -8.9, 1], [-13.2, -9.2, 1.15], [13.6, 11.4, 1.2]]) koy("crystal", x, y, x * 20, s);
+    koy("dummy", -20.4, 9.4, 115); koy("dummy", -18.6, 11.0, 130); koy("saman", -16.8, 10.4, 140);
+    if (k === 2) for (const [x, y, s] of [[-7.2, 17.6, 1.1], [9, -8.6, 1], [-17.1, -5.6, 1.15], [11.3, 15.3, 1.2]]) koy("crystal", x, y, x * 20, s);
   }
   z.props = yeni;
 
@@ -236,7 +236,7 @@ const zemin = (z, veri) => {
     koy("zirhci_" + k, ZIRHCI, bak(...ZIRHCI));
     koy("trainer_" + k, EGITMEN, bak(...EGITMEN));
     /* Kentin içindeki yerler: adı haritanın altında yazar */
-    for (const [ad, x, y, r] of [[KRALLIK[k].saray, 0, -21, 8.5], ["Eğitim Alanı", -18.2, 5, 4.2]]) { const [X, Z] = yerlestir(f, x, y); z.regions.unshift({ name: ad, x: +X.toFixed(2), z: +Z.toFixed(2), r }); }
+    for (const [ad, x, y, r] of [[KRALLIK[k].saray, 0, -21, 8.5], ["Eğitim Alanı", -19.2, 7.2, 5.4]]) { const [X, Z] = yerlestir(f, x, y); z.regions.unshift({ name: ad, x: +X.toFixed(2), z: +Z.toFixed(2), r }); }
   }
   /* Güneyin tamamı */
   z.regions.push({ name: "Kanlı Sınır", x: 0, z: -104, r: 78 });
