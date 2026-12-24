@@ -170,7 +170,7 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
-  ["harita", "Başkentler büyüdü", "Asteron ve Noxar'ın meydanı genişledi, surlar dışarı açıldı. Depocu, eğitmen, silah ustası, tezgâhlar ve ötekiler artık kendi köşesinde duruyor. Dokuz bölgedeki kamplar da ferahladı."],
+  ["arma_ice", "Başkentler büyüdü", "Asteron ve Noxar'ın meydanı genişledi, surlar dışarı açıldı. Depocu, eğitmen, silah ustası, tezgâhlar ve ötekiler artık kendi köşesinde duruyor. Dokuz bölgedeki kamplar da ferahladı."],
   ["talk", "Tezgâhtarlar konuşuyor", "Tezgâhın önünde dur, düğme satıcının adını söylesin. Yazı yazarken alan artık klavyenin altında kalmaz. Limandaki ilk tekne görevinde kahraman artık kızağa takılmaz. Görev alırken ve verirken binekten iner, konuşanlar birbirine bakar."],
   ["pusula", "Dümen sende", "Gemini artık sen sürüyorsun. Çubukla dön, yelkeni aç, deniz haritasında bir yere dokun, gemi oraya gitsin. Kamera arkandan bütün gemiyi gösterir."],
   ["gemi", "Beş deniz", "Krallığının körfezi, Sisli Deniz, Kanlı Okyanus, Ejderha Denizi ve Kadim Derinlikler. Yirmi sekiz yer, denizler arası geçitler. Gittikçe haritan dolar."],
