@@ -449,6 +449,7 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
 });
 
 /* ---------- Giriş, çıkış, ölüm ---------- */
+const MEYDANDA = new Set([0]); // Kadim Sınama: istediğin dalgada bırakıp çıkabilirsin
 /** N 0: bulunduğun ek yerden krallığına dön. */
 KOMUT.zcik = function (p) {
   if (!diyar(p.Pos)?.ek) return;
@@ -468,14 +469,23 @@ yontem(E.World, "AddPlayer", function (eski, c) {
 });
 yontem(E.Hud, "$ctor", function (eski, kok) {
   eski(kok);
-  const b = Btn("Buradan çık", "btn small ek-cik hidden", () => oyun().Session?.Request("zcik", 0, 0, ""));
+  const b = Btn("Buradan çık", "btn small ek-cik hidden", () => {
+    const s = oyun().Session;
+    if (!this.$sinama) return s?.Request("zcik", 0, 0, "");
+    /* Süren mücadeleden yanlışlıkla çıkılmasın: iki dokunuş */
+    const n = performance.now();
+    if (n < (this.$cikEmin ?? 0)) return (this.$cikEmin = 0), s?.Request("sina", 0, 2, "");
+    this.$cikEmin = n + 3000;
+    b.text = "Emin misin?";
+    setTimeout(() => (b.text = "Buradan çık"), 3000);
+  });
   kok.el.append(b.el);
   this.$ekCik = b;
   return this;
 });
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
-  const g = !!diyar(s.SelfPos)?.ek && !this.$sinama && !s.Latest.Dead;
+  const g = (this.$sinama ? MEYDANDA.has(this.$sinama.tur) : !!diyar(s.SelfPos)?.ek) && !s.Latest.Dead;
   if (this.$ekG !== g) Show(this.$ekCik, (this.$ekG = g));
 });
 document.head.append(Object.assign(document.createElement("style"), { textContent: `

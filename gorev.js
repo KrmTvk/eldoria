@@ -138,7 +138,7 @@ window.eldoria.hazirla = (metin) => {
     ];
     for (const f of ["fire", "ice", "shadow"])
       h.g.forEach(([isim, yazi, son, etiket], i) =>
-        yeni.push({ id: hikayeNo(f, d.id, i + 1), faction: f, name: isim, giver: npc, turnin: npc, minLevel: Math.max(d.ac, i === 3 ? L[0] : d.ac), text: yazi, done: son, objective: { ...hedef[i], label: etiket }, rewards: odul[i], next: i < 3 ? hikayeNo(f, d.id, i + 2) : "" }),
+        yeni.push({ id: hikayeNo(f, d.id, i + 1), faction: f, name: isim, giver: npc, turnin: npc, minLevel: i === 3 ? Math.min(79, L[1] - 1) : d.ac + (i === 2 ? 1 : 0), text: yazi, done: son, objective: { ...hedef[i], label: etiket }, rewards: odul[i], next: i < 3 ? hikayeNo(f, d.id, i + 2) : "" }),
       );
   }
   yaz("npcs", kisi);

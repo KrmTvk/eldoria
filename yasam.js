@@ -157,9 +157,9 @@ yontem(E.World, "AddPlayer", function (eski, c) {
   const dk = e.t ? Math.min(480, Math.floor((simdi() - e.t) / 60)) : 0;
   p.$yok = { dk, satis: [] };
   if (dk >= 10) {
-    const saat = dk / 60, L = c.Level;
+    const saat = dk / 60;
     const y = secili(c);
-    const r = Object.assign(p.$yok, { xp: Math.round(xpGerek(c) * 0.025 * saat), altin: Math.round((12 + L * 5) * saat), yoldas: y ? Math.round(8 * saat) : 0 });
+    const r = Object.assign(p.$yok, window.eldoria.uzaktaVer(this, p, dk), { yoldas: y ? Math.round(8 * saat) : 0 });
     c.Gold = E.World.AddGold(c.Gold, r.altin);
     if (y) e.y[1 + y.no] = Math.min(1500, e.y[1 + y.no] + r.yoldas);
     this.GainXp(p, r.xp);
@@ -881,10 +881,20 @@ export const PENCERE = {
     this.title.text = "Canavar Defteri";
     this.body.Add(Text(`Toplam: can +%${t[0]}, saldırı +%${t[1]}, savunma +%${t[2]}`, "text gold"));
     this.body.Add(Text("Her türün üç kademesi var. Her kademe kalıcı küçük bir güç bırakır.", "text muted"));
-    DEFTER.forEach((id, i) => {
-      const m = this.s.Data.Monster(id), n = c.Ek.d?.[i] ?? 0, k = kademe(i, n), e = esikler(i)[k];
-      this.Satir(window.eldoria.canavarYuz?.(m) ?? (m.Boss ? "patron" : "fang"), `${m.Name}  ${"★".repeat(k)}${"☆".repeat(3 - k)}`, e ? `${n}/${e} · sıradaki: ${GUC_AD[i % 3]} +%${defterGuc(i).toLocaleString("tr-TR")}` : `Tamamlandı · ${GUC_AD[i % 3]} +%${(3 * defterGuc(i)).toLocaleString("tr-TR", { maximumFractionDigits: 2 })}`, Text("Sv " + m.Level, "text muted"));
-    });
+    /* Bölge bölge: yalnız bulunduğun yerin sayfası açık gelir */
+    const l = window.eldoria.diyarlar.map((d) => [d.id, d.ad, [...d.canavar.map((m) => m[0]), d.dev[0]]]), bolge = [["", "Üç Krallığın Sınırı", DEFTER.slice(0, ANA)], ...l];
+    const acik = (this.$dfAcik ??= l.find(([id]) => id === window.eldoria.diyarNo?.(this.s.SelfPos))?.[0] ?? "");
+    for (const [bid, ad, turler] of bolge) {
+      const no = turler.map((id) => DEFTER.indexOf(id)), y = no.reduce((t, i) => t + kademe(i, c.Ek.d?.[i] ?? 0), 0), ac = acik === bid;
+      const b = Btn("", "df-bolge" + (ac ? " on" : ""), () => ((this.$dfAcik = ac ? "yok" : bid), this.Rebuild()));
+      b.el.append(Object.assign(document.createElement("b"), { textContent: ad }), Object.assign(document.createElement("span"), { textContent: y === no.length * 3 ? "Tamamlandı" : `${y}/${no.length * 3} ★` }));
+      this.body.Add(b);
+      if (!ac) continue;
+      for (const i of no) {
+        const m = this.s.Data.Monster(DEFTER[i]), n = c.Ek.d?.[i] ?? 0, k = kademe(i, n), e = esikler(i)[k];
+        this.Satir(window.eldoria.canavarYuz?.(m) ?? (m.Boss ? "patron" : "fang"), `${m.Name}  ${"★".repeat(k)}${"☆".repeat(3 - k)}`, e ? `${n}/${e} · sıradaki: ${GUC_AD[i % 3]} +%${defterGuc(i).toLocaleString("tr-TR")}` : `Tamamlandı · ${GUC_AD[i % 3]} +%${(3 * defterGuc(i)).toLocaleString("tr-TR", { maximumFractionDigits: 2 })}`, Text("Sv " + m.Level, "text muted"));
+      }
+    }
     this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
   },
   balik() {
@@ -918,9 +928,11 @@ export const PENCERE = {
     if (!r) return void this.body.Add(Text("Henüz bir rapor yok.", "text"));
     this.body.Add(Icon("kum", "yok-ikon"));
     if (r.dk >= 10) {
-      this.body.Add(Text(`${sn(r.dk * 60)} dinlendin${r.dk >= 480 ? " (en çok 8 saat sayılır)" : ""}. Kahramanın boş durmadı:`, "text"));
-      this.Satir("scroll", `+${this.Num(r.xp)} deneyim`, "Dinlenirken öğrendiklerin", Text("", "text"));
-      this.Satir("coin", `+${this.Num(r.altin)} altın`, "Küçük işlerden kazandın", Text("", "text"));
+      this.body.Add(Text(`${sn(r.dk * 60)}${r.dk >= 480 ? " (en çok 8 saat sayılır)" : ""} boyunca kahramanın avda kaldı.`, "text"));
+      this.Satir("fang", `${this.Num(r.av ?? 0)} yaratık`, "Sen yokken yendikleri", Text("", "text"));
+      this.Satir("scroll", `+${this.Num(r.xp)} deneyim`, "Avdan öğrendikleri", Text("", "text"));
+      this.Satir("coin", `+${this.Num(r.altin)} altın`, "Topladığı kese", Text("", "text"));
+      for (const [id, n] of r.liste ?? []) { const d = this.s.Data.Item(id); if (d) this.body.Add(this.Row(d, d.Name + (n > 1 ? ` ×${n}` : ""), d.IsEquipment ? `Sv ${d.Level} · çantanda` : "Çantanda", Text("", "text"))); }
       if (r.yoldas) this.Satir("yoldas", `+${r.yoldas} yoldaş deneyimi`, "Yoldaşın yakınlarda oynadı", Text("", "text"));
     }
     for (const x of r.satis ?? []) this.Satir("pazar", `${x.kim} tezgâhından aldı`, x.ad, Text(`+${this.Num(x.altin)} altın`, "text gold"));
@@ -972,7 +984,7 @@ export const PENCERE = {
       this.$ara = ara.value;
       sonuc.Clear();
       const esya = [...veri.Items.Values].filter((i) => (q ? i.Name.toLocaleLowerCase("tr").includes(q) || E.Panels.TypeName(i).includes(q) : i.Level >= L - 2 && i.Level <= L + 2 && i.IsEquipment && (!i.ClassId || i.ClassId === c.Class.Id))).slice(0, q ? 12 : 4);
-      if (!esya.length) sonuc.Add(Text("Böyle bir eşya bulamadım.", "text muted"));
+      if (!esya.length) sonuc.Add(Text(q ? "Bu adla bir eşya yok. Adının bir parçasını yazman yeter." : "Aradığın eşyanın adını yaz, nereden düştüğünü söyleyeyim.", "text muted"));
       for (const i of esya) {
         const l = [...new Set((kaynak.get(i.Id) ?? []).map((m) => m.Name))].slice(0, 4);
         const ek = { [YUMURTA]: "Dünya Patronu, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, patronlar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden şerefle" : "");
@@ -985,7 +997,7 @@ export const PENCERE = {
     goster();
 
     this.body.Add(Text("Püf noktaları", "section"));
-    for (const t of ["Yerde kırmızı işaret görünce takla at; o anda hasar almazsın.", "Oyunu kapatınca kahramanın 8 saate kadar dinlenip deneyim toplar.", "Fazla eşyanı tüccara değil kendi tezgâhına koy; iki katından fazla eder.", "Defterdeki her kademe kalıcıdır, küçük yaratıkları da say."]) this.body.Add(Text("• " + t, "text"));
+    for (const t of ["Yerde kırmızı işaret görünce takla at; o anda hasar almazsın.", "Oyunu kapatınca kahramanın 8 saate kadar avlanır; deneyim, altın ve eşya biriktirir.", "Fazla eşyanı tüccara değil kendi tezgâhına koy; iki katından fazla eder.", "Defterdeki her kademe kalıcıdır, küçük yaratıkları da say."]) this.body.Add(Text("• " + t, "text"));
     this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
   },
 };

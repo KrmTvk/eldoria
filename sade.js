@@ -15,7 +15,7 @@ const DUZEY = [
 const TANIM = {
   net: [0, 3], golge: [2, 2], cim: [2, 3], uzak: [1, 2], parla: [1, 1], hava: [1, 1], halk: [1, 2],
   dugme: [1, 2], saydam: [0, 2], isim: [1, 2], sohbet: [1, 2], kazanc: [1, 2], hasar: [1, 1], gorev: [1, 1], kilitli: [0, 1], haber: [0, 1], kare: [0, 1],
-  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1], takip: [1, 1],
+  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1], takip: [1, 1], kalk: [1, 1],
 };
 const DUZEN = [
   { isim: 1, sohbet: 1, kazanc: 1, hasar: 1, gorev: 1, kilitli: 0, haber: 0, iksir: 0 },
@@ -221,7 +221,15 @@ yontem(E.Hud, "Plates", function (eski, t, e, n, i) {
       return !(k === 0 || k === 2 || k === 4) || (u > 0 && Math.hypot(v.Pos.X - o.X, v.Pos.Z - o.Z) < (k === 2 ? u + 3 : u));
     });
   }
+  /* Yakındakinin ismi önce yerleşsin: seçili hedef, sonra yakından uzağa */
+  {
+    const o = t.SelfPos, hd = t.Latest.TargetId, l = n.a.slice(0, n.Count ?? n.a.length);
+    for (const v of l) v.$ns = v.Snap.Id === hd ? -1 : Math.round(Math.hypot(v.Pos.X - o.X, v.Pos.Z - o.Z) * 2) + (v.Snap.Id % 97) / 100;
+    l.sort((x, y) => x.$ns - y.$ns);
+    n = { a: l, Count: l.length };
+  }
   eski(t, e, n, i);
+  ayikla(this.plates.a);
   const S = this.$sade, z = U.Time.unscaledTime;
   if (!S) return;
   /* Görevlilerin unvanı yanlarına gelince */
@@ -242,7 +250,50 @@ yontem(E.Hud, "Plates", function (eski, t, e, n, i) {
   }
 });
 
+/* Üst üste binen isimler: arkadaki biraz yukarı kayar, yer yoksa yalnız can çubuğu kalır, o da sığmazsa gizlenir */
+const dolu = [];
+const bosMu = (x, y, g, h) => {
+  for (const d of dolu) if (x - g < d[0] + d[2] && x + g > d[0] - d[2] && y < d[1] + d[3] && y + h > d[1]) return false;
+  return true;
+};
+const ayikla = (l) => {
+  dolu.length = 0;
+  for (const p of l) {
+    const el = p.Box.el, st = el.style;
+    if (st.display === "none") continue;
+    /* Canı tam olan dostun çubuğu ekranı doldurmasın */
+    const gizli = (q) => q.el.classList.contains("hidden");
+    const tam = !gizli(p.Bar) && el.classList.contains("friend") && !el.classList.contains("boss") && parseFloat(p.Fill.el.style.width) >= 100;
+    if (p.$tam !== tam) el.classList.toggle("tamcan", (p.$tam = tam));
+    const x = parseFloat(st.left) || 0, y = parseFloat(st.bottom) || 0, cubuk = !tam && !gizli(p.Bar);
+    const ad = p.Name.text ?? "", un = !gizli(p.Title) && !p.$uz ? p.Title.text ?? "" : "", isaret = !gizli(p.Mark);
+    const g = Math.max(ad.length * 3.5, un.length * 2.7, cubuk ? 32 : 0) + 3, h = (ad ? 15 : 0) + (un ? 11 : 0) + (cubuk ? 8 : 0) + (isaret ? 24 : 0);
+    let kay = 0, hal = 0;
+    while (kay <= 30 && !bosMu(x, y + kay, g, h)) kay += 6;
+    if (kay > 30) {
+      kay = 0;
+      hal = cubuk && bosMu(x, y, 32, 8) ? 1 : 2;
+    }
+    if (hal < 2) dolu.push(hal ? [x, y, 32, 8] : [x, y + kay, g, h]);
+    if (p.$kay !== kay) st.translate = (p.$kay = kay) ? `0 ${-kay}px` : "";
+    if (p.$hal !== hal) el.classList.toggle("adsiz", hal === 1), el.classList.toggle("sigmaz", hal === 2), (p.$hal = hal);
+  }
+};
+/* Hasar sayıları: aynı yerden art arda çıkanlar yan yana açılır */
+const SERIT = [0, -30, 30, -15, 15, -44, 44];
+yontem(E.Hud, "PopNumber", function (eski, yer, yazi, sinif) {
+  const once = this.numbers.Count;
+  eski(yer, yazi, sinif);
+  if (this.numbers.Count === once) return;
+  const L = this.numbers.a[this.numbers.Count - 1].L.el, n = U.Time.unscaledTime, s = (this.$serit = (this.$serit ?? []).filter((q) => n - q.t < 0.42));
+  let i = 0;
+  while (i < SERIT.length - 1 && s.some((q) => q.i === i && Math.hypot(q.x - yer.x, q.z - yer.z) < 2.2)) i++;
+  s.push({ x: yer.x, z: yer.z, t: n, i });
+  L.style.translate = `${SERIT[i]}px ${i > 2 ? -16 : 0}px`;
+});
+
 /* ---------- Her karede ---------- */
+const VURUS = { warrior: "attack", ninja: "attack", yalaz: "attack", archer: "class_archer", mage: "class_mage", shaman: "class_shaman" };
 const iksirVar = (c, ad) => c.CountOf(ad) > 0;
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
@@ -258,6 +309,9 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const mp = !A.iksir && m && ((can > 0.8 && oz < 0.6) || (!h && oz < 0.98));
   if (S.mp !== mp || S.sv !== s.SelfVersion) {
     if (S.mp !== mp) E.UiRoot.SetIcon(this.root.Q("potion-hp").Q(null, "act-icon"), mp ? "potion_mp" : "potion_hp");
+    /* Vuruş düğmesinde elindeki silah */
+    const sl = c.Equip[0]?.Def.Icon ?? VURUS[c.Class.Id];
+    if (S.silah !== sl) E.UiRoot.SetIcon(this.root.Q("attack").Q(null, "act-icon"), (S.silah = sl));
     S.mp = mp;
     S.sv = s.SelfVersion;
     this.hpCount.text = String(c.CountOf(mp ? "mana_potion" : "health_potion"));
@@ -385,6 +439,7 @@ yontem(E.Panels, "Settings", function (eski) {
     sec("Kamera hızı", ["Yavaş", "Orta", "Hızlı"], G.Look, (v) => (G.Look = v));
     ac("Ekran sarsıntısı", G.Shake, (v) => (G.Shake = v));
     ac("Görevde kendiliğinden yürü", A.takip, Z("takip"), "Bitince teslime, yeni görevi alınca hedefe");
+    ac("Düşünce kendiliğinden kalk", A.kalk, Z("kalk"), "OTO ya da görev sürerken; günde üç kez bedava, sonra altınla");
     ac("Kendiliğinden iksir", A.otoiksir, Z("otoiksir"), "Dövüşte canın ya da özün azalınca içer");
     sec("İksir düğmesi", ["Tek", "İki"], A.iksir, Z("iksir"), "Tek düğme gerekeni seçer");
     sec("Düğmelerin yeri", ["Sağda", "Solda"], A.solak, Z("solak"), "Solak oyuncu için");
@@ -454,7 +509,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .portrait .tracker{width:auto;min-width:96px;max-width:214px;padding:4px 14px 5px 11px;background:linear-gradient(90deg,#120c0ed0,#120c0e70 70%,#120c0e00)}
 .track-title{font-size:11.5px}.track-text{font-size:13px;line-height:15px}.track-hint{font-size:11px}
 .gorev-yok .tracker{display:none}
-.sinama:not(.yarik):not(.hidden) ~ .tracker,.gok:not(.hidden) ~ .tracker{display:none}
+.sinama:not(.yarik):not(.hidden) ~ .tracker{display:none}
 .portrait .war{height:28px}
 
 /* Yazılar */
@@ -473,7 +528,9 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 @keyframes soz{from{opacity:0;transform:translateY(5px)}}
 .plate-name{font-size:12px}.plate-title{font-size:9.5px}
 .plate.unvansiz .plate-title{display:none}
-.plate.arka{visibility:hidden}
+.plate.arka,.plate.sigmaz{visibility:hidden}
+.plate.tamcan .plate-bar{display:none!important}
+.plate.adsiz .plate-name,.plate.adsiz .plate-title,.plate.adsiz .plate-mark{display:none!important}
 .isim-0 .gezgin-ad:not(.unvan-bas),.isim-0 .levha{display:none!important}
 .hasar-yok .number:not(.heal){display:none!important}
 .kare-sayac{position:absolute;left:50%;top:2px;transform:translateX(-50%);font:11px/13px 'AlegreyaSans-ExtraBold',sans-serif;color:#b7f0a8;text-shadow:0 1px 2px #000,0 0 3px #000;display:none;pointer-events:none}
@@ -514,6 +571,13 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .landscape .interact,.landscape .interact.olta{right:206px;bottom:70px}
 .landscape .war,.landscape .gok{left:206px;top:54px;height:28px}.landscape .yarik{left:206px;top:86px}
 .landscape .sol-ust{display:contents}
+.landscape .hk-satir{position:absolute;left:8px;top:112px;margin:0}
+.landscape .grup-cerceve:not(.hidden) ~ .hk-satir{top:auto;bottom:182px}
+.landscape .card:has(.kusam){width:min(730px,92vw)!important;max-width:none!important}
+.landscape .card-body:has(>.kusam){display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:14px;align-content:start}
+.landscape .card-body>.kusam{grid-column:1;grid-row:1/span 40;align-self:start;position:sticky;top:0}
+.landscape .card-body:has(>.kusam)>:not(.kusam){grid-column:2;margin-top:0}
+.landscape .kusam-yan .slot{width:48px;height:48px}.landscape .kusam-yan .slot-icon{width:42px;height:42px}.landscape .kusam-yan{gap:5px}
 .landscape .target{left:206px;top:8px;width:190px}
 .landscape .tracker{top:64px;left:8px;width:auto;max-width:210px;padding:4px 14px 5px 11px}
 .landscape .grup-cerceve{top:108px!important;left:8px}

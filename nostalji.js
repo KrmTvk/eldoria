@@ -234,6 +234,30 @@ W.GokCagir = function (g) {
     this.Emit(olay({ T: "smn", Src: m.Id, Dst: m.Id, X: m.Pos.X, Z: m.Pos.Z }));
   }
 };
+/* OTO, Gök Taşı'na ancak sen "Kır!" dersen vurur; taşın çağırdıkları saldırınca önce onları temizler */
+KOMUT.gks = function (p, k) {
+  p.$gokSec = k.N ? this.gok?.id ?? 0 : 0;
+};
+yontem(E.World, "NearestMonster", function (eski, yer, r, f) {
+  return this.$tassiz ? eski(yer, r, (m) => m.Def.Id !== GOK && f(m)) : eski(yer, r, f);
+});
+yontem(E.World, "StepAutoHunt", function (eski, p) {
+  const g = this.gok;
+  if (!g || g.m.Dead) return eski(p);
+  const sec = p.$gokSec === g.id && E.Vec2.Distance(p.Pos, g.yer) < 30;
+  this.$tassiz = true;
+  try {
+    const saldiran = this.NearestMonster(p.Pos, 10, (m) => m.Target === p.Id && !m.Dead && this.CanHit(p, m));
+    if (p.Target === g.id && (saldiran || !sec)) (p.Target = saldiran?.Id ?? 0), E.World.ClearIntent(p);
+    else if (sec && !saldiran && p.Target !== g.id) {
+      const t = this.Target(p, p.Target);
+      if (!(t instanceof E.Monster) || t.Dead || E.Vec2.Distance(t.Pos, p.Pos) > 6) (p.Target = g.id), (p.AutoAnchor = g.yer.$c());
+    }
+    eski(p);
+  } finally {
+    this.$tassiz = false;
+  }
+});
 yontem(E.World, "StepMonster", function (eski, m) {
   if (m.Def.Id !== GOK) return eski(m);
   if (m.State === 6) return;
@@ -483,7 +507,13 @@ yontem(E.Hud, "$ctor", function (eski, kok) {
   eski(kok);
   const b = adli(Btn("", "war gok hidden", () => {
     const o = oyun();
-    if (this.$gok && o.Session?.InWorld) o.WalkTo(this.$gok.yer, 0);
+    const g = this.$gok, s = o.Session;
+    if (!g || !s?.InWorld) return;
+    s.Request("gks", 0, 1, "");
+    o.StopRoute();
+    if (E.Vec2.Distance(g.yer, s.SelfPos) < 6) return o.Arrive("gok");
+    o.WalkTo(g.yer, null);
+    o.routeAct = "gok";
   }), "gok");
   b.Add(Icon("gok_tasi", "sinama-ikon"));
   b.Add(adli(Text("", "sinama-yazi"), "gok-yazi"));
@@ -503,7 +533,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   Show(b, acik);
   if (acik) {
     const u = Math.round(E.Vec2.Distance(g.yer, s.SelfPos));
-    yazi.text = u < 9 ? `Gök taşı · Sv ${g.sv} · Kır!` : `Gök taşı · Sv ${g.sv} · ${u} m`;
+    yazi.text = u < 9 ? "Gök Taşı: Kır!" : `Gök Taşı ${u} m`;
   }
   const z = baskinZaman();
   if (z.acik && s.Self.Level >= BASKIN.seviye && s.Self.Ek.b !== z.no) this.$yeni.dugme.EnableInClassList("alert", true);
@@ -591,7 +621,7 @@ yontem(E.Panels, "Smith", function (eski) {
       this.Go("ors");
     });
     b.SetEnabled(!son);
-    this.body.Add(this.Row(s.Def, s.Title + (kus ? " (kuşanılı)" : ""), son ? "Efsane oldu" : `+${s.Plus + 1} şansı %${Math.round(ORS_SANS[s.Plus - 9] * 100)}`, b));
+    this.body.Add(this.Row(s.Def, s.Title + (kus ? " · üstünde" : ""), son ? "Efsane oldu" : `+${s.Plus + 1} şansı %${Math.round(ORS_SANS[s.Plus - 9] * 100)}`, b));
   }
   if (!l.length) this.body.Add(Text("Örse koyacak +9 eşyan henüz yok.", "text"));
 });
@@ -652,7 +682,7 @@ yontem(E.Panels, "Specs", function (eski) {
   this.body.Add(Text("Rütbe ve kanatlar", "section"));
   this.body.Add(E.Panels.Stat("Rütben", RUTBELER[r][1], "up"));
   if (RUTBELER[r + 1]) this.body.Add(E.Panels.Stat(RUTBELER[r + 1][1] + " için", `${this.Num(h)}/${this.Num(RUTBELER[r + 1][0])} şeref`, ""));
-  this.body.Add(Text(`Şeref; krallık askerlerinden, taş almaktan, baskından ve lonca savaşından gelir. Harcanabilir şerefin: ${this.Num(c.Honor)}`, "text muted"));
+  this.body.Add(Text(`Şeref, düşman krallığın askerlerinden, sancak taşı almaktan, baskından ve lonca savaşından gelir. Harcanabilir şerefin: ${this.Num(c.Honor)}`, "text muted"));
   const w = c.Ek.w ?? [0, 0];
   KANATLAR.forEach((k, i) => {
     if (!k) return;

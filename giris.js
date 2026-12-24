@@ -3,6 +3,8 @@ import { yontem, Box, Text, Btn, Icon, V, adli } from "./yenilikler.js";
 import { dunyaPuruz } from "./insan.js";
 import { kur, yurut, kalabalikSil, yerlestir } from "./sehir.js";
 import { modelAdi } from "./kadin.js";
+/* Bağlanacak sunucu yok: yarım kalan çevrim içi sayfaları hiç açılmasın */
+Object.defineProperty(window.eldoria.E.GameSettings, "OnlineAllowed", { get: () => false, set() {}, configurable: true });
 const { U, E, assets } = window.eldoria;
 
 /* ---------- Sahne ---------- */
@@ -88,7 +90,7 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
       this.preview.GetComponentInChildren(U.Renderer).$vitrin?.();
     }
     const s = Math.sin(n * 0.4);
-    if (dik) cek(yer(s * 0.35, VITRIN + 4.3, 1.5), yer(0, VITRIN, 0.42), 56);
+    if (dik) cek(yer(s * 0.35, VITRIN + 5.75, 1.3), yer(0, VITRIN, -0.24), 56); // baştan ayağa, pencerenin üstünde
     else cek(yer(s * 0.35, VITRIN + 5, 1.7), yer(-1.75, VITRIN, 1.3), 40);
     return;
   }
@@ -146,6 +148,17 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["celik_firtina", "Yirmi dört yeni yetenek", "20, 35, 50 ve 65. seviyede sınıfın yeni bir yetenek öğrenir. Dört düğmeye hangilerinin geçeceğini Beceriler penceresinden sen seçersin."],
+  ["k50_eldiven", "Eldiven, çizme, kolye, küpe", "Kahramanın artık sekiz parça kuşanıyor. Eski kaydına ilk girişte seviyene uyan dört parça hediye."],
+  ["k70_warrior", "Her kademenin kendi biçimi", "Silah ve miğfer kademe atladıkça yalnız renk değil biçim de değiştiriyor. Dokuz kostümün de kendi pelerini ve sırtlığı var."],
+  ["scroll", "Elli dokuz yan görev", "Her krallıkta elli dokuz yeni görev, diyarlarda on beş seçkin yaratık. Görev kalmadığında kutu seni seviyene uygun ava götürüyor."],
+  ["skull", "Daha diri bir dünya", "Yaratıklar ve patronlar sertleşti, ilk yirmi seviye ağırlaştı. Tüccar seviyene uyan takım satıyor; zindanlar ve Kor Kulesi seninle birlikte büyüyor."],
+  ["auto", "OTO artık durmuyor", "Süre sınırı kalktı. Düşersen günde üç kez yerinde bedava kalkarsın. Oyun kapalıyken de kahramanın avlanır, kazandığını dönünce görürsün."],
+  ["cry", "Yeni müzikler ve sesler", "Beş yeni müzik. Denizin, yağmurun, gecenin ve her diyarın kendi sesi var."],
+  ["sohbet", "Renkli sohbet", "Genel, Krallık, Lonca, Grup, Ticaret ve Fısıltı kanalları ayrıldı. Birinin adına dokun, ona fısılda."],
+  ["izgara", "Toplu menü", "Menü dört sekmeye ayrıldı, başarım ödülleri tek dokunuşla alınıyor. Konuşurken kamera karşındakine yaklaşıyor."],
+  ["depo", "Kaydın yedekte", "Oyun her gün kendiliğinden yedek alıyor. Ayarlar, Kayıt'tan eski bir güne dön ya da kaydını dosya olarak sakla."],
+  ["kum", "Çabuk açılış", "Giriş ekranı eskisinin yarısı kadar dosyayla açılıyor, gerisi sen oynarken iniyor. Hepsi inince ana ekrandaki oyun internetsiz de çalışıyor."],
   ["k80_warrior", "En yüksek seviye 80", "20'den sonra altmış seviye daha var. Her seviye bir ustalık puanı verir; canın, saldırın ve düşmanların birlikte büyür."],
   ["map", "Beş yeni diyar", "Kanlı Yayla, Küf Ormanı, Tuz Çölü, Ayaz Uçurumu ve gökyüzünde tutulmanın hiç bitmediği Kara Güneş. Her birinde altı yaratık, bir patron, dört görev."],
   ["k40_migfer", "Sıradan, Nadir, Destansı", "Aynı eşya üç nitelikte düşer; nadirlik arttıkça gücü yükselir. 30'dan 80'e altı yeni takım, her eşyanın artık kendi resmi var."],
@@ -199,7 +212,7 @@ yontem(E.FrontScreens, "Start", function (eski) {
   el.classList.add("giris");
   const btn = [...el.querySelectorAll(":scope > .btn")];
   const bul = (r) => btn.find((b) => r.test(b.textContent));
-  const devam = bul(/^Devam/), yeni = bul(/^(Yeni oyun|Eski kayıt|Oyna)/), kod = bul(/^Kayıt kodum/), ag = bul(/^Çevrim içi/);
+  const devam = bul(/^Devam/), yeni = bul(/^(Yeni oyun|Eski kayıt|Oyna)/), kod = bul(/^Kayıt kodum/);
   const ana = devam ?? yeni;
   const yazilar = [...el.querySelectorAll(":scope > .Label.muted, :scope > .muted")];
   for (const y of yazilar) y.remove();
@@ -227,7 +240,6 @@ yontem(E.FrontScreens, "Start", function (eski) {
   const ekle = (b, ikon, yazi) => b && satir.append(kutucuk({ el: b }, ikon, yazi));
   if (yeni !== ana) ekle(yeni, "sword", "Yeni oyun");
   ekle(kod, "scroll", "Kayıt kodu");
-  ekle(ag, "map", "Çevrim içi");
   ekle(Btn("", "btn", () => this.Page("haber")).el, "chest", "Yenilikler");
   ana.after(satir);
   const alt = document.createElement("p");

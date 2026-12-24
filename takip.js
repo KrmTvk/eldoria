@@ -29,8 +29,22 @@ yontem(E.Character, "Tracked", function (eski, veri, yeni) {
       if (this.CanAccept(veri, q)) return (yeni.v = true), q;
       if (!this.Completed.Contains(q.Id)) break;
     }
-  return eski(veri, yeni);
+  const q = eski(veri, yeni);
+  if (!yeni.v) return q;
+  const l = uygunlar(veri, this);
+  if (l.length) return l[0];
+  /* Yalnız çok alt seviyenin işleri kaldıysa ok seni geri götürmesin, avlan */
+  if (this.Level - q.MinLevel > UZAK_SV) return (yeni.v = false), null;
+  return q;
 });
+const UZAK_SV = 9;
+/** Alınabilecek görevler: seviyene en yakın olan önde, ana hikâye eşitlikte önce gelir. */
+export const uygunlar = (veri, c, hepsi) =>
+  veri.Quests.a
+    .filter((q) => q.Faction === c.Faction.Index && !q.Repeat && !c.Quests.ContainsKey(q.Id) && (hepsi || c.Level - q.MinLevel <= UZAK_SV) && c.CanAccept(veri, q))
+    .map((q, i) => [q, i, Math.max(0, c.Level - q.MinLevel - (/_[yxz]/.test(q.Id) ? 0 : 5))])
+    .sort((x, y) => x[2] - y[2] || x[1] - y[1])
+    .map((x) => x[0]);
 const izlenen = (s) => {
   const y = {}, q = s.Self.Tracked(s.Data, y);
   return { q, yeni: !!y.v };
@@ -65,10 +79,17 @@ yontem(E.GameRoot, "WalkToGoal", function (eski) {
 });
 /* Varınca: patron göreviyse OTO patrona da vurur */
 yontem(E.GameRoot, "Arrive", function (eski, is) {
+  if (is === "gok") return void this.Session.Request("auto", 0, 1, "");
   eski(is === "patron" ? "kill" : is);
   const s = this.Session;
   /* Sancak taşında beklerken gelen askerlere karşı koysun */
-  if (is === "capture") s.Request("auto", 0, 1, "");
+  if (is === "capture") {
+    s.Request("auto", 0, 1, "");
+    const l = s.Data.Zone.Stones.a;
+    let y = 0;
+    for (let i = 1; i < l.length; i++) if (uz(l[i].Pos, s.SelfPos) < uz(l[y].Pos, s.SelfPos)) y = i;
+    s.Request("tsb", 0, y, "");
+  }
   const { q, yeni } = izlenen(s), id = is === "patron" ? T.patron : is === "kill" && !yeni && patronMu(s.Data, q) ? q.Target : "";
   T.bos = an();
   if (id) s.Request("avp", 0, 0, id);
@@ -147,6 +168,34 @@ GR.$buyrugaGit = function (i) {
   if (this.route == null && uz(hedef, s.SelfPos) < 4) this.Arrive(is);
 };
 
+/* ---------- Görev yokken: seviyene uygun av yeri ----------
+   Eskiden uzaklık baskın çıkıyor, yirmi dördüncü seviyede bile yanındaki zayıf sürüye gönderiyordu. */
+const avYeri = (veri, c, yer) => {
+  const burada = diyar(yer);
+  let en = null, u = -1e9;
+  for (const h of veri.Zone.Spawns.a) {
+    const m = veri.Monster(h.MonsterId), d = diyar(h.Center);
+    if (m.Boss || h.Count < 2 || m.Faction >= 0 || m.Level > c.Level + 1 || d?.ek || (d ? c.Level < d.ac : veri.Zone.Influence(c.Faction.Index, h.Center) < 0.4)) continue;
+    const k = m.Level * 40 - (d === burada ? uz(h.Center, yer) : 70);
+    if (k > u) (u = k), (en = h);
+  }
+  return en;
+};
+yontem(E.GameRoot, "Prey", function (eski, c, yer) {
+  const h = avYeri(this.Data, c, yer);
+  return h ? h.Center.$c() : eski(c, yer);
+});
+yontem(E.Hud, "Track", function (eski, s) {
+  eski(s);
+  const c = s.Self;
+  if (izlenen(s).q) return;
+  let q = null;
+  for (const x of s.Data.Quests.a) if (x.Faction === c.Faction.Index && !x.Repeat && !c.Completed.Contains(x.Id) && x.MinLevel > c.Level && (!q || x.MinLevel < q.MinLevel)) q = x;
+  const h = avYeri(s.Data, c, s.SelfPos), d = h && diyar(h.Center);
+  this.trackTitle.text = q ? `Yeni görev ${q.MinLevel}. seviyede` : "Bütün görevler bitti";
+  this.trackText.text = h ? `Sana uygun av: ${d ? d.ad : s.Data.Monster(h.MonsterId).Name}` : "Cephe seni bekliyor";
+});
+
 /* ---------- Her karede ---------- */
 yontem(E.GameRoot, "Update", function (eski) {
   const yolda = this.route != null; // yolun kesildiği karede hız kalır, onu elle yürüme sanma
@@ -175,11 +224,14 @@ const adim = (o, s, n) => {
       T.hazir.add(id);
       if (!T.ilk && A.takip) {
         T.teslim = { id, t: n + 0.9, son: n + 60 };
-        if (o.Hud.$sinama) o.Hud.Toast("Görev bitti, çıkınca teslime gideceksin", true);
+        /* Sınama görevi OTO ile bitince meydanda sonsuza kadar kalma */
+        if (o.Hud.$sinama && q.ObjectiveType === "trial" && L.AutoHunt) (T.cikis = n + 1.6), o.Hud.Toast("Görev bitti, meydandan çıkıyorsun", true);
+        else if (o.Hud.$sinama) o.Hud.Toast("Görev bitti, çıkınca teslime gideceksin", true);
       }
     }
   }
   T.ilk = false;
+  if (T.cikis && n > T.cikis) (T.cikis = 0), o.Hud.$sinama && s.Request("sina", 0, 2, "");
   if (T.teslim) {
     const { id, t, son, elle } = T.teslim;
     if (!c.Quests.ContainsKey(id) || n > son || elle > 4) T.teslim = null;
@@ -228,6 +280,21 @@ const adim = (o, s, n) => {
     T.guc = 0;
     if (o.GoalType() === "power") o.Hud.Toast("Sancak gücün: vuruşun üstündeki en üst düğme", true);
   }
+  /* Beklediğin sancak taşı artık senin krallığınınsa sıradaki taşa geç */
+  if (T.acik && o.route == null && o.GoalType() === "capture") {
+    const taslar = L.Stones, ben = c.Faction.Index;
+    let y = 0;
+    for (let i = 1; i < taslar.length; i++) if (uz(veri.Zone.Stones.a[i].Pos, s.SelfPos) < uz(veri.Zone.Stones.a[y].Pos, s.SelfPos)) y = i;
+    if (taslar[y].Owner === ben && uz(veri.Zone.Stones.a[y].Pos, s.SelfPos) < 14 && [...taslar].some((t) => t.Owner !== ben)) {
+      T.tas = (T.tas ?? 0) + 1;
+      if (T.tas > 10 && !mesgul(o)) {
+        T.tas = 0;
+        o.Hud.Toast("Bu taş zaten senin krallığının, ötekine gidiyorsun", true);
+        o.WalkTo(o.WarGoal(true, s.SelfPos), null);
+        o.routeAct = "capture";
+      }
+    } else T.tas = 0;
+  }
   if (T.acik && L.AutoHunt && o.route == null) {
     const { q, yeni } = izlenen(s), tur = o.GoalType();
     /* Seviye için avlanırken beklenen görev açıldı */
@@ -253,16 +320,35 @@ yontem(E.GameRoot, "Leave", function (eski, ...a) {
 KOMUT.avp = function (p, k) {
   p.$patron = p.AutoHunt ? String(k.S ?? "").slice(0, 40) : "";
 };
+KOMUT.tsb = function (p, k) {
+  p.$tas = p.AutoHunt && this.stones.a[k.N] ? k.N : null;
+};
 yontem(E.World, "SetAutoHunt", function (eski, p, ac) {
   p.$patron = "";
+  p.$tas = null;
   eski(p, ac);
 });
 yontem(E.World, "StepAutoHunt", function (eski, p) {
   let b = null;
+  /* Sancak görevinde dövüşürken taştan uzaklaşma: uzaktan vuran sınıflar da taşın dibinde durur */
+  if (p.$tas != null && !this.sinama && this.Time <= p.AutoUntil) {
+    const t = this.stones.a[p.$tas], u = t ? uz(t.Place.Pos, p.Pos) : 99;
+    if (!t || t.Owner === p.Side || u > 40) p.$tas = null;
+    else if (u > 6 && p.Hp > p.MaxHp * 0.35) {
+      E.World.ClearIntent(p);
+      p.AutoMove = true;
+      this.WalkTo(p, t.Place.Pos, p.Speed, 0.42, 3.6);
+      return;
+    }
+  }
   if (this.Time <= p.AutoUntil) {
     if (this.sinama) {
       /* Sınama ve kulede patron tek başına kalınca OTO ona da vurur (ek yerlerin kendi kuralı var) */
-      if (!diyar(p.Pos)?.ek && !this.NearestMonster(p.Pos, 30, (m) => m.Sinama && !m.Def.Boss && !m.Dead && this.CanHit(p, m))) b = this.NearestMonster(p.Pos, 40, (m) => m.Sinama && m.Def.Boss && !m.Dead && this.CanHit(p, m));
+      if (!diyar(p.Pos)?.ek) {
+        const t = this.Target(p, p.Target), olur = (m) => m.Sinama && !m.Dead && this.CanHit(p, m);
+        if (t instanceof E.Monster && olur(t) && uz(t.Pos, p.Pos) < 60) b = t.Def.Boss ? this.NearestMonster(p.Pos, 9, (m) => olur(m) && !m.Def.Boss && m.Target === p.Id) ?? t : t;
+        else b = this.NearestMonster(p.Pos, 12, (m) => olur(m) && !m.Def.Boss && m.Target === p.Id) ?? this.NearestMonster(p.Pos, 60, (m) => olur(m) && !m.Def.Boss) ?? this.NearestMonster(p.Pos, 60, olur);
+      }
     } else if (p.$patron) b = this.NearestMonster(p.Pos, 32, (m) => m.Def.Id === p.$patron && !m.Dead);
   }
   if (!b) return eski(p);
@@ -363,9 +449,12 @@ E.Panels.prototype.Quests = function () {
     kart({ ikon: simge(veri, c, q), ad: q.Name, alt: hz ? (q.ObjectiveType === "talk" ? q.Label : `${kisi} ödülünü verecek`) : `${q.Label}  ${n}/${q.Count}`, oran: hz ? 1 : n / Math.max(1, q.Count), dugme: hz && q.ObjectiveType !== "talk" ? "Teslim et" : "Git", sinif: (hz && q.ObjectiveType !== "talk" ? "hazir" : "") + (q === izl ? " izlenen" : ""), git: git(q) });
     if (q === izl || suren.length < 3) this.body.Add(Text(hz ? q.Done || q.Text : q.Text, "text muted grv-yazi"));
   }
-  const yeni = hepsi.filter((q) => c.CanAccept(veri, q)).sort((x, y) => x.Repeat - y.Repeat).slice(0, 5);
+  const butun = [...uygunlar(veri, c, true), ...hepsi.filter((q) => q.Repeat && c.CanAccept(veri, q))];
+  const yeni = this.$butunGorev ? butun : butun.slice(0, 5);
+  this.$butunGorev = false;
   if (yeni.length) bolum("Seni bekleyen görevler");
   for (const q of yeni) { const k = veri.Npc(q.Giver), d = diyar(veri.Zone.Npcs.Find((x) => x.NpcId === q.Giver)?.Pos ?? s.SelfPos); kart({ ikon: simge(veri, c, q), ad: q.Name, alt: `${k.Name}, ${d ? d.ad : k.Title}${q.Repeat ? " · yinelenir" : ""}`, dugme: "Git", git: git(q) }); }
+  if (yeni.length < butun.length) this.body.Add(Btn(`Hepsini göster (${butun.length})`, "btn small", () => ((this.$butunGorev = true), this.OpenQuests())));
   const g = c.Ek.g;
   if (g) {
     const l = buyruklar(veri, c);
@@ -404,3 +493,17 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .grv.hazir em{background:linear-gradient(#ffe08a,#c98a22);color:#3a2206;text-shadow:none}
 .grv-yazi{margin:-1px 4px 9px!important}
 ` }));
+
+/* Üç taş da zaten senin krallığınınsa sancak görevi beklemesin: taşın başında 12 saniye nöbet tutmak yeter */
+yontem(E.World, "StepWar", function (eski) {
+  eski();
+  if (this.Tick % 20) return;
+  for (const p of this.players.Values) {
+    if (p.Dead) continue;
+    let var_ = false;
+    for (const x of p.C.Quests) if (this.Data.Quest(x.Key)?.ObjectiveType === "capture" && !p.C.QuestReady(this.Data.Quest(x.Key))) var_ = true;
+    const hepsi = var_ && this.stones.a.every((t) => t.Owner === p.Side), yakin = hepsi && this.stones.a.some((t) => uz(t.Place.Pos, p.Pos) < 9);
+    p.$nobet = yakin ? (p.$nobet ?? 0) + 1 : 0;
+    if (p.$nobet >= 12) (p.$nobet = 0), this.QuestProgress(p, "capture", ""), this.Toast(p, "Sancak taşını korudun", 1);
+  }
+});

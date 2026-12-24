@@ -986,6 +986,10 @@ const YETENEK = {
   piercing_arrow: "Keskin", heart_shot: "Keskin", leap_shot: "Sicra", arrow_rain: "Yagmur", hunter_trap: "Kapan",
   ember_claw: "Atil", flame_wave: "V4", hell_circle: "YerSapla", hell_gate: "Kapi", blood_oath: "V4",
   ember_fury: "Guc", ice_shield: "Guc", night_veil: "Guc",
+  /* 20, 35, 50, 65. seviye yetenekleri */
+  yer_yaran: "YerVur", sancak_andi: "Nara", kirk_hucum: "Darbe", celik_firtina: "Kasirga", bicak_dansi: "V4", golge_ikizi: "Duman", akrep_ignesi: "Savur", bin_kesik: "Infaz", V2: "V2", V3: "V3", V4: "V4",
+  yildirim_totemi: "Vur", tas_ata: "Cagir", yasam_agaci: "Sifa", gogun_ofkesi: "Gok", simsek_zinciri: "Firlat", buz_hapsi: "Cagir", yildiz_yagmuru: "Gok", kara_delik: "Em",
+  catal_ok: "Keskin", ruzgar_adimi: "Guc", sahin_dalisi: "Yagmur", ejder_oku: "Keskin", magma_yumrugu: "YerSapla", kor_zirhi: "Guc", volkan: "Kapi", kor_devi: "Kapi",
 };
 const simdi = () => U.Time.time;
 const cal = (y, ad, { bas = 0, hiz = 1, gecis = 0.1, dongu = false } = {}) => {

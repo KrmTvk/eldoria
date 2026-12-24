@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0a12;touch-action:n
 .root { position: absolute; left: 0; top: 0; right: 0; bottom: 0; color: rgb(240, 232, 214); font-size: 14px; font-family:'AlegreyaSans-Medium'; }
 .fill { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .hidden { display: none; }
-.hurt { opacity: 0; border-width: 26px; border-style:solid;border-color: rgba(196, 30, 22, 0.55); border-radius: 40px; }
+.hurt { opacity: 0; border: 0; border-radius: 0; background: radial-gradient(ellipse 74% 66% at 50% 50%, rgba(120, 8, 4, 0) 58%, rgba(134, 10, 6, 0.3) 84%, rgba(96, 4, 2, 0.72) 118%); }
 
 /* ---- Oyuncu çerçevesi ---- */
 .frame { position: absolute; left: 10px; top: 6px; width: 204px; height: 62px; flex-direction: row; align-items: center; }

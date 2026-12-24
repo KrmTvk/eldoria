@@ -1,4 +1,5 @@
 // ELDORIA 1.17.0: liman ve açık deniz. Zemin, su, gemiler, adalar, martılar; geminin sallanması ve kamera önündeki yelkenin saydamlaşması.
+import { kesik, ayar as kes } from "./kamera.js";
 import { yontem, sar, V, Text, Btn, oyun } from "./yenilikler.js";
 import { EKYER, diyar } from "./diyar.js";
 import { alan } from "./yerler.js";
@@ -307,25 +308,6 @@ const suKare = (dt, d, odak) => {
 };
 
 /* ---------- Gemi: rengi, kamera önünde saydamlaşması ---------- */
-const uBen = { value: new T.Vector4(0, 0, -8, 0) };
-const kesikler = new Map();
-/** Kamera ile oyuncu arasına giren yelken, direk ve halat seyrelir */
-const kesik = (m) => {
-  if (kesikler.has(m)) return kesikler.get(m);
-  const c = m.clone();
-  c.onBeforeCompile = (s, r) => {
-    m.onBeforeCompile(s, r);
-    s.uniforms.uBen = uBen;
-    s.vertexShader = s.vertexShader.replace("void main() {", "varying vec3 vKes;\nvoid main() {").replace("#include <project_vertex>", "#include <project_vertex>\nvKes = mvPosition.xyz;");
-    s.fragmentShader = s.fragmentShader.replace("void main() {", `varying vec3 vKes; uniform vec4 uBen;
-void main() {
-{ float kt = dot( vKes, uBen.xyz ) / dot( uBen.xyz, uBen.xyz ), ku = length( vKes - uBen.xyz * clamp( kt, 0., 1. ) ), kw = uBen.w * mix( .55, 1., clamp( kt, 0., 1. ) );
-if( kt < .9 && kw > 0. ){ float ka = ( 1. - smoothstep( kw * .7, kw, ku ) ) * smoothstep( .9, .8, kt ); if( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) < ka * .93 ) discard; } }`);
-  };
-  c.customProgramCacheKey = () => m.customProgramCacheKey() + "|kesik";
-  kesikler.set(m, c);
-  return c;
-};
 const PAL = ["fire", "ice", "shadow", "neutral"];
 const yapraklar = {};
 export const gemiKoy = (model, pal = 3, kes = false) => {
@@ -536,18 +518,13 @@ const v0 = new T.Vector3();
 yontem(E.CameraRig, "Follow", function (eski, t, zone, ...a) {
   eski(t, zone, ...a);
   const d = diyar({ X: t.x, Z: t.z });
-  if (d?.id !== "deniz") return void (uBen.value.w = 0);
+  if (d?.id !== "deniz") return;
   const g = GEMILER[deniz.gemi], b = Math.min(1.9, (deniz.dalga * 9) / Math.sqrt(g.B)), n = su.t;
   this.transform.rotation = U.Quaternion.op_Multiply(this.transform.rotation, U.Quaternion.Euler(b * 0.42 * Math.sin(n * 0.71 + 1), 0, b * Math.sin(n * 0.53)));
 });
-R.hooks.push(() => {
-  const o = window.eldoria.root, s = o?.Session;
-  if (!D.gemi || !s?.InWorld) return;
-  const cam = R.kamera?.() ?? R.camera, p = s.SelfPos;
-  if (!cam?.isCamera) return;
-  v0.set(-p.X, GEMILER[deniz.gemi].hd + 1.25, p.Z).applyMatrix4(cam.matrixWorldInverse);
-  uBen.value.set(v0.x, v0.y, v0.z, deniz.kesYok ? 0 : 2.1);
-});
+kes.genis = () => (D.gemi && diyar(oyun().Session.SelfPos)?.id === "deniz" ? 2.1 : 1.35);
+const onceKapali = kes.kapali;
+kes.kapali = () => onceKapali?.() || (D.gemi && deniz.kesYok);
 
 /* Haritada Mavi Liman, geçitte liman */
 sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Mavi Liman" ? "Gemiler, tersane, olta" : ad === "Yakamoz İskelesi" ? "Ortak gemi buradan kalkar" : ad === "Kumsal" ? "Kıyıya vuran tahtaları topla" : eski(veri, ad)));

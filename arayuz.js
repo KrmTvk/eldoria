@@ -1,4 +1,5 @@
 // ELDORIA 1.6.0: gerçekçi simgeler, karakterin kendi yüzü, çantada canlı kuşanma görünümü, tunç çerçeveler.
+import { uBen } from "./kamera.js";
 import { yontem, sar, Box, oyun } from "./yenilikler.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
@@ -143,7 +144,11 @@ function ciz() {
     re.setClearColor(0, 0);
     re.setRenderTarget(G.hedef);
     re.clear();
+    /* Kahramanın önünü açan seyreltme bu küçük çizimde kapalı */
+    const kes = uBen.value.w;
+    uBen.value.w = 0;
     re.render(sk, kam);
+    uBen.value.w = kes;
     re.setRenderTarget(null);
     SON.uniforms.t.value = G.hedef.texture;
     const vp = re.getPixelRatio();
@@ -210,8 +215,9 @@ yontem(E.Panels, "Bag", function (eski) {
     surukle(el);
   }
   const sol = Object.assign(document.createElement("div"), { className: "kusam-yan" }), sag = Object.assign(document.createElement("div"), { className: "kusam-yan" }), orta = Object.assign(document.createElement("div"), { className: "kusam-orta " + c.Faction.Id });
-  sol.append(yuva[1], yuva[2]);
-  sag.append(yuva[0], yuva[3]);
+  /* Sol: başlık, kolye, zırh, eldiven. Sağ: silah, küpe, yüzük, çizme */
+  sol.append(...[1, 6, 2, 4].map((i) => yuva[i]).filter(Boolean));
+  sag.append(...[0, 7, 3, 5].map((i) => yuva[i]).filter(Boolean));
   orta.append(el);
   const n = Object.assign(document.createElement("div"), { className: "kusam-guc" });
   const g = c.ComputeStats();

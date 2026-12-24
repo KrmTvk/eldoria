@@ -1,5 +1,7 @@
 // Gerçekçi insan modelleri: doku, metal, kumaş ve ten için ayrı malzeme.
 // Modeller MakeHuman'ın serbest (CC0) gövdesinden üretildi; eski iskelet ve hareketler aynen kullanılır.
+import { canliKes } from "./kamera.js";
+import { giydir, giyer } from "./takim.js";
 const { U, R, assets } = window.eldoria;
 const T = R.THREE;
 
@@ -31,7 +33,7 @@ export const MADEN = [
 /* "z:kumaş:zırh:silah" */
 const coz = (s) => {
   if (s[0] !== "z" || s[1] !== ":") return [s];
-  const [, k, z, w] = s.split(":");
+  const [, k, z, w, m] = s.split(":");
   return [k, MADEN[z], MADEN[w]];
 };
 
@@ -80,10 +82,11 @@ const V = (s) =>
     .replace("#include <begin_vertex>", "#include <begin_vertex>\nvMaske = color; vYer = position; vYon = normal;");
 const F = (s) =>
   s
-    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla, uMetal, uMetalS, uSus, uSusS, uTas, uTasS, uIsi, uIsiS;\nuniform float uAn;\nfloat dKat = 0., dMad = 0.;")
+    .replace("#include <common>", "#include <common>\nvarying vec4 vMaske;\nvarying vec3 vYer, vYon;\nuniform highp sampler2DArray uNorm;\nuniform vec3 uSancak;\nuniform vec4 uGizle;\nuniform float uAgar, uBoz;\nuniform vec3 uOzel;\nuniform vec3 uParla, uMetal, uMetalS, uSus, uSusS, uTas, uTasS, uIsi, uIsiS;\nuniform float uAn;\nfloat dKat = 0., dMad = 0.;")
     .replace(
       "#include <map_fragment>",
-      `#include <map_fragment>
+      `{ float kd = vMaske.z; if( ( kd > .9 && uGizle.x > .5 ) || ( kd > .2 && kd < .31 && uGizle.y > .5 ) || ( kd > .31 && kd < .5 && uGizle.z > .5 ) || ( kd > .06 && kd < .2 && vYer.y > uGizle.w ) ) discard; }
+#include <map_fragment>
 { float mt = texture2D( metalnessMap, vMetalnessMapUv ).b;
   /* güçlü renk verilen canavar (kar domuzu, ruh kurdu...): önce ağarır, sonra boyanır; gözü ve tamgası kendi renginde kalır */
   float bk = max( uBoz, smoothstep( 1.45, 2.1, max( diffuse.r, max( diffuse.g, diffuse.b ) ) ) ); vec3 tx = diffuseColor.rgb / max( diffuse, vec3( .001 ) ); float gr = dot( tx, vec3( .3, .59, .11 ) );
@@ -107,7 +110,7 @@ const F = (s) =>
   totalEmissiveRadiance += diffuseColor.rgb * vMaske.y * 1.25 + diffuseColor.rgb * vec3( .10, .035, .02 ) * vMaske.w;
   /* artı silah: metal görünür kalır, kabzadan uca ışık dalgası akar, kenarlar ışır */
   float bc = vYer.z * 1.4 + vYer.y * .8, b1 = pow( .5 + .5 * sin( bc * 5. - uAn * 3.4 ), 7. ), b2 = .5 + .5 * sin( bc * 23. + uAn * 2.1 + sin( bc * 7. ) * 2. );
-  totalEmissiveRadiance += uParla * vMaske.z * ( .06 + .42 * fr * fr + b1 * ( .3 + .5 * b2 ) );
+  totalEmissiveRadiance += uParla * step( .5, vMaske.z ) * ( .06 + .42 * fr * fr + b1 * ( .3 + .5 * b2 ) );
   totalEmissiveRadiance += mix( uIsi, uIsiS, step( .5, vMaske.z ) ) * dMad * ( .05 + 1.15 * fr * fr ); }`,
     )
     .replace(
@@ -121,9 +124,9 @@ if( uLambaN > 0 ){ vec3 dL = vec3( 0. ), pL = vec3( 0. ); lambaIsik( inverseTran
 /** Kanat parçaları gövdeyle aynı dokuyu kullanır. */
 const DOKU = (ad) => ad.replace(/_(ic|dis|kanat)$/, "");
 /** Bir modelin bir sancaktaki malzemesi; aynısı bütün askerlerde paylaşılır. */
-export function malzeme(ad, sancak, parla = null) {
+export function malzeme(ad, sancak, parla = null, gizle = "") {
   ad = DOKU(ad);
-  const k = ad + sancak;
+  const k = ad + sancak + (gizle && "|" + gizle);
   if (!parla && kap.has(k)) return kap.get(k);
   GOK ??= gok();
   const r = R.texture("Insan/" + ad + "_r", { flip: false });
@@ -135,9 +138,10 @@ export function malzeme(ad, sancak, parla = null) {
   });
   R.patch(m, {
     rim: 0.28, extraV: V, extraF: F,
-    uniforms: { ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[kumas] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: v3(zr?.m ?? METAL[kumas]), uMetalS: v3(sl?.m ?? METAL[kumas]), uSus: v3(zr?.s), uSusS: v3(sl?.s), uTas: v3(zr?.t), uTasS: v3(sl?.t), uIsi: v3(zr?.i), uIsiS: v3(sl?.i) },
+    uniforms: { uGizle: { value: new T.Vector4(+gizle.includes("s"), +gizle.includes("m"), +gizle.includes("k"), gizle.includes("c") ? 1.7 : 9) }, ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[kumas] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: v3(zr?.m ?? METAL[kumas]), uMetalS: v3(sl?.m ?? METAL[kumas]), uSus: v3(zr?.s), uSusS: v3(sl?.s), uTas: v3(zr?.t), uTasS: v3(sl?.t), uIsi: v3(zr?.i), uIsiS: v3(sl?.i) },
   });
   m.name = "Gercek";
+  canliKes(m);
   if (!parla) kap.set(k, m);
   return m;
 }
@@ -234,11 +238,17 @@ assets.spawn = (ad, ...a) => {
       h.userData.glow = false;
     }
   };
+  const ekler = new Map(), takimli = giyer(ad) && agac[0].isSkinnedMesh;
+  let gizle = "";
+  const giyin = () => {
+    if (takimli) gizle = giydir(ad, o.$kos, agac[0], ekler, (k) => malzeme(k, sancak, o.$parla), () => !U.$dead(n) && (o.$vitrinde ? o.$vitrin() : o.$changed()));
+  };
   o.$changed = () => {
     sancak = o.mats[0]?.name?.split("_")[1] ?? "neutral";
     o.own = false;
     if (o.$kos) sancak = o.$kos;
-    kur(o.$parla ? malzeme(ad, sancak, o.$parla) : malzeme(ad, sancak));
+    giyin();
+    kur(malzeme(ad, sancak, o.$parla, gizle));
     if (o.$parla) o.own = true;
     o.$tint();
   };
@@ -248,12 +258,16 @@ assets.spawn = (ad, ...a) => {
     if (!o.own) {
       if (h.r === 1 && h.g === 1 && h.b === 1) return;
       o.own = true;
-      const e = agac[0].material, m = e.clone();
-      m.onBeforeCompile = e.onBeforeCompile;
-      m.customProgramCacheKey = e.customProgramCacheKey;
-      kur(m);
+      const ayir = (e) => {
+        const m = e.clone();
+        m.onBeforeCompile = e.onBeforeCompile;
+        m.customProgramCacheKey = e.customProgramCacheKey;
+        return m;
+      };
+      kur(ayir(agac[0].material));
+      for (const e of ekler.values()) e.material = ayir(e.material);
     }
-    agac[0].material.color.setRGB(h?.r ?? 1, h?.g ?? 1, h?.b ?? 1);
+    for (const e of [agac[0], ...ekler.values()]) e.material.color.setRGB(h?.r ?? 1, h?.g ?? 1, h?.b ?? 1);
   };
   /* Güçlü silah ışıltısı: renk verilirse yalnız bu karakterin malzemesi ayrılır */
   o.$isilti = (renk) => {
@@ -266,9 +280,14 @@ assets.spawn = (ad, ...a) => {
   };
   /* Karakter seçme ekranı: yüz ve zırh daha aydınlık dursun */
   o.$vitrin = () => {
-    const m = malzeme(ad, sancak, o.$parla ?? new T.Color(0, 0, 0));
-    m.envMapIntensity = 1.35;
+    const s = o.$parla;
+    o.$vitrinde = true;
+    o.$parla ??= new T.Color(0, 0, 0);
+    giyin();
+    const m = malzeme(ad, sancak, o.$parla, gizle);
     kur(m);
+    for (const e of [agac[0], ...ekler.values()]) e.material.envMapIntensity = 1.35;
+    o.$parla = s;
     o.own = true;
   };
   o.$changed();
@@ -278,7 +297,14 @@ assets.spawn = (ad, ...a) => {
 /* Dokular yükleme ekranındayken çözülsün; yoksa karakter ilk an görünmez. */
 const eskiHazirla = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
-  for (const k in assets.urls) if (k.startsWith("Insan/") && (!/_k_/.test(k) || /npc_|warrior_k|mage_k|archer_k/.test(k))) R.texture(k, { flip: false, srgb: k.endsWith("_r") });
+  /* Açılışta yalnız giriş ekranındakiler; ötekileri yaratık ve diyar modelleriyle birlikte yukle.js getirir */
+  const ilk = window.eldoria.$asama?.ilk;
+  window.eldoria.dokuGetir = (hepsi) => {
+    const l = [];
+    for (const k in assets.urls) if (k.startsWith("Insan/") && !k.startsWith("Insan/takim_") && (!/_k_/.test(k) || /npc_|warrior_k|mage_k|archer_k/.test(k)) && (hepsi || !ilk || ilk.includes(k.slice(6, -2)))) l.push(k);
+    return l.map((k) => () => R.texture(k, { flip: false, srgb: k.endsWith("_r") }));
+  };
+  for (const f of window.eldoria.dokuGetir(false)) f();
   // Kadın adı taşıyan köylüler kadın görünür
   const kadin = { trainer_fire: "npc_trainer_k", trainer_shadow: "npc_trainer_k", merchant_ice: "npc_merchant_k" };
   const koy = JSON.parse(metin["Data/npcs"]);

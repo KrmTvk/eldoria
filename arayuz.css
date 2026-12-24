@@ -90,9 +90,9 @@
 
 /* Çanta: karakter ortada, kuşandıkları iki yanda */
 .kusam{display:flex;flex-direction:row;align-items:stretch;gap:8px;margin:0 0 4px}
-.kusam-yan{display:flex;flex-direction:column;justify-content:center;gap:16px;flex:none}
-.kusam-yan .slot{width:64px;height:64px;margin:0}
-.kusam-yan .slot-icon{width:54px;height:54px}
+.kusam-yan{display:flex;flex-direction:column;justify-content:space-between;gap:6px;flex:none}
+.kusam-yan .slot{width:58px;height:58px;margin:0}
+.kusam-yan .slot-icon{width:50px;height:50px}
 .kusam-orta{position:relative;flex:1;min-width:0;height:252px;overflow:hidden;background:radial-gradient(70% 12% at 50% 91%,#000c,#0000 100%),radial-gradient(60% 62% at 50% 46%,var(--isik,#7a3416) 0,#1a0f10 74%,#0c0809 100%);box-shadow:0 0 0 1px #000,0 0 0 2px var(--tunc),0 0 0 3px #000,inset 0 0 26px #000c}
 .kusam-orta.ice{--isik:#234a7c}.kusam-orta.shadow{--isik:#44246e}
 .kusam-tuval{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s;touch-action:none;cursor:grab}

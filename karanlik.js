@@ -67,6 +67,12 @@ const KATLAR = [
   { ad: "Vorath'ın Yuvası", patron: ["ash_dragon"], yan: ["ember_goblin", "ember_goblin"] },
   { ad: "Azgar'ın Tahtı", patron: ["ember_lord"], yan: ["ember_shade"] },
 ];
+/* Kule yedi kat değil, altı kez onar kattır: her turda bekçiler yeniden dirilir ve on iki seviye güçlenir */
+export const TUR_SV = [12, 24, 36, 48, 60, 72];
+const ROMA = ["I", "II", "III", "IV", "V", "VI"];
+const rekor = (c, t) => (t ? (c.Ek.kt?.[t - 1] ?? 0) : (c.Ek.k ?? 0));
+const turAcik = (c, t) => c.Level >= TUR_SV[t] && (t === 0 || rekor(c, t - 1) >= 10);
+const turParca = (t, no) => (t ? `k${30 + (t - 1) * 10}_${["eldiven", "migfer", "cizme", "zirh"][no]}~d` : ["k14_eldiven~n", "ember_crown~d", "k14_cizme~n", "ember_plate~d"][no]);
 const lord = (o) => ({ level: 18, def: 20, speed: 3.9, aggro: 12, leash: 26, behavior: "boss", range: 3.6, interval: 2.3, windup: 1.0, radius: 1.0, respawn: 600, model: "yalaz", onHit: "burn", boss: true, ...o });
 const PATRONLAR = [
   lord({ id: "ember_shade", name: "Lordun Gölgesi", level: 15, hp: 3000, atk: 44, xp: 1150, gold: [90, 180], scale: 1.35, tint: [0.7, 0.62, 0.8], drops: [{ item: TOZ, chance: 1, min: 1, max: 1 }] }),
@@ -99,7 +105,10 @@ window.eldoria.hazirla = (metin) => {
 /* ---------- Kule kuralları ---------- */
 KOMUT.kule = function (p, k) {
   if (p.C.Level < KULE_SEVIYE) return this.Fail(p, `Kor Kulesi ${KULE_SEVIYE}. seviyede açılır.`);
-  const kat = Math.min(10, Math.max(1, Math.trunc(k.N) || 1), (p.C.Ek.k ?? 0) + 1);
+  const t = Math.min(5, Math.max(0, Math.trunc(+k.S) || 0));
+  if (!turAcik(p.C, t)) return this.Fail(p, `Bu tur ${TUR_SV[t]}. seviyede açılır.`);
+  const kat = Math.min(10, Math.max(1, Math.trunc(k.N) || 1), rekor(p.C, t) + 1);
+  p.$kule = t;
   this.EtkinligeGir(p, "kule", kat - 1);
 };
 ETKINLIK.kule = {
@@ -113,7 +122,8 @@ ETKINLIK.kule = {
   },
   kur(burada, s) {
     const kat = KATLAR[s.dalga - 1];
-    const seviye = 11 + s.dalga;
+    s.basamak ??= burada[0].$kule ?? 0; // kulenin kaçıncı turu (s.tur etkinliğin adıdır)
+    const seviye = TUR_SV[s.basamak] - 1 + s.dalga;
     const kalabalik = 1 + 0.4 * (burada.length - 1);
     kat.patron.forEach((id, i) =>
       this.EtkinlikDusmani(this.Data.Monster(id), { seviye, can: 0.6 * (kat.can ?? 1) * kalabalik, hasar: 0.85, xp: 0.3, aci: kat.patron.length > 1 ? 35 - i * 70 : 0, uzak: 6 }),
@@ -126,18 +136,19 @@ ETKINLIK.kule = {
     s.rekor = new Set();
     for (const p of burada) {
       const c = p.C;
-      const ilk = n > (c.Ek.k ?? 0);
+      const t = s.basamak ?? 0, ilk = n > rekor(c, t);
       if (ilk) {
-        c.Ek.k = n;
+        if (t) (c.Ek.kt ??= [0, 0, 0, 0, 0])[t - 1] = n;
+        else c.Ek.k = n;
         s.rekor.add(p.Id);
       }
       this.Dinlendir(p, 0.5, 0.7);
-      const esya = ilk ? [[TOZ, 2 + Math.ceil(n / 2)]] : n >= 4 ? [[TOZ, 1]] : [];
-      if (ilk && n === 5) esya.push(["ember_crown~d", 1]);
-      if (ilk && n === 10) esya.push(["ember_plate~d", 1]);
+      const esya = ilk ? [[TOZ, 2 + t + Math.ceil(n / 2)]] : n >= 4 ? [[TOZ, 1 + Math.floor(t / 2)]] : [];
+      const no = [3, 5, 7, 10].indexOf(n);
+      if (ilk && no >= 0) esya.push([turParca(t, no), 1]);
       const L = c.Level;
       const xp = xpTaban(L) * (ilk ? 0.09 : 0.03);
-      this.Odullendir(p, { altin: ilk ? 120 * n : 25 * n, xp: Math.round(xp), seref: ilk ? 10 * n : 0, esya });
+      this.Odullendir(p, { altin: Math.round((ilk ? 120 * n : 25 * n) * (1 + t * 1.3)), xp: Math.round(xp), seref: ilk ? 10 * n : 0, esya });
       this.LoncaKazan?.(p, ilk ? 60 : 12);
     }
     return n < 10;
@@ -156,27 +167,40 @@ function sarEk() {
   const eski = E.Character.FromJson;
   E.Character.FromJson = function (veri, j) {
     const c = eski.call(this, veri, j);
-    if (c) c.Ek.k = Math.min(10, Math.max(0, j.$get$String("ek").$get$String("k").Int(0)));
+    if (c) {
+      c.Ek.k = Math.min(10, Math.max(0, j.$get$String("ek").$get$String("k").Int(0)));
+      const t = [0, 1, 2, 3, 4].map((i) => Math.min(10, Math.max(0, j.$get$String("ek").$get$String("kt").$get$Int32(i).Int(0))));
+      if (t.some(Boolean)) c.Ek.kt = t;
+    }
     return c;
   };
 }
 
 BOLUMLER.push(function (c, suren) {
   this.body.Add(Text("Kor Kulesi", "section"));
-  this.body.Add(Text("On kat, on bekçi. Tepede Kor Lordu Azgar oturur. İlk geçişte Kadim Toz ve bol altın, 5. katta Kor Tacı, 10. katta Kor Lordu Zırhı verir.", "text"));
+  this.body.Add(Text("On kat, on bekçi. Tepede Kor Lordu Azgar oturur. Onu yenince kule baştan, daha güçlü bekçilerle açılır. İlk geçişte 3, 5, 7 ve 10. katlar destansı parça verir.", "text"));
   if (c.Level < KULE_SEVIYE) return void this.body.Add(Text(KULE_SEVIYE + ". seviyede açılır.", "text gold"));
-  const en = c.Ek.k ?? 0;
+  let tur = this.$kuleTur ?? TUR_SV.reduce((a, _, t) => (turAcik(c, t) ? t : a), 0);
+  if (!turAcik(c, tur)) tur = 0;
+  const turlar = Box("katlar turlar", []);
+  TUR_SV.forEach((sv, t) => {
+    const b = Btn(`${ROMA[t]} · Sv ${sv}`, "kat tur" + (t === tur ? " siradaki" : rekor(c, t) >= 10 ? " gecti" : ""), () => ((this.$kuleTur = t), this.Rebuild()));
+    b.SetEnabled(turAcik(c, t));
+    turlar.Add(b);
+  });
+  this.body.Add(turlar);
+  const en = rekor(c, tur);
   const sira = Box("katlar", []);
   KATLAR.forEach((k, i) => {
     const b = Btn(String(i + 1), "kat" + (i < en ? " gecti" : i === en ? " siradaki" : ""), () => {
-      this.s.Request("kule", 0, i + 1, "");
+      this.s.Request("kule", 0, i + 1, String(tur));
       this.Close();
     });
     b.SetEnabled(i <= en && !suren);
     sira.Add(b);
   });
   this.body.Add(sira);
-  this.body.Add(Text(en >= 10 ? "Kuleyi baştan sona geçtin. İstediğin kattan yeniden girebilirsin." : `Sıradaki: ${en + 1}. kat, ${KATLAR[en].ad}. Girmek için kata dokun.`, "text muted"));
+  this.body.Add(Text(en >= 10 ? `${ROMA[tur]}. turu baştan sona geçtin. ${tur < 5 ? `Sıradaki tur ${TUR_SV[tur + 1]}. seviyede açılır.` : "Kulede senden yukarısı yok."}` : `Sıradaki: ${en + 1}. kat, ${KATLAR[en].ad}. Girmek için kata dokun.`, "text muted"));
 });
 
 /* ---------- Görünüm ---------- */

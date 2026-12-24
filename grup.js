@@ -2,7 +2,7 @@
 import { yontem, sar, olay, Box, Text, Btn, Icon, Show, KOMUT, oyun, tam } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { kadro, hal, sinifNo, soyle } from "./oyuncular.js";
-import { ER, uz } from "./er.js";
+import { ER, uz, erGuc } from "./er.js";
 import { modelAdi } from "./kadin.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
@@ -130,9 +130,10 @@ W.GrupTut = function (p) {
 W.ErGuc = function (m, sv) {
   const s = m.$er.s, d = m.Def, once = m.Hp / m.MaxHp;
   d.Level = sv;
-  d.Hp = Math.round((180 + 52 * sv) * s.can);
-  d.Def = Math.round((4 + 0.9 * sv) * s.sav);
-  d.Atk = Math.round((7 + 1.55 * sv) * s.vur);
+  const q = erGuc(sv);
+  d.Hp = Math.round(q.can * s.can);
+  d.Def = Math.round(q.sav * s.sav);
+  d.Atk = Math.round(q.vur * s.vur);
   m.MaxHp = d.Hp;
   m.Hp = Math.max(1, Math.round(d.Hp * once));
 };
@@ -168,7 +169,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "grp") return eski(o);
   const k = kadro(this.session.Data)[o.N];
   if (!k) return;
-  soyle(this.session, k.ad, SOZ[o.S](k));
+  soyle(this.session, k.ad, SOZ[o.S](k), "grup");
   if (o.S === "geldi") {
     this.fx.Column(this.fx.Ground(new E.Vec2().$ctor(o.X, o.Z)), new U.Color(0.5, 0.8, 1));
     this.sound.Play("quest", 0.6, 0, 1.25);
@@ -237,7 +238,7 @@ PENCERE.grup = function () {
     for (const no of l) {
       const o = kadro(D)[no], s = ER[o.sinif.Id];
       modelAdi(o.sinif, o.kadin); // kaplaması önceden insin
-      satir(o, `${o.sinif.Name} · ${s.rol} · ${UYUM[sinifNo(no)][0]}`, Btn("Çıkar", "btn small", () => this.s.Request("gck", 0, no, "")));
+      satir(o, `${o.sinif.Name === s.rol ? s.rol : o.sinif.Name + " · " + s.rol} · ${UYUM[sinifNo(no)][0]}`, Btn("Çıkar", "btn small", () => this.s.Request("gck", 0, no, "")));
     }
     const sg = Box("seg", []);
     EMIR.forEach((ad, i) => sg.Add(Btn(ad, "seg-btn" + ((c.Ek.ge ?? 0) === i ? " on" : ""), () => this.s.Request("gem", 0, i, ""))));
@@ -246,7 +247,7 @@ PENCERE.grup = function () {
   }
   if (l.length < YER) {
     this.body.Add(Text("Grup arayanlar", "section" + (l.length ? "" : " first")));
-    for (const o of adaylar(D, c)) satir(o, `Sv ${hal(o).sv} ${o.sinif.Name} · ${ER[o.sinif.Id].rol}: ${ER[o.sinif.Id].yazi.toLocaleLowerCase("tr")}`, Btn("Çağır", "btn small primary", () => this.s.Request("gdv", 0, o.no, "")));
+    for (const o of adaylar(D, c)) satir(o, `Sv ${hal(o).sv} ${o.sinif.Name}${ER[o.sinif.Id].rol === o.sinif.Name ? "" : " · " + ER[o.sinif.Id].rol}: ${ER[o.sinif.Id].yazi.toLocaleLowerCase("tr")}`, Btn("Çağır", "btn small primary", () => this.s.Request("gdv", 0, o.no, "")));
     this.foot.Add(Btn("Hızlı grup kur", "btn primary", () => this.s.Request("gdh", 0, 0, "")));
   }
   this.body.Add(Text("Yanına gelenler yapay zekâ oyunculardır ve senin seviyene uyum sağlar. Düşen yoldaş on dört saniyede ayağa kalkar.", "text muted"));

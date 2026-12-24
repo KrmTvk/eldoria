@@ -6,12 +6,13 @@
 //   5. Depo            başkentte kırk gözlük sandık
 //   6. Bilge Akça      örnek toplatır, her araştırma kalıcı güç verir
 //   7. Binek eğitimi   bindikçe ve besledikçe hızlanır; binekten inerek vuruş sert olur
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, TOZ, AYAR, adli, oyun, tam, xpTaban } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, TOZ, AYAR, adli, oyun, tam, xpTaban, yetYuva } from "./yenilikler.js";
 import { PENCERE, MENU_EK, BALIKLAR, DEFTER } from "./yasam.js";
 import { yerlestir } from "./sehir.js";
 const { U, E, R } = window.eldoria;
 const W = E.World.prototype, P = E.Panels.prototype;
-const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi";
+export const KITAP = "beceri_kitabi";
+const EFSUN = "efsun_tasi", SIRA9 = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 const sayi = (n) => n.toLocaleString("tr-TR");
 
 /* ---------- Veri ---------- */
@@ -157,8 +158,8 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   try {
     const o = JSON.parse(ham.ToString()), e = c.Ek;
     if (o.ks) for (const id of KESE.keys()) if (o.ks[id] > 0) kese(c)[id] = tam(o.ks[id], 1, 9999);
-    if (Array.isArray(o.bc)) e.bc = [0, 1, 2, 3, 4].map((i) => tam(o.bc[i], 0, 10));
-    if (Array.isArray(o.bs)) e.bs = [0, 1, 2, 3, 4].map((i) => tam(o.bs[i], 0, 9));
+    if (Array.isArray(o.bc)) e.bc = SIRA9.map((i) => tam(o.bc[i], 0, 10));
+    if (Array.isArray(o.bs)) e.bs = SIRA9.map((i) => tam(o.bs[i], 0, 9));
     if (Array.isArray(o.md)) e.md = [tam(o.md[0], 0, 1e6), tam(o.md[1], 0, 1e6)];
     if (Array.isArray(o.bi)) e.bi = [tam(o.bi[0], 0, ARASTIRMA.length), tam(o.bi[1], 0, 99)];
     if (o.be) e.be = tam(o.be, 0, 1e6);
@@ -239,8 +240,8 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
 /* ---------- Beceri kitabı ---------- */
 export const RUTBE = (r) => (r <= 0 ? "Acemi" : r < 5 ? "Usta M" + r : r < 10 ? "Büyük Usta G" + (r - 4) : "Kusursuz P");
 const KISA = (r) => (r <= 0 ? "" : r < 5 ? "M" + r : r < 10 ? "G" + (r - 4) : "P");
-const kitapGerek = (r) => 1 + Math.floor(r / 3);
-const kitapSans = (r, s) => Math.min(1, (r < 4 ? 1 : r < 9 ? 0.7 : 0.45) + s * 0.15);
+export const kitapGerek = (r) => 1 + Math.floor(r / 3);
+export const kitapSans = (r, s) => Math.min(1, (r < 4 ? 1 : r < 9 ? 0.7 : 0.45) + s * 0.15);
 const ustaca = new Map();
 yontem(E.Character, "SkillAt", function (eski, veri, i) {
   const s = eski(veri, i), r = this.Ek.bc?.[i] ?? 0;
@@ -255,10 +256,12 @@ yontem(E.Character, "SkillAt", function (eski, veri, i) {
   return t;
 });
 KOMUT.kit = function (p, k) {
-  const i = k.N, s = i >= 0 && i < 5 ? p.C.SkillAt(this.Data, i) : null;
+  const i = k.N, s = i >= 0 && i < 9 ? p.C.SkillAt(this.Data, 100 + i) : null; // yuva değil, yeteneğin kendi sırası
   if (!s) return;
   if (p.C.Level < E.Character.UnlockLevel(i, s)) return this.Fail(p, "Bu yetenek henüz açılmadı.");
-  const e = p.C.Ek, r = (e.bc ??= [0, 0, 0, 0, 0]), b = (e.bs ??= [0, 0, 0, 0, 0]);
+  const e = p.C.Ek, r = (e.bc ??= SIRA9.map(() => 0)), b = (e.bs ??= SIRA9.map(() => 0));
+  r[i] ??= 0;
+  b[i] ??= 0;
   if (r[i] >= 10) return;
   if (!p.C.RemoveItem(KITAP, kitapGerek(r[i]))) return this.Fail(p, `${kitapGerek(r[i])} Beceri Kitabı gerekiyor.`);
   const oldu = this.rng.Chance(kitapSans(r[i], b[i]));
@@ -547,7 +550,7 @@ E.Hud.prototype.$kazBasla = function () {
 /* Yetenek düğmesinde ustalık rozeti */
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
-  const im = (s.Self.Ek.bc ?? []).join() + s.Self.Spec;
+  const y4 = yetYuva(s.Self), im = (s.Self.Ek.bc ?? []).join() + s.Self.Spec + y4.join();
   if (this.$bcIm === im && this.$bcSes === s) return;
   this.$bcIm = im;
   this.$bcSes = s;
@@ -555,7 +558,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
     const d = this.root.Q("skill-" + i)?.el;
     if (!d) continue;
     let r = d.querySelector(".beceri-rozet");
-    const y = KISA(s.Self.Ek.bc?.[i] ?? 0);
+    const y = KISA(s.Self.Ek.bc?.[i < 4 ? y4[i] : i] ?? 0);
     if (!y) r?.remove();
     else {
       if (!r) d.append((r = Object.assign(document.createElement("i"), { className: "beceri-rozet" })));
@@ -640,26 +643,6 @@ PENCERE.kese = function () {
     this.body.Add(this.Row(d, `${d.Name} ×${n}`, d.Desc, id === KITAP ? Btn("Oku", "btn small primary", () => this.Go("beceri")) : sat(d, n)));
   }
   if (!l.length && !diger.length) this.body.Add(Text("Kesen boş. Gök taşı kır, damar kaz, patron avla.", "text"));
-  menuye(this);
-};
-PENCERE.beceri = function () {
-  const c = this.s.Self, n = c.CountOf(KITAP);
-  this.title.text = "Beceriler";
-  this.note.text = n + " kitap";
-  this.body.Add(Text("Her basamak yeteneği %4 güçlendirir, %1,5 çabuk doldurur. Kitap yaratıklardan, patronlardan ve Bilge Akça'dan gelir.", "text muted"));
-  for (let i = 0; i < 5; i++) {
-    const s = c.SkillAt(this.s.Data, i);
-    if (!s) {
-      this.Satir("lock", "Uzmanlık yeteneği", "10. seviyede uzmanlığını seçince açılır", Text("", "text"));
-      continue;
-    }
-    const r = c.Ek.bc?.[i] ?? 0, sv = E.Character.UnlockLevel(i, s), g = kitapGerek(r), sans = Math.round(kitapSans(r, c.Ek.bs?.[i] ?? 0) * 100);
-    const b = r >= 10 ? Text("En üst", "text gold") : Btn(`Oku (${g})`, "btn small" + (n >= g ? " primary" : ""), () => this.s.Request("kit", 0, i, ""));
-    if (r < 10) b.SetEnabled(n >= g && c.Level >= sv);
-    const alt = c.Level < sv ? `${sv}. seviyede açılır` : `${RUTBE(r)}${r ? ` · güç +%${r * 4}` : ""}${r < 10 ? ` · sonraki ${KISA(r + 1)}, şans %${sans}` : ""}`;
-    const satir = Box("item-row", [Icon(s.Icon, "slot-icon"), Box("item-row-body", [Text(s.Name, "item-row-title"), Text(alt, "item-row-sub"), cubuk(r, 10)]), b]);
-    this.body.Add(satir);
-  }
   menuye(this);
 };
 PENCERE.depo = function () {
@@ -756,7 +739,7 @@ const bilgeHazir = (c) => {
   const a = arastirma(c);
   return !!a && (c.Ek.bi?.[1] ?? 0) >= a.n;
 };
-const kitapHazir = (c) => [0, 1, 2, 3, 4].some((i) => (i !== 3 || c.Spec) && (c.Ek.bc?.[i] ?? 0) < 10 && c.CountOf(KITAP) >= kitapGerek(c.Ek.bc?.[i] ?? 0));
+const kitapHazir = (c) => SIRA9.some((i) => (i !== 3 || c.Spec) && (i < 5 || c.Level >= 20 + 15 * (i - 5)) && (c.Ek.bc?.[i] ?? 0) < 10 && c.CountOf(KITAP) >= kitapGerek(c.Ek.bc?.[i] ?? 0));
 MENU_EK.push(
   ["beceri_kitabi", "Beceriler", "beceri", kitapHazir],
   ["ruh_alp", "Kese", "kese", (c) => taslar(c).some(([, k, n]) => k < 3 && n >= 3)],

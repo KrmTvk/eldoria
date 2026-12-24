@@ -107,7 +107,7 @@ void main(){ vec2 k = position.xy, q = k * iBoy.xy; vRenk = iRenk; vDum = iDum; 
   gl_Position = projectionMatrix * mv; /* yere değen yerden kesilmesin: derinlik kameraya doğru kaydırılır */ vec4 o = projectionMatrix * vec4( mv.xy, mv.z + iPos.w, 1. ); if( mv.z + iPos.w < -.5 ) gl_Position.z = o.z / o.w * gl_Position.w; }`,
     fragmentShader: `uniform sampler2D uDoku; uniform vec3 uIsik; varying vec4 vRenk, vDum, vUv4; varying float vK;${PARLAK}
 void main(){ vec3 d = mix( texture2D( uDoku, vUv4.xy ).rgb, texture2D( uDoku, vUv4.zw ).rgb, vK ); float a = d.b * vDum.a;
-  gl_FragColor = vec4( vDum.rgb * uIsik * ( .30 + 1.15 * d.g ) * a + korRenk( vRenk.rgb, d.r ) * vRenk.a, a ); ${SON} }`,
+  gl_FragColor = vec4( vDum.rgb * uIsik * ( .30 + 1.15 * d.g ) * a + korRenk( vRenk.rgb, d.r ) * vRenk.a * ( 1. - .36 * clamp( uIsik.g, 0., 1. ) ), a ); ${SON} }`,
   }));
   zMesh.frustumCulled = false;
   zMesh.renderOrder = 40;
@@ -431,10 +431,13 @@ const buzSekli = () => {
   return koseli(p);
 };
 const tasSekli = () => {
-  const g = new T.IcosahedronGeometry(0.5, 0), p = g.attributes.position, m = new Map();
+  const g = new T.IcosahedronGeometry(0.5, 3), p = g.attributes.position, tepe = [];
+  for (let i = 0; i < 9; i++) { const a = Math.random() * TAU, y = Math.random() * 2 - 1, r = Math.sqrt(1 - y * y); tepe.push([Math.cos(a) * r, y, Math.sin(a) * r, 0.1 + Math.random() * 0.22, 2 + Math.random() * 5]); }
   for (let i = 0; i < p.count; i++) {
-    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(3)).join(), s = m.get(k) ?? (m.set(k, 0.7 + 0.5 * Math.random()), m.get(k));
-    p.setXYZ(i, p.getX(i) * s, p.getY(i) * s * 0.8, p.getZ(i) * s);
+    const x = p.getX(i) * 2, y = p.getY(i) * 2, z = p.getZ(i) * 2;
+    let k = 0.84 + 0.05 * Math.sin(x * 7 + y * 5) * Math.sin(z * 6 - x * 4) + 0.03 * Math.sin(x * 17 + z * 13) * Math.sin(y * 15);
+    for (const [a, b, c, h, s] of tepe) k += h * Math.pow(Math.max(0, x * a + y * b + z * c), s) - h * 0.28;
+    p.setXYZ(i, x * 0.5 * k, y * 0.5 * k * 0.86, z * 0.5 * k);
   }
   g.computeVertexNormals();
   return g;
@@ -456,11 +459,14 @@ const katiKur = () => {
     const buz = ad === "buz";
     const o = (kMesh[ad] = new T.InstancedMesh(g, new T.ShaderMaterial({
       ...CARPIK, depthWrite: !buz, side: buz ? T.FrontSide : T.DoubleSide, uniforms: { uIsik, uGun: { value: R.look?.sun ?? new T.Vector3(0.4, 0.8, 0.4) } },
-      vertexShader: `attribute vec4 iRenk; varying vec4 vRenk; varying vec3 vN, vW; varying float vY; void main(){ vRenk = iRenk; vY = position.y; vec4 w = instanceMatrix * vec4( position, 1. ); vW = w.xyz; vN = normalize( mat3( instanceMatrix ) * normal ); gl_Position = projectionMatrix * viewMatrix * w; }`,
+      vertexShader: `attribute vec4 iRenk; varying vec4 vRenk; varying vec3 vN, vW, vP; varying float vY; void main(){ vRenk = iRenk; vY = position.y; vP = position; vec4 w = instanceMatrix * vec4( position, 1. ); vW = w.xyz; vN = normalize( mat3( instanceMatrix ) * normal ); gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: buz
         ? `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW; varying float vY; void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); float f = pow( 1. - abs( dot( n, v ) ), 1.6 ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 24. ), d = .5 + .5 * dot( n, uGun );
   vec3 c = mix( vec3( .10, .34, .60 ), vec3( .74, .92, 1. ), clamp( f * .75 + d * .35 + vY * .25, 0., 1. ) ) * ( uIsik * .9 + .28 ) + ( s * 1.8 + f * .35 ) * vec3( .85, .95, 1. ); float a = vRenk.a * ( .72 + .28 * f ); gl_FragColor = vec4( c * vRenk.rgb * a, a ); ${SON} }`
-        : `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW; varying float vY; void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); if( dot( n, v ) < 0. ) n = -n; float d = .45 + .75 * max( dot( n, uGun ), 0. ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 18. ); vec3 c = vRenk.rgb * uIsik * d${ad === "hancer" ? " + uIsik * s * 2.2 + vec3( .30, .42, .8 ) * .22" : ""}; gl_FragColor = vec4( c * vRenk.a, vRenk.a ); ${SON} }`,
+        : `uniform vec3 uIsik, uGun; varying vec4 vRenk; varying vec3 vN, vW, vP; varying float vY;
+float tH( vec3 p ){ p = fract( p * .3183099 + .1 ); p *= 17.; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+float tG( vec3 x ){ vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3. - 2. * f ); return mix( mix( mix( tH( i ), tH( i + vec3( 1, 0, 0 ) ), f.x ), mix( tH( i + vec3( 0, 1, 0 ) ), tH( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( tH( i + vec3( 0, 0, 1 ) ), tH( i + vec3( 1, 0, 1 ) ), f.x ), mix( tH( i + vec3( 0, 1, 1 ) ), tH( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+void main(){ vec3 n = normalize( vN ), v = normalize( cameraPosition - vW ); if( dot( n, v ) < 0. ) n = -n; float d = .45 + .75 * max( dot( n, uGun ), 0. ), s = pow( max( dot( reflect( - v, n ), uGun ), 0. ), 18. ); float lav = step( 1.5, vRenk.r ); vec3 rk = vRenk.rgb - vec3( 2. * lav, 0., 0. ); vec3 c = rk * uIsik * d${ad === "tas" ? " * ( .45 + 1.1 * ( tG( vP * 7. ) * .6 + tG( vP * 19. ) * .4 ) ) + lav * ( vec3( 1.9, .62, .12 ) * pow( 1. - smoothstep( 0., .11, abs( tG( vP * 5.2 + 3. ) - .5 ) ), 2. ) + vec3( 1.1, .3, .05 ) * pow( 1. - abs( dot( n, v ) ), 2.2 ) )" : ""}${ad === "hancer" ? " + uIsik * s * 2.2 + vec3( .30, .42, .8 ) * .22" : ""}; gl_FragColor = vec4( c * vRenk.a, vRenk.a ); ${SON} }`,
     }), n));
     o.frustumCulled = false;
     o.renderOrder = 38;
@@ -523,7 +529,7 @@ void main(){ vec2 q = vU * 2. - 1.; float r = length( q ), e = 0., a = 0.; vec3 
   else if( uTur < 4.5 ){ float c = cos( uDon ), s = sin( uDon ); vec2 u = clamp( vec2( c * q.x - s * q.y, s * q.x + c * q.y ) / max( uAc, .05 ) * .5 + .5, 0., 1. ); vec3 d = texture2D( uDoku, uBol.xy + u * uBol.zw ).rgb; e = d.r; a = d.b * uKoyu; sm = mix( vec3( .045, .035, .03 ), vec3( .70, .86, .98 ), d.g ) * uIsik; }
   else if( uTur < 5.5 ){ float k = fwidth( r ) * 1.5 + .004; e = smoothstep( k * 2.5, 0., abs( r - .965 ) ) * .85 + smoothstep( k * 1.6, 0., abs( r - .90 ) ) * .28; float d = step( r, .95 ); e += d * ( smoothstep( uAc - .16, uAc, r ) * step( r, uAc ) * .42 + step( r, uAc ) * .15 + pow( r, 5. ) * .22 ); a = d * .22 * uKoyu; }
   else { float x = abs( q.x ), k = fwidth( q.x ) * 1.5 + .006; e = smoothstep( k * 2., 0., abs( x - .95 ) ) * .8; float y = vU.y * uYol, o = fract( y - x * .55 - uDon ); e += step( x, .93 ) * ( step( vU.y, uAc ) * .16 + smoothstep( .16, .0, abs( o - .5 ) - .06 ) * .26 * smoothstep( .95, .5, x ) ); a = step( x, .95 ) * .18 * uKoyu; e *= smoothstep( 0., .03, vU.y ) * smoothstep( 1., .97, vU.y ); }
-  gl_FragColor = vec4( sm * a * uGuc + korRenk( uRenk, min( e, 1. ) ) * uGuc, a * uGuc ); ${SON} }`,
+  gl_FragColor = vec4( sm * a * uGuc + korRenk( uRenk, min( e, 1. ) ) * uGuc * ( 1. - .34 * clamp( uIsik.g, 0., 1. ) ), a * uGuc ); ${SON} }`,
 });
 let zemin = null;
 const yuk = (x, z) => zemin?.Height(-x, z) ?? 0;
@@ -838,7 +844,7 @@ const MERMI = {
 const MERMI_OGE = { kor: MERMI.ember, buz: MERMI.frost, ruh: MERMI.spirit, golge: MERMI.shadow, zehir: MERMI.venom, kan: EN.kure(RENK.kan, 0.4), altin: EN.kure(RENK.altin, 0.36), celik: EN.kure(RENK.celik, 0.34) };
 yontem(E.Effects, "Shoot", function (eski, bas, son, hedef, bekle, sure, tur) {
   const once = this.shots.Count;
-  if (tur === "rock" || /arrow|shot|trap/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
+  if (tur === "rock" || /arrow|shot|trap|catal_ok/.test(tur)) return eski(bas, son, hedef, bekle, sure, tur); // gerçek oku ve taşı olanlar
   const e = MERMI[tur] ?? MERMI_OGE[oge(E.Effects.KindColor(tur))];
   void once;
   atis({ x: -bas.x, y: bas.y, z: bas.z, son: [-son.x, son.y, son.z], hedef, bekle: bekle ?? 0, om: Math.max(0.06, sure), e, tur });
@@ -888,8 +894,8 @@ const goktasi = (x, z, om, r) => {
   const y = yuk(x, z), h = 17, ox = 5.5, oz = -4;
   yerIz(0, x, z, r, { renk: RENK.kor, om: om + 0.25, ac: 0.3, don: 0.9, koyu: 1, ci: 0.85, guc: 1 });
   yerIz(5, x, z, r, { renk: RENK.kor, om: Math.max(0.1, om), dolar: true, koyu: 0, gi: 0.1, ci: 0.95, guc: 0.5 });
-  const uc = Math.min(om, 0.62), e = EN.kor(1.7), tas = { q: new T.Quaternion(), sx: 1.5, sy: 1.5 };
-  parca("tas", { x: x + ox, y: y + h, z: z + oz, vx: -ox / uc, vy: -(h - 0.4) / uc, vz: -oz / uc, wx: 6, wy: 4, ...tas, bekle: om - uc, om: uc, bat: 0.01, renk: [0.24, 0.17, 0.14] });
+  const uc = Math.min(om, 0.62), e = EN.kor(1.7), tas = { q: new T.Quaternion(), sx: 1.7, sy: 1.7 };
+  parca("tas", { x: x + ox, y: y + h, z: z + oz, vx: -ox / uc, vy: -(h - 0.4) / uc, vz: -oz / uc, wx: 6, wy: 4, ...tas, bekle: om - uc, om: uc, bat: 0.01, renk: [2.16, 0.12, 0.1] });
   atis({ x: x + ox, y: y + h, z: z + oz, son: [x, y + 0.4, z], bekle: om - uc, om: uc, e, sessiz: true, yay: 0 });
 };
 degis("Fall", (t, om, c, b) => {
@@ -1161,6 +1167,15 @@ const bilgi = (w, id) => w.Views.a.find((q) => q.Snap.Id === id);
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   const fx = this.fx;
   zemin = this.session.Data.Zone;
+  if (o.T === "abs" && U.Time.time - (this.Find(o.Dst)?.$kalkanAn ?? -9) < 0.45) {
+    fx.$sus = true; // kalkan üst üste darbe alırken yalnız sayı ve ses
+    try {
+      eski(o);
+    } finally {
+      fx.$sus = false;
+    }
+    return;
+  }
   if (o.T === "swg") {
     fx.$sus = true;
     try {
@@ -1209,7 +1224,8 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   }
   if (o.T === "abs") {
     const a = this.Find(o.Dst);
-    if (a && !U.$dead(a)) kure(-a.Chest.x, a.Chest.y - 0.2, a.Chest.z, 2.5, RENK.buz, 0.3, 0.7);
+    /* Kalabalıkta her darbe yeni bir küre açıp ekranı beyazlatmasın */
+    if (a && !U.$dead(a)) (a.$kalkanAn = U.Time.time), kure(-a.Chest.x, a.Chest.y - 0.2, a.Chest.z, 2.3, RENK.buz, 0.3, 0.42);
   }
   if (o.T === "die") {
     const a = this.Find(o.Dst);
@@ -1315,6 +1331,8 @@ const suzulenYaprak = (x, y, z, renk) => {
   const f = Math.random() * TAU, g = ara(0.4, 0.9);
   zerre(S.yaprak, x, y, z, { ...renkli(renk, 0.85), vy: -ara(0.6, 0.95), om: 3.4, b0: ara(0.13, 0.2), b1: 0.13, a: f, da: ara(-2.4, 2.4), gi: 0.08, ci: 0.2, one: 0.2, bagli: (p, dt) => ((p.vx = Math.sin(p.t * 2.2 + f) * g), (p.vz = Math.cos(p.t * 1.7 + f) * g)) });
 };
+/** beceri_efekt.js'in kullandığı parçalar */
+export const FX = { S, RENK, zerre, renkli, dumanli, yay, yerIz, isik, kac, kivilcim, kozler, parla, yildiz, duman, tozHalkasi, alevler, halka, kayalar, buzlar, cicek, sutun, simsek, kure, patlama, yanik, AN, sarsinti, sonraYap: setTimeoutOyun, atis, EN, MERMI, alevHalkasi, IMP, YET, kanli, el, halkaDik, izBasla, yuk, ara, yer: (z) => (zemin = z) };
 window.eldoria.efekt = { izAyar, fisek, suzulenYaprak, izVur, haleTak, S, RENK, zerre, yay, patlama, alevler, duman, halka, buzlar, kayalar, sutun, simsek, kure, yerIz, isik, kivilcim, kozler, sayi: () => canli.length };
 void sar;
 void V;

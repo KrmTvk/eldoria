@@ -136,8 +136,8 @@ W.GoktenIn = function (p) {
   p.$bt = 0;
   p.$ucuk = false;
   if (p.Dead) this.Revive(p, false);
-  const y = p.$gokDonus ?? this.Zone.Home(p.Side).Spawn;
-  this.Isinla(p, y.X, y.Z, 0);
+  const ev = this.Zone.Home(p.Side), y = p.$gokDonus ?? ev.Spawn;
+  this.Isinla(p, y.X, y.Z, E.Vec2.Distance(y, ev.Spawn) < 30 ? ev.SpawnYaw : 0);
 };
 sar(E.RoomHost, "Must", (eski, t) => eski(t) || t === "gav");
 yontem(E.World, "Step", function (eski) {
@@ -383,7 +383,7 @@ const sahne = (w, acik, dt) => {
 const dugme = (hud) => {
   if (S.dugme?.isConnected) return;
   const b = (S.dugme = document.createElement("button"));
-  b.className = "gokavi-cik";
+  b.className = "ve Button btn small gokavi-cik";
   b.textContent = "Geri dön";
   let emin = 0;
   b.addEventListener("click", () => {

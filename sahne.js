@@ -1,4 +1,5 @@
 // ELDORIA 1.16.0: sinema gibi konuşma sahneleri. Ekran yazıları çekilir, kamera konuşanın yüzüne döner, dokununca sıradaki söz gelir.
+import { ayar as kes } from "./kamera.js";
 import { yontem, oyun, V } from "./yenilikler.js";
 const { U, E } = window.eldoria;
 const an = () => U.Time.unscaledTime;
@@ -136,6 +137,8 @@ export const perdeAc = (ad, alt, orta, son, sure = 1.7) => {
 
 /* ---------- Kamera ---------- */
 const V3 = (x, y, z) => new U.Vector3(x, y, z);
+const kapaliydi = kes.kapali;
+kes.kapali = () => K.acik || !!kapaliydi?.();
 const yerY = (x, z) => oyun().Data.Zone.Height(x, z);
 /* Her söz için bir çekim: konuşanın yüzü, incelenen eşya ya da geniş açı */
 const cek = (q) => {

@@ -4,12 +4,12 @@ import { yontem, Box, Text, Btn } from "./yenilikler.js";
 const { U, E } = window.eldoria;
 const ON = "ELDORIA-";
 
-const kodla = (json) => {
+export const kodla = (json) => {
   let s = "";
   for (const b of new TextEncoder().encode(json)) s += String.fromCharCode(b);
   return ON + btoa(s).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 };
-const coz = (kod) => {
+export const coz = (kod) => {
   const t = kod.replace(/\s+/g, "");
   const i = t.indexOf(ON);
   if (i < 0) throw new Error("kod değil");
@@ -41,7 +41,7 @@ yontem(E.Panels, "Settings", function (eski) {
   const o = E.GameRoot.Instance;
   if (!o.Session) return;
   this.body.Add(Text("Kaydı taşı", "section"));
-  this.body.Add(Text("Kodu kopyala, oyunu başka yerde açınca giriş ekranındaki \"Kayıt kodum var\" düğmesiyle yapıştır. Yedek olarak da saklayabilirsin.", "text muted"));
+  this.body.Add(Text("Kodu kopyala, oyunu başka yerde açınca giriş ekranındaki \"Kayıt kodu\" düğmesine yapıştır. Yedek olarak da saklayabilirsin.", "text muted"));
   this.body.Add(
     Btn("Kayıt kodunu kopyala", "btn primary", async () => {
       o.SaveOffline();

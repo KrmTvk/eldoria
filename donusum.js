@@ -42,7 +42,7 @@ export const KOSTUM = [
   { ad: "Gece Süvarisi", renk: [0.018, 0.018, 0.026], metal: [0.36, 0.37, 0.42], g: { Atk: 0.02 }, altin: 6000 },
   { ad: "Akdoğan", renk: [0.7, 0.67, 0.6], metal: [1.25, 0.92, 0.42], g: { Hp: 0.03 }, altin: 9000 },
   { ad: "Zümrüt Yemin", renk: [0.015, 0.17, 0.075], metal: [0.95, 0.68, 0.38], g: { Def: 0.04 }, altin: 9000 },
-  { ad: "Gün Batımı", renk: [0.62, 0.15, 0.02], metal: [1.2, 0.84, 0.42], g: { Crit: 0.015 }, altin: 16000 },
+  { ad: "Gün Batımı", renk: [0.62, 0.15, 0.02], metal: [1.2, 0.84, 0.42], g: { Crit: 0.02 }, altin: 16000 },
   { ad: "Köprü Eri", renk: [0.3, 0.02, 0.015], metal: [0.52, 0.44, 0.42], g: { Atk: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.kp?.[3] ?? 0, 5, "Kızıl Köprü'de 5 galibiyet") },
   { ad: "Ağ Dokuyan", renk: [0.13, 0.12, 0.17], metal: [0.72, 0.56, 1.0], g: { Dodge: 0.02 }, kosul: kosul((c) => zindanDurum(c)[5], 5, "Örümcek Mağarası'nı 5 kez temizle") },
   { ad: "Hisar Beyi", renk: [0.1, 0.02, 0.19], metal: [1.3, 0.96, 0.44], g: { Atk: 0.02, Def: 0.03 }, kosul: kosul((c) => kaleDurum(c)[4], 3, "Kara Hisar'ı 3 kez fethet") },
@@ -59,7 +59,7 @@ window.eldoria.hazirla = (metin) => {
   onceki(metin);
   metin["Data/items"] = JSON.stringify([
     ...JSON.parse(metin["Data/items"]),
-    ...KURE.map((k) => keseye({ id: "kure_" + k.id, name: `Dönüşüm Küresi: ${k.ad}`, rarity: k.r, price: k.r === "legendary" ? 900 : 160, icon: "donusum", desc: `On dakika ${k.ad} olursun: ${yaz(k.g)}.` })),
+    ...KURE.map((k) => keseye({ id: "kure_" + k.id, name: `Dönüşüm Küresi: ${k.ad}`, rarity: k.r, price: k.r === "legendary" ? 900 : 160, icon: "dn_" + k.id, desc: `On dakika ${k.ad} olursun: ${yaz(k.g)}.` })),
   ]);
 };
 
@@ -206,7 +206,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     if (g.Snap.Kind !== 1) continue;
     const id = this.session.Data.Monsters.a[g.Snap.Def].Id;
     if (!id.startsWith("er_")) continue;
-    const v = this.Find(g.Snap.Id), no = +id.slice(3), k = savas ? null : dolap(no) ?? window.eldoria.svRengi(["fire", "ice", "shadow"][kadro(this.session.Data)[no]?.f] ?? "fire", g.Snap.Level);
+    const v = this.Find(g.Snap.Id), no = +id.slice(3), k = savas ? null : window.eldoria.svRengi(dolap(no) ?? ["fire", "ice", "shadow"][kadro(this.session.Data)[no]?.f] ?? "fire", g.Snap.Level);
     if (v && v.$giysi !== k) (v.$giysi = k), v.GetComponentInChildren(U.Renderer).$giysi?.(k);
   }
 });
@@ -277,23 +277,28 @@ PENCERE.kostum = function () {
   const c = this.s.Self, [var_, giy] = c.Ek.ko ?? [0, 0], n = say(var_), ku = c.Ek.ku ?? 0;
   this.title.text = "Kostüm ve kuşak";
   this.note.text = `${n}/${KOSTUM.length - 1} kostüm`;
-  const satir = (renk, metal, ad, alt, dugme, secili) => {
+  /* Vitrin: her kostüm kendi resmiyle durur */
+  const raf = Box("kos-raf", []);
+  this.body.Add(raf);
+  const satir = (renk, resim, ad, alt, dugme, secili, sahip = true) => {
     const k = document.createElement("div");
-    k.className = "kos-ornek";
-    k.style.background = `linear-gradient(135deg, ${css(renk, 1.6)} 0 52%, ${css(metal, 0.62)} 53% 100%)`;
-    const r = Box("item-row yoldas-satir" + (secili ? " secili" : ""), [Box("item-row-body", [Text(ad, "item-row-title"), Text(alt, "item-row-sub")]), dugme]);
-    r.el.prepend(k);
-    this.body.Add(r);
+    k.className = "kos-kare" + (secili ? " secili" : "") + (sahip ? "" : " yok");
+    const g = document.createElement("div");
+    g.className = "kos-resim";
+    g.style.background = `radial-gradient(circle at 50% 38%, ${css(renk, 1.5)}aa, #0d090c 74%)`.replace(/rgb\((\d+),(\d+),(\d+)\)aa/, "rgba($1,$2,$3,.62)");
+    g.append(Icon(resim, "kos-simge").el);
+    k.append(g, Object.assign(document.createElement("b"), { textContent: ad }), Object.assign(document.createElement("span"), { textContent: alt }), dugme.el);
+    raf.el.append(k);
   };
   const S = { fire: [0.6, 0.045, 0.035], ice: [0.055, 0.18, 0.52], shadow: [0.23, 0.07, 0.46] }[c.Faction.Id];
-  satir(S, [0.8, 0.8, 0.82], "Sancağının rengi", "Krallığının üniforması", giy ? Btn("Giy", "btn small", () => this.s.Request("kos", 0, 0, "")) : Text("Üstünde", "text gold"), !giy);
+  satir(S, "yuz_" + c.Class.Id, "Krallık üniforması", "Zırhın kendi madeninde görünür", giy ? Btn("Giy", "btn small", () => this.s.Request("kos", 0, 0, "")) : Text("Üstünde", "text gold"), !giy);
   KOSTUM.forEach((k, i) => {
     if (!k) return;
     const sahip = var_ & (1 << i), m = k.kosul ? Math.min(k.kosul.n, k.kosul.olcu(c)) : 0;
     const olur = k.kosul ? m >= k.kosul.n : k.altin ? c.Gold >= k.altin : c.CountOf(k.cevher[0]) >= k.cevher[1];
     const b = sahip ? (giy === i ? Text("Üstünde", "text gold") : Btn("Giy", "btn small", () => this.s.Request("kos", 0, i, ""))) : Btn(k.altin ? this.Num(k.altin) : k.cevher ? `${k.cevher[1]} Ay` : olur ? "Al" : `${m}/${k.kosul.n}`, "btn small" + (olur ? " primary" : ""), () => this.s.Request("kal", 0, i, ""));
     if (!sahip) b.SetEnabled(olur);
-    satir(k.renk, k.metal, k.ad, yaz(k.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")) + (sahip ? "" : k.kosul ? ` · ${k.kosul.yazi}` : k.cevher ? " · 6 Ay Cevheri" : " · altınla"), b, giy === i);
+    satir(k.renk, "kos_" + i, k.ad, yaz(k.g).replace(/^./, (h) => h.toLocaleUpperCase("tr")) + (sahip || !k.kosul ? "" : ` · ${k.kosul.yazi}`), b, giy === i, !!sahip);
   });
   this.body.Add(Text(`Dolabındaki her kostüm canını %0,5 artırır${n ? ` (şimdi +%${(n * 0.5).toLocaleString("tr-TR")})` : ""}.`, "text muted"));
   this.body.Add(Text("Kuşak", "section"));
@@ -310,7 +315,16 @@ PENCERE.kostum = function () {
 const alinir = (c) => KOSTUM.some((k, i) => k?.kosul && !((c.Ek.ko?.[0] ?? 0) & (1 << i)) && k.kosul.olcu(c) >= k.kosul.n);
 MENU_EK.push(["donusum", "Dönüşüm", "donusum"], ["kostum", "Kostüm", "kostum", alinir]);
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
-.kos-ornek { flex: 0 0 40px; width: 40px; height: 40px; margin-right: 10px; border-radius: 3px; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #a87a3caa, 0 1px 3px #000; }
+.kos-raf { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0 0 9px; }
+.kos-kare { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 7px 7px 9px; border-radius: 2px; background: linear-gradient(#2a1f21, #120d10); box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #6b4b2caa; text-align: center; }
+.kos-kare.secili { box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #ffd277, 0 0 14px #ffaa3c55; }
+.kos-resim { position: relative; width: 100%; height: 124px; margin-bottom: 5px; overflow: hidden; }
+.kos-resim .kos-simge { position: absolute; left: 50%; top: 2px; width: 126px; height: 126px; margin-left: -63px; background-size: contain; background-position: center; background-repeat: no-repeat; }
+.kos-kare.yok .kos-simge { filter: saturate(.55) brightness(.7); }
+.kos-kare b { font: 15px/18px 'AlegreyaSans-ExtraBold', sans-serif; color: #ffe2a8; }
+.kos-kare > span { flex: 1; margin: 1px 0 6px; font: 12.5px/15px 'AlegreyaSans-Medium', sans-serif; color: #c9b896; }
+.kos-kare .btn { margin: 0; }
+.landscape .kos-raf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .don-rozet { position: absolute; right: 74px; top: 118px; z-index: 2; display: flex; align-items: center; gap: 5px; margin: 0; padding: 3px 9px 3px 4px; border: 0; border-radius: 14px; background: #140c1ee0; box-shadow: inset 0 0 0 1px #000, 0 0 0 1.5px #8d5cd0; font: 800 12px/16px 'AlegreyaSans-ExtraBold', sans-serif; color: #e8d8ff; }
 .don-rozet[hidden] { display: none; }
 .don-ikon { width: 22px; height: 22px; }` }));

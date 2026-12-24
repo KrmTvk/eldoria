@@ -1,5 +1,5 @@
 // ELDORIA 1.12.0: Örümcek Mağarası ve Ejder İni. Dört odalı iki zindan; oda temizlenince sonraki kapı açılır, sonda bir hükümdar bekler.
-import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, tam, oyun, xpTaban } from "./yenilikler.js";
+import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, tam, oyun, xpTaban, kademe, yeniKademe } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
 import { ruhId, RUH } from "./gelisim.js";
 import { kadro, hal } from "./oyuncular.js";
@@ -170,9 +170,12 @@ const ODALAR = {
 W.HerkeseYaz = function (s, yazi, tur = 0) {
   for (const id of s.kimler) if (this.FindPlayer(id)) this.Toast(this.FindPlayer(id), yazi, tur);
 };
+const buyu = (L) => 1 + Math.max(0, L - 20) / 18;
+/* 26. seviyeden sonra kendi kademenin sekiz parçasından biri */
+const takim = (w, p, eski) => { const L = p.C.Level, l = L < 26 ? [eski, ...yeniKademe(L)] : [...kademe(L), ...yeniKademe(L)]; return l[w.rng.Int(0, l.length - 1)]; };
 const ODUL = {
-  magara: (w, p, tamOdul) => ({ altin: 220 + p.C.Level * 26, pay: 0.16, seref: 30, esya: [[TOZ, 3], [KITAP, 2], [ruhId(TURLER[w.rng.Int(0, TURLER.length - 1)], w.rng.Chance(0.4) ? 2 : 1), 2], ...(tamOdul ? [[EFSUN, 1]] : [])], silah: p.C.Level >= 14 ? "class_weapon_5" : "class_weapon_4", sans: 0.3 }),
-  in: (w, p, tamOdul) => ({ altin: 480 + p.C.Level * 40, pay: 0.2, seref: 70, esya: [[TOZ, 5], [KITAP, 3], [ruhId(TURLER[w.rng.Int(0, TURLER.length - 1)], w.rng.Chance(0.12) ? 3 : 2), 2], ...(tamOdul ? [[EFSUN, 2]] : [])], silah: p.C.Level >= 19 ? "class_weapon_6" : "class_weapon_5", sans: 0.35 }),
+  magara: (w, p, tamOdul) => ({ altin: Math.round((220 + p.C.Level * 26) * buyu(p.C.Level)), pay: 0.16, seref: 30, esya: [[TOZ, 3], [KITAP, 2], [ruhId(TURLER[w.rng.Int(0, TURLER.length - 1)], w.rng.Chance(0.4) ? 2 : 1), 2], ...(tamOdul ? [[EFSUN, 1]] : [])], silah: takim(w, p, p.C.Level >= 14 ? "class_weapon_5" : "class_weapon_4"), sans: 0.4 }),
+  in: (w, p, tamOdul) => ({ altin: Math.round((480 + p.C.Level * 40) * buyu(p.C.Level)), pay: 0.2, seref: 70, esya: [[TOZ, 5], [KITAP, 3], [ruhId(TURLER[w.rng.Int(0, TURLER.length - 1)], w.rng.Chance(0.12) ? 3 : 2), 2], ...(tamOdul ? [[EFSUN, 2]] : [])], silah: takim(w, p, p.C.Level >= 19 ? "class_weapon_6" : "class_weapon_5"), sans: 0.5 }),
 };
 const tanim = (id, no, ad, sira, svA, svU, patron) => ({
   no, ek: id, hak: 2, sabir: 25, ara: 4, alan: { x: PLAN[id].x, z: PLAN[id].z, r: 78 },
@@ -183,7 +186,7 @@ const tanim = (id, no, ad, sira, svA, svU, patron) => ({
     son: (n, kazandi) => (kazandi ? [ad + " temizlendi", "Ganimetini topla, sonra çık"] : ["Zindan kapandı", n ? `${n} oda geçtin` : "Grubunla yeniden dene"]),
   },
   kur(burada, s) {
-    const L = Math.max(...burada.map((p) => p.C.Level)), sv = Math.max(svA, Math.min(svU, L));
+    const L = Math.max(...burada.map((p) => p.C.Level)), sv = Math.max(svA, L); // zindan senin seviyene çıkar
     s.bas ??= this.Time;
     s.kuyruk = [];
     s.dev = null;
@@ -247,8 +250,8 @@ const tanim = (id, no, ad, sira, svA, svU, patron) => ({
 ETKINLIK.magara = tanim("magara", 7, "Örümcek Mağarası", 1, 9, 17, "Kraliçe Bingöz");
 ETKINLIK.in = tanim("in", 8, "Ejder İni", 2, 17, 23, "Zifir");
 export const ZINDAN = [
-  { id: "magara", ad: "Örümcek Mağarası", ac: 9, sv: "9–17", sira: 1, ikon: "orumcek", yazi: "Ağlarla örülü dört oda. Yumurtaları çatlamadan kır, kozadaki yolcuları kurtar, dipteki Kraliçe Bingöz'ü yen." },
-  { id: "in", ad: "Ejder İni", ac: 17, sv: "17–23", sira: 2, ikon: "ejder_ini", yazi: "Lavların arasında üç mühür, bir köprü ve hazinesinin üstünde uyuyan Zifir. Yanında bir şifacı olsun." },
+  { id: "magara", ad: "Örümcek Mağarası", ac: 9, sv: "9+", sira: 1, ikon: "orumcek", yazi: "Ağlarla örülü dört oda. Yumurtaları çatlamadan kır, kozadaki yolcuları kurtar, dipteki Kraliçe Bingöz'ü yen." },
+  { id: "in", ad: "Ejder İni", ac: 17, sv: "17+", sira: 2, ikon: "ejder_ini", yazi: "Lavların arasında üç mühür, bir köprü ve hazinesinin üstünde uyuyan Zifir. Yanında bir şifacı olsun." },
 ];
 /** N 1: Örümcek Mağarası, 2: Ejder İni. */
 KOMUT.zin = function (p, k) {

@@ -167,7 +167,12 @@ export function kur(f, kok, ust, adetler = adet()) {
   kalabalik = { f, l, kok };
   return kalabalik;
 }
-const adim = (k, f, dt) => {
+/* Yürüyen kahramanın içinden geçmez, yanından dolanır */
+const dolan = (y, p, a, r = 1.4) => {
+  const x = y.X - p.X, z = y.Z - p.Z, u = Math.hypot(x, z) || 0.01;
+  return u >= r ? y : V(p.X + (x / u) * r - (z / u) * a, p.Z + (z / u) * r + (x / u) * a);
+};
+const adim = (k, f, dt, ben) => {
   k.bekle -= dt;
   if (k.bekle > 0) return false;
   const dx = k.hedef.X - k.yer.X, dz = k.hedef.Z - k.yer.Z, u = Math.hypot(dx, dz);
@@ -193,6 +198,7 @@ const adim = (k, f, dt) => {
   }
   const a = Math.min(u, k.hiz * dt);
   k.yer = V(k.yer.X + (dx / u) * a, k.yer.Z + (dz / u) * a);
+  if (ben && u > 1.6) k.yer = dolan(k.yer, ben, a);
   const hedefYaw = (Math.atan2(dx, dz) * 180) / Math.PI;
   k.yaw += U.Mathf.DeltaAngle(k.yaw, hedefYaw) * (1 - Math.exp(-7 * dt));
   if (k.tezgah && u < 0.3) k.bekle = 3 + Math.random() * 5;
@@ -204,7 +210,7 @@ export function yurut(dt, zone, kamera, ben) {
   const { f, l } = kalabalik;
   const w = U.Screen.width, h = U.Screen.height;
   for (const k of l) {
-    const yurur = !k.t && adim(k, f, dt);
+    const yurur = !k.t && adim(k, f, dt, ben);
     const uzak = ben ? Math.hypot(k.yer.X - ben.X, k.yer.Z - ben.Z) : 0;
     const gor = uzak < 34;
     if (k.gor !== gor) k.v.gameObject.SetActive((k.gor = gor));

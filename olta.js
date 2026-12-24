@@ -386,14 +386,27 @@ PH.$oltaAt = function () {
   kutu.dataset.faz = "at";
   this.$balik = k;
   /* Kamera suya döner */
-  if (o.rig) (o.rig.$don = { yaw: y.yon + (y.yon === 90 ? -11 : y.yon === 270 ? 11 : 9), t: an() + 1.1 });
+  if (o.rig) (o.rig.$don = { yaw: y.yon + (y.yon === 90 ? -25 : 25), t: an() + 1.2 });
 };
-yontem(E.CameraRig, "Follow", function (eski, ...a) {
+yontem(E.CameraRig, "Follow", function (eski, t, zone, hareket, dt) {
   if (this.$don) {
     if (U.Time.unscaledTime > this.$don.t) this.$don = null;
-    else this.yaw += U.Mathf.DeltaAngle(this.yaw, this.$don.yaw) * 0.09;
+    else this.yaw += U.Mathf.DeltaAngle(this.yaw, this.$don.yaw) * (1 - Math.exp(-6 * dt));
   }
-  eski(...a);
+  /* Balık tutarken kadraj kahramanla şamandıranın arasına kayar: ikisi de görünür */
+  const k = oyun()?.Hud?.$balik;
+  if (k?.yer) this.$sam = k.yer;
+  this.$oltada = U.Mathf.Lerp(this.$oltada ?? 0, k ? 1 : 0, 1 - Math.exp(-3.4 * dt));
+  if (this.$oltada > 0.01 && this.$sam) {
+    const b = this.$oltada * 0.42;
+    t = new U.Vector3(t.x + (-this.$sam.x - t.x) * b, t.y + 0.1 * this.$oltada, t.z + (this.$sam.z - t.z) * b);
+    const p = this.pitch;
+    this.pitch = U.Mathf.Lerp(p, Math.max(p, 21), this.$oltada);
+    eski(t, zone, hareket, dt);
+    this.pitch = p;
+    return;
+  }
+  eski(t, zone, hareket, dt);
 });
 /* Boşluk tuşu ile de çekilir */
 const boslukta = () => { const h = oyun()?.Hud?.$balik; return h && !oyun().Typing ? h : null; };

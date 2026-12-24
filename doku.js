@@ -290,6 +290,12 @@ else if( tr < 2.5 && tr > 1.5 ){ /* yalaz */
   vec3 b = tx / max( max( tx.r, tx.g ), max( tx.b, .01 ) ); vec3 dis = b * b * b * vec3( 1., .55, .55 ), or_ = b * b; float c = clamp( ka * 1.25 + ( .45 - h ) * .55, 0., 1. );
   diffuseColor.rgb = mix( mix( dis * 1.15, or_ * 1.9, smoothstep( .10, .46, c ) ), mix( b, vec3( 1. ), .55 ) * 2.5, smoothstep( .48, .98, c ) ); }
 else if( tr < 3.5 && tr > 2.5 ){ vec2 q = vPen - vec2( 0., .38 ); float m = exp( - dot( q * vec2( 1.5, 2.1 ), q * vec2( 1.5, 2.1 ) ) * 1.6 ); float k = smoothstep( 1., .86, abs( vPen.x ) ) * smoothstep( 0., .06, vPen.y ) * smoothstep( 1., .94, vPen.y ); diffuseColor.rgb = tx * tx * vec3( 1.1, .86, .55 ) * ( .25 + 2.1 * m ) * mix( 1.35, .75, uGun ) * ( .2 + .8 * k ); }
+else if( tr < 4.5 && tr > 3.5 && vTur.z > .5 ){ /* çeşme perdesi: taştan dökülen ince iplikler */
+  float d = vPen.y, a = vPen.x, H = vTur.w * .01, k = clamp( d / max( H, .1 ), 0., 1. ), hiz = uTime * ( 1.5 + 1.6 * sqrt( k ) );
+  float ip = pG( vec2( a * 74. + vTur.y, d * .55 - hiz * .35 ) ), ince = pG( vec2( a * 190. + vTur.y * 3., d * 2.6 - hiz * 2.1 ) ), dam = pG( vec2( a * 260., d * 9. - hiz * 6.5 ) );
+  float n = ip * .56 + ince * .30 + dam * .14 * smoothstep( .15, .9, k ); float es = mix( .40, .60, smoothstep( 0., .9, k ) ); if( n < es ) discard;
+  float kp = smoothstep( es, es + .20, n ); vec3 r = reflect( - bak, yn ); vec3 gk = mix( vec3( .36, .43, .45 ), vec3( .62, .72, .80 ), clamp( r.y * .8 + .4, 0., 1. ) );
+  diffuseColor.rgb = mix( gk * .62, vec3( .90, .95, .97 ), kp * ( .45 + .55 * k ) ) * ( .07 + .95 * uGun * uGun ); }
 else if( tr < 4.5 && tr > 3.5 ){ /* akan su */
   float d = vPen.y, a = vPen.x * 6.2832; float v = d * 3. - uTime * 3.4 - vTur.y * .7; float n = pG( vec2( cos( a ) * 1.7 + vTur.y, v * 1.6 + sin( a ) ) ) * .6 + pG( vec2( sin( a ) * 3. + vTur.y, v * 3.7 ) ) * .4; if( n + ( 1. - smoothstep( .15, 1.3, d ) ) * .45 - ( 1. - nv ) * .28 < .36 ) discard;
   float kp = smoothstep( .45, .85, n ); diffuseColor.rgb = mix( vec3( .13, .185, .205 ), vec3( .74, .82, .85 ), kp * .75 + .25 * pow( 1. - nv, 2. ) ) * ( .08 + .95 * uGun * uGun ); }
@@ -299,9 +305,15 @@ else if( tr > 4.5 && tr < 5.5 ){ vec2 p = vYer.xz; float lav = step( tx.b + .12,
     vec3 n = normalize( vec3( g.x * 1.1, 1., g.y * 1.1 ) ), r = reflect( - bak, n ); float fr = .05 + .95 * pow( 1. - clamp( dot( n, bak ), 0., 1. ), 4. ); vec3 gk = mix( vec3( .50, .53, .52 ), vec3( .17, .27, .42 ), clamp( r.y * 1.5, 0., 1. ) ); vec3 dip = tx * tx * vec3( .16, .26, .28 ) + vec3( .012, .026, .028 );
     float par = pow( max( dot( r, normalize( uSunDir ) ), 0. ), 90. ); diffuseColor.rgb = mix( dip, gk, fr ) * ( .05 + .97 * uGun * uGun ) + vec3( 1.5, 1.25, .9 ) * par * uGun; } }
 else if( tr > 5.5 ){ /* geçit: içe akan sis girdabı */
-  float ra = length( vPen ), a = atan( vPen.y, vPen.x ), t = uTime * .55; float s = a * 1.5915 + 2.6 * log( ra + .08 ) + t * 1.4; float n = pG( vec2( s * 1.6, ra * 5. + t * 2. ) ) * .55 + pG( vec2( s * 4.1 + 9., ra * 11. + t * 3.4 ) ) * .45; float kol = smoothstep( .42, .86, n + .18 * sin( a * 3. + 6. * log( ra + .08 ) + t * 4. ) );
+  float ra = length( vPen ), a = atan( vPen.y, vPen.x ), t = uTime * .55; float s = a + 1.63 * log( ra + .08 ) + t * .88; vec2 cs = vec2( cos( s ), sin( s ) ); /* dik yerine çember üzerinde gürültü: dikiş izi kalmaz */
+  float n = pG( cs * 2.7 + vec2( 11., ra * 5. + t * 2. ) ) * .55 + pG( cs * 6.6 + vec2( 40., ra * 11. + t * 3.4 ) ) * .45; float kol = smoothstep( .42, .86, n + .18 * sin( a * 3. + 6. * log( ra + .08 ) + t * 4. ) );
   vec3 b = tx / max( max( tx.r, tx.g ), max( tx.b, .01 ) ); float dl = smoothstep( .0, .62, ra ), ke = smoothstep( .62, 1., ra ); diffuseColor.rgb = mix( vec3( .010, .008, .022 ), b * b * vec3( .32, .26, .62 ), dl ) + b * b * vec3( .75, .62, 1.25 ) * kol * ( .25 + .75 * dl ) * .85 + b * vec3( .9, .8, 1.2 ) * ke * ke * .95 + vec3( .8, .75, 1. ) * exp( - ra * ra * 60. ) * .35; if( vTur.z < 250. ) discard; }
-else { /* kristal, tamga: göbeği aydınlık, kenarı koyu */ diffuseColor.rgb *= mix( .55, 1.05, nv ) * mix( 1.05, .78, uGun ); }`);
+else { /* kristal, tamga: yüzleri ayrı ışık alan, içi damarlı taş */
+  float ak = smoothstep( .22, .42, min( tx.r, min( tx.g, tx.b ) ) ), yz = .5 + .5 * dot( yn, normalize( uSunDir ) ), dm = pG( vec2( vYer.x * 4.3 + vYer.y * 2.1, vYer.z * 4.3 - vYer.y * 3.2 ) ) * .6 + pG( vec2( vYer.x * 11. - vYer.y * 5., vYer.z * 11. + vYer.y * 7. ) ) * .4;
+  float cizgi = 1. - smoothstep( .0, .055, abs( dm - .5 ) ), nabiz = .86 + .14 * sin( uTime * 1.3 + vYer.y * 1.6 );
+  diffuseColor.rgb *= mix( .55, 1.05, nv ) * mix( 1.05, .78, uGun );
+  vec3 buz = mix( vec3( .10, .17, .30 ), vec3( .42, .60, .84 ), yz * yz ) * ( .55 + .6 * dm ) + vec3( .55, .72, .95 ) * cizgi * .45 * nabiz + vec3( .75, .88, 1. ) * pow( 1. - nv, 3. ) * .5;
+  diffuseColor.rgb = mix( diffuseColor.rgb * ( .72 + .5 * dm ) + tx * cizgi * .22 * nabiz, buz * mix( .85, 1., uGun ), ak ); }`);
 /** Işıyan malzeme; eskiden düz renkti */
 function isiyan(r, guc) {
   const m = new T.MeshBasicMaterial({ map: R.texture("Textures/palette_" + r, { flip: false, nearest: true }) });
@@ -430,6 +442,7 @@ const OD = R.look.focus;
 const cimsiz = []; // [x, z, yarıçap]: burada ot bitmez
 function tutamKur(c) {
   c.$doku = true;
+  c.ic ??= (x, z) => Math.hypot(x, z) < c.z.Bound + 2;
   for (const [x, z, r] of cimsiz) for (let a = -r; a <= r; a += 0.5) for (let b = -r; b <= r; b += 0.5) if (a * a + b * b < r * r) c.mask[c.at(x + a, z + b)] = 0;
   const P = [], N3 = [], A2 = [], H = [], I = [];
   for (const [a, k] of [[0.25, 1], [1.82, 0.92]]) {

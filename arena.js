@@ -1,7 +1,7 @@
 // ELDORIA 1.1.0 Arena: yapay zekâ oyuncularla bire bir maç. Puan kazandıkça ligin yükselir; haftada bir lig sandığı açılır.
 import { yontem, sar, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, AYAR, TOZ, oyun, tam, xpTaban, olc } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi } from "./yasam.js";
-import { kadro, hal, yzDurum, yzPuan, guctenPuan, gucPuani } from "./oyuncular.js";
+import { kadro, hal, yzDurum, yzPuan, ILK_PUAN } from "./oyuncular.js";
 import { modelAdi } from "./kadin.js";
 import { PALET } from "./diyar.js";
 const { U, E, assets } = window.eldoria;
@@ -39,20 +39,22 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   try {
     const a = JSON.parse(ham.ToString()).a;
     if (Array.isArray(a)) c.Ek.a = [tam(a[0], 0, 4000), tam(a[1], 0, 1e6), tam(a[2], 0, 1e6), tam(a[3], 0, 1e6), tam(a[4], 0, 999), tam(a[5], 0, 1e6), tam(a[6], -999, 999), tam(a[7], 0, 4000)];
+    /* 1.18'e kadar herkes gücüne göre Efsane Lig'de başlıyordu: az maç yapanın puanı galibiyetlerine göre düzelir */
+    const y = c.Ek.a;
+    if (y && y[1] + y[2] < 40) y[0] = Math.min(y[0], ILK_PUAN + 45 * y[1]), y[7] = Math.min(y[7], Math.max(y[0], ILK_PUAN + 45 * y[1]));
   } catch {}
   return c;
 });
 export const arenaDurum = (c) => {
   if (c.Ek.a) return c.Ek.a;
-  const p = Math.max(800, guctenPuan(gucPuani(c.ComputeStats())) - 60);
-  return [p, 0, 0, 0, 0, 0, 0, p];
+  return [ILK_PUAN, 0, 0, 0, 0, 0, 0, ILK_PUAN];
 };
 const beklenti = (ben, o) => 1 / (1 + Math.pow(10, (o - ben) / 320));
 const kazanc = (ben, o) => Math.max(6, Math.round(52 * (1 - beklenti(ben, o))));
 const kayip = (ben, o) => Math.max(4, Math.round(30 * beklenti(ben, o)));
 /** Sıradaki üç rakip: biraz altın, dengin, biraz üstün. Her maçtan sonra değişir. */
 export const adaylar = (veri, c) => {
-  const a = arenaDurum(c), l = kadro(veri).map((o) => ({ o, p: yzPuan(veri, o) })), no = a[1] + a[2] + gunNo() * 3, alinan = new Set();
+  const a = arenaDurum(c), l = kadro(veri).map((o) => ({ o, p: yzPuan(veri, o), u: Math.abs(hal(o).sv - c.Level) })).sort((x, y) => x.u - y.u).slice(0, 26), no = a[1] + a[2] + gunNo() * 3, alinan = new Set();
   return [-70, 15, 110].map((fark, i) => {
     const s = l.filter((x) => !alinan.has(x.o.no)).sort((x, y) => Math.abs(x.p - a[0] - fark) - Math.abs(y.p - a[0] - fark)).slice(0, 4)[(no * 7 + i * 3) % 4];
     alinan.add(s.o.no);
@@ -71,11 +73,12 @@ ETKINLIK.arena = {
     son: (n, kazandi) => (kazandi ? ["Arena galibi", "Puanın yükseldi"] : ["Maç bitti", "Bu kez olmadı, yeniden dene"]),
   },
   kur(burada, s) {
-    const { o, p } = s.rakip, h = hal(o), d = yzDurum(this.Data, o, h), ben = burada[0];
+    const { o, p } = s.rakip, ben = burada[0], h0 = hal(o), h = { ...h0, sv: Math.max(ben.C.Level - 2, Math.min(ben.C.Level + 2, h0.sv)) }, d = yzDurum(this.Data, o, h);
+    const lig = Math.max(0, Math.min(1, (p - 950) / 950)); // üst liglerde rakip daha dayanıklı, vuruşu daha sert
     const fark = Math.max(-0.25, Math.min(0.45, (p - arenaDurum(ben.C)[0]) / 700));
     const asil = this.Data.Monster(kimlik(o)), k = Math.max(0, Math.min(1, (h.sv - 6) / 14)); // üst seviyede can çok, vuruş serttir
     s.basladi = this.Time;
-    s.dovuscu = this.EtkinlikDusmani(asil, { seviye: h.sv, aci: 0, uzak: 8, ozel: { Hp: Math.round(d.Hp * (2.8 - 1.3 * k) * (1 + fark * 0.6)), Atk: Math.round(d.Atk * (0.45 + 0.13 * k) * (1 + fark * 0.5)), Def: Math.round((d.Def * 0.7) / olc(h.sv)), Xp: 0 } });
+    s.dovuscu = this.EtkinlikDusmani(asil, { seviye: h.sv, aci: 0, uzak: 8, ozel: { Hp: Math.round(d.Hp * (2.8 - 1.3 * k) * (1 + fark * 0.6) * (0.85 + 0.5 * lig)), Atk: Math.round(d.Atk * (0.45 + 0.13 * k) * (1 + fark * 0.5) * (0.9 + 0.45 * lig)), Def: Math.round((d.Def * 0.7) / olc(h.sv)), Xp: 0 } });
     return false;
   },
   gecti(burada, s) {

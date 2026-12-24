@@ -60,6 +60,11 @@ export const kademe = (lv) => {
   const i = lv < 26 ? -1 : Math.min(5, Math.floor((lv - 26) / 10)), k = "k" + (30 + i * 10);
   return i < 0 ? ["class_weapon_6", "gok_migfer", "gok_zirh", "gok_muhur"] : [`class_weapon_${7 + i}`, k + "_migfer", k + "_zirh", k + "_yuzuk"];
 };
+/** Bu seviyede düşen yeni parçalar: eldiven, çizme, kolye, küpe (nitelik.js) */
+export const yeniKademe = (lv) => {
+  const k = lv < 7 ? "k04" : lv < 12 ? "k09" : lv < 17 ? "k14" : lv < 26 ? "k19" : "k" + (30 + Math.min(5, Math.floor((lv - 26) / 10)) * 10);
+  return ["eldiven", "cizme", "kolye", "kupe"].map((x) => `${k}_${x}`);
+};
 /** Tavanda deneyim barı dolunca bir Efsane Parçası gelir (nitelik.js) */
 export const KAP_XP = 300000;
 
@@ -76,6 +81,7 @@ const DALLAR = [
 /* ---------- Yardımcılar ---------- */
 export const sar = (hedef, ad, fn) => {
   const eski = hedef[ad];
+  if (typeof eski !== "function") console.warn("Sarılacak yöntem yok: " + ad);
   hedef[ad] = function (...a) {
     return fn.call(this, (...b) => eski.apply(this, b), ...a);
   };
@@ -284,12 +290,12 @@ export function buyruklar(veri, c) {
 }
 const buyrukOdul = (L) => ({
   xp: Math.max(30 + L * 10, Math.round(xpTaban(L) * 0.06)),
-  altin: 40 + L * 12,
+  altin: Math.round((40 + L * 12) * olc(L)),
   esya: L >= AYAR.sinamaSeviye ? [[TOZ, 1]] : [["health_potion", 2]],
 });
 const sandikOdul = (L) => ({
   xp: Math.max(60 + L * 15, Math.round(xpTaban(L) * 0.1)),
-  altin: 100 + L * 25,
+  altin: Math.round((100 + L * 25) * olc(L)),
   seref: L >= 7 ? 50 : 0,
   esya: [...(L >= AYAR.sinamaSeviye ? [[TOZ, 2]] : []), ["health_potion", 3], ["mana_potion", 3]],
 });
@@ -339,8 +345,11 @@ W.Odullendir = function (p, o) {
   p.Touch();
 };
 W.Isinla = function (p, x, z, yaw) {
+  const once = p.Pos;
   p.Pos = this.Zone.Resolve(V(x, z), 0.42);
   p.Yaw = yaw;
+  /* Uzağa ışınlanınca kamera kahramanın arkasına geçer */
+  if (once && E.Vec2.Distance(once, p.Pos) > 18) this.Emit(olay({ T: "kam", X: p.Pos.X, Z: p.Pos.Z, N: Math.round(yaw), OnlyFor: p.Id }));
   p.SafeUntil = this.Time + 3;
   p.AutoHunt = false;
   p.Binek = false;
@@ -434,13 +443,28 @@ export const KOMUT = {
     this.EtkinligeGir(p, "sinama");
   },
 };
+/* Savaşta mı? Ekran tarafı bunu soruyordu ama anlık görüntüde hiç yoktu: yolculuk, balık, maden ve hikâye savaşı fark etmiyordu */
+yontem(E.World, "BuildSnapshot", function (eski, p) {
+  const s = eski(p);
+  s.InCombat = this.Time < p.CombatUntil;
+  return s;
+});
+/* Yirminci seviyeden sonra açılan yetenekler (beceri.js doldurur) ve oyuncunun seçtiği dizilim */
+export const EK_YET = {};
+/** Dört düğmenin yetenek sıraları: 0-2 sınıf, 3 uzmanlık, 5-8 yeni yetenekler */
+export const yetYuva = (c) => c?.Ek?.yb ?? [0, 1, 2, 3];
+yontem(E.Character, "SkillAt", function (eski, veri, i) {
+  if (i < 5) return eski(veri, i);
+  const id = EK_YET[this.Class.Id]?.[i - 5];
+  return id ? veri.Skills.get_Item(id) : null;
+});
 yontem(E.World, "Submit", function (eski, id, k) {
   const is = k && Object.hasOwn(KOMUT, k.T) ? KOMUT[k.T] : null;
   if (!is) return eski(id, k);
   const p = this.FindPlayer(id);
   const eskiIstek = !p || (k.R !== 0 && p.RecentSet.Contains(k.R));
   eski(id, k);
-  if (!eskiIstek && !p.Dead) is.call(this, p, k);
+  if (!eskiIstek && (!p.Dead || is.olu)) is.call(this, p, k); // olu: yerdeyken de geçen istek
 });
 
 /* Binek */
@@ -649,6 +673,20 @@ W.SinamaAdim = function () {
   }
 
   if (this.Tick % 100 === 0) this.SinamaSupur((m) => m.Dead && this.Time > m.StateUntil);
+  /* Dalganın sonu uzakta kalmasın: sekiz saniye kimseye yaklaşmayan düşman en yakın oyuncunun yanına gelir */
+  if (this.Tick % 20 === 0 && s.faz === "savas" && burada.length && s.kalan.size)
+    for (const id of s.kalan) {
+      const m = this.FindMonster(id);
+      if (!m || m.Dead || m.$sabit) continue;
+      let y = null;
+      for (const p of burada) if (!y || E.Vec2.Distance(p.Pos, m.Pos) < E.Vec2.Distance(y.Pos, m.Pos)) y = p;
+      if (E.Vec2.Distance(y.Pos, m.Pos) < 11) { m.$uzakta = 0; continue; }
+      m.$uzakta = (m.$uzakta ?? 0) + 1;
+      if (m.$uzakta < 8) continue;
+      m.$uzakta = 0;
+      if (m.Target !== y.Id) this.Aggro(m, y.Id, 1, false);
+      else if (tur.cek !== false) m.Pos = this.Zone.Resolve(E.Vec2.op_Addition(y.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(this.rng.Range(0, 360)), 5)), 0.5);
+    }
   if (this.Tick % 10 === 0)
     for (const p of burada)
       this.Emit(olay({ T: "sin", Src: tur.no, S: s.faz, N: s.faz === "bekle" ? s.dalga + 1 : s.dalga, Flag: tur.flag?.call(this, s, p) ?? s.kalan.size, Dur: s.faz === "savas" && tur.kalanSure ? tur.kalanSure.call(this, s) : Math.max(0, s.sonra - this.Time), OnlyFor: p.Id }));
@@ -719,7 +757,7 @@ ETKINLIK.sinama = {
     const guc = L + Math.floor((w - 1) / 2); // düşmanların seviyesi
     const artis = 1 + 0.06 * (w - 1);
     const patronlu = w % 5 === 0;
-    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && !OZEL.test(m.Id) && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
+    const uygun = this.Data.Monsters.a.filter((m) => m.Faction < 0 && !m.Boss && m.Behavior < 5 && m.Speed > 0.5 && !OZEL.test(m.Id) && m.Level <= L + 1 && m.Level >= Math.min(L - 5, 10));
     const patronlar = ["ruin_guardian", "bone_king", "spider_queen"].map((id) => this.Data.Monster(id));
     const sec = (l) => l[this.rng.Int(0, l.length - 1)];
     const turler = [sec(uygun), sec(uygun)];
@@ -940,7 +978,8 @@ yontem(E.Hud, "Track", function (eski, s) {
   if (q?.ObjectiveType === "trial" && s.Self.Quests.ContainsKey(q.Id) && !s.Self.QuestReady(q)) this.trackHint.text = "Dokun: Kadim Sınama'yı aç";
   if (!q && s.Self.Completed.Contains(s.Self.Faction.Id + "_21")) this.trackText.text = "Ustalık, sınama ve cephe seni bekliyor";
 });
-sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Kadim Meydan" ? "Dalga dalga gelirler, ayakta kal" : eski(veri, ad)));
+const MEYDAN_YAZI = { sinama: "Dalga dalga gelirler, ayakta kal", arena: "Bire bir maç, son ayakta kalan kazanır", lonca: "Lonca savaşı" };
+sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Kadim Meydan" ? MEYDAN_YAZI[oyun()?.Session?.World?.sinama?.tur] ?? "Eski savaşçıların meydanı" : eski(veri, ad)));
 
 yontem(E.GameRoot, "Menu", function (eski, ad) {
   if (ad !== "etkinlik") return eski(ad);
@@ -1078,7 +1117,7 @@ P.Smith = function () {
     this.body.Add(
       this.Row(
         s.Def,
-        s.Title + (ustunde ? " (kuşanılı)" : ""),
+        s.Title + (ustunde ? " · üstünde" : ""),
         son ? (s.Plus >= 12 ? "En üst seviyede" : "Devamı aşağıda, Kadim Örs'te") : `+${s.Plus + 1} için ${n} ${m.Name} (sende ${c.CountOf(m.Id)})${toz ? `, ${toz} Kadim Toz` : ""} ve ${this.Num(altin)} altın`,
         b,
       ),
@@ -1095,4 +1134,9 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "1.18.0";
+U.Application.version = "1.19.0";
+
+yontem(E.WorldRenderer, "Handle", function (eski, o) {
+  if (o.T !== "kam") return eski(o);
+  this.rig.Snap(o.N);
+});

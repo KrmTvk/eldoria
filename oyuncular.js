@@ -58,13 +58,15 @@ export const yzDurum = (veri, o, h = hal(o)) => {
 const yzGuc = (veri, o, h) => gucPuani(yzDurum(veri, o, h));
 /* ---------- Arena puanı: güçten gelir, her gün biraz oynar ---------- */
 export const guctenPuan = (g) => Math.round(700 + 1250 * Math.pow(Math.min(1.25, g / 3300), 0.9) + Math.max(0, g - 4125) * 0.12);
-export const yzPuan = (veri, o) => guctenPuan(yzGuc(veri, o, hal(o))) + Math.round((kar(Math.floor(simdi() / 86400) * 61 + o.no * 7) - 0.5) * 90);
+/* Arena puanı ustalıktır: seviyeden çok oyuncunun kendisine bağlıdır, her gün biraz oynar */
+export const yzPuan = (veri, o) => Math.round(840 + 1180 * Math.pow(kar(o.no * 43 + 11), 1.25) + hal(o).sv * 1.2 + (kar(Math.floor(simdi() / 86400) * 61 + o.no * 7) - 0.5) * 60);
+export const ILK_PUAN = 1000;
 export const siralama = (veri, ben) => {
   const l = kadro(veri).map((o) => {
     const h = hal(o);
-    return { ad: o.ad, kadin: o.kadin, sinif: o.sinif, f: o.f, lonca: o.lonca, ...h, guc: yzGuc(veri, o, h), arena: yzPuan(veri, o) };
+    return { ad: o.ad, kadin: o.kadin, sinif: o.sinif, f: o.f, lonca: o.lonca, ...h, guc: Math.round(yzGuc(veri, o, h) * (0.965 + 0.07 * kar(o.no * 41 + 2))), arena: yzPuan(veri, o) };
   });
-  l.push({ ben: true, kadin: !!ben.Ek.c, ad: ben.Name, sinif: ben.Class, f: ben.Faction.Index, lonca: ben.Ek.l?.a ?? "", sv: ben.Level, usta: ben.Ek.m, av: ben.Kills, guc: gucPuani(ben.ComputeStats()), arena: ben.Ek.a?.[0] || guctenPuan(gucPuani(ben.ComputeStats())) });
+  l.push({ ben: true, kadin: !!ben.Ek.c, ad: ben.Name, sinif: ben.Class, f: ben.Faction.Index, lonca: ben.Ek.l?.a ?? "", sv: ben.Level, usta: ben.Ek.m, av: ben.Kills, guc: gucPuani(ben.ComputeStats()), arena: ben.Ek.a?.[0] || ILK_PUAN || guctenPuan(gucPuani(ben.ComputeStats())) });
   return l;
 };
 const OLCU = [["guc", "Güç"], ["sv", "Seviye"], ["av", "Av"], ["arena", "Arena"]];
@@ -129,6 +131,11 @@ const yolSec = (zone, p) => {
   const r = Math.hypot(p.X, p.Z);
   return { k: "yol" + en, sv: r > 85 ? [2, 8] : [6, 14], n: Array.from(zone.Paths.a[en]), halka: false };
 };
+/** Kahramanın içinden geçmesin: yanından dolanır */
+export const kac_ = (y, p, adim, r = 1.45) => {
+  const x = y.X - p.X, z = y.Z - p.Z, u = Math.hypot(x, z) || 0.01;
+  return u >= r ? y : V(p.X + (x / u) * r - (z / u) * adim, p.Z + (z / u) * r + (x / u) * adim);
+};
 const yolcuSil = () => {
   for (const k of Y.l) {
     U.Object.Destroy(k.v.gameObject);
@@ -146,7 +153,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     if ((y?.k ?? null) !== Y.yer) {
       yolcuSil();
       Y.yer = y?.k ?? null;
-      const kac = [2, 4, 6][window.eldoria.ayar?.halk ?? 1];
+      const kac = [1, 2, 3][window.eldoria.ayar?.halk ?? 1]; // avlananlar ayrıca gelir (avcilar.js)
       if (y) {
         const uygun = kadro(s.Data).filter((o) => { const v = hal(o).sv; return v >= y.sv[0] - 1 && v <= y.sv[1] + 4; });
         const bas = Math.floor(Math.random() * uygun.length);
@@ -181,7 +188,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
         if (Math.random() < (k.yol.halka ? 0.3 : 0.06)) k.bekle = 2 + Math.random() * 4;
       } else {
         const a = Math.min(u, k.hiz * dt);
-        k.yer = V(k.yer.X + (dx / u) * a, k.yer.Z + (dz / u) * a);
+        k.yer = kac_(V(k.yer.X + (dx / u) * a, k.yer.Z + (dz / u) * a), p, a);
         k.yaw += U.Mathf.DeltaAngle(k.yaw, (Math.atan2(dx, dz) * 180) / Math.PI) * (1 - Math.exp(-8 * dt));
         kosar = true;
       }
@@ -274,14 +281,14 @@ export const CEVAP = [
   [/yumurta|yoldaş|\bpet|tılsım/, () => ["Yoldaşlar tılsım olarak düşüyor: domuz ve goblinden tilki, kurttan kurt yavrusu, örümcek ve iskeletten baykuş, golemden ejder", "Yumurta da Dünya Patronu'ndan, yarıklardan, bazen balıktan çıkıyor"]],
   [/patron|boss|dev\b|dünya patron/, () => [patronZaman().acik ? `${patronZaman().kim[1]} şu an meydanda, Buyruklar'dan katıl` : `${patronZaman().kim[1]} ${sureYaz(patronZaman().kalan)} sonra iner. 8. seviye gerekiyor`]],
   [/baskın/, () => [baskinZaman().acik ? "Baskın sürüyor, Buyruklar'dan savunmaya katıl" : `Sıradaki baskın ${sureYaz(baskinZaman().kalan)} sonra`]],
-  [/balık|olta|göl/, () => ["Menüden Balık'ı aç, \"Göle git\" seni götürür. Şamandıra batınca dokun, ibreyi ortada durdur"]],
+  [/balık|olta|göl/, () => ["Menüde Deniz'e bak, seni limana götürür. Her su kıyısında Olta düğmesi çıkar; şamandıra batınca çek, misina gerilince bırak"]],
   [/efsun/, () => ["Efsun Taşı gök taşından, yarıktan ve Dünya Patronu'ndan düşer. Çantada eşyaya dokunup Efsun'u aç"]],
   [/örs|\+ ?1?\d|basma|güçlendir|upgrade/, () => ["+9'a kadar hep tutuyor, demircide yap. Sonrası Kadim Örs, orada düşebilir"]],
   [/yarık|portal|geçit/, () => ["5. seviyeden sonra avlanırken aniden açılıyor. Üstte mor düğme çıkınca 60 saniyen var"]],
   [/altın|para|zengin|fakir/, () => ["Fazla eşyanı kendi tezgâhına koy, tüccardan çok kazandırıyor. Kor Tilkisi de altını artırır"]],
   [/harita|diyar|nereye git|nerede kas|nerede avlan|nereden kas|nerede level/, () => ["Harita'dan seviyene uygun diyarı seç, tehlike işareti sana göre renkleniyor", "Rehber'de de seviyene göre av yerleri var"]],
   [/seviye|level|lvl|kasmak|deneyim/, () => ["Günün buyrukları ve görevler en hızlısı. Baykuş alırsan deneyim de artıyor"]],
-  [/lonca|guild/, () => ["7. seviyede Savaş penceresinden lonca kurabilirsin"]],
+  [/lonca|guild/, () => ["7. seviyede Menü'deki Lonca'dan kendi loncanı kurabilirsin"]],
   [/takla|kaç(ma|ın)/, () => ["Mavi oklu düğme. O sırada hasar almıyorsun, 3 saniyede bir kullanılıyor"]],
   [/sıralama|kaçıncı|birinci|güçlü/, () => ["Menüden Sıralama'ya bak, güç, seviye ve av ayrı ayrı var"]],
   [/teşekkür|sağ ?ol|eyvallah|tşk/, () => [sec(["Rica ederim", "Ne demek", "Her zaman"])]],
@@ -291,25 +298,36 @@ export const CEVAP = [
 ];
 const GENEL = ["Haklısın", "Aynen öyle", "Olabilir, bir dene bakalım", "Ben de öyle düşünüyorum", "Hahaha", "İlginç, hiç aklıma gelmemişti", "Bunu loncada da konuşuyorduk"];
 const S = { sira: [], sonra: 0, son: [], susma: 0 };
-const kisi = (yok = []) => {
-  const l = kadro(oyun().Data).filter((o) => !yok.includes(o.ad) && !S.son.includes(o.ad));
+/* Sohbet kanalları: bir konuşma başladığı kanalda biter; krallık ve lonca kanalında yalnız senin krallığın yazar */
+export const konusma = { kanal: "genel", kime: "" };
+const kanalSec = (s, l) => (/pazar|satıl|koydum|fiyat/i.test(l[0]) ? "ticaret" : /elimizden|baskın/i.test(l[0]) ? "krallik" : s.Self.Ek.l && Math.random() < 0.3 ? "lonca" : Math.random() < 0.2 ? "krallik" : "genel");
+const kanalda = (k) => {
+  const c = oyun().Session?.Self;
+  if (!c || !["krallik", "lonca", "grup"].includes(k)) return () => true;
+  if (k === "grup" && c.Ek.gr?.length) return (o) => c.Ek.gr.includes(o.no);
+  return (o) => o.f === c.Faction.Index;
+};
+const kisi = (yok = [], kanal = "genel") => {
+  const uygun = kanalda(kanal);
+  let l = kadro(oyun().Data).filter((o) => uygun(o) && !yok.includes(o.ad) && !S.son.includes(o.ad));
+  if (!l.length) l = kadro(oyun().Data).filter(uygun);
   const o = sec(l);
   S.son.push(o.ad);
   if (S.son.length > 8) S.son.shift();
   return o.ad;
 };
-const planla = (satirlar, ilk, kim) => {
+const planla = (satirlar, ilk, kim, k = "genel") => {
   let t = U.Time.unscaledTime + ilk;
   let once = kim;
   for (const m of satirlar) {
-    const ad = once ?? kisi();
+    const ad = once ?? kisi([], k);
     once = null;
-    S.sira.push({ t, ad, m });
+    S.sira.push({ t, ad, m, k });
     t += 2.5 + Math.random() * 3.5 + m.length * 0.03;
   }
   S.sira.sort((a, b) => a.t - b.t);
 };
-export const soyle = (s, ad, m) => s.Chat.Enqueue(Object.assign(new E.ChatLine(), { Id: 0, From: ad, Text: m }));
+export const soyle = (s, ad, m, k) => s.Chat.Enqueue(Object.assign(new E.ChatLine(), { Id: 0, From: ad, Text: m, $k: k }));
 /** Oyuncunun yazdığı satıra yapay zekâların tepkisi. */
 const karsilik = (s, m) => {
   const q = norm(m), ben = s.Self.Name;
@@ -318,14 +336,15 @@ const karsilik = (s, m) => {
   let l = c ? c[1](ben) : /\?/.test(m) ? [sec(["Bunu bilmiyorum ama Rehber'de yazıyor olabilir, Menü'den aç", "Emin değilim, Rehber'e bir bak istersen"])] : [sec(GENEL)];
   if (l.length > 1 && !/yapay|gerçek|bot/.test(q) && Math.random() < 0.4) l = [l[0]];
   S.sira = S.sira.filter((x) => x.t < U.Time.unscaledTime + 1);
-  planla(l, 1.4 + Math.random() * 1.8, adi?.ad ?? S.konusan);
+  const K = konusma.kanal, kim = konusma.kime || (adi && kanalda(K)(adi) ? adi.ad : K === "genel" ? S.konusan : null);
+  planla(konusma.kime ? l.slice(0, 1) : l, 1.4 + Math.random() * 1.8, kim, K);
   S.sonra = U.Time.unscaledTime + 40;
 };
 yontem(E.LocalSession, "SendChat", function (eski, m) {
   m = String(m).trim().slice(0, 160);
   if (!m) return;
   if (this.Host) eski(m);
-  else soyle(this, this.Self.Name, m);
+  else soyle(this, this.Self.Name, m, konusma.kanal);
   if (!this.Online) karsilik(this, m);
 });
 yontem(E.Panels, "AddChat", function (eski, n) {
@@ -341,8 +360,8 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   if (!S.sonra) S.sonra = n + 9;
   while (S.sira.length && S.sira[0].t <= n) {
     const x = S.sira.shift();
-    soyle(s, x.ad, x.m);
-    S.konusan = x.ad;
+    soyle(s, x.ad, x.m, x.k);
+    if (x.k !== "fisilti") S.konusan = x.ad;
   }
   if (n < S.sonra) return;
   S.sonra = n + 28 + Math.random() * 34;
@@ -356,7 +375,8 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   }
   (S.gecmis ??= []).push(k);
   if (S.gecmis.length > 9) S.gecmis.shift();
-  planla(sirala(k()), 0.1);
+  const konu = sirala(k());
+  planla(konu, 0.1, null, kanalSec(s, konu));
 });
 const Show_ = (b) => E.UiRoot.Show(b, true);
 yontem(E.Hud, "Begin", function (eski, s) {

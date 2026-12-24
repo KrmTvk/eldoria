@@ -635,7 +635,7 @@ PENCERE.hikaye = function () {
   this.body.Add(Text("Bölümler", "section"));
   h.bolum.forEach(([ad, ozet], i) => {
     const biten = i < q.b, simdi = i === q.b, yazi = biten ? doldur(c, Array.isArray(ozet) ? ozet[(q.karar || 1) - 1] : ozet) : simdi ? (q.acik ? etiket(c, q) : `${SV[i]}. seviyede açılır`) : `${SV[i]}. seviyede`;
-    const r = el("button", "hk-bolum" + (biten ? " biten" : simdi ? " simdi" : " kapali"), el("i", "", biten ? "✓" : String(i + 1)), el("div", "", el("b", "", biten || simdi ? ad : "Henüz yazılmadı"), el("span", "", yazi)));
+    const r = el("button", "hk-bolum" + (biten ? " biten" : simdi ? " simdi" : " kapali"), el("i", "", biten ? "✓" : String(i + 1)), el("div", "", el("b", "", biten || simdi ? ad : "Kilitli bölüm"), el("span", "", yazi)));
     r.type = "button";
     if (biten) r.append(el("em", "", "Oku")), r.addEventListener("click", () => ((this.$hkOku = i), (this.body.scrollOffset = U.Vector2.zero.$c()), this.Rebuild()));
     else if (simdi && q.acik) r.addEventListener("click", () => (this.Close(), oyun().$hikayeGit()));
@@ -710,7 +710,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .hk-kapak em{display:block;font:800 13px/16px 'AlegreyaSans-ExtraBold',sans-serif;font-style:normal;color:#e9c27c}
 .hk-kapak b{display:block;font:700 27px/32px 'Cinzel-Bold',serif;color:#ffe7b4;text-shadow:0 2px 7px #000}
 .sol-ust .ek-cik{position:static;transform:none;margin-top:4px;align-self:flex-start;pointer-events:auto}
-.hk-devam{display:flex;width:100%;margin:0 0 6px}.hk-parca div,.hk-yadigar div{flex:1 1 auto;min-width:0;white-space:normal}.hk-orta{text-align:center}
+.hk-devam{display:flex;width:100%;margin:0 0 6px}.hk-parca div:not(.hk-parca-ikon),.hk-yadigar div:not(.hk-yad-ikon){flex:1 1 auto;min-width:0;white-space:normal}.hk-orta{text-align:center}
 .hk-bolum{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:8px 9px;border:0;border-radius:2px;background:linear-gradient(#2c2125,#150f12);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4b2caa;text-align:left;color:inherit;font:inherit}
 .hk-bolum i{flex:0 0 30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#5b3d1c,#23140a 78%);box-shadow:0 0 0 1px #000,0 0 0 2px #a97c3e;font:700 14px/30px 'Cinzel-Bold',serif;font-style:normal;text-align:center;color:#ffdf9c}
 .hk-bolum.simdi{background:linear-gradient(#4a3413,#22150a);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #ffd977,0 0 10px #ffb84a40}
@@ -721,7 +721,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .hk-yadigar,.hk-parca{display:flex;align-items:center;gap:10px;margin:0 0 6px;padding:8px 9px;border-radius:2px;background:linear-gradient(#2c2125,#150f12);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #6b4b2caa}
 .hk-yadigar.kapali,.hk-parca.kapali{filter:grayscale(.8);opacity:.62}
 .hk-yad-ikon{flex:0 0 56px;height:56px;background-size:contain;background-position:center;background-repeat:no-repeat}
-.hk-parca-ikon{flex:0 0 34px;height:34px;border-radius:50%;background-size:cover;background-position:center}
+.hk-parca-ikon{flex:0 0 46px;width:46px;height:46px;box-shadow:0 0 0 1px #000,0 0 0 2px #8a6334;border-radius:50%;background-size:cover;background-position:center}
 .hk-yadigar b,.hk-parca b{display:block;font:800 16px/20px 'AlegreyaSans-ExtraBold',sans-serif;color:#ffe6b8}
 .hk-yadigar span,.hk-parca span{display:block;font:500 14px/18px 'AlegreyaSans-Medium',sans-serif;color:#cdbfa4}.hk-yadigar .guc{margin-top:3px;color:#9fe0a8}
 .hk-son p{margin:0 4px 9px;font:500 16px/22px 'AlegreyaSans-Medium',sans-serif;color:#f3e4c2;text-align:center}

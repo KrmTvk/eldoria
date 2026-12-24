@@ -399,12 +399,23 @@ yontem(E.Zone, "Height", function (eski, x, z) {
 });
 yontem(E.Zone, "PropHeight", function (eski, p) {
   const d = diyar(p);
-  if (!d) return eski(p);
+  if (!d) return p.X * p.X + p.Z * p.Z > this.Bound * this.Bound && p.X * p.X + p.Z * p.Z < 90000 ? Math.min(eski(p), taban(this, p, this.Bound, 0, 0)) : eski(p);
   if (p.Model === "ucan_ada") return -9 + ((p.X * 7.3 + p.Z * 3.1) % 15);
   if (p.Model === "bulut") return -4.5;
   if (p.Model === "peak" || p.Model === "mountain" || p.Model === "spire") return -2; // dağın eteği havada kalmasın
-  return this.Height(p.X, p.Z) + p.Y;
+  return taban(this, p, R0 - 1, d.x, d.z);
 });
+/* Sırtlarda zemin sivri; çizilen zemin ağı bu sivrilikleri yuvarlar. Büyük taşlar ayak izlerinin en alçak yerine oturtulur ki havada kalmasın. */
+const HAFIF = /agac|tree|pine|palm|cam_|mantar|yosun|bush|fern|torch|lamp/;
+function taban(zone, p, r, mx, mz) {
+  const y = zone.Height(p.X, p.Z) + p.Y;
+  const k = assets.models?.[p.Model]?.box;
+  if (Math.hypot(p.X - mx, p.Z - mz) < r || !k || p.Y) return y;
+  const a = HAFIF.test(p.Model) ? 1.3 : Math.min(9, Math.max(2.4, Math.max(k.max.x - k.min.x, k.max.z - k.min.z) * 0.62 * p.Scale));
+  let en = y;
+  for (const f of [0.5, 1]) for (let i = 0; i < 8; i++) en = Math.min(en, zone.Height(p.X + Math.sin(i * 0.785) * a * f, p.Z + Math.cos(i * 0.785) * a * f));
+  return en - (a > 4 ? 0.7 : 0.25);
+}
 yontem(E.Zone, "Resolve", function (eski, t, e) {
   const d = diyar(t);
   if (!d) return eski(t, e);
@@ -483,7 +494,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   const d = DIYARLAR[o.N - 1];
   this.fx.Column(this.fx.Ground(V(o.X, o.Z)), new U.Color(0.7, 0.5, 1));
   this.sound.Play("levelup", 0.6, 0, 0.8);
-  if (d) this.hud.Banner(d.ad, `Sv ${d.sv[0]}–${d.sv[1]} · ${d.yazi}`, 3.6);
+  if (d) this.hud.Banner(d.ad, `${svAralik(d.sv)} · ${d.yazi}`, 3.6);
   this.rig.Snap(this.session.Latest.Yaw);
 });
 
@@ -520,9 +531,12 @@ const pikseller = (ad, b) =>
     };
     i.src = assets.urls[ad];
   });
+const evde = (c) => (x, z) => Math.hypot(x, z) < c.z.Bound + 2;
+let cimBekle = 0;
 const cimenKur = async (d) => {
   const c = R.cim();
-  if (!c) return;
+  if (!c) return void (cimBekle++ < 60 && (S.d = null)); // çimen daha kurulmadı, sonraki karede yeniden dene
+  cimBekle = 0;
   c.$asil ??= { at: c.at, col: c.col, mask: c.mask };
   let k = c.$asil;
   const sil = () => {
@@ -546,11 +560,12 @@ const cimenKur = async (d) => {
     k = { col, mask, at: (x, z) => (s((d.z + YARI - z) / (2 * YARI)) * b + s((x - d.x + YARI) / (2 * YARI))) * 4 };
   }
   Object.assign(c, k);
-  c.ic = d ? (d.ek ? (x, z) => d.ek.ot(x - d.x, z - d.z) : (x, z) => Math.hypot(x - d.x, z - d.z) < R0 + 5) : null;
+  c.ic = d ? (d.ek ? (x, z) => d.ek.ot(x - d.x, z - d.z) : (x, z) => Math.hypot(x - d.x, z - d.z) < R0 + 5) : evde(c); // evden uzakta, bulutların üstünde ot bitmez
   sil();
 };
 const S = { d: null, zemin: new Map(), hava: null };
 /** Aynı yerin havası değişince (gece, sabah) bir sonraki karede yeniden kurulur. */
+const svAralik = ([a, b]) => (a === b ? `Sv ${a}` : `Sv ${a}–${b}`);
 export const havaTazele = () => (S.d = undefined);
 const gecis = (d, zone) => {
   S.d = d;
@@ -596,7 +611,7 @@ yontem(E.Hud, "Map", function (eski, s, ...a) {
 });
 sar(E.Hud, "RegionNote", (eski, veri, ad) => {
   for (const d of DIYARLAR) {
-    if (ad === d.ad) return `Sv ${d.sv[0]}–${d.sv[1]}`;
+    if (ad === d.ad) return svAralik(d.sv);
     if (ad === d.ad + " Kampı") return "Güvenli bölge · tüccar, demirci, şifacı";
     if (ad === d.dev[1] + " Meydanı") return `${d.dev[7]} · Sv ${d.dev[4]}`;
   }
@@ -629,6 +644,8 @@ yontem(E.WorldRenderer, "Park", (eski, v) => {
   eski(v);
 });
 window.eldoria.diyarAdi = (p) => diyar(p)?.ad;
+window.eldoria.diyarNo = (p) => diyar(p)?.id;
+window.eldoria.diyarlar = DIYARLAR;
 /** Yolda koşan oyuncuların izlediği halka. */
 export const halkaYolu = (d) => d?.plan?.halka ?? HALKA_YOL;
 export const HALKA_YOL = [[0, -28], [-16, -24], [-34, -18], [-42, 2], [-36, 25], [-18, 38], [0, 40], [18, 38], [36, 27], [42, 0], [34, -16], [18, -24]];
@@ -646,7 +663,7 @@ const diyarSatirlari = function (P) {
     d.style.backgroundImage = `linear-gradient(90deg,rgba(10,8,14,.92) 34%,rgba(10,8,14,.35)),url("${assets.urls["Textures/" + (id ? "diyar_" + id : "ground")]}")`;
     const b = document.createElement("div");
     b.append(Object.assign(document.createElement("b"), { textContent: ad }), Object.assign(document.createElement("span"), { textContent: yazi }));
-    d.append(b, Object.assign(document.createElement("em"), { textContent: `Sv ${sv[0]}–${sv[1]}` }), Object.assign(document.createElement("i"), { textContent: burada ? "Buradasın" : L < ac ? `${ac}. seviyede` : z }));
+    d.append(b, Object.assign(document.createElement("em"), { textContent: svAralik(sv) }), Object.assign(document.createElement("i"), { textContent: burada ? "Buradasın" : L < ac ? `${ac}. seviyede` : z }));
     d.addEventListener("click", () => {
       if (burada || L < ac) return;
       P.s.Request("gec", 0, no, "");
