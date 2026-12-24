@@ -118,11 +118,11 @@ const dilimNo = () => Math.floor((simdi() + 10800) / DILIM);
 export const yukler = (c) => {
   const no = gemiNo(c), g = gmHal(c), L = c.Level, d = dilimNo();
   if (!no) return [];
-  const goz = ambarGoz(c, no), ust = Math.min(YUK.length - 1, 1 + Math.floor(L / 11)), bl = BOLGELER.filter((b) => b.gemi <= no);
+  const goz = ambarGoz(c, no), ust = Math.min(YUK.length - 1, 1 + Math.floor(L / 11)), bl = BOLGELER.filter((b) => b.gemi <= no && L >= b.sv);
   const ilk = karma(`${d}|${c.Name}|y`) % 5;
   return [0, 1, 2].map((i) => {
     const k = karma(`${d}|${c.Name}|${i}`), y = Math.max(0, ust - ((ilk + i * 2) % 5)), [ad, ikon, fiyat, oran] = YUK[y], bi = i === 2 ? bl.length - 1 : (k >>> 9) % bl.length, B = bl[bi];
-    const kasa = goz * 2, alis = Math.round((kasa * fiyat * (1 + L * 0.035)) / 10) * 10, kar_ = Math.min(0.95, oran * [1, 1.2, 1.45, 1.75][bi] * (no === 2 ? 1.2 : 1) * (0.88 + ((k >>> 15) % 25) / 100));
+    const kasa = goz * 2, alis = Math.round((kasa * fiyat * (1 + L * 0.035)) / 10) * 10, kar_ = Math.min(0.95, oran * [1, 1.2, 1.45, 1.7, 2][bi] * (no === 2 ? 1.2 : 1) * (0.88 + ((k >>> 15) % 25) / 100));
     return { i, ad, ikon, B, kasa, alis, satis: Math.round((alis * (1 + kar_)) / 10) * 10, sure: Math.round((200 + 30 * bi) / hizKat(c, no)), tamam: g.t[0] === d && !!(g.t[1] & (1 << i)) };
   });
 };
@@ -259,13 +259,13 @@ sar(E.RoomHost, "Must", (eski, t) => eski(t) || t === "gmi");
 const KREM = [1, 3], SANCAK = [0, 0];
 const boyali = new Map();
 /** Yelken köşelerinin palet hücresini değiştirir; armayla kenar şeridi keten rengine döner */
-const yelkenBoya = (o, no, renk) => {
-  const h = YELKEN[renk]?.[1], ust = GEMILER[no].hd + 1.25;
+const yelkenBoya = (o, no, renk) => boyaHucre(o, GEMILER[no].hd + 1.25, YELKEN[renk]?.[1]);
+export const boyaHucre = (o, ust, h) => {
   o.traverse((x) => {
     if (!x.isMesh || x.userData.glow || !x.geometry.attributes.uv) return;
     const g0 = (x.$g0 ??= x.geometry);
     if (!h) return void (x.geometry = g0);
-    const ak = g0.uuid + renk;
+    const ak = g0.uuid + h.join();
     let g = boyali.get(ak);
     if (!g) {
       g = g0.clone();
@@ -320,15 +320,20 @@ const bayrakTak = (o, no, c, vitrin) => {
   kap.add(m, dk);
   kap.$m = m;
   kap.$p = pg.attributes.position.array.slice();
+  kap.$vit = vitrin;
   if (vitrin) kap.traverse((x) => x.isMesh && x.layers.set(VITRIN_KAT));
   else m.castShadow = dk.castShadow = true;
   o.add(kap);
   bayraklar.add(kap);
   return kap;
 };
+const bk0 = new T.Vector3();
 const bayrakKare = (n) => {
+  const km = oyun()?.rig?.transform?.position;
   for (const k of bayraklar) {
     if (!k.parent) { bayraklar.delete(k); k.$m.geometry.dispose(); continue; }
+    /* Kamera bayrağın içinden bakmasın */
+    if (km && !k.$vit) { k.$m.getWorldPosition(bk0); k.visible = Math.hypot(bk0.x + km.x, bk0.y - km.y, bk0.z - km.z) > (deniz.nav && !deniz.dumen && !deniz.ada ? 10.5 : 5.2); }
     const a = k.$m.geometry.attributes.position, p = k.$p;
     for (let i = 0; i < a.count; i++) { const x = p[i * 3]; a.setXYZ(i, x * 0.97, p[i * 3 + 1] - x * 0.07 + 0.03 * Math.sin(x * 4 - n * 5), Math.sin(x * 3.4 - n * 6.2) * 0.13 * x); }
     a.needsUpdate = true;
@@ -415,7 +420,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) { eski(dt); const s = this.s
 /* ================================================================ Sefer sırasında gövde göstergesi */
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
-  const w = s.World?.sinama, acik = w?.tur === "sefer" && !w.ortak && diyar(s.SelfPos)?.id === "deniz";
+  const w = s.World?.sinama, acik = w?.tur === "sefer" && !w.ortak && diyar(s.SelfPos)?.id === "deniz" && !oyun().Panels.Open;
   if (!acik) { if (this.$gmEl?.isConnected) this.$gmEl.remove(); return; }
   const e = (this.$gmEl ??= el("div", "gm-hal", el("i", "", el("u")), el("span", ""), el("em", "")));
   if (!e.isConnected) this.root.el.append(e);
@@ -499,13 +504,13 @@ let secB = null;
 ICERIK.sefer = function () {
   const c = this.s.Self, h = denizHal(c), B = this.body.el;
   if (!h.g) return seferEski.call(this);
-  const no = gemiNo(c), g = gmHal(c), D_ = BOLGELER.filter((b) => b.gemi <= no);
+  const no = gemiNo(c), g = gmHal(c), D_ = BOLGELER.filter((b) => b.gemi <= no && c.Level >= b.sv);
   B.append(filo(this, c, h));
   this.body.Add(Text("Nereye?", "section"));
   secB = D_.some((b) => b.id === secB) ? secB : D_[D_.length - 1].id;
   const iz = el("div", "dn-bolgeler");
   for (const b of BOLGELER) {
-    const acik = b.gemi <= no, d = el("button", "dn-bolge" + (b.id === secB ? " on" : "") + (acik ? "" : " kapali"), el("b", "", b.ad), el("span", "", acik ? b.yazi : `${GEMILER[b.gemi].ad} ister`));
+    const acik = b.gemi <= no && c.Level >= b.sv, d = el("button", "dn-bolge " + b.id + (b.id === secB ? " on" : "") + (acik ? "" : " kapali"), el("b", "", b.ad), el("span", "", acik ? b.yazi : no < b.gemi ? `${GEMILER[b.gemi].ad} ister` : `${b.sv}. seviyede açılır`));
     d.type = "button";
     d.disabled = !acik;
     d.addEventListener("click", () => ((secB = b.id), this.Rebuild()));
@@ -604,6 +609,8 @@ PENCERE.sefersonu = function () {
   if (!r || r.ortak) return;
   const ilk = B.children[1] ?? null, ekle = (e) => (ilk ? ilk.before(e) : B.append(e));
   if (r.tic) ekle(el("div", "bk-r on", Icon(r.tic.ikon, "bk-ri").el, el("div", "", el("b", "", r.erken ? "Yük yarı fiyatına elden çıktı" : `${r.tic.ad} satıldı`), el("span", "", `Alış ${sayi(r.tic.alis)}, satış ${sayi(r.tic.para)}${r.tic.kayip > 0.01 ? `, yükün %${Math.round(r.tic.kayip * 100)}'i ziyan` : ""}`), el("span", "bk-mal", el("u", r.ticaret >= 0 ? "" : "yok", `${r.ticaret >= 0 ? "Kazanç" : "Zarar"} ${sayi(Math.abs(r.ticaret))} altın`)))));
+  const yap = [r.batan && `${r.batan} gemi batırdın`, r.kesif && `${r.kesif} yer keşfettin`, r.adalar && `${r.adalar} adanın beyini yendin`].filter(Boolean);
+  if (yap.length) ekle(el("div", "bk-r on", Icon("pusula", "bk-ri").el, el("div", "", el("b", "", "Seyir defteri"), el("span", "", yap.join(", ")))));
   if (r.hasar) ekle(el("p", "bk-not", `Gövde ${r.hasar} hasar aldı. Tersanede tamir edebilirsin.`));
   if (r.kayip) return;
   this.foot.Add(Btn("Gemi", "btn", () => { this.$dnSekme = "gemim"; this.Go("deniz"); }));
@@ -630,4 +637,4 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .gm-sure { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 7px 9px; background: #171115; box-shadow: inset 0 0 0 1px #3f3024; } .gm-sure span { flex: 1; min-width: 0; font-size: 13.2px; line-height: 1.25; color: #ad9d82; white-space: normal; } .gm-sure .btn { flex: none; margin: 0; padding: 0 9px; }
 .gm-e { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 2px 5px; border: 1px solid #3f3024; background: #151013; color: #e6d8ba; font: inherit; } .gm-e:disabled { opacity: .5; } .gm-e .bk-bi { width: 46px; height: 42px; position: static; background-size: contain; background-position: center; background-repeat: no-repeat; } .gm-e span { font-size: 11.8px; line-height: 1.1; min-height: 26px; display: grid; place-items: center; text-align: center; white-space: normal; } .gm-e em { position: absolute; right: 3px; top: 2px; font: normal 12.5px 'AlegreyaSans-ExtraBold', sans-serif; color: #ffe7b4; text-shadow: 0 1px 2px #000; }
 .gm-hal { position: absolute; left: 8px; top: 150px; width: 132px; padding: 5px 8px; background: #120e10cc; border: 1px solid #5b4529; pointer-events: none; z-index: 3; } .gm-hal i { display: block; height: 7px; border: 1px solid #5c4830; background: #0d0a0b; } .gm-hal u { display: block; height: 100%; background: linear-gradient(180deg, #8fd6ef, #2f7fa6); } .gm-hal.az u { background: linear-gradient(180deg, #f08a6a, #a02a1a); } .gm-hal span { display: block; margin-top: 3px; font-size: 12.6px; color: #e6dac2; } .gm-hal em { display: block; font-style: normal; font-size: 12px; line-height: 1.2; color: #ffd685; } .gm-hal em:empty { display: none; }
-.landscape .gm-hal { top: 156px; } .oltada .gm-hal { opacity: .75; }` }));
+.landscape .gm-hal { top: 162px; } .oltada .gm-hal { opacity: .75; }` }));

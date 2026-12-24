@@ -342,6 +342,13 @@ const ZEMIN = {
   kopru: { kaya: [0.20, 0.145, 0.125], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3, 5], mey: [[-1200, 0, 10.7, 0], [-1200, -46, 11.7, 0], [-1200, 46, 11.7, 0]], a: [0.33, 0.29, 0.26], b: [0.23, 0.09, 0.06] },
   ova: { kaya: [0.27, 0.16, 0.115], kat: ["cim", "toprak", "tas", "cakil"], mey: [[1200, 0, 11.6, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.33, 0.28, 0.245], b: [0.22, 0.075, 0.055] },
   ani: { kaya: [0.23, 0.215, 0.20], kat: ["cim", "toprak", "kesme", "kar"], boy: [2.6, 3.2, 3.3, 5], mey: [[-50.2, -1171, 15.4, 0], [50.2, -1171, 15.4, 0], [0, -1258, 5.8, 0]], a: [0.33, 0.305, 0.275], b: [0.20, 0.095, 0.07] },
+  /* 2.7.0: denizlerdeki adalar */
+  ada_fener: { kaya: [0.28, 0.265, 0.23], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
+  ada_sis: { kaya: [0.20, 0.22, 0.225], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.28, 0.29, 0.29], b: [0.12, 0.17, 0.18] },
+  ada_kan: { kaya: [0.25, 0.155, 0.13], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.33, 0.25, 0.22], b: [0.2, 0.08, 0.06] },
+  ada_koz: { kaya: [0.12, 0.10, 0.105], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.2, 0.17, 0.165], b: [0.26, 0.11, 0.06], lav: 1 },
+  ada_kadim: { kaya: [0.19, 0.255, 0.265], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.3, 0.36, 0.36], b: [0.08, 0.24, 0.23], lav: 3 },
+  ada_gizli: { kaya: [0.30, 0.28, 0.23], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
   liman: { kaya: [0.30, 0.27, 0.22], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [[-1200, -613, 8.9, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
   yayla: { kaya: [0.12, 0.075, 0.062], kat: ["cim", "cakil", "kaya", "kar"], a: [0.21, 0.155, 0.14], b: [0.30, 0.10, 0.05], lav: 1 },
   kuf: { kaya: [0.12, 0.115, 0.145], kat: ["cim", "toprak", "cakil", "kar"], a: [0.21, 0.195, 0.24], b: [0.14, 0.08, 0.23] },
@@ -422,7 +429,7 @@ void katman( vec2 q, float i, float m, vec2 dx, vec2 dy, float pz, out vec3 c, o
         cc = mix( dc, cc, dj ); dz = mix( dz, cc, al );
         vec2 eg2 = yon * smoothstep( .085, .02, der ) * dj * .75 * ( 1. - uz ) + ( vec2( k2, k3 ) - .5 ) * .09; dS = mix( dS, mix( dS * .8, ts + eg2, dj ), al ); dGl = mix( dGl, PARLA[ 5 ] * ( .5 + tn.z ) * dj * 1.5, al );
       } break; } }
-  if( uLav > .5 ){ vec3 mr = diffuseColor.rgb; float lv = smoothstep( .10, .42, uLav > 1.5 ? min( mr.r * 1.5, mr.b ) - mr.g : mr.r - mr.b ) * smoothstep( .75, .35, n.z + ( 1. - smoothstep( .3, .8, mr.r ) ) * .5 ); dLav = ( uLav > 1.5 ? vec3( .52, .16, 1. ) : vec3( 1., .30, .055 ) ) * lv * ( 1.6 + .5 * sin( uTime * 1.1 + q.x * .4 + q.y * .3 ) ); dz *= 1. - lv * .8; }
+  if( uLav > .5 ){ vec3 mr = diffuseColor.rgb; float lv = smoothstep( .10, .42, uLav > 2.5 ? ( mr.g - mr.r ) * 1.4 - .1 : uLav > 1.5 ? min( mr.r * 1.5, mr.b ) - mr.g : mr.r - mr.b ) * smoothstep( .75, .35, n.z + ( 1. - smoothstep( .3, .8, mr.r ) ) * .5 ); dLav = ( uLav > 2.5 ? vec3( .08, .9, .8 ) : uLav > 1.5 ? vec3( .52, .16, 1. ) : vec3( 1., .30, .055 ) ) * lv * ( 1.6 + .5 * sin( uTime * 1.1 + q.x * .4 + q.y * .3 ) ); dz *= 1. - lv * .8; }
   diffuseColor.rgb = dz;
   /* yağmurda yer koyulaşıp parlar, çukurlarda su birikir, damlalar halka yapar */
   if( uIslak > .01 ){ float wy = normalize( ( vec4( normalize( vNormal ), 0. ) * viewMatrix ).xyz ).y;

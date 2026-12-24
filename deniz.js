@@ -49,7 +49,7 @@ KOMUT.tyf = function (p, k) {
 };
 
 /* ---------- Sefer ---------- */
-const CARPAN = { kiyi: 0.7, acik: 1, mercan: 1.35, derin: 2.1, firtina: 3 };
+const CARPAN = { kiyi: 0.7, acik: 1, mercan: 1.35, derin: 2.1, firtina: 2.8, kadim: 3.8 };
 ETKINLIK.sefer = {
   no: 14, ek: "deniz", hak: 99, sabir: 40, elle: true, alan: { x: DENIZ.x, z: DENIZ.z, r: 60 },
   yazi: {
@@ -99,7 +99,7 @@ W.SeferBaslat = function (p, { ortak, B, gemi, tayfa, tic }) {
   const s = (this.sinama = { tur: "sefer", dalga: 1, faz: "savas", sonra: 0, kalan: new Set(), bos: 0, kimler: new Set([p.Id]), ortak, B, gemi, bas: this.Time, bitis: ortak ? this.Time + SEFER.sure : tic ? this.Time + tic.sure : 1e9, sonraki: this.Time + (ortak ? 34 : 40), tayfaAt: this.Time + 9, av: { [-1]: { n: 0, kg: 0, id: "", cm: 0 } }, yuk: {}, ganimet: {}, altin: 0, gecen: [], hiz, ara: ortak ? 1 : araKat(p.C, gemi), kat: ortak ? 1 : ganimetKat(p.C, gemi), tut: ortak ? 1 : tutKat(p.C, gemi), tic: tic ?? null, hasar: 0 });
   const h = denizYaz(p.C), n = h.s[0] === gunNo() ? h.s[1] : 0;
   h.s = [gunNo(), n + 1];
-  s.pay = n < 4 ? 1 : 0.4;
+  s.pay = n < 6 ? 1 : 0.4;
   /* Yolcular küpeşteye dizilir */
   const yerler = [...oltaYerleri(g)].filter(([x, z]) => Math.hypot(x, z - (p.Pos.Z - DENIZ.z)) > 1.2);
   for (let i = yerler.length - 1; i > 0; i--) { const j = this.rng.Int(0, i); [yerler[i], yerler[j]] = [yerler[j], yerler[i]]; }
@@ -364,7 +364,7 @@ export const OLAY = {
       Object.assign(deniz, { dev: null, olay: null, dalgaHedef: s.B.dalga, hizHedef: s.hiz });
       if (kazandi) {
         const al = malzeme(this, s, 2.1), L = p.C.Level;
-        if (this.rng.Chance({ acik: 0.035, derin: 0.09, firtina: 0.15 }[s.B.id] ?? 0.02)) al.push(["dn_yurek", 1]);
+        if (this.rng.Chance({ acik: 0.035, derin: 0.09, firtina: 0.13, kadim: 0.22 }[s.B.id] ?? 0.02)) al.push(["dn_yurek", 1]);
         if (this.rng.Chance(0.25)) al.push(["efsun_tasi", 1]);
         this.SeferVer(p, s, al);
         const altin = Math.round((60 + L * 14) * CARPAN[s.B.id] * s.pay);
@@ -418,6 +418,7 @@ KOMUT.sfr = function (p, k) {
     if (!d.g || !B) return;
     const no = gemiNo(p.C);
     if (no < B.gemi) return this.Fail(p, `${B.ad} için ${GEMILER[B.gemi].ad} gerekir.`);
+    if (p.C.Level < B.sv) return this.Fail(p, `${B.ad} ${B.sv}. seviyede açılır.`);
     const hayir = this.GemiHazir?.(p, no);
     if (hayir) return this.Fail(p, hayir);
     const l = kadro(this.Data), g = GEMILER[no];

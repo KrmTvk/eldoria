@@ -170,6 +170,11 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["pusula", "Dümen sende", "Gemini artık sen sürüyorsun. Çubukla dön, yelkeni aç, deniz haritasında bir yere dokun, gemi oraya gitsin. Kamera arkandan bütün gemiyi gösterir."],
+  ["gemi", "Beş deniz", "Krallığının körfezi, Sisli Deniz, Kanlı Okyanus, Ejderha Denizi ve Kadim Derinlikler. Yirmi sekiz yer, denizler arası geçitler. Gittikçe haritan dolar."],
+  ["arrow", "Deniz savaşları", "Kaçakçılar, korsanlar, hayalet gemi, düşman donanması, Kara Yelken, Su Ejderi, Derinlerin Bekçisi. Gemiyi yan çevir, yaylım aç. Kaptanın varsa dövüşü ona bırak."],
+  ["skull", "Karaya çık", "Fener Adası, Fısıltı Adası, Kanca Adası, Köz Adası, Batık Taht. Her adanın bir beyi, bir işi, bir sandığı var."],
+  ["harita_eski", "Kayıp Ada", "Denizde oltana bir şişe takılabilir. İçindeki ıslak haritayı aç, kırmızı işaretin izini sür."],
   ["gemi", "Dört yeni gemi", "Balıkçı Teknesi, Tüccar Gemisi, Savaş Gemisi, Kadim Gemi. Hepsi baştan çizildi; hızı, ambarı, gövdesi ve işi ayrı. Eski gemin yeni türüne geçti."],
   ["ors", "Tersane", "Yelken, gövde, ambar, balık donanımı ve balista beşer kademe gelişir. Gemin denizde yıpranır, limanda tamir edersin. Yelkeninin rengini ve bayrağını sen seçersin."],
   ["dn_dumen", "Mürettebat", "Kaptan, balıkçı, tamirci, gözcü, denizci. Güvertede çalışırken görürsün. Kaptanın varsa gemin sen yokken de sefere çıkar."],

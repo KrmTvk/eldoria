@@ -12,6 +12,10 @@ const PL = PLAN.liman;
 /** Denizin o anki hâli. gemi: güvertesinde durulan gemi, hiz: yol (m/sn), dalga: yükseklik (m), hava: yağış türü */
 export const deniz = { gemi: ORTAK, hiz: 0, hizHedef: 0, yol: 0, dalga: 0.25, dalgaHedef: 0.25, hava: "", olay: null };
 window.eldoria.deniz = deniz;
+/** Geminin deniz haritasındaki yeri: x doğu, z kuzey (m), yon derece. Gemi sahnede hep aynı yerde durur, deniz onun çevresinde döner. */
+deniz.k = { x: 0, z: 0, yon: 0, cos: 1, sin: 0 };
+/** Haritadaki nokta, gemiye göre: [sancak, pruva] */
+export const yerel = (x, z) => { const k = deniz.k, a = x - k.x, b = z - k.z; return [a * k.cos - b * k.sin, a * k.sin + b * k.cos]; };
 
 /* ---------- Limanın zemini ---------- */
 const iskelede = (x, z, pay = 0) => z > 4 && PL.yol.some(([a, , , d, w]) => Math.abs(x - a) < w + 0.25 + pay && z < d + 0.3 + pay);
@@ -109,9 +113,9 @@ EKYER.push(
   },
   {
     id: "deniz", ad: "Açık Deniz", x: DENIZ.x, z: DENIZ.z, pal: 3, sv: [1, 80], ac: 1, yerler: [], $cim: [0, 1].map(() => new Uint8ClampedArray(512 * 512 * 4).map((_, i) => (i % 4 > 1 ? 255 : 0))),
-    hava: [[0.68, 0.76, 0.82], [0.58, 0.67, 0.80], [0.34, 0.42, 0.46], [1, 0.93, 0.80], 80, 460],
+    get hava() { return deniz.su?.hava ?? [[0.68, 0.76, 0.82], [0.58, 0.67, 0.8], [0.34, 0.42, 0.46], [1, 0.93, 0.8], 80, 460]; }, get gokRenk() { return deniz.su?.gok; }, get bulut() { return deniz.su?.bulut; }, get aksam() { return deniz.su?.aksam; }, get karanlik() { return deniz.su?.karanlik; },
     ek: {
-      ...ortakEk, plan: { daire: [], yol: [], kapi: [], oda: [], tur: "deniz" }, get giris() { const g = GEMILER[deniz.gemi]; return g.otur ? [0, -0.1, 0] : [0.9, (g.z0 + g.z1) / 2 - 1, 0]; }, zerre: [0, 0, 0, 0], get yagis() { return deniz.hava; },
+      ...ortakEk, plan: { daire: [], yol: [], kapi: [], oda: [], tur: "deniz" }, get giris() { const g = GEMILER[deniz.gemi]; return g.otur ? [0, -0.1, 0] : [0.9, (g.z0 + g.z1) / 2 - 1, 0]; }, get zerre() { return deniz.su?.zerre ?? [0, 0, 0, 0]; }, get yagis() { return deniz.hava; },
       /* Güverte çevresinde de aynı yükseklik: yerdeki halkalar bordadan aşağı akmaz */
       yuk(x, z) { const g = GEMILER[deniz.gemi]; return Math.abs(x) < g.B / 2 + 8 && Math.abs(z) < g.L / 2 + 8 ? g.hd + 0.01 : -1; },
       canlan: () => true,
@@ -202,7 +206,8 @@ const DALGA = [[0.32, 0.95, 27, 1], [-0.62, 0.78, 16.5, 0.62], [0.86, -0.5, 10.4
 /** Suyun yüksekliği (x, z oyun koordinatı, su yerine göre) */
 export const suYuk = (x, z, t = su.t) => {
   let y = 0;
-  const px = -x, pz = z + deniz.yol;
+  let px = -x, pz = z;
+  if (su.yer === "deniz") { const k = deniz.k, a = -x + DENIZ.x, b = z - DENIZ.z; (px = k.cos * a - k.sin * b - k.x), (pz = k.sin * a + k.cos * b + k.z); }
   for (const [a, b, L, g] of DALGA) { const k = 6.2832 / L; y += g * Math.sin(k * (a * px + b * pz) - Math.sqrt(9.8 * k) * t); }
   return y * su.gen;
 };
@@ -225,16 +230,16 @@ const suKur = () => {
   const m = new T.ShaderMaterial({
     side: T.DoubleSide,
     uniforms: {
-      uT: { value: 0 }, uYol: { value: 0 }, uGen: { value: 0.2 }, uHiz: { value: 0 }, uMerkez: { value: new T.Vector3() }, uGemi: { value: new T.Vector4(0, 0, 1, 0) }, uGovde: { value: new T.Vector4(1, 1, 0, 0) }, uSu: { value: 0 }, uLiman: { value: 0 },
+      uT: { value: 0 }, uC: { value: new T.Vector2() }, uK: { value: new T.Vector2() }, uDon: { value: new T.Vector2(1, 0) }, uAda: { value: Array.from({ length: 8 }, () => new T.Vector3(0, 0, -999)) }, uAdaO: { value: new T.Vector3() }, uKop: { value: new T.Color(0.8, 0.86, 0.88) }, uBio: { value: 0 }, uGen: { value: 0.2 }, uHiz: { value: 0 }, uMerkez: { value: new T.Vector3() }, uGemi: { value: new T.Vector4(0, 0, 1, 0) }, uGovde: { value: new T.Vector4(1, 1, 0, 0) }, uSu: { value: 0 }, uLiman: { value: 0 },
       uN: { value: R.texture("Doku/su_n", { srgb: false, wrap: true }) }, uIsik: { value: new T.Color(1, 1, 1) }, uGunes: { value: new T.Color(1, 0.95, 0.85) }, uOrtam: { value: new T.Color(1, 1, 1) }, uSis: { value: new T.Color(0.7, 0.78, 0.84) }, uSisY: { value: 60 }, uSisU: { value: 400 },
       uDip: { value: new T.Color(0.012, 0.062, 0.088) }, uSig: { value: new T.Color(0.03, 0.17, 0.2) }, uParla: { value: 1 }, uSunDir: I2?.uSunDir ?? { value: new T.Vector3(0.4, 0.6, 0.5) }, uFogTop: I2?.uFogTop ?? { value: new T.Color(0.3, 0.45, 0.7) }, uTint: I2?.uTint ?? { value: new T.Color(1, 1, 1) },
     },
-    vertexShader: `uniform float uT, uYol, uGen; uniform vec3 uMerkez; varying vec3 vY; varying vec3 vN; varying float vH; varying vec2 vP;
+    vertexShader: `uniform float uT, uGen; uniform vec2 uC, uK, uDon; uniform vec3 uMerkez; varying vec3 vY; varying vec3 vN; varying float vH; varying vec2 vP;
 void dal( vec2 p, vec2 d, float L, float a, inout vec3 q, inout vec2 e ){ float k = 6.2832 / L, f = k * dot( d, p ) - sqrt( 9.8 * k ) * uT, c = cos( f ), s = sin( f ); q.xz -= d * a * c * .55; q.y += a * s; e += d * k * a * c; }
-void main(){ vec3 y = position + uMerkez; float u = length( position.xz ), az = uGen * exp( - u / 190. ); vec2 p = vec2( y.x, y.z + uYol ); vP = p; vec3 q = vec3( 0. ); vec2 e = vec2( 0. );
+void main(){ vec3 y = position + uMerkez; float u = length( position.xz ), az = uGen * exp( - u / 190. ); vec2 l = y.xz - uC, p = vec2( uDon.x * l.x - uDon.y * l.y, uDon.y * l.x + uDon.x * l.y ) + uK; vP = p; vec3 q = vec3( 0. ); vec2 e = vec2( 0. );
 dal( p, vec2( .32, .95 ), 27., az, q, e ); dal( p, vec2( -.62, .78 ), 16.5, az * .62, q, e ); dal( p, vec2( .86, -.5 ), 10.4, az * .34, q, e ); dal( p, vec2( -.95, -.3 ), 6.3, az * .17, q, e );
-y += q; vY = y; vH = q.y / max( az, .001 ); vN = normalize( vec3( - e.x, 1., - e.y ) ); gl_Position = projectionMatrix * viewMatrix * vec4( y, 1. ); }`,
-    fragmentShader: `uniform float uT, uYol, uGen, uHiz, uSu, uLiman, uSisY, uSisU, uParla; uniform vec4 uGemi, uGovde; uniform vec3 uMerkez; uniform sampler2D uN; uniform vec3 uIsik, uGunes, uOrtam, uSis, uDip, uSig, uSunDir, uFogTop, uTint; varying vec3 vY; varying vec3 vN; varying float vH; varying vec2 vP;
+q.xz = vec2( uDon.x * q.x + uDon.y * q.z, - uDon.y * q.x + uDon.x * q.z ); e = vec2( uDon.x * e.x + uDon.y * e.y, - uDon.y * e.x + uDon.x * e.y ); y += q; vY = y; vH = q.y / max( az, .001 ); vN = normalize( vec3( - e.x, 1., - e.y ) ); gl_Position = projectionMatrix * viewMatrix * vec4( y, 1. ); }`,
+    fragmentShader: `uniform float uT, uGen, uHiz, uSu, uLiman, uSisY, uSisU, uParla, uBio; uniform vec2 uDon; uniform vec3 uAda[ 8 ], uAdaO, uKop; uniform vec4 uGemi, uGovde; uniform vec3 uMerkez; uniform sampler2D uN; uniform vec3 uIsik, uGunes, uOrtam, uSis, uDip, uSig, uSunDir, uFogTop, uTint; varying vec3 vY; varying vec3 vN; varying float vH; varying vec2 vP;
 float yari( float t ){ return t > 0. ? pow( max( 1. - pow( min( t, 1. ), 2.5 ), 0. ), .6 ) : 1. - .3 * pow( - max( t, -1. ), 2.2 ); }
 void main(){
   vec3 bak = cameraPosition - vY; float uz = length( bak ); bak /= uz;
@@ -251,7 +256,7 @@ void main(){
       kopuk += ( ic * ( .35 + .9 * smoothstep( .42, .72, gur + a.b * .25 ) ) + smoothstep( 1.4, .2, abs( abs( yr.x ) - w * 1.5 - .4 ) + n2 ) * .5 ) * son * min( uHiz * .2, 1. ); }
   }
   float yk = 1. / ( 1. + uz * .012 ), gu = mix( .34, .62, min( uGen * 1.6, 1. ) );
-  vec2 dt = ( ( a.xy - .5 ) * 1.15 + ( b.xy - .5 ) * .8 * yk + ( c.xy - .5 ) * 1.1 ) * gu * mix( .45, 1., yk );
+  vec2 dt = ( ( a.xy - .5 ) * 1.15 + ( b.xy - .5 ) * .8 * yk + ( c.xy - .5 ) * 1.1 ) * gu * mix( .45, 1., yk ); dt = vec2( uDon.x * dt.x + uDon.y * dt.y, - uDon.y * dt.x + uDon.x * dt.y );
   vec3 n = normalize( vec3( vN.x + dt.x, vN.y, vN.z + dt.y ) );
   float sahil = 0., sig = 0.;
   if( uLiman > .5 ){ vec2 q = vec2( - vY.x - ${LIMAN.x.toFixed(1)}, vY.z - ${LIMAN.z.toFixed(1)} );
@@ -259,15 +264,17 @@ void main(){
     sig = kum * smoothstep( 20., 0., d ); float dl = d - .35 - .5 * sin( uT * .75 + q.x * .12 ); sahil = kum * ( smoothstep( .8, 0., abs( dl ) + a.b * .9 - .3 ) + .55 * smoothstep( .5, 0., abs( d - 3.4 - .9 * sin( uT * .5 + q.x * .07 ) ) + gur * 1.2 - .35 ) );
     if( abs( q.x ) < 45.7 ) sahil += smoothstep( 1., 0., q.y - 6.25 + a.b * 1.1 - .35 ) * .6;
     float fk = length( ( q - vec2( 63.5, 13.5 ) ) * vec2( 1., 1.12 ) ) - 11.5; sahil += smoothstep( 1.4, 0., fk + a.b * 1.6 - .5 ) * step( 47., q.x ) * .7; }
+  if( uAdaO.z > .5 ){ vec2 q = vec2( - vY.x, vY.z ) - uAdaO.xy; float L = 99.; for( int i = 0; i < 8; i ++ ) L = min( L, length( q - uAda[ i ].xy ) - uAda[ i ].z );
+    L += .8 * sin( q.x * .31 + 1. ) * cos( q.y * .27 ) + .4 * sin( q.x * .7 - q.y * .5 ); sig = smoothstep( 24., 4., L ); float dl = L - 5.2 - .7 * sin( uT * .7 + q.x * .11 + q.y * .09 ); sahil = smoothstep( .9, 0., abs( dl ) + a.b * .9 - .3 ) + .5 * smoothstep( .6, 0., abs( L - 9. - 1.1 * sin( uT * .45 + q.x * .06 ) ) + gur * 1.2 - .35 ); }
   float nv = clamp( dot( n, bak ), .001, 1. ), fr = .02 + .98 * pow( 1. - nv, 5. ); fr = min( fr, .86 );
   vec3 r = reflect( - bak, n ); r.y = abs( r.y ); vec3 ufuk = uSis, tepe = mix( uSis, uFogTop, .75 ) * .92; vec3 gk = mix( ufuk, tepe, pow( clamp( r.y, 0., 1. ), .55 ) );
   vec3 gd = normalize( uSunDir ); float ic = pow( clamp( dot( bak, - gd ) * .5 + .5, 0., 1. ), 3. ) * clamp( vH * .5 + .4, 0., 1. );
-  vec3 dip = mix( uDip, uSig, clamp( .16 + .30 * clamp( vH, -.6, 1. ) + ic * .8 + sig * .9, 0., 1. ) ); dip = mix( dip, vec3( .16, .36, .34 ), sig * .55 );
+  vec3 dip = mix( uDip, uSig, clamp( .16 + .30 * clamp( vH, -.6, 1. ) + ic * .8 + sig * .9, 0., 1. ) ); dip = mix( dip, uAdaO.z > .5 ? uSig * 1.9 + .02 : vec3( .16, .36, .34 ), sig * .55 );
   vec3 renk = dip * ( uOrtam * .85 + uIsik * .75 ) * mix( 1., 1.25, sig );
   renk = mix( renk, gk, fr );
   float par = pow( max( dot( r, gd ), 0. ), 420. ) * 5. + pow( max( dot( r, gd ), 0. ), 60. ) * .22; renk += uGunes * par * uParla;
   float cr = smoothstep( .62, 1.25, vH + ( gur - .5 ) * 1.6 ) * smoothstep( .16, .5, uGen ) * smoothstep( .48, .70, gur + a.b * .2 ); kopuk = clamp( kopuk + cr * .75 + sahil, 0., 1. ); kopuk *= .55 + .45 * smoothstep( .25, .75, a.b * .6 + b.b * .5 );
-  renk = mix( renk, vec3( .80, .86, .88 ) * ( uOrtam * .8 + uIsik * .55 ), kopuk );
+  renk = mix( renk, uKop * ( uOrtam * .8 + uIsik * .55 ), kopuk ); renk += vec3( .02, .5, .46 ) * uBio * ( kopuk * .9 + smoothstep( .55, .95, vH * .5 + gur * .7 ) * .35 );
   float s = clamp( ( uz - uSisY ) / max( uSisU - uSisY, 1. ), 0., 1. ); renk = mix( renk, uSis, s * s * ( 3. - 2. * s ) );
   gl_FragColor = vec4( renk, 1. );
 #include <tonemapping_fragment>
@@ -288,10 +295,19 @@ const suKare = (dt, d, odak) => {
   su.gen = denizMi ? deniz.dalga : 0.085;
   su.yer = d.id;
   u.uT.value = su.t;
-  u.uYol.value = denizMi ? deniz.yol % 100000 : 0;
+  const kn = deniz.k, B = denizMi ? deniz.su : d.ek.su;
+  u.uC.value.set(denizMi ? -DENIZ.x : 0, denizMi ? DENIZ.z : 0);
+  u.uK.value.set(denizMi ? -kn.x : 0, denizMi ? kn.z : 0);
+  u.uDon.value.set(denizMi ? kn.cos : 1, denizMi ? kn.sin : 0);
+  u.uDip.value.setRGB(...(B?.dip ?? [0.012, 0.062, 0.088]));
+  u.uSig.value.setRGB(...(B?.sig ?? [0.03, 0.17, 0.2]));
+  u.uBio.value = B?.bio ?? 0;
+  u.uKop.value.setRGB(...(B?.kopuk ?? [0.8, 0.86, 0.88]));
+  u.uAdaO.value.set(d.x, d.z, d.ek.kara ? 1 : 0);
+  if (d.ek.kara) u.uAda.value.forEach((v, i) => { const a = d.ek.kara[i]; v.set(a?.[0] ?? 0, a?.[1] ?? 0, a?.[2] ?? -999); });
   u.uGen.value = su.gen;
   u.uHiz.value = denizMi ? deniz.hiz : 0;
-  u.uLiman.value = denizMi ? 0 : 1;
+  u.uLiman.value = d.id === "liman" ? 1 : 0;
   const g = GEMILER[deniz.gemi];
   u.uGemi.value.set(g.L, g.B, 1, denizMi ? 1 : 0);
   u.uGovde.value.set(g.hd + g.kup, g.dr, g.L * 0.04 * g.burun, g.L * 0.022);
@@ -310,6 +326,7 @@ const suKare = (dt, d, odak) => {
 /* ---------- Gemi: rengi, kamera önünde saydamlaşması ---------- */
 const PAL = ["fire", "ice", "shadow", "neutral"];
 const yapraklar = {};
+export const yaprakMalz = () => (yapraklar[3] ??= globalThis.$doku.yaprak("neutral", null, ""));
 export const gemiKoy = (model, pal = 3, kes = false) => {
   const n = assets.spawn(model, oyun().transform), o = n.$o ?? n.gameObject.$o, parca = assets.models?.[model]?.parts;
   o.traverse((x) => {
@@ -323,7 +340,7 @@ export const gemiKoy = (model, pal = 3, kes = false) => {
   });
   return { n, o, sil: () => U.Object.Destroy(n.gameObject ?? n) };
 };
-const yerles = (q, x, y, z, don, roll = 0, pitch = 0) => {
+export const yerles = (q, x, y, z, don, roll = 0, pitch = 0) => {
   q.n.transform.position = new U.Vector3(x, y, z);
   q.n.transform.rotation = U.Quaternion.Euler(pitch, don, roll);
 };
@@ -353,16 +370,12 @@ const limanKare = () => {
 };
 
 /* ---------- Denizdeki gemi, adalar ---------- */
-const D = { gemi: null, no: 0, adalar: [], orman: {}, agac: [] };
+const D = { gemi: null, no: 0 };
 const denizSil = () => {
   D.gemi?.sil();
   D.gemi = null;
   D.no = 0;
-  for (const a of D.adalar) for (const q of a.l) q.sil();
-  D.adalar = [];
-  for (const q of D.agac) R.scene.remove(q), q.dispose();
-  D.agac = [];
-  D.orman = {};
+  deniz.dunya?.sil();
 };
 const denizKur = (s) => {
   if (D.no !== deniz.gemi) {
@@ -372,64 +385,22 @@ const denizKur = (s) => {
     yerles(D.gemi, DENIZ.x, 0, DENIZ.z, 0);
     if (D.no !== ORTAK) window.eldoria.$gemiSus?.(D.gemi, D.no, s);
   }
-  if (D.adalar.length) return;
-  /* [model, gemiye bakan yana uzaklık, boyuna yer, ölçü, dönüş]; ağaç: [türler, sayı, yarıçap] */
-  const KIT = [
-    { l: [["mountain", 0, 0, 0.42, 20], ["peak", 5, 24, 0.2, 60]], agac: [["pine_a", "pine_b"], 22, 24] },
-    { l: [["mountain", 0, 0, 0.24, 130], ["rock_b", 14, 13, 1.8, 10]], agac: [["palmiye"], 11, 15] },
-    { l: [["peak", 0, 0, 0.26, 10], ["mountain", 3, 18, 0.16, 80], ["rock_b", 11, -14, 2.2, 200]] },
-    { l: [["peak", 0, 0, 0.38, 200], ["mountain", 6, -26, 0.24, 60], ["tower", 17, 13, 1.4, 0]], agac: [["pine_b", "pine_a"], 20, 23] },
-  ];
-  const isin = new T.Raycaster(), asagi = new T.Vector3(0, -1, 0), bas = new T.Vector3();
-  for (let i = 0; i < 7; i++) {
-    const y = i % 2 ? 1 : -1, b = 0.7 + Math.random() * 0.8, k = KIT[i % KIT.length], a = { x: y * (95 + Math.random() * 130), z: -300 + i * 88 + Math.random() * 40 };
-    a.l = k.l.map(([m, f, z, s, don]) => Object.assign(gemiKoy(m, 3), { x: -y * f * b, z: z * b, s: s * b, don }));
-    adaYerles(a);
-    D.adalar.push(a);
-    if (!k.agac) continue;
-    /* Ağaçlar yamaca ışınla oturtulur, gemiye bakan yanda sık */
-    const [tur, n, r0] = k.agac, dag = a.l.slice(0, 2).map((q) => q.o);
-    for (const o of dag) o.updateWorldMatrix(true, true);
-    for (let j = 0, d = 0; j < n && d < n * 7; d++) {
-      const aci = (Math.random() - 0.5) * 3.5, r = r0 * b * (0.3 + 0.62 * Math.random()), x = -y * Math.cos(aci) * r, z = Math.sin(aci) * r;
-      isin.set(bas.set(-(DENIZ.x + a.x + x), 200, DENIZ.z + a.z + z), asagi);
-      const v = isin.intersectObjects(dag, true)[0];
-      if (!v || v.point.y < 0.5 || v.point.y > 13 * b || v.face.normal.y < 0.4) continue;
-      const m = tur[Math.floor(Math.random() * tur.length)];
-      (D.orman[m] ??= []).push({ a, x, y: v.point.y - 0.25, z, s: (m === "palmiye" ? 1.25 : 0.95) * (0.8 + Math.random() * 0.6), d: Math.random() * 6.28 });
-      j++;
-    }
-  }
-  for (const m in D.orman) for (const p of assets.models[m].parts) {
-    if (p.glow) continue;
-    const q = new T.InstancedMesh(p.geometry, p.yap ? (yapraklar[3] ??= globalThis.$doku.yaprak("neutral", null, "")) : assets.material("Palette_neutral").$m, D.orman[m].length);
-    q.instanceColor = new T.InstancedBufferAttribute(new Float32Array(D.orman[m].length * 3).fill(1), 3);
-    q.frustumCulled = false;
-    q.$l = D.orman[m];
-    R.scene.add(q);
-    D.agac.push(q);
-  }
+  deniz.dunya?.kur(s);
 };
-const adaYerles = (a) => {
-  for (const q of a.l) {
-    yerles(q, DENIZ.x + a.x + q.x, -3.2, DENIZ.z + a.z + q.z, q.don);
-    if (q.$s !== q.s) q.n.transform.localScale = new U.Vector3((q.$s = q.s), q.s, q.s);
-  }
-};
-const am = new T.Matrix4(), aq = new T.Quaternion(), ap = new T.Vector3(), ao = new T.Vector3(), dik = new T.Vector3(0, 1, 0);
 const denizKare = (dt) => {
   deniz.hiz += (deniz.hizHedef - deniz.hiz) * (1 - Math.exp(-0.5 * dt));
   deniz.dalga += (deniz.dalgaHedef - deniz.dalga) * (1 - Math.exp(-0.35 * dt));
-  deniz.yol += deniz.hiz * dt;
-  for (const a of D.adalar) {
-    a.z -= deniz.hiz * dt;
-    if (a.z < -330) (a.z += 640), (a.x = Math.sign(a.x) * (95 + Math.random() * 130));
-    adaYerles(a);
-  }
-  for (const q of D.agac) {
-    q.$l.forEach((g, i) => q.setMatrixAt(i, am.compose(ap.set(-(DENIZ.x + g.a.x + g.x), g.y, DENIZ.z + g.a.z + g.z), aq.setFromAxisAngle(dik, g.d), ao.setScalar(g.s))));
-    q.instanceMatrix.needsUpdate = true;
-  }
+  const k = deniz.k, n = deniz.nav;
+  if (n) {
+    const w = 1 - Math.exp(-7 * dt), a = n.yon * 0.0174533, uzak = Math.hypot(n.x - k.x, n.z - k.z) > 60;
+    if (uzak) (k.x = n.x), (k.z = n.z), (k.yon = n.yon);
+    k.x += Math.sin(a) * n.hiz * dt; k.z += Math.cos(a) * n.hiz * dt;
+    k.yon += U.Mathf.DeltaAngle(k.yon, n.yon + (n.w ?? 0) * 0.05) * w;
+    k.x += (n.x - k.x) * w; k.z += (n.z - k.z) * w;
+    deniz.hiz = n.hiz;
+  } else k.z += deniz.hiz * dt;
+  (k.cos = Math.cos(k.yon * 0.0174533)), (k.sin = Math.sin(k.yon * 0.0174533));
+  deniz.dunya?.kare(dt);
 };
 
 /* ---------- Martılar ---------- */
@@ -456,8 +427,8 @@ const martiKare = (dt, x0, z0, isik) => {
   const a = M.m.geometry.attributes.position, n = su.t;
   M.l.forEach((q, i) => {
     q.f += q.w * dt * (deniz.suru ? 2.4 : 1);
-    const r = q.r * (deniz.suru ? 0.35 : 1), mx = deniz.suru?.x ?? 0, mz = deniz.suru?.z ?? 0;
-    const x = -(x0 + mx) + Math.sin(q.f) * r, z = z0 + mz + Math.cos(q.f) * r, y = (deniz.suru ? q.h * 0.42 : q.h) + Math.sin(n * 0.4 + q.k) * 1.6, yon = Math.sign(q.w), dx = Math.cos(q.f) * yon, dz = -Math.sin(q.f) * yon;
+    const dm = deniz.dumen ? 1.9 : 1, r = q.r * (deniz.suru && dm === 1 ? 0.35 : dm), mx = deniz.suru?.x ?? 0, mz = deniz.suru?.z ?? 0;
+    const x = -(x0 + mx) + Math.sin(q.f) * r, z = z0 + mz + Math.cos(q.f) * r, y = (deniz.suru && dm === 1 ? q.h * 0.42 : q.h * (dm > 1 ? 1.7 : 1)) + Math.sin(n * 0.4 + q.k) * 1.6, yon = Math.sign(q.w), dx = Math.cos(q.f) * yon, dz = -Math.sin(q.f) * yon;
     const c = Math.max(0, Math.sin(n * 0.33 + q.k)) > 0.35 ? Math.sin(n * 7.5 + q.k * 3) * 0.55 : 0.18, b = 0.85, yx = dz, yz = -dx;
     const P = (j, ileri, yan, yuk) => a.setXYZ(i * 8 + j, x + (dx * ileri + yx * yan) * b, y + yuk * b, z + (dz * ileri + yz * yan) * b);
     P(0, 0.42, 0, 0.02); P(1, -0.42, 0, 0); P(2, 0, 0, 0.09); P(3, 0.12, 0.5, 0.09 + c * 0.5); P(4, 0.12, -0.5, 0.09 + c * 0.5); P(5, -0.22, 1.15, 0.05 + c * 0.75); P(6, -0.22, -1.15, 0.05 + c * 0.75); P(7, 0, 0, -0.08);
@@ -469,7 +440,7 @@ const martiKare = (dt, x0, z0, isik) => {
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const s = this.session, d = diyar(s.SelfPos), id = d?.id;
-  if (id !== "liman" && id !== "deniz") {
+  if (id !== "liman" && id !== "deniz" && !d?.ek?.kara) {
     if (su.m?.visible) su.m.visible = false;
     if (M.m?.visible) M.m.visible = false;
     if (Lm.l.length) limanSil();
@@ -483,6 +454,11 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     limanKur(s);
     limanKare();
     martiKare(dt, LIMAN.x, LIMAN.z + 14, isik);
+  } else if (id !== "deniz") {
+    if (D.no) denizSil();
+    if (Lm.l.length) limanSil();
+    martiKare(dt, d.x, d.z, isik);
+    d.ek.adaKare?.(s, dt, su.t);
   } else {
     if (Lm.l.length) limanSil();
     denizKur(s);

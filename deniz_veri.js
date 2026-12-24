@@ -3,7 +3,7 @@ import { sar, tam } from "./yenilikler.js";
 import { KAYNAK } from "./yasam.js";
 const { E } = window.eldoria;
 export const LIMAN = { x: 1200, z: -600, su: -1.3 };
-export const DENIZ = { x: 1200, z: -1200 };
+export const DENIZ = { x: 0, z: 2400 }; // çevresinde hiçbir yer görünmez: gemi dönünce deniz de döner
 
 /* ---------- Gemiler: ölçüler tools/gemi_model.py ile aynıdır ---------- */
 /* 2.6.0: dört gemi türü. Kişi sayıları 2, 5, 7, 10 olarak kaldı. yuk: ambar gözü, can: gövde, hiz: yol (m/sn), is: ne işe yarar */
@@ -40,11 +40,13 @@ export const oltaYerleri = (g) => {
 };
 
 /* ---------- Bölgeler ---------- */
+const krallik = () => window.eldoria.root?.Session?.Self?.Faction.Index ?? 1;
 export const BOLGELER = [
-  { id: "kiyi", ad: "Kıyı Suları", gemi: 1, sv: 10, yazi: "Sakin deniz, küçük balık", olay: { suru: 4, enkaz: 3, korsan: 1 }, dalga: 0.16 },
-  { id: "mercan", ad: "Mercan Kayalığı", gemi: 2, sv: 18, yazi: "Renkli sular, iri balıklar, kaçakçılar", olay: { suru: 4, enkaz: 3, korsan: 3, firtina: 1 }, dalga: 0.22 },
-  { id: "derin", ad: "Derin Mavi", gemi: 3, sv: 30, yazi: "Orkinos ve kılıç balığı, korsan filosu", olay: { suru: 4, enkaz: 2, korsan: 4, firtina: 2, dev: 1 }, dalga: 0.34 },
-  { id: "firtina", ad: "Fırtına Burnu", gemi: 4, sv: 45, yazi: "Köpekbalıkları ve dipteki kadim yaratık", olay: { suru: 3, enkaz: 2, korsan: 3, firtina: 4, dev: 3 }, dalga: 0.55 },
+  { id: "kiyi", get ad() { return krallik() === 2 ? "Noxar Körfezi" : "Asteron Körfezi"; }, gemi: 1, sv: 10, yazi: "Krallığının sakin suları", olay: { suru: 4, enkaz: 3, korsan: 1 }, dalga: 0.16 },
+  { id: "mercan", ad: "Sisli Deniz", gemi: 2, sv: 18, yazi: "Keşif ve nadir balıklar. Göz gözü görmez", olay: { suru: 4, enkaz: 3, korsan: 2, firtina: 1 }, dalga: 0.18 },
+  { id: "derin", ad: "Kanlı Okyanus", gemi: 3, sv: 30, yazi: "Düşman donanması ve Kara Yelken", olay: { suru: 3, enkaz: 2, korsan: 4, firtina: 2, dev: 1 }, dalga: 0.36 },
+  { id: "firtina", ad: "Ejderha Denizi", gemi: 3, sv: 50, yazi: "Yanan adalar, suyun üstünde ejderler", olay: { suru: 3, enkaz: 2, korsan: 2, firtina: 4, dev: 2 }, dalga: 0.46 },
+  { id: "kadim", ad: "Kadim Derinlikler", gemi: 4, sv: 65, yazi: "Suyun altındaki krallık", olay: { suru: 3, enkaz: 2, firtina: 2, dev: 4 }, dalga: 0.3 },
 ];
 export const ROTA = { id: "acik", ad: "Kuzey Rotası", gemi: ORTAK, sv: 8, yazi: "Yakamoz'un yolu", olay: { suru: 3, enkaz: 3, korsan: 3, firtina: 2, dev: 2 }, dalga: 0.3 };
 
@@ -61,19 +63,19 @@ export const BALIK = {
   ay_baligi: { ad: "Ay Balığı", boy: [36, 74], kilo: 13, r: "rare", yer: { gol: 1.3, kuzey: 2, orman: 2.5, havuz: 5 } },
   bl_levrek: { ad: "Levrek", boy: [50, 104], kilo: 10.5, fiyat: 110, r: "rare", yer: { kiyi: 3, acik: 6, mercan: 9 }, yazi: "Kayaların dibinde bekler, sabırlıdır." },
   bl_kalkan: { ad: "Kalkan", boy: [55, 118], kilo: 42, fiyat: 210, r: "rare", yer: { acik: 4, mercan: 7, derin: 5 }, yazi: "Dibe yapışır. Kaldırması kol ister." },
-  bl_akya: { ad: "Akya", boy: [85, 168], kilo: 11, fiyat: 420, r: "rare", yer: { acik: 2.4, mercan: 3, derin: 8, firtina: 5 }, yazi: "Açık denizin koşucusu." },
-  bl_orkinos: { ad: "Orkinos", boy: [135, 300], kilo: 15, fiyat: 1100, r: "epic", yer: { acik: 0.9, derin: 6, firtina: 7 }, yazi: "Bir atı devirecek güçte." },
-  bl_kilic: { ad: "Kılıç Balığı", boy: [200, 400], kilo: 7.6, fiyat: 2200, r: "epic", yer: { derin: 2.6, firtina: 5 }, yazi: "Burnundaki kılıçla teknelere saldırdığı olur." },
-  bl_kopek: { ad: "Boz Köpekbalığı", boy: [290, 560], kilo: 8, fiyat: 4600, r: "legendary", yer: { firtina: 2.4 }, yazi: "Kan kokusunu fersahlarca öteden alır." },
-  bl_derya: { ad: "Derya Yılanı", boy: [900, 1700], kilo: 0.9, fiyat: 15000, r: "ancient", yer: { firtina: 0.16 }, yazi: "Haritaların kenarına çizilen yaratık. Gerçekmiş." },
+  bl_akya: { ad: "Akya", boy: [85, 168], kilo: 11, fiyat: 420, r: "rare", yer: { acik: 2.4, mercan: 3, derin: 8, firtina: 5, kadim: 4 }, yazi: "Açık denizin koşucusu." },
+  bl_orkinos: { ad: "Orkinos", boy: [135, 300], kilo: 15, fiyat: 1100, r: "epic", yer: { acik: 0.9, derin: 6, firtina: 7, kadim: 6 }, yazi: "Bir atı devirecek güçte." },
+  bl_kilic: { ad: "Kılıç Balığı", boy: [200, 400], kilo: 7.6, fiyat: 2200, r: "epic", yer: { derin: 2.6, firtina: 5, kadim: 6 }, yazi: "Burnundaki kılıçla teknelere saldırdığı olur." },
+  bl_kopek: { ad: "Boz Köpekbalığı", boy: [290, 560], kilo: 8, fiyat: 4600, r: "legendary", yer: { derin: 0.4, firtina: 2.4, kadim: 3.6 }, yazi: "Kan kokusunu fersahlarca öteden alır." },
+  bl_derya: { ad: "Derya Yılanı", boy: [900, 1700], kilo: 0.9, fiyat: 15000, r: "ancient", yer: { firtina: 0.16, kadim: 0.5 }, yazi: "Haritaların kenarına çizilen yaratık. Gerçekmiş." },
   /* 2.5.0: tatlı sular, lav gölleri ve efsaneler */
   tt_turna: { ad: "Turna", boy: [45, 128], kilo: 8, fiyat: 95, r: "rare", yer: { gol: 1.4, yesil: 4, kuzey: 5, orman: 6 }, yazi: "Sazların arasında pusuya yatar, ok gibi fırlar." },
   tt_yayin: { ad: "Yayın", boy: [80, 270], kilo: 8.5, fiyat: 340, r: "rare", yer: { yesil: 0.8, kuzey: 1, orman: 4, havuz: 2.5 }, yazi: "Dibin en eskisi. Bıyığıyla görür." },
   altin_koi: { ad: "Altın Koi", boy: [38, 92], kilo: 15, fiyat: 650, r: "rare", yer: { gol: 0.5, yesil: 1, havuz: 3.2 }, yazi: "Tüccarların gözü onda. Saray havuzları için aranır." },
-  mavi_ruh: { ad: "Mavi Ruh Balığı", boy: [60, 150], kilo: 7, fiyat: 1700, r: "epic", yer: { kuzey: 0.35, orman: 0.55, havuz: 0.8, derin: 0.3, firtina: 0.5 }, yazi: "Karanlık suda ışığından bilinir. Ustalar ve bakıcılar pulunu arar." },
+  mavi_ruh: { ad: "Mavi Ruh Balığı", boy: [60, 150], kilo: 7, fiyat: 1700, r: "epic", yer: { kuzey: 0.35, orman: 0.55, havuz: 0.8, mercan: 0.7, derin: 0.3, firtina: 0.5, kadim: 1.5 }, yazi: "Karanlık suda ışığından bilinir. Ustalar ve bakıcılar pulunu arar." },
   kor_yilani: { ad: "Kor Yılanbalığı", boy: [60, 165], kilo: 3.4, fiyat: 240, r: "rare", yer: { lav: 8 }, yazi: "Lavın içinde uyur. Tutunca eldiveni yakar." },
   ates_baligi: { ad: "Ateş Balığı", boy: [75, 190], kilo: 9, fiyat: 1200, r: "epic", yer: { lav: 2 }, yazi: "Kanı lavdan sıcak. Simyacıların en sevdiği." },
-  kadim_ejder: { ad: "Kadim Ejderha Balığı", boy: [430, 980], kilo: 2.6, fiyat: 45000, r: "legendary", yer: { havuz: 0.04, lav: 0.08, firtina: 0.12 }, yazi: "İki krallıktan da yaşlı. Göreni az, tutanı yok denir." },
+  kadim_ejder: { ad: "Kadim Ejderha Balığı", boy: [430, 980], kilo: 2.6, fiyat: 45000, r: "legendary", yer: { havuz: 0.04, lav: 0.08, firtina: 0.12, kadim: 0.3 }, yazi: "İki krallıktan da yaşlı. Göreni az, tutanı yok denir." },
 };
 /* Nadirlik basamağı: 0 Sıradan, 1 Nadir, 2 Epik, 3 Efsanevi */
 export const balikNadir = (id) => ({ common: 0, rare: 1, epic: 2 })[BALIK[id]?.r] ?? 3;
@@ -106,7 +108,7 @@ export const TAKIM = [
   { ad: "Kadim", usta: 55, altin: 400000, mal: { mavi_ruh: 5, ates_baligi: 5 }, ger: 0.85, cek: 1.1, nadir: 1.15, sv: 1, yazi: "Oltandan bir seviye büyük balığı da çeker" },
 ];
 /* Yem: su türü, bekleme çarpanı, f(balık, nadirlik) sıklık çarpanı. Özel balıklar kendi yemine gelir. */
-export const TATLI = ["gol", "yesil", "kuzey", "orman", "havuz"], TUZLU = ["liman", "kiyi", "acik", "mercan", "derin", "firtina"];
+export const TATLI = ["gol", "yesil", "kuzey", "orman", "havuz"], TUZLU = ["liman", "kiyi", "acik", "mercan", "derin", "firtina", "kadim"];
 const OZEL_BALIK = { altin_koi: 0.25, mavi_ruh: 0.12, kadim_ejder: 0 };
 const ozel = (o = {}) => (id, n) => (o[id] ?? OZEL_BALIK[id] ?? 1) * (o[n] ?? 1);
 export const YEM = [
@@ -114,9 +116,9 @@ export const YEM = [
   { id: "yem_solucan", ad: "Solucan", usta: 1, fiyat: 8, yazi: "Tatlı suda balık daha çabuk vurur", su: TATLI, bek: 0.68, f: ozel() },
   { id: "yem_karides", ad: "Karides", usta: 8, fiyat: 35, yazi: "Denizde daha iri balık", su: TUZLU, bek: 0.85, iri: 0.35, f: ozel({ 1: 1.3 }) },
   { id: "yem_parlak", ad: "Parlak Kaşık", usta: 15, yazi: "Altın Koi ve nadir balık", su: [...TATLI, ...TUZLU], bek: 0.95, f: ozel({ altin_koi: 1.8, 1: 1.25, 2: 1.3 }) },
-  { id: "yem_ruh", ad: "Ruh Yemi", usta: 28, yazi: "Mavi Ruh Balığı ve Ay Balığı", su: [...TATLI, "derin", "firtina"], f: ozel({ mavi_ruh: 2.2, ay_baligi: 1.8 }) },
+  { id: "yem_ruh", ad: "Ruh Yemi", usta: 28, yazi: "Mavi Ruh Balığı ve Ay Balığı", su: [...TATLI, "mercan", "derin", "firtina", "kadim"], f: ozel({ mavi_ruh: 2.2, ay_baligi: 1.8 }) },
   { id: "yem_kor", ad: "Kor Yemi", usta: 32, yazi: "Lavda erimez. Ateş Balığı", su: ["lav"], f: ozel({ ates_baligi: 1.4 }) },
-  { id: "yem_ejder", ad: "Ejder Yemi", usta: 52, yazi: "Kadim Ejderha Balığı'nın yemi", su: ["lav", "havuz", "firtina"], bek: 1.25, f: ozel({ kadim_ejder: 3.2, 2: 1.5, 3: 1 }) },
+  { id: "yem_ejder", ad: "Ejder Yemi", usta: 52, yazi: "Kadim Ejderha Balığı'nın yemi", su: ["lav", "havuz", "firtina", "kadim"], bek: 1.25, f: ozel({ kadim_ejder: 3.2, 2: 1.5, 3: 1 }) },
 ];
 export const yemUygun = (i, b) => !!YEM[i]?.su.includes(b);
 /* Nokta: [Sıradan, Nadir, Epik, Efsanevi] sıklığı */
@@ -136,11 +138,12 @@ export const AVLAK = {
   orman: { ad: "Karanlık göletler", yer: "Lanetli Orman", sv: 16 },
   havuz: { ad: "Kutsal Havuz", yer: "Kadim Tapınak", sv: 24 },
   lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Ejderha Tahtı", sv: 32 },
-  kiyi: { ad: "Kıyı Suları", yer: "Balıkçı Teknesi'yle", gemi: 1 },
+  kiyi: { ad: "Körfez", yer: "Balıkçı Teknesi'yle", gemi: 1 },
   acik: { ad: "Kuzey Rotası", yer: "Yakamoz'la", gemi: 0 },
-  mercan: { ad: "Mercan Kayalığı", yer: "Tüccar Gemisi'yle", gemi: 2 },
-  derin: { ad: "Derin Mavi", yer: "Savaş Gemisi'yle", gemi: 3 },
-  firtina: { ad: "Fırtına Burnu", yer: "Kadim Gemi'yle", gemi: 4 },
+  mercan: { ad: "Sisli Deniz", yer: "Tüccar Gemisi'yle", gemi: 2 },
+  derin: { ad: "Kanlı Okyanus", yer: "Savaş Gemisi'yle", gemi: 3 },
+  firtina: { ad: "Ejderha Denizi", yer: "Savaş Gemisi'yle", gemi: 3 },
+  kadim: { ad: "Kadim Derinlikler", yer: "Kadim Gemi'yle", gemi: 4 },
 };
 const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
 export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");

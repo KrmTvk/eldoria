@@ -41,7 +41,8 @@ const liste = (c) => {
   }
   if (L >= 10) { const n = c.Ek.ov?.[0] === gunNo() ? c.Ek.ov[1] : 0; l.push(["ova", "Kızıl Ova", `${Math.min(40, n)}/40 devirme`, n >= 40, "ova"]); }
   if (c.Ek.dz?.x) { const m = c.Ek.dz.sp?.[0] === gunNo() ? c.Ek.dz.sp[1] : 0, n = (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); l.push(["olta", "Balıkçı siparişleri", `${n}/3 teslim`, n >= 3, "balikcilik"]); }
-  if (L >= 8) { const n = c.Ek.dz?.s?.[0] === gunNo() ? c.Ek.dz.s[1] : 0; l.push(["gemi", "Deniz seferi", `${Math.min(4, n)}/4 tam ödüllü sefer`, n >= 4, "deniz"]); }
+  if (L >= 8) { const n = c.Ek.dz?.s?.[0] === gunNo() ? c.Ek.dz.s[1] : 0; l.push(["gemi", "Deniz seferi", `${Math.min(6, n)}/6 tam ödüllü sefer`, n >= 6, "deniz"]); }
+  if (L >= 10 && c.Ek.dz?.g) { const m = c.Ek.sy?.d?.[0] === gunNo() ? c.Ek.sy.d[2] : 0, n = (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); l.push(["pusula", "Deniz işleri", `${n}/3 ödül`, n >= 3, () => ((oyun().Panels.$dnSekme = "isler"), oyun().Menu("deniz"))]); }
   const ev = evDurum(c);
   if (ev) l.push(["evlilik", "Hediye", `${ev[4]}/3 hediye`, ev[4] >= 3, "evlilik"]);
   return l;

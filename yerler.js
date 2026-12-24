@@ -529,7 +529,7 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
   const yol = t.otoYer?.call(this, s, p);
   let n = this.Target(p, p.Target);
   if (!(n instanceof E.Monster) || mesafe(n.Pos, p.Pos) > 24) {
-    n = this.NearestMonster(p.Pos, 12, (i) => i.Target === p.Id && this.CanHit(p, i) && !i.$gec) ?? (yol && s.faz === "savas" ? null : this.NearestMonster(p.Pos, 30, (i) => i.Sinama && this.CanHit(p, i) && !i.$gec));
+    n = this.NearestMonster(p.Pos, 12, (i) => i.Target === p.Id && this.CanHit(p, i) && !i.$gec) ?? (yol && (s.faz === "savas" || s.ada) ? null : this.NearestMonster(p.Pos, 30, (i) => i.Sinama && this.CanHit(p, i) && !i.$gec));
     p.Target = n?.Id ?? 0;
   }
   if (n) {

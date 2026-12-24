@@ -16,6 +16,7 @@ const an = () => U.Time.unscaledTime;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const sayi = (n) => Math.round(n).toLocaleString("tr-TR");
 const saat = () => oyun().Session?.World?.Time ?? 0;
+const s_ = () => oyun().Session;
 const limAd = () => EKYER.find((d) => d.id === "liman").ad; // iki krallıkta başka (gemi.js)
 export const nerede = (s) => diyar(s.SelfPos)?.id;
 
@@ -60,7 +61,7 @@ const kolDoku = () => {
 };
 const kolMalzeme = () => new T.MeshStandardMaterial({ map: kolDoku(), roughness: 0.42, metalness: 0.05 });
 const HAL = 26, YAN = 12;
-const kolYap = (kalin = 0.56) => {
+export const kolYap = (kalin = 0.56) => {
   const g = new T.BufferGeometry(), UV = [], I = [];
   g.setAttribute("position", new T.Float32BufferAttribute(new Float32Array((HAL + 1) * (YAN + 1) * 3), 3));
   g.setAttribute("normal", new T.Float32BufferAttribute(new Float32Array((HAL + 1) * (YAN + 1) * 3), 3));
@@ -76,7 +77,7 @@ const kolYap = (kalin = 0.56) => {
 };
 const a1 = new T.Vector3(), a2 = new T.Vector3(), a3 = new T.Vector3(), ic = new T.Vector3();
 /** P: üç boyutlu dört denetim noktası (three), yuz: vantuzların baktığı yön */
-const kolOr = (k, P, t, sal) => {
+export const kolOr = (k, P, t, sal) => {
   const p = k.m.geometry.attributes.position, q = k.m.geometry.attributes.normal, N = k.n;
   for (let i = 0; i <= HAL; i++) {
     const u = i / HAL, v = 1 - u, w = u * u;
@@ -98,7 +99,7 @@ const kolOr = (k, P, t, sal) => {
   }
   p.needsUpdate = q.needsUpdate = true;
 };
-const basYap = () => {
+export const basYap = () => {
   const o = new T.Group(), g = new T.SphereGeometry(1, 40, 28), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), u = (y + 1) / 2, k = 1 + 0.10 * Math.sin(x * 7 + y * 3) * Math.cos(z * 6) + (u > 0.5 ? 0.32 * (u - 0.5) : 0);
@@ -122,7 +123,7 @@ const basYap = () => {
   R.scene.add(o);
   return o;
 };
-const sokGrup = (o) => { R.scene.remove(o); o.traverse?.((x) => x.isMesh && (x.geometry.dispose(), x.material.dispose())); };
+export const sokGrup = (o) => { R.scene.remove(o); o.traverse?.((x) => x.isMesh && (x.geometry.dispose(), x.material.dispose())); };
 const gizle = (v, g) => { if (v.$dzGizli === g) return; v.$dzGizli = g; v.gameObject.$o.traverse((x) => { if (x.isMesh) x.visible = !g; }); };
 yontem(E.WorldRenderer, "Park", (eski, v) => { if (!U.$dead(v)) { if (v.$dzGizli) gizle(v, false); if (v.$golge === false) (v.$golge = undefined), v.gameObject.$o.traverse((x) => { if (x.isMesh) x.castShadow = true; }); } eski(v); });
 const devKare = (w, s, dt) => {
@@ -347,7 +348,7 @@ yontem(E.GameRoot, "Interact", function (eski) {
   else denizAc("gemim");
 });
 /* Fırtına işi: başında iki saniye durulur */
-const isBasla = (o, s, no) => {
+export const isBasla = (o, s, no) => {
   if (D.is) return;
   const h = o.Hud, k = el("div", "dn-is", el("b", "", deniz.gorev[no].ad), el("span", "", el("i"))), p0 = s.SelfPos.$c(), t0 = an();
   h.root.el.append(k);
@@ -377,14 +378,16 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const cik = this.$ekCik?.el;
   if (cik) {
     if (!cik.$iki) (cik.$iki = 1), cik.addEventListener("click", (e) => { // denizde yanlışlıkla dönülmesin: iki dokunuş
+      if (deniz.ada) return e.stopImmediatePropagation(), s_().Request("dnz", 0, 12, "");
       if (cik.$yer !== "deniz" || an() < (cik.$emin ?? 0)) return void (cik.$emin = 0);
       e.stopImmediatePropagation();
       cik.$emin = an() + 3;
     }, true);
     if (cik.$yer !== id) (cik.$yer = id), (cik.$emin = 0), (this.$ekG = null);
-    const yazi = id === "deniz" ? (an() < cik.$emin ? "Dönmek için dokun" : "Limana dön") : id === "liman" ? "Krallığına dön" : "Buradan çık";
+    const yazi = id === "deniz" ? (an() < cik.$emin ? "Dönmek için dokun" : "Limana dön") : id === "liman" ? "Krallığına dön" : deniz.ada ? "Gemiye dön" : "Buradan çık";
     if (cik.textContent !== yazi) cik.textContent = yazi;
     if (id === "deniz") Show(this.$ekCik, !s.Latest.Dead && !deniz.dev && !(deniz.korsan && !deniz.korsan.git) && !this.$balik), (this.$ekG = null);
+    else if (deniz.ada) Show(this.$ekCik, !s.Latest.Dead), (this.$ekG = null);
   }
   const dr = (this.$dnDiril ??= this.root.Q("btn-respawn")), dy = id === "deniz" ? "Güvertede kalk" : "";
   if (dr && this.$dnDy !== dy) (this.$dnEskiDy ??= dr.text), (dr.text = (this.$dnDy = dy) || this.$dnEskiDy);
@@ -489,7 +492,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       return void this.sound.Play("quest", 0.9, 0, 1);
   }
 });
-const perdeKisa = (ad, alt, son) => perdeAc(ad, alt, () => {}, son, 1.1);
+export const perdeKisa = (ad, alt, son) => perdeAc(ad, alt, () => {}, son, 1.1);
 
 /* ================================================================ Pencereler */
 const kapak = (model) => `linear-gradient(180deg, rgba(8,14,20,.05) 0%, rgba(8,14,20,.35) 48%, rgba(9,8,11,.96) 92%), url("${new URL(`./assets/ui/gemi_${model}.webp`, import.meta.url).href}")`;
@@ -505,7 +508,7 @@ export const gerekler = (P, c, o, ek) => {
 export const yeter = (P, c, o) => c.Gold >= (o.altin ?? 0) && c.Level >= (o.sv ?? 0) && ustalik(denizHal(c).x).n >= (o.usta ?? 0) && Object.entries(o.mal ?? {}).every(([id, n]) => c.CountOf(id) >= n);
 export const cubuk = (v, n) => { const b = el("div", "dn-cubuk", el("i")); b.firstChild.style.width = (n ? Math.min(1, v / n) : 1) * 100 + "%"; return b; };
 export const limanda = (P) => nerede(P.s) === "liman";
-export const limanaGit = (P) => Btn("Limana git", "btn primary", () => (P.s.Request("sfr", 0, 4, ""), P.Close()));
+export const limanaGit = (P) => (deniz.nav ? Btn("Limana dön", "btn", () => (P.s.Request("sfr", 0, 3, ""), P.Close())) : Btn("Limana git", "btn primary", () => (P.s.Request("sfr", 0, 4, ""), P.Close())));
 export const SEKMELER = [["sefer", "Sefer"], ["gemim", "Gemim"]];
 export const ICERIK = {
   sefer() {

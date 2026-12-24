@@ -689,7 +689,7 @@ W.SinamaAdim = function () {
     }
   if (this.Tick % 10 === 0)
     for (const p of burada)
-      this.Emit(olay({ T: "sin", Src: tur.no, S: s.faz, N: s.faz === "bekle" ? s.dalga + 1 : s.dalga, Flag: tur.flag?.call(this, s, p) ?? s.kalan.size, Dur: s.faz === "savas" && tur.kalanSure ? tur.kalanSure.call(this, s) : Math.max(0, s.sonra - this.Time), OnlyFor: p.Id }));
+      this.Emit(olay({ T: "sin", Src: tur.no, S: s.ada ? "savas" : s.faz, N: s.faz === "bekle" ? s.dalga + 1 : s.dalga, Flag: tur.flag?.call(this, s, p) ?? s.kalan.size, Dur: s.faz === "savas" && tur.kalanSure ? tur.kalanSure.call(this, s) : Math.max(0, s.sonra - this.Time), OnlyFor: p.Id }));
 };
 W.SinamaSupur = function (hangi) {
   this.monsters.RemoveAll((m) => {
@@ -1109,7 +1109,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "2.6.0";
+U.Application.version = "2.7.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);
