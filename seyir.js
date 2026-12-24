@@ -388,6 +388,80 @@ KONU.push(
 );
 CEVAP.unshift([/dümen|yaylım|hayalet|kara yelken|ada(ya|da)|hazine haritası|geçit/, () => ["Dümeni al, gemiyi düşmana yan çevir, sonra yaylım. Kaptanın varsa ona da bırakabilirsin", "Altın ışık görev yeridir, mavi ışık öteki denizin geçidi", "Islak Harita denizde oltayla ya da batan gemilerin sandığından çıkar"]]);
 
+/* ================================================================ Limanda ve adalarda yürüyüş engelin çevresinden dolaşır (2.7.2) */
+const YON_ = 161, YRI = 80, izgaralar = new Map();
+const izgara = (d, zone) => { // bir metrelik kareler, yer başına bir kez
+  let g = izgaralar.get(d.id);
+  if (g) return g;
+  g = new Uint8Array(YON_ * YON_);
+  for (let i = 0; i < YON_; i++) for (let j = 0; j < YON_; j++) { const x = d.x - YRI + i, z = d.z - YRI + j, q = zone.Resolve(V(x, z), 0.55); if (Math.hypot(q.X - x, q.Z - z) < 0.05) g[i * YON_ + j] = 1; }
+  izgaralar.set(d.id, g);
+  return g;
+};
+const dolasik = (d, zone, bas, son) => {
+  const g = izgara(d, zone), N = YON_, kare = (p, r) => { let en = -1, u = r; const a = Math.round(p.X - d.x + YRI), b = Math.round(p.Z - d.z + YRI); for (let i = Math.max(0, a - r); i <= Math.min(N - 1, a + r); i++) for (let j = Math.max(0, b - r); j <= Math.min(N - 1, b + r); j++) if (g[i * N + j]) { const m = Math.hypot(i - (p.X - d.x + YRI), j - (p.Z - d.z + YRI)); if (m < u) (u = m), (en = i * N + j); } return en; };
+  const gor = (a, b) => { const ax = (a / N) | 0, az = a % N, bx = (b / N) | 0, bz = b % N, n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2); for (let i = 1; i < n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n; if (!g[Math.floor(x) * N + Math.floor(z)] || !g[Math.ceil(x) * N + Math.ceil(z)] || !g[Math.floor(x) * N + Math.ceil(z)] || !g[Math.ceil(x) * N + Math.floor(z)]) return false; } return true; };
+  const A = kare(bas, 4), B = kare(son, 5);
+  if (A < 0 || B < 0) return null;
+  if (gor(A, B)) return [];
+  const G = new Float32Array(N * N).fill(1e9), O = new Int32Array(N * N).fill(-1), Q = [[0, A]], bx = (B / N) | 0, bz = B % N, h = (c) => Math.hypot(((c / N) | 0) - bx, (c % N) - bz);
+  G[A] = 0;
+  while (Q.length) { // ikili yığın
+    const [, c] = Q[0], s = Q.pop();
+    if (Q.length) { let i = 0; Q[0] = s; for (;;) { let k = 2 * i + 1; if (k >= Q.length) break; if (k + 1 < Q.length && Q[k + 1][0] < Q[k][0]) k++; if (Q[k][0] >= Q[i][0]) break; [Q[k], Q[i]] = [Q[i], Q[k]]; i = k; } }
+    if (c === B) break;
+    const x = (c / N) | 0, z = c % N;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const X = x + a, Z = z + b, q = X * N + Z;
+      if ((!a && !b) || X < 0 || Z < 0 || X >= N || Z >= N || !g[q] || !g[x * N + Z] || !g[X * N + z]) continue;
+      const w = G[c] + (a && b ? 1.4142 : 1);
+      if (w >= G[q] - 1e-4) continue;
+      (G[q] = w), (O[q] = c);
+      let i = Q.push([w + h(q), q]) - 1;
+      while (i > 0) { const u = (i - 1) >> 1; if (Q[u][0] <= Q[i][0]) break; [Q[u], Q[i]] = [Q[i], Q[u]]; i = u; }
+    }
+  }
+  if (O[B] < 0) return null;
+  const yol = [];
+  for (let c = B; c >= 0; c = O[c]) yol.unshift(c);
+  const l = [];
+  for (let i = 0; i < yol.length - 1; ) { let k = yol.length - 1; while (k > i + 1 && !gor(yol[i], yol[k])) k--; i = k; if (k < yol.length - 1) l.push(V(d.x - YRI + ((yol[k] / N) | 0), d.z - YRI + (yol[k] % N))); }
+  return l;
+};
+/* Rıhtımla kumsal dar bir yerden birleşir; o geçit bir kez aranır */
+let bogaz = null;
+const bogazBul = (d, zone) => {
+  if (bogaz) return bogaz;
+  const bos = (x, z) => { const q = zone.Resolve(V(d.x + x, d.z + z), 0.43); return Math.hypot(q.X - d.x - x, q.Z - d.z - z) < 0.02; };
+  let en = 1e9;
+  bogaz = [];
+  for (let a = -14; a <= 4; a++) for (let b = -14; b <= 4; b++) {
+    const u = Math.abs(a - b) * 2 + Math.abs(a + 5);
+    if (u >= en) continue;
+    let ok = true;
+    for (let i = 0; i <= 24 && ok; i++) ok = bos(-43 - i * 0.25, a + ((b - a) * i) / 24);
+    if (ok) (en = u), (bogaz = [V(d.x - 43, d.z + a), V(d.x - 49, d.z + b)]);
+  }
+  return bogaz;
+};
+window.eldoria.$bogaz = () => bogaz?.map((q) => [q.X, q.Z]);
+yontem(E.GameRoot, "WalkTo", function (eski, hedef, npc) {
+  eski(hedef, npc);
+  const r = this.route, s = this.Session, d = r && r.Count ? diyar(s.SelfPos) : null;
+  if (!d || (d.id !== "liman" && !d.ek?.kara)) return;
+  const z = s.Data.Zone, ben = s.SelfPos, bati = (q) => q.X - d.x < -45.5, son = hedef; // motorun yolu engelde yarım kalabilir, asıl hedefe gidilir
+  let l = null;
+  if (d.id === "liman" && bati(ben) !== bati(son)) {
+    const g = [...bogazBul(d, z)];
+    if (bati(ben)) g.reverse();
+    const a = g.length && dolasik(d, z, ben, g[0]), b = a && dolasik(d, z, g[1], son);
+    if (b) l = [...a, ...g, ...b];
+  } else l = dolasik(d, z, ben, son);
+  if (!l) return;
+  while (r.Count) r.RemoveAt(0);
+  for (const q of [...l, son]) r.Add(q);
+});
+
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
 .dumende [data-n="actions"], .dumende [data-n="olta"], .dumende [data-n="interact"], .dumende .ek-cik, .dumende [data-n="tip"] { visibility: hidden !important; } .dumende [data-n="feed"] { opacity: .8; }
 .seyir { position: absolute; inset: 0; pointer-events: none; z-index: 4; } .seyir > button { pointer-events: auto; } .sy-gec { position: absolute; left: 8px; top: 214px; display: flex; flex-direction: column; gap: 6px; z-index: 3; }
