@@ -60,6 +60,7 @@ yontem(E.GameRoot, "ReadMove", function (eski, dt) {
 /** satir: [{kim, ad, unvan, yazi, nokta}], bul(kim): {x, z, yaw} ya da null, bak: anlatımda bakılan yer {x, z, h}, son(): bitince */
 export const sahneOynat = ({ satir, bul, bak = null, son }) => {
   if (!satir.length) return void son?.();
+  oyun().$binektenIn?.(); // konuşma sahnesi yaya geçer
   if (K.acik) kapat(false);
   const g = oyun().rig;
   Object.assign(K, { acik: true, l: satir, i: -1, bul, bak, son, anl: 0, cekim: null, secili: undefined, eski: { yaw: g.yaw, pitch: g.pitch, zoom: g.zoom } });

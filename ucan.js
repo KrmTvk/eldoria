@@ -464,7 +464,7 @@ yontem(E.GameRoot, "FollowRoute", function (eski) {
   }
   const vardi = !!this.route;
   eski();
-  if (vardi && !this.route && havada(s)) s.Request("bin", 0, 1, "");
+  if (vardi && !this.route && havada(s)) s.Request("bin", 0, 9, "");
 });
 yontem(E.GameRoot, "FindInteraction", function (eski) {
   if (havada(this.Session)) return void (this.interactKind = null);

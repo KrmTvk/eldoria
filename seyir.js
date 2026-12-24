@@ -428,6 +428,19 @@ const dolasik = (d, zone, bas, son) => {
   for (let i = 0; i < yol.length - 1; ) { let k = yol.length - 1; while (k > i + 1 && !gor(yol[i], yol[k])) k--; i = k; if (k < yol.length - 1) l.push(V(d.x - YRI + ((yol[k] / N) | 0), d.z - YRI + (yol[k] % N))); }
   return l;
 };
+/* ================================================================ Görev alırken, verirken ve konuşurken binekten inilir (2.7.3)
+   bin N 9: in. Yürüyüşün son adımları yaya atılır; konuşma ya da sahne binekteyken açılırsa orada inilir. */
+const bin0 = KOMUT.bin;
+KOMUT.bin = function (p, k) { if (k.N !== 9) return bin0.call(this, p, k); if (p.Binek) (p.Binek = false), p.Touch(); };
+const binekte = (o) => { const id = o.Session?.Latest?.SelfId; return !!((o.world?.Views.a.find((v) => v.Snap.Id === id)?.Snap.Flags ?? 0) & 4096); };
+E.GameRoot.prototype.$binektenIn = function () { if (this.Session?.InWorld && binekte(this)) this.Session.Request("bin", 0, 9, ""); };
+yontem(E.GameRoot, "FollowRoute", function (eski) {
+  const r = this.route;
+  if (r?.Count && this.routeNpc != null && performance.now() > (this.$inT ?? 0) && E.Vec2.Distance(r.a[r.Count - 1], this.Session.SelfPos) < 7.5 && binekte(this)) (this.$inT = performance.now() + 700), this.$binektenIn();
+  eski();
+});
+yontem(E.Panels, "OpenNpc", function (eski, n) { oyun().$binektenIn(); eski(n); });
+
 /* Rıhtımla kumsal dar bir yerden birleşir; o geçit bir kez aranır */
 let bogaz = null;
 const bogazBul = (d, zone) => {
