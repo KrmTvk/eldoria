@@ -3,7 +3,8 @@
 //   Her biri belli diyarlarda düşer; günde bir kez, birini denemek için kısa bir uçuş hakkı vardır.
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, AYAR, oyun, tam, otur, kalk } from "./yenilikler.js";
 import { PENCERE, DEFTER, simdi } from "./yasam.js";
-import { diyar } from "./diyar.js";
+import { diyar, kentBul } from "./diyar.js";
+import { krokiAna } from "./sehir.js";
 import { kadro, hal } from "./oyuncular.js";
 import { modelAdi } from "./kadin.js";
 const { U, E, assets } = window.eldoria;
@@ -71,8 +72,8 @@ sar(E.World, "MoveStep", (eski, zone, yer, yon, hiz, dt, r) => {
   const n = Math.max(1, Math.hypot(yon.X, yon.Z)), kap = { v: V(yer.X + (yon.X / n) * hiz * dt, yer.Z + (yon.Z / n) * hiz * dt) };
   const d = diyar(yer);
   if (!d) for (const c of kaleler(zone)) E.Zone.Push(c, kap, 2.6);
-  const [mx, mz, R] = d ? [d.x, d.z, 74] : [0, 0, zone.Bound - 4];
-  const x = kap.v.X - mx, z = kap.v.Z - mz, u = Math.hypot(x, z);
+  const b = d ? d.b : kentBul(yer)?.b, [mx, mz] = b ? [b.x, b.z] : d ? [d.x, d.z] : [0, 0];
+  const x = kap.v.X - mx, z = kap.v.Z - mz, u = Math.hypot(x, z), R = b ? b.kenar(x, z) + (d ? 9 : 3) : d ? 74 : zone.Bound - 4; // büyük bölgede sırtların üstü, kentte surlar
   return u > R ? V(mx + (x * R) / u, mz + (z * R) / u) : kap.v;
 });
 /* Yürüyerek ulaşılabilen kareler: iniş yeri hep bunlardan seçilir */
@@ -82,7 +83,7 @@ const erisim = (zone) => {
   if (!f?.blocked) return null;
   const n = f.size, g = new Uint8Array(n * n), s = [];
   for (const i of [1, 2]) {
-    const k = f.NearestFree(zone.Home(i).Spawn);
+    const k = f.NearestFree(V(...krokiAna(i, 0, 11)));
     if (k >= 0 && !g[k]) (g[k] = 1), s.push(k);
   }
   while (s.length) {
@@ -95,7 +96,7 @@ const erisim = (zone) => {
   return (zone.$erisim = (p) => !!g[f.Clamp(p.Z) * n + f.Clamp(p.X)]);
 };
 W.Kondur = function (p) {
-  const z = this.Zone, d = diyar(p.Pos), er = d ? null : erisim(z);
+  const z = this.Zone, d = diyar(p.Pos), er = d || kentBul(p.Pos) ? null : erisim(z);
   const uygun = (q) => !z.Blocked(q, 0.42) && (!er || er(q)) && diyar(q) === d;
   let y = z.Resolve(p.Pos, 0.42);
   if (!uygun(y)) {
@@ -105,7 +106,7 @@ W.Kondur = function (p) {
         const q = V(p.Pos.X + Math.sin((i / 20) * 6.2832) * r, p.Pos.Z + Math.cos((i / 20) * 6.2832) * r);
         if (uygun(q)) en = q;
       }
-    y = en ?? (d ? y : z.Home(p.Side).Spawn.$c());
+    y = en ?? (d || kentBul(p.Pos) ? y : V(...krokiAna(p.Side === 2 ? 2 : 1, 0, 11)));
   }
   p.Pos = y;
 };

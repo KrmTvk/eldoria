@@ -1,7 +1,7 @@
 // ELDORIA 2.0.0: dünya haritası. On bölge, dünya bosslarının inleri ve liman tek resimde; dokununca bilgisi açılır, "Git" deyince yola çıkılır.
 import { yontem, Btn, V, oyun } from "./yenilikler.js";
 import { sureYaz } from "./yasam.js";
-import { DIYARLAR, EKYER, diyar, svAralik, acikMi } from "./diyar.js";
+import { DIYARLAR, EKYER, KENTLER, diyar, kentBul, svAralik, acikMi, evde_, gecNo } from "./diyar.js";
 import { KRALLIK } from "./krallik.js";
 import { BOSSLAR, bossDurum } from "./dunya_boss.js";
 import { SINIR_SV } from "./savas.js";
@@ -9,22 +9,27 @@ import { takip } from "./takip.js";
 const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 
-/* Resimdeki yerleri (yüzde): bölgenin adı simge yapısının altında durur */
-const YER = { ayaz: [20, 20.6], bozkir: [23.5, 59.6], kuf: [79, 59.4], gunes: [80, 21], gok: [50, 28], col: [23.5, 85], kor: [76.5, 85.6] };
+/* 3.1.0: belgedeki dört dünya. Valtheria'nın kendi haritası var; ötekiler eski dünya resminde, kendi noktalarıyla görünür */
+const YER = { kuf: [79, 59.4], gunes: [80, 21], gok: [50, 28], col: [23.5, 85], kor: [76.5, 85.6] };
+const VAL_YER = { bozkir: [33, 70.6], ayaz: [73.5, 67.6], gumus: [27, 50.4], buz: [73.5, 42.4], tac: [26.5, 28.2], harabe: [66, 20.2] };
+const DUNYALAR = [["valtheria", "Valtheria"], ["drakonia", "Drakonia"], ["ortak", "Ortak Dünya"], ["pvp", "PVP"]];
 const ANA = [
-  { id: "asteron", x: 21.5, y: 39.4, ad: "Asteron", sv: [1, 10], k: 1, f: 1, yazi: "Valtheria'nın güvenli merkezi. Pazar, demirci, görev verenler, depo ve eğitim alanı bulunur." },
-  { id: "noxar", x: 78.5, y: 39.4, ad: "Noxar", sv: [1, 10], k: 2, f: 2, yazi: "Drakonia'nın merkezi. Karanlık pazar, silah ustası, zırh ustası ve görev alanları." },
-  { id: "sinir", x: 50, y: 49.6, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "İki krallığın karşılaştığı savaş bölgesi. Savaş görevleri, kaynaklar ve bölge hâkimiyeti." },
+  { id: "asteron", w: "valtheria", x: 50, y: 87.4, ad: "Taçkent", k: 1, f: 1, yazi: "Valtheria'nın başkenti. Kraliyet kalesi, Oyuncu Pazarı, zanaat ustaları, lonca ve görev merkezi, depo ve ışınlanma noktası." },
+  { id: "noxar", w: "drakonia", x: 78.5, y: 39.4, ad: "Noxar", sv: [1, 10], k: 2, f: 2, yazi: "Drakonia'nın merkezi. Karanlık pazar, silah ustası, zırh ustası ve görev alanları." },
+  { id: "sinir", w: "pvp", x: 50, y: 49.6, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "İki krallığın karşılaştığı savaş bölgesi. Savaş görevleri, kaynaklar ve bölge hâkimiyeti." },
 ];
-const NOKTA = [...ANA, ...DIYARLAR.filter((d) => YER[d.id]).map((d) => ({ id: d.id, x: YER[d.id][0], y: YER[d.id][1], ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." })), { id: "liman", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
+const NOKTA = [...ANA, ...DIYARLAR.filter((d) => VAL_YER[d.id] || YER[d.id]).map((d) => { const [x, y] = VAL_YER[d.id] ?? YER[d.id]; return { id: d.id, w: d.k === 1 ? "valtheria" : d.k === 2 ? "drakonia" : "ortak", x, y, ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." }; }), { id: "liman", w: "ortak", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
 const BOSS_YER = [[50, 70.6], [92.4, 9.4], [50, 14.5]];
+const dunyasi = (id) => NOKTA.find((n) => n.id === id)?.w ?? (BOSSLAR.some((b) => b.yer === id || "boss_" + b.id === id) ? "ortak" : null);
 
 /** Dünyadaki bir noktanın haritadaki bölgesi */
 const bolge = (s, p) => {
   const d = diyar(p);
   if (d) return d.ek ? (d.id === "liman" ? "liman" : null) : d.id;
+  const kent = kentBul(p);
+  if (kent) return ANA[kent.f - 1].id;
   const z = s.Data.Zone, i = [0, 1, 2].map((f) => z.Influence(f, p)), en = i.indexOf(Math.max(...i));
-  return i[en] < 0.25 ? "sinir" : ["sinir", "asteron", "noxar"][en];
+  return i[en] < 0.25 || KENTLER.some((k) => k.f === en) ? "sinir" : ["sinir", "asteron", "noxar"][en]; // başkenti taşınan krallığın eski köşesi sınırdan sayılır
 };
 /* İzlenen görevin geçtiği bölge */
 const gorevBolge = (s) => {
@@ -37,7 +42,7 @@ const gorevBolge = (s) => {
 };
 /* Bölgenin yaratıkları, veriden */
 const yaratiklar = (s, n) => {
-  const v = s.Data, idler = n.d ? n.d.canavar.map((c) => c[0]) : [...new Set(v.Zone.Spawns.a.filter((h) => !diyar(h.Center) && v.Zone.Influence(n.f, h.Center) > 0.4).map((h) => h.MonsterId))];
+  const v = s.Data, idler = n.d ? n.d.canavar.map((c) => c[0]) : KENTLER.some((k) => k.f === n.f) ? [] : [...new Set(v.Zone.Spawns.a.filter((h) => !diyar(h.Center) && v.Zone.Influence(n.f, h.Center) > 0.4).map((h) => h.MonsterId))];
   return idler.map((i) => v.Monster(i)).filter((m) => m && !m.Boss && m.Faction < 0 && (n.d || (n.f ? m.Level <= 12 : m.Level > 20))).sort((a, b) => a.Level - b.Level);
 };
 const durum = (c, n) => {
@@ -45,6 +50,7 @@ const durum = (c, n) => {
   if (n.liman) return ["uygun", "Barış bölgesi"];
   if (n.k && n.k !== c.Faction.Index) return ["dusman", `${KRALLIK[n.k === 1 ? "ice" : "shadow"].ad} toprağı`];
   if (n.ac && L < n.ac) return ["kilitli", `${n.ac}. seviyede açılır`];
+  if (!n.sv) return ["uygun", "Güvenli bölge"];
   return L < n.sv[0] - 1 ? ["zor", "Tehlikeli"] : L > n.sv[1] + 1 ? ["kolay", "Senin için kolay"] : ["uygun", "Sana göre"];
 };
 
@@ -60,10 +66,11 @@ GR.$sinirGit = function () {
 };
 const git = (P, n) => {
   const s = P.s, i = n.d ? DIYARLAR.indexOf(n.d) + 1 : 0;
+  const kentli = KENTLER.some((k) => k.f === s.Self.Faction.Index);
   if (n.liman) s.Request("sfr", 0, 4, "");
   else if (n.d) s.Request("gec", 0, i, "");
-  else if (n.id === "sinir") return oyun().$sinirGit();
-  else s.Request(diyar(s.SelfPos) ? "gec" : "trav", 0, 0, "");
+  else if (n.id === "sinir") { if (!kentli || diyar(s.SelfPos) === null) return oyun().$sinirGit(); s.Request("gec", 0, -1, ""); }
+  else s.Request(diyar(s.SelfPos) || kentli ? "gec" : "trav", 0, 0, "");
   P.Close();
 };
 
@@ -95,7 +102,9 @@ const bossKart = (P, i) => {
 const dunya = (P) => {
   const s = P.s, c = s.Self, B = P.body.el, sek = (P.$hrSekme ??= "dunya");
   const cubuk = el("div", "dh-sekme");
-  for (const [id, ad] of [["dunya", "Dünya"], ["bolge", "Bulunduğun yer"]]) {
+  const suan = bolge(s, s.SelfPos), hedef = gorevBolge(s);
+  if (sek === "dunya" && P.$hrDunyaA !== P.$acilis) (P.$hrDunyaA = P.$acilis), (P.$hrDunya = dunyasi(hedef) ?? dunyasi(suan) ?? DUNYALAR[c.Faction.Index - 1][0]);
+  for (const [id, ad] of [["bolge", "Bulunduğun yer"], ["dunya", "Dünya"]]) {
     const b = el("button", sek === id ? "on" : "", ad);
     b.type = "button";
     b.addEventListener("click", () => { if (P.$hrSekme !== id) (P.$hrSekme = id), (P.body.scrollOffset = U.Vector2.zero.$c()), P.Rebuild(); });
@@ -103,13 +112,21 @@ const dunya = (P) => {
   }
   B.append(cubuk);
   if (sek !== "dunya") return false;
+  const dc = el("div", "dh-dunya"), dn = P.$hrDunya;
+  for (const [id, ad] of DUNYALAR) {
+    const b = el("button", dn === id ? "on" : "", ad);
+    b.type = "button";
+    b.addEventListener("click", () => { if (P.$hrDunya !== id) (P.$hrDunya = id), (P.$hrSecili = null), P.Rebuild(); });
+    dc.append(b);
+  }
+  B.append(dc);
   P.nextMap = U.Time.unscaledTime + 1e6;
   P.title.text = "Harita";
-  const su = bolge(s, s.SelfPos), gv = gorevBolge(s);
+  const su = suan, gv = hedef, buDunya = NOKTA.filter((n) => n.w === dn);
   P.note.text = NOKTA.find((n) => n.id === su)?.ad ?? DIYARLAR.find((d) => d.id === su)?.ad ?? s.Data.Zone.RegionName(s.SelfPos);
-  if (!P.$hrSecili || P.$hrOturum !== P.$acilis) (P.$hrSecili = gv && NOKTA.some((n) => n.id === gv) ? gv : NOKTA.some((n) => n.id === su) ? su : "sinir"), (P.$hrOturum = P.$acilis);
+  if (!P.$hrSecili || P.$hrOturum !== P.$acilis) (P.$hrSecili = buDunya.some((n) => n.id === gv) ? gv : buDunya.some((n) => n.id === su) ? su : (buDunya.filter((n) => n.sv && c.Level >= n.sv[0]).at(-1) ?? buDunya[0]).id), (P.$hrOturum = P.$acilis);
   const harita = el("div", "dh-harita"), govde = el("div", "dh-govde", harita), yan = el("div", "dh-yan");
-  harita.style.backgroundImage = `url("${new URL("./assets/ui/dunya.webp", import.meta.url).href}")`;
+  harita.style.backgroundImage = `url("${new URL(dn === "valtheria" ? "./assets/ui/harita_valtheria.webp" : "./assets/ui/dunya.webp", import.meta.url).href}")`;
   const sec = (id) => {
     P.$hrSecili = id;
     for (const x of harita.children) x.classList.toggle("secili", x.dataset.id === id);
@@ -117,7 +134,7 @@ const dunya = (P) => {
     const i = BOSSLAR.findIndex((b) => "boss_" + b.id === id), n = NOKTA.find((x) => x.id === id);
     yan.append(i >= 0 ? bossKart(P, i) : kart(P, n, su));
   };
-  for (const n of NOKTA) {
+  for (const n of buDunya) {
     const [k] = durum(c, n), b = el("button", `dh-nokta ${k}${n.id === su ? " burada" : ""}${n.id === gv ? " gorev" : ""}`, el("b", "", n.ad), n.sv ? el("i", "", n.sv.join("–")) : "");
     b.type = "button";
     b.dataset.id = n.id;
@@ -126,7 +143,7 @@ const dunya = (P) => {
     b.addEventListener("click", () => sec(n.id));
     harita.append(b);
   }
-  BOSSLAR.forEach((b, i) => {
+  if (dn === "ortak") BOSSLAR.forEach((b, i) => {
     const d = bossDurum(c, i), r = el("i", ""), p = el("button", `dh-boss${c.Level < b.ac ? " kilitli" : d.var ? "" : " uyuyor"}${gv === b.yer ? " gorev" : ""}${su === b.yer && i < 2 ? " burada" : ""}`, r, el("b", "", b.ad));
     r.style.backgroundImage = `url("${new URL(`./assets/ui/${b.resim}_k.webp`, import.meta.url).href}")`;
     p.type = "button";
@@ -137,7 +154,7 @@ const dunya = (P) => {
   });
   govde.append(yan);
   B.append(govde);
-  sec(gv && !NOKTA.some((n) => n.id === gv) && BOSSLAR.some((b) => b.yer === gv) && P.$hrIlk !== P.$acilis ? "boss_" + BOSSLAR.find((b) => b.yer === gv).id : P.$hrSecili);
+  sec(dn === "ortak" && gv && !NOKTA.some((n) => n.id === gv) && BOSSLAR.some((b) => b.yer === gv) && P.$hrIlk !== P.$acilis ? "boss_" + BOSSLAR.find((b) => b.yer === gv).id : P.$hrSecili);
   P.$hrIlk = P.$acilis;
   if (!s.Online) P.WarLines();
   P.foot.Add(Btn("Dünya bossları", "btn", () => P.Go("boss")));

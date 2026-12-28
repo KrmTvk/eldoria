@@ -1,5 +1,6 @@
 // ELDORIA 0.8.0: dolu başkentler. Pazar tezgâhları, çeşme, fenerler, ağaçlar ve meydanda gezen gezginler.
 import { yontem, V, Box, Text, Btn, Icon, Show, adli, oyun } from "./yenilikler.js";
+import { PLANLAR } from "./yer_motoru.js";
 const { U, E, R } = window.eldoria;
 
 /* Başkentin krokisi: Ateş ülkesine göre yazılır (x sağ, z kapıya doğru), öteki ülkeler için döndürülür. */
@@ -23,13 +24,19 @@ export const buyut = (x, z) => {
   const k = r <= SUR ? BUYUK : (SUR * BUYUK + ((r - SUR) * (DIS - SUR * BUYUK)) / (DIS - SUR)) / r;
   return [x * k, z * k];
 };
+/** 3.1.0: kendi haritası olan başkent aynı yönde bu kadar uzağa taşınır (kent.js, veri kurulduktan sonra) ve planı bolge_plan.js'ten gelir */
+export const KENT_UZAK = [0, 0, 0], KENT_PLAN = [null, null, null];
 /** Krokideki noktayı ülke f'nin başkentine taşır. */
-export const yerlestir = (f, x, z) => kroki(f, ...(f === 1 || f === 2 ? buyut(x, z) : [x, z]));
+export const yerlestir = (f, x, z) => kroki(f, ...((f === 1 || f === 2) && !KENT_UZAK[f] ? buyut(x, z) : [x, z]));
 /** Büyütmeden, metresi metresine */
-export const kroki = (f, x, z) => {
+export const kroki = (f, x, z) => krokiAna(f, x, z - KENT_UZAK[f]);
+/** Ana haritadaki köşe: başkent taşınsa da değişmez */
+export const krokiAna = (f, x, z) => {
   const a = (f * 120 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), X = x, Z = z - 108;
   return [X * c + Z * s, -X * s + Z * c];
 };
+/** Tezgâhın krokideki yeri ve baktığı yön */
+export const tezgahDur = (f, t) => { const p = KENT_PLAN[f]?.tezgah[TEZGAHLAR.indexOf(t)]; return p ? { x: p[0], z: p[1], yaw: p[2] } : { x: t.x, z: t.z, yaw: bak(t.x, t.z) }; };
 
 /* Kanlı Kale'deki eski tezgâh yerleri (TEZGAHLAR sırasıyla) */
 const ESKI_YER = [[11.4, 5.9], [8.0, 10.2], [-8.0, 10.2], [-11.6, 6.1], [11.9, -6.2], [-11.9, -3.4]];
@@ -181,6 +188,10 @@ const ADLAR = ["Alper", "Ceren", "Kutlu", "Defne", "Toprak", "Ayça", "Sarp", "M
 const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "rune", "soldier", "npc_trainer_k", "zihin", "ejder"];
 const HALKA = 7.4;
 const adet = () => [6, [1, 4, 8][window.eldoria.ayar?.halk ?? 1]];
+/* Büyük başkentte gezginler sokaklarda dolaşır: düğümler [x, z] ve komşuları */
+const SOKAK = [[0, 12], [8.5, 8.5], [12, 0], [8.5, -8.5], [0, -12], [-8.5, -8.5], [-12, 0], [-8.5, 8.5], [0, -30], [2.5, -41], [28, 1.6], [42, 2], [56, 2], [70, 5], [-28, -1.4], [-44, -1], [-64, -3], [1.6, 28], [-1.8, 46], [1.6, 66], [-1.5, 84], [20, 67], [-24, 66], [28, -30], [37, -38], [-27, -30], [-34, -36.5], [28, 31], [34, 37], [-28, 31], [-33, 36], [52, 34], [66, 25], [-50, 32], [-66, 26], [58, -32], [-56, -34]];
+const BAG = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0], [4, 8], [8, 9], [2, 10], [10, 11], [11, 12], [12, 13], [6, 14], [14, 15], [15, 16], [0, 17], [17, 18], [18, 19], [19, 20], [19, 21], [19, 22], [3, 23], [23, 24], [5, 25], [25, 26], [1, 27], [27, 28], [7, 29], [29, 30], [28, 31], [31, 32], [32, 13], [30, 33], [33, 34], [24, 35], [26, 36]];
+const KOMSU = SOKAK.map((_, i) => BAG.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : [])));
 let kalabalik = null;
 const sil = () => {
   if (!kalabalik) return;
@@ -191,6 +202,7 @@ const sil = () => {
   kalabalik = null;
 };
 export const tezgahYeri = (f, t, d = 0) => {
+  if (KENT_PLAN[f]) { const p = tezgahDur(f, t), a = (p.yaw * Math.PI) / 180; return V(...kroki(f, p.x + Math.sin(a) * d, p.z + Math.cos(a) * d)); }
   const u = Math.hypot(t.x, t.z), k = f === 1 || f === 2 ? d / BUYUK : d; // d metre olarak verilir
   return V(...yerlestir(f, t.x - (t.x / u) * k, t.z - (t.z / u) * k));
 };
@@ -215,7 +227,13 @@ export const yuru = (v) => {
 };
 const levha = (k, kok) => {
   const d = document.createElement("div");
-  d.className = k.t ? "levha" : "gezgin-ad";
+  d.className = k.t || k.dukkan ? "levha" + (k.dukkan ? " dukkan" : "") : "gezgin-ad";
+  if (k.dukkan) {
+    d.append(Icon("pazar", "levha-ikon").el, Object.assign(document.createElement("b"), { textContent: k.ad }), Object.assign(document.createElement("span"), { textContent: "Tezgâh · Sv " + k.sv }));
+    d.addEventListener("pointerdown", (e) => e.stopPropagation());
+    d.addEventListener("click", (e) => (e.stopPropagation(), oyun().Panels.Open || oyun().Panels.Begin("pazar")));
+    return kok.append(d), d;
+  }
   if (k.t) {
     d.append(Icon(k.t.ikon, "levha-ikon").el, Object.assign(document.createElement("b"), { textContent: k.t.ad }), Object.assign(document.createElement("span"), { textContent: k.t.satici }));
     d.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -228,11 +246,24 @@ const levha = (k, kok) => {
 export function kur(f, kok, ust, adetler = adet()) {
   sil();
   const l = [];
-  const [satici, gezgin] = adetler;
+  let [satici, gezgin] = adetler;
   for (const t of TEZGAHLAR.slice(0, satici)) {
     const v = E.Art.Spawn(t.model, ust).GetComponent(E.EntityVisual);
     v.Setup(1, f, U.Color.white);
-    l.push({ v, t, yer: tezgahYeri(f, t, -0.45), yaw: bak(t.x, t.z) + f * 120, el: kok && levha({ t }, kok), faz: l.length * 1.7 });
+    l.push({ v, t, yer: tezgahYeri(f, t, -0.45), yaw: tezgahDur(f, t).yaw + f * 120, el: kok && levha({ t }, kok), faz: l.length * 1.7 });
+  }
+  const buyuk = !!KENT_PLAN[f] && !!kok;
+  if (buyuk) { /* kapıda ve sarayda nöbetçiler; Oyuncu Pazarı'nda tezgâh açan oyuncular */
+    const dur = (model, x, z, yaw, ek) => { const v = E.Art.Spawn(model, ust).GetComponent(E.EntityVisual); v.Setup(1, f, U.Color.white); l.push({ v, sabit: true, yer: V(...kroki(f, x, z)), yaw: yaw + f * 120, faz: l.length * 1.3, ...ek }); return v; };
+    for (const s of [1, -1]) dur("soldier", 4.6 * s, 89.4, 180), dur("soldier", 4.4 * s, -47.4, 0), dur("soldier", 6.2 * s, -24.6, 0);
+    gezgin = [3, 9, 14][window.eldoria.ayar?.halk ?? 1];
+    const n = [3, 6, 8][window.eldoria.ayar?.halk ?? 1], satan = window.eldoria.gezginler?.(f, gezgin + n)?.slice(gezgin) ?? [];
+    KENT_PLAN[f].oyuncu.slice(0, n).forEach(([x, z, yaw], i) => {
+      const o = satan[i], a = (yaw * Math.PI) / 180;
+      if (!o) return;
+      const v = dur(window.eldoria.assets.models[o.model]?.$yok ? "warrior" : o.model, x - Math.sin(a) * 0.35, z - Math.cos(a) * 0.35, yaw, { ad: o.ad, sv: o.sv, el: levha({ ad: o.ad, sv: o.sv, dukkan: 1 }, kok) });
+      v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi?.(["fire", "ice", "shadow"][o.f ?? f], o.sv, o.no % 5 < 2) ?? null);
+    });
   }
   const kisiler = window.eldoria.gezginler?.(f, gezgin);
   /* Giriş ekranında kahraman modellerinin bir kısmı henüz inmemiş olur: yalnız inenler dolaşır */
@@ -246,8 +277,10 @@ export function kur(f, kok, ust, adetler = adet()) {
     if (o?.isik) window.eldoria.isikVer?.(v, o.isik);
     v.GetComponentInChildren(U.Renderer).$giysi?.(window.eldoria.svRengi?.(["fire", "ice", "shadow"][g], o?.sv ?? 6 + ((i * 7 + f * 3) % 15), (o?.no ?? i) % 5 < 2) ?? null);
     const dugum = kok ? (i * 3 + f) % 12 : [3, 5, 7, 9][i % 4]; // giriş ekranında kimse kahramanların önünden geçmesin
+    const bas = buyuk ? (i * 5 + 3) % SOKAK.length : 0;
     const k = { v, ad: o?.ad ?? ADLAR[(i + f * 5) % ADLAR.length], sv: o?.sv ?? 6 + ((i * 7 + f * 3) % 15), dugum, yon: i % 2 ? 1 : -1, bekle: 0.5 + i, yer: null, hiz: 1.55 + (i % 3) * 0.25 };
     k.yer = V(...yerlestir(f, Math.sin(dugum * 0.5236) * HALKA, Math.cos(dugum * 0.5236) * HALKA));
+    if (buyuk) (k.sokak = bas), (k.gelen = -1), (k.yer = V(...kroki(f, ...SOKAK[bas]))), (k.bekle = 0.3 + (i % 5) * 0.8);
     k.hedef = k.yer;
     k.yaw = i * 77;
     k.el = kok && levha(k, kok);
@@ -265,6 +298,14 @@ const adim = (k, f, dt, ben) => {
   k.bekle -= dt;
   if (k.bekle > 0) return false;
   const dx = k.hedef.X - k.yer.X, dz = k.hedef.Z - k.yer.Z, u = Math.hypot(dx, dz);
+  if (u < 0.15 && k.sokak !== undefined) {
+    if (Math.random() < 0.16) return (k.bekle = 1.5 + Math.random() * 5), false;
+    const l = KOMSU[k.sokak].filter((x) => x !== k.gelen), s = l.length ? l[Math.floor(Math.random() * l.length)] : k.gelen;
+    (k.gelen = k.sokak), (k.sokak = s);
+    const [x, z] = SOKAK[s];
+    k.hedef = V(...kroki(f, x + Math.random() * 2.4 - 1.2, z + Math.random() * 2.4 - 1.2));
+    return true;
+  }
   if (u < 0.15) {
     if (k.tezgah) {
       // tezgâhtan halkaya dön
@@ -299,7 +340,7 @@ export function yurut(dt, zone, kamera, ben) {
   const { f, l } = kalabalik;
   const w = U.Screen.width, h = U.Screen.height;
   for (const k of l) {
-    const yurur = !k.t && adim(k, f, dt, ben);
+    const yurur = !k.t && !k.sabit && adim(k, f, dt, ben);
     const uzak = ben ? Math.hypot(k.yer.X - ben.X, k.yer.Z - ben.Z) : 0;
     const gor = uzak < 34;
     if (k.gor !== gor) k.v.gameObject.SetActive((k.gor = gor));
@@ -314,7 +355,7 @@ export function yurut(dt, zone, kamera, ben) {
     k.v.player?.Update(dt * (k.t ? 0.8 + (k.faz % 0.4) : 1));
     if (!k.el) continue;
     let g = false;
-    if (kamera && ben && uzak < Math.min(k.t ? 17 : 15, window.eldoria.ayar?.isim ?? 17)) {
+    if (kamera && ben && uzak < Math.min(k.t || k.sabit ? 17 : 15, window.eldoria.ayar?.isim ?? 17)) {
       const on = k.t ? tezgahYeri(f, k.t, 1.0) : k.yer;
       const p = kamera.WorldToViewportPoint(new U.Vector3(on.X, y + (k.t ? 3.35 : 2.25), on.Z));
       if (p.z > 1 && p.x > 0.03 && p.x < 0.97 && p.y > 0.2 && p.y < 0.93) {
@@ -329,7 +370,7 @@ export function yurut(dt, zone, kamera, ben) {
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const s = this.session, veri = s.Data, ben = s.SelfPos;
-  const ev = veri.Zone.SafeZones.a.find((z) => z.Faction < 3 && E.Vec2.Distance(z.Center, ben) < 56);
+  const ev = veri.Zone.SafeZones.a.find((z) => z.Faction < 3 && E.Vec2.Distance(z.Center, ben) < (KENT_PLAN[z.Faction] ? 130 : 56));
   if (!ev) return void (kalabalik && sil());
   if (!kalabalik || kalabalik.f !== ev.Faction || kalabalik.q !== (window.eldoria.ayar?.halk ?? 1)) {
     const kok = (this.$levhalar ??= (() => {

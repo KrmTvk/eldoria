@@ -13,7 +13,7 @@ const { U, E } = window.eldoria;
 /* ================================================================ Krallıklar */
 export const KRALLIK = {
   ice: {
-    no: 1, ad: "Valtheria", tur: "İnsan Krallığı", baskent: "Asteron", saray: "Kraliyet Sarayı", yon: "Batı toprakları", renk: "#4C8DF0", vurgu: "#F2C65A",
+    no: 1, ad: "Valtheria", tur: "İnsan Krallığı", baskent: "Taçkent", saray: "Kraliyet Sarayı", yon: "Batı toprakları", renk: "#4C8DF0", vurgu: "#F2C65A",
     soz: "Onur, cesaret ve birlik!",
     yemin: "Son kalemiz düşse bile krallığımız yaşayacak. Çünkü Valtheria'nın gücü, halkının yüreğindedir!",
     yazi: "Eldoria'nın batı topraklarında kurulmuş güçlü bir insan krallığı. Halkı, özgürlüğün ve adaletin her şeyden üstün olduğuna inanır.",
@@ -23,7 +23,7 @@ export const KRALLIK = {
     no: 2, ad: "Drakonia", tur: "Karanlık Krallığı", baskent: "Noxar", saray: "Karanlık Saray", yon: "Kuzeydoğu toprakları", renk: "#A855F7", vurgu: "#D9B8FF",
     soz: "Gücün hükmü, karanlığın mirası!",
     yemin: "Bizi karanlığa mahkûm edenlere boyun eğmeyeceğiz. Eldoria'nın gerçek gücü bizimle yükselecek!",
-    yazi: "Eldoria'nın kuzeydoğu topraklarında kurulmuş karanlık bir imparatorluk. Halkı, büyünün sınırlarını aşmak ve Kadim Çekirdek'in gerçek gücünü ortaya çıkarmak ister.",
+    yazi: "Eldoria'nın kuzeydoğu topraklarında kurulmuş karanlık bir imparatorluk. Halkı, büyünün sınırlarını aşmak ve Ejderha Kalbi'nin gerçek gücünü ortaya çıkarmak ister.",
     sinif: YOL_SIRA, hukumdar: "Hükümdar Velmora",
   },
 };
@@ -36,7 +36,7 @@ export const SINIFLAR = YOL;
 /* ================================================================ Yer adları */
 export const TOPRAK = "İki Krallığın Toprakları";
 const YER = {
-  "Üç Krallığın Sınırı": TOPRAK, "Karakule": "Asteron", "Sisorman": "Noxar", "Korhisar": "Kanlı Kale",
+  "Üç Krallığın Sınırı": TOPRAK, "Karakule": "Sınır Kalesi", "Sisorman": "Noxar", "Korhisar": "Kanlı Kale",
   "Buz Cephesi": "Valtheria Cephesi", "Gölge Cephesi": "Drakonia Cephesi", "Ateş Cephesi": "Yıkık Köprübaşı", "Savaş Meydanı": "Kanlı Sınır Meydanı",
   "Donmuş Ova": "Buğday Tarlaları", "Uluyan Çamlık": "Kurt Korusu", "Ağlı Geçit": "Goblin Geçidi", "Buzul Dili": "Kaya Yamacı",
   "Fener Bataklığı": "Fısıltı Bataklığı", "Ağ Ormanı": "Gölge Korusu", "Eski Mezarlar": "Örümcekli Mezarlar", "Lanetli Karakol": "Lanetli Karakol",
@@ -45,7 +45,7 @@ const YER = {
 const TAS = ["Şafak Taşı", "Kan Taşı", "Gece Taşı"]; // Valtheria yakası, orta, Drakonia yakası (sırası motorda: güneybatı, kuzey, güneydoğu)
 /* Metinlerdeki eski adlar: yalın hâl ve ekleri */
 const SOZ = [
-  [/Korhisar'a\b/g, "Asteron'a"], [/Korhisar'da/g, "Asteron'da"], [/Korhisar/g, "Asteron"], [/Karakule'ye/g, "Asteron'a"], [/Karakule'de/g, "Asteron'da"], [/Karakule'nin/g, "Asteron'un"], [/Karakule/g, "Asteron"],
+  [/Korhisar'a\b/g, "Taçkent'e"], [/Korhisar'da/g, "Taçkent'te"], [/Korhisar/g, "Taçkent"], [/Karakule'ye/g, "Taçkent'e"], [/Karakule'de/g, "Taçkent'te"], [/Karakule'nin/g, "Taçkent'in"], [/Karakule/g, "Taçkent"],
   [/Sisorman'ın/g, "Noxar'ın"], [/Sisorman/g, "Noxar"], [/Ateş Krallığı/g, "Valtheria"], [/Buz Krallığı/g, "Valtheria"], [/Gölge Krallığı/g, "Drakonia"],
   [/Ateş Sancağı/g, "Valtheria"], [/Buz Sancağı/g, "Valtheria"], [/Gölge Sancağı/g, "Drakonia"], [/Üç krallığın/g, "İki krallığın"], [/üç krallığın/g, "iki krallığın"], [/Üç krallık/g, "İki krallık"], [/üç krallık/g, "iki krallık"], [/Üç Krallığın/g, "İki Krallığın"],
 ];
@@ -55,7 +55,7 @@ export const cevir = (s) => SOZ.reduce((a, [k, y]) => a.replace(k, y), s);
 const KISI = {
   ice: {
     hukumdar: { name: "Kral Aldric", title: "Valtheria Kralı", model: "npc_kral", lines: ["Onur, cesaret ve birlik. Bu üç söz surlarımızdan önce dikildi.", "Son kalemiz düşse bile krallığımız yaşayacak."] },
-    trainer: { name: "Rowan", title: "Savaşçı Eğitmeni", model: "npc_trainer", lines: ["Kılıcı önce ayakların tutar, sonra elin.", "Asteron'un surları taştan. Bizi ayakta tutan taş değil."] },
+    trainer: { name: "Rowan", title: "Savaşçı Eğitmeni", model: "npc_trainer", lines: ["Kılıcı önce ayakların tutar, sonra elin.", "Taçkent'in surları taştan. Bizi ayakta tutan taş değil."] },
     smith: { name: "Garrick", title: "Silah Ustası", model: "npc_smith", lines: ["Çeliğin sesini dinle. Yalan söyleyeni hemen anlarsın."] },
     zirhci: { name: "Brenna", title: "Zırh Ustası", model: "npc_zirhci_k", lines: ["İyi zırh ağır gelmez. Ağır geliyorsa ölçün yanlıştır.", "Getir bakayım, nereden yemişsin darbeyi?"] },
     merchant: { name: "Mira", title: "Tüccar", model: "npc_merchant_k", lines: ["İksirsiz yola çıkan geri dönmez.", "Yeşilova'nın balı, kuzeyin kürkü. Hepsi bende."] },
@@ -80,7 +80,7 @@ export const HUKUMDAR = [0, -14.4], ZIRHCI = [-10.28, 12.26], EGITMEN = [-17.6, 
 /* ================================================================ Yaratıklar */
 /* Eski kimlik -> yeni hâli. Kimlik değişmez ki defter, ganimet ve görevler bozulmasın. */
 const YARATIK = {
-  /* Asteron çevresi (Sv 1-10) */
+  /* Taçkent çevresi (Sv 1-10) */
   snow_boar: { name: "Yaban Domuzu", level: 2 },
   frost_wolf: { name: "Bozkır Kurdu", level: 3, tint: [1.12, 1.0, 0.82] },
   storm_wolf: { name: "Bozkır Kurtbaşı", title: "Elit", level: 6, tint: [1.2, 1.02, 0.78] },
@@ -118,12 +118,12 @@ export const ZINCIR = 6;
 export const adimId = (k, n) => `${k}_s0${n}`;
 const BOLUM1 = {
   ice: [
-    { name: "Kralın Çağrısı", giver: "", turnin: "hukumdar_ice", text: "Kral Aldric yeni savaşçıları sarayın önünde bekliyor.", done: "Demek sıradaki sensin. Dinle: Drakonia kuzey sınırımızı aştı, köylerimiz sahipsiz kaldı. Bir orduyu ayakta tutan şey, tarlasına çıkabilen halktır. İlk emrin bu: Asteron'un çevresini temizle.", o: ["talk", "hukumdar_ice", 1, "Kral Aldric'ten emir al"], sv: 1 },
-    { name: "İlk Av", giver: "hukumdar_ice", turnin: "trainer_ice", text: "Kurt Korusu'nda bozkır kurtları sürü tutmuş. Beşini avla, sonra eğitim alanında Rowan'ı bul.", done: "Beş kurt, bir çizik. Fena başlangıç değil. Ama o pas tutmuş demirle çok uzağa gidemezsin.", o: ["kill", "frost_wolf", 5, "Bozkır Kurdu avla"], sv: 1 },
-    { name: "İlk Silah, İlk Zırh", giver: "trainer_ice", turnin: "smith_ice", text: "Garrick'in ocağı yanıyor ama derisi bitti. Buğday Tarlaları'ndaki yaban domuzlarından dört post getir. Kılıç ondan, zırh Brenna'dan.", done: "Postlar sağlam. Al, bu silah senin; ilk kez senin elinde ses verecek. Zırhını da Brenna dikti, düğmesine kadar dua etti.", o: ["collect", "boar_hide", 4, "Domuz postu topla"], sv: 2, esya: [["class_weapon_2~n", 1], ["leather_armor~n", 1], ["health_potion", 3]] },
-    { name: "Sürünün Başı", giver: "smith_ice", turnin: "trainer_ice", text: "Yeni çelik sınanmadan çelik değildir. Korunun ucunda sürüyü yöneten iri bir kurtbaşı var. Elittir, sıradan bir kurt sanma.", done: "", o: ["kill", "storm_wolf", 1, "Bozkır Kurtbaşı'nı yen"], sv: 3, oto: 1, esya: [["leather_cap~n", 1], ["k04_eldiven~n", 1]] },
+    { name: "Kralın Çağrısı", giver: "", turnin: "hukumdar_ice", text: "Kral Aldric yeni savaşçıları kalenin önünde bekliyor.", done: "Demek sıradaki sensin. Drakonia sınırımızı zorluyor ama bu sabahki haber Yeşilova'dan: kurtlar ormandan kaçıyor. Bir kurdu kaçıran şeyi bilmek isterim. Güney kapısından çık, sürüyü seyrelt.", o: ["talk", "hukumdar_ice", 1, "Kral Aldric'ten emir al"], sv: 1 },
+    { name: "İlk Av", giver: "hukumdar_ice", turnin: "yol_bozkir", text: "Güney kapısının dışında Yeşilova başlar. Kurt Tepesi'ndeki sürüden beşini avla, sonra kampta Muhtar Harlan'ı bul.", done: "Beş kurt, bir çizik. Fena başlangıç değil. Ama o pas tutmuş demirle çok uzağa gidemezsin.", o: ["kill", "bz_kurt", 5, "Bozkır Kurdu avla"], sv: 1 },
+    { name: "İlk Silah, İlk Zırh", giver: "yol_bozkir", turnin: "smith_ice", text: "Taçkent'te Garrick'in ocağı yanıyor ama derisi bitti. Yaban Otlağı'ndaki domuzlardan dört post al, Zanaat Mahallesi'ne götür. Kılıç ondan, zırh Brenna'dan.", done: "Postlar sağlam. Al, bu silah senin; ilk kez senin elinde ses verecek. Zırhını da Brenna dikti, düğmesine kadar dua etti.", o: ["collect", "boar_hide", 4, "Domuz postu topla"], sv: 2, esya: [["class_weapon_2~n", 1], ["leather_armor~n", 1], ["health_potion", 3]] },
+    { name: "Sürünün Başı", giver: "smith_ice", turnin: "trainer_ice", text: "Yeni çelik sınanmadan çelik değildir. Kurt Tepesi'nde sürüyü yöneten iri bir kurtbaşı var. Elittir, sıradan bir kurt sanma.", done: "", o: ["kill", "sc_bozkir", 1, "Kurtbaşı'nı yen"], sv: 3, oto: 1, esya: [["leather_cap~n", 1], ["k04_eldiven~n", 1]] },
     { name: "Eğitmene Dönüş", giver: "smith_ice", turnin: "trainer_ice", text: "Kurtbaşının boynunda kararmış bir taş parçası buldun. Sıcak değil, soğuk da değil. Onu Savaşçı Eğitmeni Rowan'a göster.", done: "Bu taşı daha önce gördüm. Kuzeyde, bir köyün küllerinin arasında. Kimseye anlatma. Kralın bilmesi yeter.", o: ["talk", "trainer_ice", 1, "Savaşçı Eğitmeni Rowan'a dön"], sv: 3, esya: [["k04_cizme~n", 1], ["mana_potion", 3]] },
-    { name: "İlk Krallık Görevi", giver: "trainer_ice", turnin: "hukumdar_ice", text: "Goblinler o taşlardan topluyor. Goblin Geçidi'ndeki orman goblinlerinden altısını yen, ne bulduysan Kral'a götür. Bu artık bir av değil, krallık görevi.", done: "İki parça daha. Kadim Çekirdek'ten koptuklarını söyleyen bilginler var; susmalarını isteyenler de. Sen artık Valtheria'nın savaşçısısın. Kayıp topraklara gidecek adam arıyordum, buldum.", o: ["kill", "ice_spider", 6, "Orman Goblini yen"], sv: 4, esya: [["scout_helm~n", 1], ["k04_kolye~n", 1], ["ash_ring~n", 1], [TOZ, 2]], seref: 40 },
+    { name: "İlk Krallık Görevi", giver: "trainer_ice", turnin: "hukumdar_ice", text: "Goblinler o taşlardan topluyor. Goblin Obası'nda altısını yen, ne bulduysan Kral'a götür. Bu artık bir av değil, krallık görevi.", done: "İki kırıntı daha. Ejderha Kalbi'nden koptuklarını söyleyen bilginler var; susmalarını isteyenler de. Harlan'a dön, toprağın altından daha neler çıkıyor öğren. Sen artık Valtheria'nın savaşçısısın.", o: ["kill", "bz_haydut", 6, "Orman Goblini yen"], sv: 4, esya: [["scout_helm~n", 1], ["k04_kolye~n", 1], ["ash_ring~n", 1], [TOZ, 2]], seref: 40 },
   ],
   shadow: [
     { name: "Hükümdarın Emri", giver: "", turnin: "hukumdar_shadow", text: "Hükümdar Velmora yeni savaşçıları Karanlık Saray'ın önünde bekliyor.", done: "Yaklaş. Valtheria bizi karanlığa mahkûm etti, biz karanlığı kendimize ev yaptık. Ama ev bile başıboş kalınca dişlerini gösterir. İlk emrin: Noxar'ın çevresindeki sürüyü sustur.", o: ["talk", "hukumdar_shadow", 1, "Hükümdar Velmora'dan emir al"], sv: 1 },
@@ -296,7 +296,7 @@ window.eldoria.hazirla = (metin) => {
   const q = oku("quests").filter((g) => g.faction !== "fire" && !/^(ice|shadow)_\d\d$/.test(g.id)).map((g) => (/_r\d$/.test(g.id) ? { ...g, minLevel: 25 } : g));
   const bolum = Object.entries(BOLUM1).flatMap(([k, l]) => l.map((a, i) => ({
     id: adimId(k, i + 1), faction: k, name: a.name, giver: a.giver, turnin: a.turnin, minLevel: a.sv, text: a.text, done: a.done || a.text, objective: { type: a.o[0], target: a.o[1], count: a.o[2], label: a.o[3] },
-    rewards: { xp: ODUL[i][0], gold: ODUL[i][1], ...(a.seref ? { honor: a.seref } : {}), items: (a.esya ?? [["health_potion", 2]]).map(([item, n]) => ({ item, n })) }, next: i + 1 < l.length ? adimId(k, i + 2) : anaId(k, 2, 1),
+    rewards: { xp: ODUL[i][0], gold: ODUL[i][1], ...(a.seref ? { honor: a.seref } : {}), items: (a.esya ?? [["health_potion", 2]]).map(([item, n]) => ({ item, n })) }, next: i + 1 < l.length ? adimId(k, i + 2) : bolumGorevleri(k, 1)[6] ?? anaId(k, 2, 1),
   })));
   /* Motor her krallıkta sahipsiz bir ilk görev arar */
   const bos = { ...bolum[0], id: "fire_s01", faction: "fire", next: "" };

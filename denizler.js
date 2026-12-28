@@ -31,8 +31,8 @@ W.DenizeGir = function (p, s, id, nereden) {
   s.no ??= 1;
   if (!serbest) return;
   for (const [tur, a, b] of S.filo) this.FiloKoy(p, s, tur, a, b);
-  for (let i = 0; i < S.suru; i++) this.NoktaKoy(s, "suru");
-  for (let i = 0; i < S.enkaz; i++) this.NoktaKoy(s, "enkaz");
+  for (let i = 0; i < S.suru; i++) this.DnzNokta(s, "suru");
+  for (let i = 0; i < S.enkaz; i++) this.DnzNokta(s, "enkaz");
 };
 const bosYer = (w, id, uzak = 70) => {
   const R = SU[id].R * 0.86, l = adalar(id), n = deniz.nav;
@@ -42,7 +42,7 @@ const bosYer = (w, id, uzak = 70) => {
   }
   return [0, -SU[id].R * 0.5];
 };
-W.NoktaKoy = function (s, tip, x, z, kat = 1) {
+W.DnzNokta = function (s, tip, x, z, kat = 1) {
   if (x === undefined) [x, z] = bosYer(this, deniz.bolge);
   deniz.nokta.push({ no: s.no++, tip, x, z, kat });
 };
@@ -139,7 +139,7 @@ W.NoktaBak = function (p, s, n, t) {
       this.SandikAl(p, s, q);
     } else if (u < 20 + GEMILER[s.gemi].L * 0.4 && !s.olay && !n.savas) {
       deniz.nokta.splice(deniz.nokta.indexOf(q), 1);
-      this.NoktaKoy(s, q.tip);
+      this.DnzNokta(s, q.tip);
       if (n.rota?.no === q.no) n.rota = null;
       if (q.tip === "suru") this.DenizIs(p, "suru", "", 1);
       this.OlayBaslat(p, s, q.tip);
@@ -308,7 +308,7 @@ W.DenizBatti = function (p, s, e) {
   this.Odullendir(p, { altin, xp: Math.round((30 + L * 10) * F.odul * pay), esya: [
     ...(e.tur === "kara" && this.rng.Chance(0.4) ? [["dn_dumen", 1]] : []), ...(F.reis && this.rng.Chance(0.12) ? [["dn_direk", 1]] : []), ...(F.kraken && this.rng.Chance(0.22) ? [["dn_yurek", 1]] : []), ...(F.ates && this.rng.Chance(0.3) ? [["efsun_tasi", 1]] : []),
   ] });
-  for (let i = 0; i < (F.reis ? 3 : 1); i++) this.NoktaKoy(s, "sandik", e.x + this.rng.Range(-7, 7), e.z + this.rng.Range(-7, 7), 0.7 + F.odul * 0.3);
+  for (let i = 0; i < (F.reis ? 3 : 1); i++) this.DnzNokta(s, "sandik", e.x + this.rng.Range(-7, 7), e.z + this.rng.Range(-7, 7), 0.7 + F.odul * 0.3);
   this.DenizIs(p, "batir", e.tur, 1);
   haber(this, p, "batti", { X: e.x, Z: e.z, N: e.no, Name: F.ad, Flag: F.reis ? 1 : 0 });
   p.Touch();

@@ -1,8 +1,10 @@
 // ELDORIA 1.1.0 giriş ekranı: başkent meydanında duran kahramanlar, arkada çarşı, kale ve uçan Vorath.
 import { yontem, Box, Text, Btn, Icon, V, adli } from "./yenilikler.js";
 import { dunyaPuruz } from "./insan.js";
-import { kur, yurut, kalabalikSil, kroki as yerlestir } from "./sehir.js"; // sahnenin ölçüsü meydanla büyümez
+import { kur, yurut, kalabalikSil, kroki, KENT_UZAK } from "./sehir.js"; // sahnenin ölçüsü meydanla büyümez
 import { modelAdi } from "./kadin.js";
+/* Taçkent'te sahne çeşmenin önünde değil, saray yolunun üstünde durur: arkada kale görünsün */
+const yerlestir = (f, x, z) => kroki(f, x, z - (KENT_UZAK[f] ? 19 : 0));
 /* Bağlanacak sunucu yok: yarım kalan çevrim içi sayfaları hiç açılmasın */
 Object.defineProperty(window.eldoria.E.GameSettings, "OnlineAllowed", { get: () => false, set() {}, configurable: true });
 const { U, E, assets } = window.eldoria;
@@ -95,7 +97,8 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
     this.rig.Camera.fieldOfView = fov;
     this.rig.transform.SetPositionAndRotation(d, U.Quaternion.LookRotation(U.Vector3.op_Subtraction(b, d)));
   };
-  this.Preview(olustur, f, ev, dt);
+  /* Seçim ekranındaki kahraman da sahnenin durduğu yerde görünür */
+  this.Preview(olustur, f, KENT_UZAK[f] ? { Center: V(...yerlestir(f, 0, 0)), SpawnYaw: ev.SpawnYaw } : ev, dt);
   this.air.Tick(ev.Center, this.Data.Zone, this.effects, yer(0, 6, 2), dt);
   this.sound.Music(E.Art.Factions[f], dt);
   if (olustur) {
@@ -176,6 +179,12 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["arma_ice", "Taçkent", "Valtheria'nın yeni başkenti. Kraliyet kalesi, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi, depo, şifahane, ahır. Haritada bir yere dokun, kahramanın oraya yürüsün."],
+  ["map", "Altı büyük bölge", "Yeşilova, Kuzey Geçidi, Gümüşhisar, Ayaz Dağları, Güneş Tacı ve Kraliyet Harabeleri. 1'den 100. seviyeye kapılarla birbirine bağlı; her birinde dokuz av yeri ve bir bölge lideri var."],
+  ["scroll", "Ejderha Kalbi", "Valtheria'nın hikâyesi baştan yazıldı: altı bölüm, elliden fazla görev, yeni kişiler. Kahramanın seviyesine uyan bölümden başlar, öncekileri Hikâye penceresinde okursun."],
+  ["skull", "Altmış yeni yaratık", "Boz ayı, kar kaplanı, yeti, güneş aslanı, Buz Ejderi Kırağı, Düşmüş Kral Theodar ve ötekiler. Elitler daha dişli, ödülleri daha büyük."],
+  ["harita_eski", "Dört ayrı harita", "Dünya haritasında Valtheria, Drakonia, Ortak Dünya ve PVP ayrı durur. Drakonia'nın yeni bölgeleri sırada."],
+  ["kale", "Onarılanlar", "Zindan bosslarının halkaları, kale kuşatması ve bölge karakolları bir süredir çalışmıyordu, düzeldi. Görev bitince kahraman artık sürünün ortasında kalmaz, avı bırakıp yola çıkar."],
   ["yuz_rune", "Dört kahraman, sekiz yol", "Varkhan, Nyrak, Azrakar ve Elyndra. Her birinin iki gelişim yolu var; dördünü de iki krallıkta seçebilirsin."],
   ["yuz_zihin", "Üç yepyeni yol", "Zihinsel Savaşçı iç enerjisiyle uzaktan biçer. Büyülü Silah Sura rün kılıcıyla zırh söker. Ejderha Gücü şamanı ejder çağırır."],
   ["enerji_patlamasi", "48 beceri, on beceri seviyesi", "Beceriler baştan yazıldı. Beceri seviyesi ona çıkıyor; 2, 4, 7 ve 10. seviyede yeni bir özellik açılıyor."],

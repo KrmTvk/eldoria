@@ -268,7 +268,7 @@ yon_(E.GameRoot, "FindInteraction", function (eski) {
   this.$tz = null;
   const s = this.Session, n = performance.now(), p = s.SelfPos;
   if (this.route != null) this.$rotaT = n;
-  if (this.Panels.Open || s.Latest.Dead || n - (this.$rotaT ?? -1e9) < 2500 || p.X * p.X + p.Z * p.Z > 90000) return;
+  if (this.Panels.Open || s.Latest.Dead || n - (this.$rotaT ?? -1e9) < 2500 || E.Vec2.Distance(s.Data.Zone.Home(s.Self.Faction.Index).Center, p) > 130) return;
   let u = 3.4, t = null;
   for (const q of TEZGAHLAR) { const d = E.Vec2.Distance(tezgahYeri(s.Self.Faction.Index, q, 1.6), p); if (d < u) (u = d), (t = q); }
   if (!t || (this.interactKind === "npc" && this.world.Views.a.some((v) => v.Snap.Kind === 2 && E.Vec2.Distance(v.Pos, p) < u - 0.2))) return;

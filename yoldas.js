@@ -579,7 +579,7 @@ yontem(E.Hud, "Map", function (eski, s, ...a) {
 });
 
 /* ================================================================ Bakıcı */
-const bakiciYeri = (c) => { const [x, z] = yerlestir(c.Faction.Index, ...BAKICI); return V(x, z); };
+const bakiciYeri = (c) => { const n = oyun().Data.Zone.Npcs.a.find((q) => q.NpcId === "bakici_" + c.Faction.Id); return n.Pos.$c(); };
 const GR = E.GameRoot.prototype;
 GR.$bakiciGit = function () {
   const s = this.Session;
@@ -776,7 +776,7 @@ window.eldoria.$petIkon = (c) => petTanim(c).ikon;
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
   const c = s.Self, L = c.Level;
-  if (this.$ptSv !== undefined && this.$ptSv < ACILIS && L >= ACILIS && !(c.Ek.pt?.d > 0)) this.Banner("Biri seni bekliyor", `${BAKICILAR[c.Faction.Id][0]}, ${c.Faction.Id === "ice" ? "Asteron" : "Noxar"}`, 4);
+  if (this.$ptSv !== undefined && this.$ptSv < ACILIS && L >= ACILIS && !(c.Ek.pt?.d > 0)) this.Banner("Biri seni bekliyor", `${BAKICILAR[c.Faction.Id][0]}, ${c.Faction.Id === "ice" ? "Taçkent" : "Noxar"}`, 4);
   this.$ptSv = L;
 });
 yontem(E.Hud, "Begin", function (eski, s) { this.$ptSv = undefined; eski(s); });

@@ -42,7 +42,7 @@ export const oltaYerleri = (g) => {
 /* ---------- Bölgeler ---------- */
 const krallik = () => window.eldoria.root?.Session?.Self?.Faction.Index ?? 1;
 export const BOLGELER = [
-  { id: "kiyi", get ad() { return krallik() === 2 ? "Noxar Körfezi" : "Asteron Körfezi"; }, gemi: 1, sv: 10, yazi: "Krallığının sakin suları", olay: { suru: 4, enkaz: 3, korsan: 1 }, dalga: 0.16 },
+  { id: "kiyi", get ad() { return krallik() === 2 ? "Noxar Körfezi" : "Taçkent Körfezi"; }, gemi: 1, sv: 10, yazi: "Krallığının sakin suları", olay: { suru: 4, enkaz: 3, korsan: 1 }, dalga: 0.16 },
   { id: "mercan", ad: "Sisli Deniz", gemi: 2, sv: 18, yazi: "Keşif ve nadir balıklar. Göz gözü görmez", olay: { suru: 4, enkaz: 3, korsan: 2, firtina: 1 }, dalga: 0.18 },
   { id: "derin", ad: "Kanlı Okyanus", gemi: 3, sv: 30, yazi: "Düşman donanması ve Kara Yelken", olay: { suru: 3, enkaz: 2, korsan: 4, firtina: 2, dev: 1 }, dalga: 0.36 },
   { id: "firtina", ad: "Ejderha Denizi", gemi: 3, sv: 50, yazi: "Yanan adalar, suyun üstünde ejderler", olay: { suru: 3, enkaz: 2, korsan: 2, firtina: 4, dev: 2 }, dalga: 0.46 },
@@ -145,7 +145,7 @@ export const AVLAK = {
   firtina: { ad: "Ejderha Denizi", yer: "Savaş Gemisi'yle", gemi: 3 },
   kadim: { ad: "Kadim Derinlikler", yer: "Kadim Gemi'yle", gemi: 4 },
 };
-const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
+const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", gumus: "yesil", buz: "kuzey", tac: "havuz", harabe: "orman", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
 export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
 
 /* ---------- Gemi yapımı: kolay değil ---------- */

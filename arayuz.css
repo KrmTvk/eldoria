@@ -149,3 +149,26 @@
 .sinama-ikon{width:24px;height:24px}
 .kat{border-radius:2px}
 .btn .Label{text-shadow:inherit}
+
+/* 3.1.0: dört dünya sekmesi, büyük bölge ve kent haritası */
+.dh-dunya{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 8px}
+.dh-dunya button{appearance:none;border:0;padding:8px 2px;font:700 12.5px/14px 'AlegreyaSans-Bold','AlegreyaSans-Medium',sans-serif;color:#b9a888;background:linear-gradient(#211a17,#151010);box-shadow:inset 0 0 0 1px #4a3826;border-radius:2px;white-space:nowrap}
+.dh-dunya button.on{color:#ffe6b0;background:linear-gradient(#5a3a1c,#33200f);box-shadow:inset 0 0 0 1px #c08d47}
+.diyar-harita.buyuk .diyar-nokta{width:9px;height:9px;margin:-5px 0 0 -5px}
+.diyar-harita.buyuk .diyar-nokta span{top:10px;font-size:10.5px}
+.diyar-harita.buyuk .diyar-nokta.dev{width:15px;height:15px;margin:-8px 0 0 -8px}
+.diyar-nokta.elit{background:#e08a1e;transform:rotate(45deg);border-radius:1px}
+.diyar-nokta.elit span{transform:translateX(-50%) rotate(-45deg);left:115%;top:115%;color:#ffd08a}
+.diyar-nokta.zor span{color:#ff9d8a}
+.diyar-nokta.kapi{background:#7a4fd8;box-shadow:0 0 0 2px #e6d3ff}
+.diyar-nokta.kapi span{color:#e3d0ff}
+.diyar-harita.kent{overflow:hidden;background:#3b4a26}
+.kent-res{position:absolute;inset:-25%;background-size:95.24%;background-position:center;background-repeat:no-repeat}
+.diyar-harita.kent .diyar-nokta{background:#e9c46a;border-radius:50%;width:9px;height:9px;margin:-5px 0 0 -5px;box-shadow:0 0 0 2px #2a1a0c}
+.diyar-harita.kent .diyar-nokta.ben{background:#fff;box-shadow:0 0 0 3px #1a6cd0}
+.diyar-harita.kent .diyar-nokta span{top:11px;font-size:11.5px;text-align:center}
+.diyar-ad{position:absolute;white-space:nowrap;text-align:center;font:400 10.5px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 5px #000}
+.diyar-ad.elit{color:#ffd08a}.diyar-ad.zor{color:#ff9d8a}.diyar-ad.kapi{color:#e3d0ff}.diyar-ad.dev{font-size:11.5px;color:#ffdf9a}
+.diyar-harita.kent .diyar-ad{font-size:11.5px}
+.diyar-harita.kent .diyar-ad i{display:block;font:500 9.5px/1.1 'AlegreyaSans-Medium',sans-serif;color:#e8d9b8}
+.diyar-harita.kent .diyar-nokta span i{display:block;font:500 9.5px/1.1 'AlegreyaSans-Medium',sans-serif;color:#e8d9b8}

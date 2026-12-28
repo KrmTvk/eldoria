@@ -330,7 +330,7 @@ yontem(E.World, "NoktaBak", function (eski, p, s, n, t) { // dÃ¼mendeyken enkazÄ
     deniz.nokta.splice(deniz.nokta.indexOf(q), 1);
     if (n.rota?.no === q.no) n.rota = null;
     this.SandikAl(p, s, { kat: 1.5 });
-    this.NoktaKoy(s, "enkaz");
+    this.DnzNokta(s, "enkaz");
   }
   const enk = p.$dumen ? deniz.nokta.filter((q) => q.tip === "enkaz") : [];
   if (enk.length) deniz.nokta = deniz.nokta.filter((q) => q.tip !== "enkaz");

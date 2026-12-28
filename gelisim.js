@@ -42,11 +42,17 @@ export const DAMAR = [
   [-54.4, 78.5, 315, 0], [-65, 105.5, 180, 1], [-97.7, 12.1, 270, 0], [-113.2, -12.9, 225, 1], [-83.7, 5.8, 157, 0],
   [125.6, 4.7, 0, 0], [104.1, -7.4, 157, 0], [60.3, 77.7, 67, 1], [46.8, 68.5, 247, 0],
   [-60.4, -37.1, 90, 1], [-78.5, -39.3, 337, 2], [78.9, -68.8, 202, 1], [115.6, -53.5, 112, 2], [8.4, 121, 292, 2], [-4.9, 113.7, 315, 1],
-  [593.6, 16, 0, 1], [555, 32.4, 337, 1], [618, -11.2, 202, 2], [560, -20.2, 0, 1], [582.9, -11.3, 112, 0],
+  [503, -24, 60, 1], [540, 92, 337, 1], [701, -26, 202, 2], [650, 78, 0, 1], [524, -66, 112, 0],
   [-590, 12, 60, 2], [-568, 20, 200, 1], [-628, 6, 100, 2], [-604, 34, 300, 1],
   [19.2, 610.9, 45, 2], [43, 636.5, 0, 2], [27.5, 633.5, 225, 1], [-38.4, 644.8, 0, 3], [51, 580.2, 180, 2], [-49.5, 595.7, 0, 2],
   [10, -595, 135, 2], [22.3, -558.6, 67, 3], [-57.7, -574, 292, 2], [47.3, -600.4, 0, 3], [-32.9, -607.6, 337, 2],
   [574, 612, 90, 3], [628, 596, 270, 3], [590, 632, 200, 3],
+  /* 3.1.0: Valtheria'nın bölgeleri. Yeni damar hep sona eklenir */
+  [1703, -646, 60, 0], [1900, -594, 200, 1], [1710, -534, 100, 1], [1842, -510, 300, 1], [1862, -678, 20, 0], // ayaz
+  [3102, 18, 90, 1], [3097, 56, 200, 1], [3062, 66, 30, 1], [2899, -6, 140, 1], [2948, 86, 10, 2], [3100, -50, 260, 2], // gumus
+  [2895, -596, 70, 3], [3106, -594, 200, 2], [2958, -506, 10, 2], [3054, -512, 330, 3], [3102, -652, 270, 2], [2902, -652, 100, 2], [3046, -686, 40, 2], // buz
+  [3106, 614, 90, 2], [2906, 658, 130, 2], [3050, 692, 10, 2], [2950, 692, 340, 3], [3102, 550, 250, 2], // tac
+  [3704, 24, 90, 3], [3494, 14, 270, 3], [3686, 72, 60, 3], [3512, 66, 300, 2], [3700, -42, 250, 2], // harabe
 ];
 const OCAK = [
   { al: "cevher_demir", n: 4, ver: "dark_ore", m: 1 },
@@ -64,10 +70,10 @@ const ARASTIRMA = [
   { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "kf_kok", "ay_bekci", "kg_dev"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
   { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "obsidian_golem", "kf_bekci", "bz_muhafiz"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
   { ad: "Yol Taşı Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu", "kf_kok", "kf_goblin", "kf_bekci"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Eski yolların taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
-  { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_orumcek", "ay_nobetci", "ay_dev", "kg_tazi", "kg_yiyen", "kg_rahip", "kg_muhafiz"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
-  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
-  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
-  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
+  { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_sirtlan", "ay_orumcek", "ay_nobetci", "ay_dev", "kg_tazi", "kg_yiyen", "kg_rahip", "kg_muhafiz"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
+  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek", "gm_iskelet", "gm_hortlak", "gm_okcu", "gm_muhafiz"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
+  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt", "bu_dev", "bu_golem", "ta_akrep", "ta_golem"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
+  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek", "ha_piyade", "ha_okcu", "ha_hayalet"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
 ];
 const ORNEK_SANS = 0.45;
 

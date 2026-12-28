@@ -916,7 +916,7 @@ export const PENCERE = {
         const ev = this.s.Data.Zone.Home(this.s.Self.Faction.Index).Center;
         const g = goller(this.s.Data.Zone).filter((q) => Math.hypot(q.x - ev.X, q.z - ev.Z) < 75).sort((a, b) => Math.hypot(a.x - p.X, a.z - p.Z) - Math.hypot(b.x - p.X, b.z - p.Z))[0];
         this.Close();
-        if (!g) return;
+        if (!g) { const y = window.eldoria.suBul?.(this.s.Data.Zone, this.s.Self, p); return void (y ? o.$yereGit(y.x, y.z) : o.Hud.Toast("Yakında olta atılacak su yok", false)); }
         const l = Math.hypot(ev.X - g.x, ev.Z - g.z), r = g.r + 1.6;
         o.WalkTo(V(g.x + ((ev.X - g.x) / l) * r, g.z + ((ev.Z - g.z) / l) * r), null);
       }),

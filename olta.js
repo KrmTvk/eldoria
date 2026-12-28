@@ -1,7 +1,7 @@
 // ELDORIA 1.17.0: olta. Olta elde görünür, misina suya iner; balık vurunca çekiş başlar. Balığın seviyesi boyundan gelir, oltanın seviyesi yetmezse misina dayanmaz.
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, TOZ, oyun, adli, xpTaban, tam } from "./yenilikler.js";
 import { YUMURTA, goller, BALIKLAR, GUVEC, simdi } from "./yasam.js";
-import { diyar } from "./diyar.js";
+import { diyar, DIYARLAR } from "./diyar.js";
 import { LIMAN, DENIZ, GEMILER, BALIK, BALIK_ID, OLTA, balikSeviye, kiloHesap, boyYaz, kiloYaz, denizHal, denizYaz, ustalik, guverteYari, oltaYerleri, balikNadir, TAKIM, YEM, NOKTA, AVLAK, TATLI, yemUygun, kaynayan, diyarSuyu, rutbe, RUTBE } from "./deniz_veri.js";
 import { deniz, suYuk } from "./deniz_yer.js";
 const { U, E, R, assets } = window.eldoria;
@@ -10,7 +10,7 @@ const W = E.World.prototype;
 
 /* ---------- Nerede tutulur? ---------- */
 /* Kanlı Sınır'ın gölleri kor rengindedir: orada su değil lav vardır */
-const sular = (zone) => (zone.$su ??= goller(zone).map((g) => { const q = zone.Props.a.find((x) => x.Model === "pool" && x.X === g.x && x.Z === g.z); return { ...g, lav: q?.Palette === 0, h: 0.34 }; }).concat(zone.Props.a.filter((q) => q.Model === "lav_gol").map((q) => ({ x: q.X, z: q.Z, r: 2.6 * q.Scale, lav: true, h: 0.44 * q.Scale }))));
+const sular = (zone) => (zone.$su ??= goller(zone).map((g) => { const q = zone.Props.a.find((x) => x.Model === "pool" && x.X === g.x && x.Z === g.z); return { ...g, lav: q?.Palette === 0, h: 0.34 }; }).concat(zone.Props.a.filter((q) => q.Model === "lav_gol").map((q) => ({ x: q.X, z: q.Z, r: 2.6 * q.Scale, lav: true, h: 0.44 * q.Scale }))).concat(DIYARLAR.filter((d) => d.b?.plan.su).flatMap((d) => d.plan.engel.filter((q) => q[2] > 1.5).map(([x, z, r]) => ({ x: d.x + x, z: d.z + z, r, lav: false, h: -0.42 - zone.Height(d.x + x, d.z + z) }))))); // 3.1.0: ırmaklar ve göller
 /** Bu noktadan olta atılabiliyorsa { b: avlanma bölgesi, k: suyun kendisi, yon: suya bakan yön, y: su yüksekliği, u: küçük suda ortaya uzaklık, r: yarıçap } */
 export const suYeri = (zone, p) => {
   const d = diyar(p)?.id;
@@ -29,6 +29,24 @@ export const suYeri = (zone, p) => {
   if (!b0) return null;
   const g = sular(zone).find((q) => Math.hypot(q.x - p.X, q.z - p.Z) < q.r + 3.4), b = g?.lav ? "lav" : b0;
   return g ? { b, k: b + Math.round(g.x), r: g.r, yon: (Math.atan2(g.x - p.X, g.z - p.Z) * 180) / Math.PI, y: () => zone.Height(g.x, g.z) + g.h, u: Math.max(1.6, Math.hypot(g.x - p.X, g.z - p.Z) - 0.4) } : null;
+};
+
+/** En yakın olta suyunun kıyısı: önce bulunduğun bölge, yoksa krallığının ilk ırmağı */
+window.eldoria.suBul = (zone, c, p) => {
+  const burada = diyar(p), ev = DIYARLAR.find((q) => q.b?.plan.su && q.k === c.Faction.Index), d = burada?.b?.plan.su ? burada : ev;
+  if (!d) return null;
+  const q = d === burada ? p : { X: d.x + d.plan.kamp[0], Z: d.z + d.plan.kamp[1] };
+  let en = null, u = 1e9;
+  for (const g of sular(zone)) {
+    if (g.lav || diyar({ X: g.x, Z: g.z }) !== d) continue;
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6, x = g.x + Math.sin(a) * (g.r + 1.5), z = g.z + Math.cos(a) * (g.r + 1.5), k = Math.hypot(x - q.X, z - q.Z);
+      if (k >= u || !suYeri(zone, { X: x, Z: z })) continue;
+      const t = d.b.coz(zone, V(x, z), 0.5);
+      if (Math.hypot(t.X - x, t.Z - z) < 0.1) (u = k), (en = { x, z });
+    }
+  }
+  return en;
 };
 
 /* ---------- Sunucu ----------

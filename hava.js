@@ -26,7 +26,7 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 /* Bölge: [hava, hava, ...]; uzun listede sık geçen daha olasıdır */
-const BOLGE = { 0: ["kul", "kul", "yagmur"], 1: ["yagmur"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], ayaz: ["kar", "kar", "sis"], kuf: ["sis", "yagmur"], gunes: ["sis"], yayla: ["kul"], col: ["kum"], batak: ["sis"], kor: ["kul"], gok: ["yildiz"] };
+const BOLGE = { 0: ["kul", "kul", "yagmur"], 1: ["yagmur"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], ayaz: ["kar", "kar", "sis"], gumus: ["yagmur"], buz: ["kar", "kar", "sis"], tac: ["sis"], harabe: ["sis", "yagmur"], kuf: ["sis", "yagmur"], gunes: ["sis"], yayla: ["kul"], col: ["kum"], batak: ["sis"], kor: ["kul"], gok: ["yildiz"] };
 const AD = { yagmur: "Yağmurlu", kar: "Kar yağıyor", sis: "Sisli", kul: "Kül yağıyor", kum: "Kum fırtınası", yildiz: "Yıldız tozu", yaprak: "Yaprak dökümü", firtina: "Fırtına", "": "Açık" };
 /** Şenlik sürerken dünyanın havası (konsept.js): hava(bölge, zar) → ad ya da undefined; isik(diyar, oyunda) → {gece, aksam, sis, k, uzak, ortam, lamba}; lamba: ek ışıklar */
 export const MEVSIM = { hava: null, isik: null, lamba: [], giris: "" };

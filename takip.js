@@ -1,7 +1,7 @@
 // ELDORIA 1.15.0: görev takibi. Göreve dokununca karakter oraya yürür (gerekirse diyar değiştirir), varınca işe başlar;
 // görev bitince teslim edeceği kişiye kendiliğinden gider. Çubuğa dokunmak ya da göreve yeniden dokunmak durdurur.
-import { yontem, Text, Btn, KOMUT, buyruklar, oyun } from "./yenilikler.js";
-import { DIYARLAR, diyar, acikMi } from "./diyar.js";
+import { yontem, Text, Btn, KOMUT, buyruklar, oyun, V } from "./yenilikler.js";
+import { DIYARLAR, KENTLER, diyar, acikMi, gecNo, kentBul, kampi } from "./diyar.js";
 import { A } from "./sade.js";
 const { U, E } = window.eldoria;
 const GR = E.GameRoot.prototype;
@@ -9,7 +9,7 @@ const an = () => U.Time.unscaledTime;
 const uz = (a, b) => Math.hypot(a.X - b.X, a.Z - b.Z);
 
 /* ---------- Durum ---------- */
-const SIFIR = { izle: "", acik: false, yol: null, git: 0, teslim: null, el: -9, hazir: new Set(), ilk: true, bos: 0, sonYer: null, is: null, sonra: 0, guc: 0, patron: "", pusu: -99, kos: 0, iksir: 0, teslimde: "", av: false, oturum: null };
+const SIFIR = { izle: "", acik: false, yol: null, git: 0, teslim: null, el: -9, hazir: new Set(), ilk: true, bos: 0, sonYer: null, is: null, sonra: 0, guc: 0, patron: "", pusu: -99, kos: 0, iksir: 0, teslimde: "", av: false, elde: "", oturum: null };
 const T = { ...SIFIR };
 export const takip = T;
 const patronMu = (veri, q) => q?.ObjectiveType === "kill" && veri.Monster(q.Target).Boss;
@@ -77,6 +77,16 @@ yontem(E.GameRoot, "WalkToGoal", function (eski) {
   }
   eski();
 });
+/* Toplama işi: malzeme, görevin geçtiği bölgedeki yaratıktan aranır; motor başka haritadaki en yakın sürüye götürüyordu */
+const TOPLA = { ice_s03: "bz_domuz" };
+yontem(E.GameRoot, "Goal", function (eski, t) {
+  const s = this.Session, c = s?.InWorld ? s.Self : null, q = c?.Tracked(s.Data, {}), id = q && TOPLA[q.Id];
+  if (!id || !c.Quests.ContainsKey(q.Id) || c.QuestReady(q)) return eski(t);
+  let en = null, u = 1e9;
+  for (const h of s.Data.Zone.Spawns.a) if (h.MonsterId === id) { const k = uz(h.Center, s.SelfPos); if (k < u) (u = k), (en = h); }
+  t.v = null;
+  return en ? en.Center.$c() : eski(t);
+});
 /* Varınca: patron göreviyse OTO patrona da vurur */
 yontem(E.GameRoot, "Arrive", function (eski, is) {
   if (is === "gok") return void this.Session.Request("auto", 0, 1, "");
@@ -99,7 +109,7 @@ yontem(E.GameRoot, "WalkTo", function (eski, hedef, npc) {
   const s = this.Session, a = diyar(hedef), b = s?.InWorld ? diyar(s.SelfPos) : a;
   if (!T.acik || !T.is || a === b || a?.ek || b?.ek) return eski(hedef, npc);
   if (!acikMi(s.Self, a)) return dur(), void this.Hud.Toast(s.Self.Level < a.ac ? `${a.ad} ${a.ac}. seviyede açılır` : `${a.ad} karşı krallığın toprağı`, false);
-  T.yol = { a, son: an() + 40, dene: 0 };
+  T.yol = { a, son: an() + 70, dene: 0 };
   this.Hud.Toast(s.Latest.InCombat ? "Savaş bitince yola çıkacaksın" : a ? `${a.ad} yolundasın` : "Krallığına dönüyorsun", true);
 });
 /* "Görevi al" deyince yola çıkar */
@@ -168,6 +178,18 @@ GR.$buyrugaGit = function (i) {
   if (this.route == null && uz(hedef, s.SelfPos) < 4) this.Arrive(is);
 };
 
+/** Haritanın herhangi bir noktasına: başka bölgedeyse önce oraya geçer, sonra yürür */
+GR.$yereGit = function (x, z) {
+  const s = this.Session;
+  if (!s?.InWorld || s.Latest.Dead) return;
+  if (this.Panels.Open) this.Panels.Close();
+  if (this.Hud.$sinama || diyar(s.SelfPos)?.ek) return void this.Hud.Toast("Önce buradaki mücadeleyi bitir", false);
+  this.StopRoute();
+  Object.assign(T, { acik: true, yol: null, git: 0, teslim: null, bos: an(), sonYer: null, is: () => this.$yereGit(x, z) });
+  this.WalkTo(V(x, z), null);
+  if (!T.yol) dur();
+};
+
 /* ---------- Görev yokken: seviyene uygun av yeri ----------
    Eskiden uzaklık baskın çıkıyor, yirmi dördüncü seviyede bile yanındaki zayıf sürüye gönderiyordu. */
 const avYeri = (veri, c, yer) => {
@@ -177,7 +199,8 @@ const avYeri = (veri, c, yer) => {
     const m = veri.Monster(h.MonsterId), d = diyar(h.Center);
     /* Kanlı Sınır'ın sürüleri 25. seviyeden sonra av yeridir */
     if (m.Boss || h.Count < 2 || m.Faction >= 0 || m.Level > c.Level + 1 || d?.ek || !acikMi(c, d) || (!d && veri.Zone.Influence(c.Faction.Index, h.Center) < 0.4 && !(m.Id.startsWith("ks_") && c.Level >= 25))) continue;
-    const k = m.Level * 40 - (d === burada ? uz(h.Center, yer) : 70);
+    /* Kendi krallığının bölgeleri önce gelir; eski sınır topraklarına ancak orada yer yoksa */
+    const k = m.Level * 40 - (m.Level > c.Level ? 55 : 0) - (d === burada ? uz(h.Center, yer) : 70) + (d?.k === c.Faction.Index ? 130 : 0) - (!d && KENTLER.some((q) => q.f === c.Faction.Index) ? 160 : 0);
     if (k > u) (u = k), (en = h);
   }
   return en;
@@ -214,6 +237,14 @@ yontem(E.GameRoot, "Update", function (eski) {
   T.sonra = n + 0.2;
   adim(this, s, n);
 });
+/** Bulunulan haritada kaçılacak yer: bölgede kamp, ana haritada kendi güvenli bölgen; zaten oradaysa yok */
+const siginak = (s) => {
+  const p = s.SelfPos, d = diyar(p);
+  if (d) { const K = kampi(d), h = V(d.x + K.x, d.z + K.z); return uz(h, p) > 6 ? h : null; }
+  if (d !== null) return null;
+  const l = s.Data.Zone.SafeZones.a.filter((q) => q.Faction === s.Self.Faction.Index && diyar(q.Center) === null).sort((a, b) => uz(a.Center, p) - uz(b.Center, p))[0];
+  return l && uz(l.Center, p) > 6 ? l.Center.$c() : null;
+};
 const adim = (o, s, n) => {
   const c = s.Self, veri = s.Data, L = s.Latest;
   if (L.Dead) return void (dur(), (T.teslim = null));
@@ -250,6 +281,15 @@ const adim = (o, s, n) => {
       }
     }
   }
+  /* Zincir kendiliğinden ilerlediyse (konuşmadan biten av gibi) sıradaki adıma da kendiliğinden geçer */
+  {
+    const { q, yeni } = izlenen(s), id = q && !yeni ? q.Id : "";
+    if (id && T.elde && T.elde !== id && T.acik && A.takip && !T.git && !T.teslim && c.Completed.Contains(T.elde)) {
+      if (L.AutoHunt) s.Request("auto", 0, 0, "");
+      (T.izle = id), (T.git = n + 1.6);
+    }
+    if (id) T.elde = id;
+  }
   /* Yeni alınan görev */
   if (T.git && n >= T.git) {
     if (n > T.git + 20) T.git = 0;
@@ -265,14 +305,23 @@ const adim = (o, s, n) => {
   /* Diyar yolculuğu */
   if (T.yol) {
     const y = T.yol;
-    if (n > y.son) dur();
+    if (n > y.son) dur(), L.InCombat && !L.AutoHunt && s.Request("auto", 0, 1, "");
     else if (diyar(s.SelfPos) === y.a) {
-      if (!y.vardi) y.vardi = n + 0.5;
+      if (!y.vardi) (y.vardi = n + 0.5), o.StopRoute();
       else if (n > y.vardi && !mesgul(o)) (T.yol = null), T.is?.();
     } else if (n > y.dene && !o.Panels.Open) {
       y.dene = n + 1.4;
-      if (!L.InCombat) s.Request("gec", 0, y.a ? DIYARLAR.indexOf(y.a) + 1 : 0, "");
-      else if (!L.AutoHunt) s.Request("auto", 0, 1, "");
+      if (!L.InCombat) s.Request("gec", 0, gecNo(y.a, s.Self.Faction.Index), "");
+      else {
+        /* Sürünün ortasında dövüş hiç bitmez: avı bırakır, güvenli yere doğru koşar; peşindekiler kopunca geçer. Kopmuyorlarsa dönüp dövüşür */
+        y.kac ??= n;
+        if (n - y.kac > 24) y.kac = n;
+        const kacis = n - y.kac < 13 && siginak(s);
+        if (!kacis) return void (L.AutoHunt || (o.StopRoute(), s.Request("auto", 0, 1, "")));
+        if (L.AutoHunt) s.Request("auto", 0, 0, "");
+        T.kos = n + 6;
+        if (o.route == null) o.WalkTo(kacis, null);
+      }
     }
     return;
   }

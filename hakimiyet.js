@@ -28,7 +28,7 @@ const BOLGE = [
 const SINIR_BOYU = ["", "ayaz", "gunes"];
 export const bolgeId = (f, i) => (i ? BOLGE[i].id : SINIR_BOYU[f]);
 const D_ = (id) => DIYARLAR.find((d) => d.id === id);
-const sancakYeri = (id, i) => { const d = D_(id), [x, z] = BOLGE[i].yer; return V(d.x + x, d.z + z); };
+const sancakYeri = (id, i) => { const d = D_(id), [x, z] = d.b ? [27, 58] : BOLGE[i].yer; return V(d.x + x, d.z + z); };
 
 /* ================================================================ Veri */
 const onceki = window.eldoria.hazirla;

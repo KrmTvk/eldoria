@@ -6,7 +6,7 @@ import { sahne, sahneOynat, perdeAc, sonra } from "./sahne.js";
 import { KRALLIK, bolum1 } from "./krallik.js";
 import { ANA_SAHNE, ANA_ZINCIR, bolumGorevleri, bolumIlerleme, bitenBolum, anaId } from "./gorev.js";
 import { KISILER } from "./senaryo_metin.js";
-import { diyar } from "./diyar.js";
+import { diyar, KENTLER } from "./diyar.js";
 const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
@@ -20,6 +20,24 @@ export const BOLUMLER = [
   ["Karanlığın Uyanışı", "Kadim Mühür zayıflar. Yeni yaratıklar, dünya bossları ve tehlikeli zindanlar ortaya çıkar.", 58],
   ["İki Krallığın Mirası", "İki krallığın geçmişindeki gerçek ortaya çıkar. Eldoria'nın geleceği için büyük mücadele başlar.", 80],
 ];
+/* 3.1.0: Valtheria'nın hikâyesi bölge bölge ilerler, her bölümde Ejderha Kalbi'nden bir parça */
+const VAL_BOLUM = [
+  ["İlk Parça", "Krallığının genç savaşçılarından biri olarak yola çık. Yeşilova'da toprağın altından kararmış taşlar çıkıyor.", 1],
+  ["Buzdaki Emir", "Kuzey Geçidi'nde gömülü bir birlik, saray mührü taşıyan bir emir ve uyanmaması gereken bir Taş Kral.", 20],
+  ["Gümüş Yalan", "Gümüşhisar bir gecede boşaldı. Tarihçi Maelis, Ejderha Kalbi'ni kimin kırdığını biliyor.", 35],
+  ["Eldoria'nın Adı", "Ayaz Dağları'nda göl çatlıyor. Kalbin bir sahibi var ve onu hatırlayanlar hâlâ yaşıyor.", 50],
+  ["Soğuk Güneş", "Güneş Tacı'nın rahipleri bir parçaya tapıyor. Işığı beslemek için insanların anılarını yakıyorlar.", 65],
+  ["Düşmüş Taç", "Kraliyet Harabeleri'nde dört yüz yıldır tahtından kalkmayan bir kral, son parçayı göğsünde taşıyor.", 80],
+];
+const VAL_SOZ = [
+  "İlk parça elinde. Onu gömdüren askerin miğferinde taç varmış.",
+  "İkinci parçayı Taş Kral kendi eliyle verdi. Emri dört yüz yıl önce Kral Theodar yazmış.",
+  "Ejderha Kalbi'ni Drakonia kırmadı. Theodar kendi elleriyle kırdı.",
+  "Eldoria bir ülkenin adı değil. Kalbin sahibinin adı.",
+  "Beşinci parça da sende. Savaşın her çarpışması onları biraz daha ısıtıyor.",
+  "Valtheria'nın altı parçası bir arada. Öteki yarısı Noxar'da ve ikisi aynı anda atıyor.",
+];
+export const bolumleri = (k) => (k === "ice" ? VAL_BOLUM : BOLUMLER);
 /* Bölüm bitince söylenen: [Valtheria, Drakonia] */
 const SON_SOZ = [
   ["Artık Valtheria'nın savaşçısısın. Üç taş parçası Kral'da, ama kaç parça daha olduğunu kimse bilmiyor.", "Artık Drakonia'nın savaşçısısın. Üç taş parçası Hükümdar'da, ama kaç parça daha olduğunu kimse bilmiyor."],
@@ -34,24 +52,24 @@ const SON_SOZ = [
 const SAHNE = {
   ice_s01: [
     ["o", "Demek sıradaki sensin, {ad}. Yaklaş."],
-    ["o", "Drakonia kuzey sınırlarımızı aştı. Birçok şehrimiz düştü, ağır kayıplar verdik. Ama teslim olmadık."],
+    ["o", "Drakonia sınırımızı zorluyor, köylerimiz sahipsiz. Ama bu sabahki haber sınırdan değil, Yeşilova'dan."],
     ["ben", "Emrinizi bekliyorum."],
-    ["o", "Bir orduyu ayakta tutan şey, tarlasına çıkabilen halktır. Köylüler Kurt Korusu'ndan geçemiyor."],
-    ["o", "İlk emrin bu: Asteron'un çevresini temizle. Onur, cesaret ve birlik!"],
+    ["o", "Kurtlar ormandan kaçıyor. Bir kurdu kaçıran şeyi bilmek isterim."],
+    ["o", "Güney kapısından çık, sürüyü seyrelt, kampta Muhtar Harlan'ı bul. Onur, cesaret ve birlik!"],
   ],
   ice_s05: [
     ["ben", "Kurtbaşının boynunda bunu buldum."],
     ["", "Taş ne sıcak ne soğuk. Avucunda, sanki içinde bir şey dinliyormuş gibi duruyor."],
     ["o", "Bunu daha önce gördüm. Kuzeyde, bir köyün küllerinin arasında."],
     ["ben", "Nedir bu?"],
-    ["o", "Yaşlılar Kadim Çekirdek'ten kopmuş der. Kimseye anlatma. Kralın bilmesi yeter."],
+    ["o", "Yaşlılar Ejderha Kalbi'nden koptu der. Kimseye anlatma. Kralın bilmesi yeter."],
   ],
   ice_s06: [
-    ["o", "İki parça daha. Demek doğruymuş, Çekirdek'in parçaları her yere dağılmış."],
+    ["o", "İki kırıntı daha. Demek doğruymuş, toprağın altından çıkıyorlar."],
     ["ben", "Goblinler bunları birine götürüyordu, efendim."],
-    ["o", "Drakonia'ya. Hükümdarları bu gücü tek başına istiyor. Kontrolsüz kalırsa bütün Eldoria'yı yok eder."],
-    ["o", "Bu yüzden parçaları önce biz bulacağız. Sen artık Valtheria'nın savaşçısısın, {ad}."],
-    ["", "Son kalemiz düşse bile krallığımız yaşayacak. Çünkü Valtheria'nın gücü, halkının yüreğindedir."],
+    ["o", "Ejderha Kalbi dünyayı ayakta tutardı. Kırıldığı gün savaş başladı, parçaları dört bir yana dağıldı."],
+    ["o", "Drakonia onları kendi kaderini değiştirmek için istiyor, biz eski düzeni korumak için. Önce biz bulacağız."],
+    ["o", "Harlan'a dön. Sen artık Valtheria'nın savaşçısısın, {ad}."],
   ],
   shadow_s01: [
     ["o", "Yaklaş, {ad}. Karanlıktan korkmuyorsun. Güzel."],
@@ -125,10 +143,10 @@ yontem(E.Hud, "$ctor", function (eski, kok) {
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
   const olu = !!s.Latest?.Dead;
-  if (olu !== this.$oluydu && this.$diril) (this.$oluydu = olu), olu && (this.$diril.textContent = diyar(s.SelfPos) ? "Kampta diril" : "Başkentte diril");
+  if (olu !== this.$oluydu && this.$diril) (this.$oluydu = olu), olu && (this.$diril.textContent = diyar(s.SelfPos) ? "Kampta diril" : KENTLER.some((k) => k.f === s.Self.Faction.Index) ? "Kalede diril" : "Başkentte diril");
 });
 /** Bölüm açılırken ekran kararır, adı yazar */
-export const bolumKarti = (i, son) => perdeAc(BOLUMLER[i][0], `${i + 1}. Bölüm`, () => {}, son, 2);
+export const bolumKarti = (i, son) => perdeAc(bolumleri(oyun().Session?.Self.Faction.Id)[i][0], `${i + 1}. Bölüm`, () => {}, son, 2);
 
 yontem(E.WorldRenderer, "Handle", function (eski, e) {
   const o = oyun(), c = o?.Session?.Self;
@@ -137,7 +155,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
     return void sonra(0.6, () => kart({
       arma: k, ust: "Eldoria artık iki krallık", baslik: `Hoş geldin, ${c.Name}`,
       yazi: [
-        yalaz ? "Yalazların yolu burada bitti. Kahramanın artık Savaşçı, palası da aynı kademeden bir kılıç oldu." : `${COGUL[c.Class.Id]} ${K.ad}'nın yanında savaşıyor. Kahramanın başkent ${K.baskent}'da uyandı.`,
+        yalaz ? "Yalazların yolu burada bitti. Kahramanın artık Savaşçı, palası da aynı kademeden bir kılıç oldu." : `${COGUL[c.Class.Id]} ${K.ad}'nın yanında savaşıyor. Kahramanın başkentte, ${K.baskent} meydanında uyandı.`,
         "Seviyen, eşyaların, altının ve loncan seninle geldi. Yeni hikâyenin ilk adımı görev kutunda.",
       ],
     }));
@@ -149,9 +167,21 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
       yazi: [`Yolun ${Y.ad}. ${Y.yazi}`, "Seviyen, eşyaların ve altının duruyor. Becerilerin on seviyeli oldu, puanların yenilerine geçti. Öteki yolu ya da başka bir kahramanı başkentteki Savaşçı Eğitmeni'nden seçebilirsin."],
     }));
   }
+  if (e.T === "tkt" && c) {
+    const b = bitenBolum(c), B = bolumleri(c.Faction.Id)[b];
+    const ac = () => (o.Hud.$snKok?.classList.contains("acik") ? sonra(1, ac) : kart({
+      arma: c.Faction.Id, ust: "Valtheria yeniden kuruldu", baslik: "Taçkent'e hoş geldin",
+      yazi: [
+        "Krallığın yeni başkentindesin: saray, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi. Güney kapısı Yeşilova'ya açılır; oradan Kraliyet Harabeleri'ne kadar altı bölge birbirine bağlı.",
+        B ? `Hikâyen yeniden yazıldı. ${b ? `Seviyenin altında kalan ${b} bölümü Hikâye penceresinde okuyabilirsin; senin` : "Senin"} sıran ${b + 1}. bölümde: ${B[0]}.` : "Hikâyen yeniden yazıldı. Altı bölümün hepsini Hikâye penceresinde okuyabilirsin.",
+        "Eski kale, sınırda Sınır Kalesi adıyla duruyor. Seviyen, eşyaların ve altının seninle geldi.",
+      ],
+    }));
+    return void sonra(0.5, ac);
+  }
   if (e.T === "blm" && c) {
-    const k = c.Faction.Id, s = BOLUMLER[e.N];
-    return void sonra(1.1, () => kart({ arma: k, ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: BOLUMLER[e.N - 1][0], yazi: [SON_SOZ[e.N - 1][k === "ice" ? 0 : 1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
+    const k = c.Faction.Id, B = bolumleri(k), s = B[e.N];
+    return void sonra(1.1, () => kart({ arma: k, ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: B[e.N - 1][0], yazi: [k === "ice" ? VAL_SOZ[e.N - 1] : SON_SOZ[e.N - 1][1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
   }
   eski(e);
 });
@@ -197,7 +227,7 @@ PENCERE.hikaye = function () {
   B.append(kapak);
   const git = () => (this.Close(), oyun().$goreveGit(q.Id));
   if (q && c.Level >= q.MinLevel) B.append(Btn(aktif && c.QuestReady(q) ? "Teslime git" : "Göreve git", "btn primary hk-devam", git).el);
-  BOLUMLER.forEach(([ad, ozet, sv], i) => {
+  bolumleri(k).forEach(([ad, ozet, sv], i) => {
     const bitti = i < biten, simdi = i === biten, boy = bolumGorevleri(k, i + 1).length, n = bolumIlerleme(c, i + 1);
     const alt = !simdi || !q ? ozet : c.Level < q.MinLevel ? `${q.Name} · ${q.MinLevel}. seviyede açılır` : !aktif ? `${q.Name}: ${s.Data.Npc(q.Giver).Name} seni bekliyor` : `${q.Name}: ${c.QuestReady(q) ? `${s.Data.Npc(q.TurnIn).Name} seni bekliyor` : `${q.Label}${q.Count > 1 ? ` ${c.QuestCount(q)}/${q.Count}` : ""}`}`;
     const r = el("button", "hk-bolum" + (bitti ? " biten" : simdi ? " simdi" : " kapali"), el("i", "", bitti ? "✓" : String(i + 1)), el("div", "", el("b", "", ad), el("span", "", alt)));
@@ -216,7 +246,7 @@ PENCERE.hikaye = function () {
 /* Bitmiş adımlar baştan okunur: sahnesi olanın konuşması, olmayanın kısa anlatımı */
 const oku = function (c, k, b) {
   const B = this.body.el, veri = this.s.Data, yer = (npc) => Object.entries(KISILER).find(([d]) => npc === "yol_" + d);
-  this.title.text = BOLUMLER[b][0];
+  this.title.text = bolumleri(k)[b][0];
   this.note.text = `${b + 1}. bölüm`;
   for (const id of bolumGorevleri(k, b + 1)) {
     if (!c.Completed.Contains(id)) break;

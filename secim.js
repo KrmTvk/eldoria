@@ -9,10 +9,10 @@ const FS = E.FrontScreens.prototype;
 
 /* ---------- Açılış hikâyesi (tasarım dosyasından) ---------- */
 const HIKAYE = [
-  { yazi: "Bir zamanlar aynı topraklarda yaşayan iki büyük halk, güç ve hâkimiyet mücadelesi yüzünden birbirine düşman oldu." },
-  { yazi: "Dünyanın merkezinde, yaşamın ve büyünün kaynağı olduğuna inanılan Kadim Çekirdek bulunuyordu.", alt: "Kadim bilginler onun enerjisini iki büyük krallığın atalarına emanet etti." },
-  { yazi: "İlk krallık düzeni, cesareti ve insan iradesini temsil ediyordu. İkinci krallık büyüyü, bilinmeyeni ve karanlık enerjiyi araştırıyordu.", alt: "İşte iki krallığın ayrılığı böyle başladı." },
-  { yazi: "Bugün iki krallık hâlâ savaşıyor.", alt: "Onları savaşa sürükleyen güç, sandıklarından çok daha eski ve tehlikeli." },
+  { yazi: "Eldoria'yı bir zamanlar tek bir kadim güç koruyordu: Ejderha Kalbi.", alt: "İki halk onun ışığında aynı topraklarda yaşadı." },
+  { yazi: "Sonra iki krallık onu tek başına yönetmek istedi.", alt: "Valtheria eski düzeni korumak için, Drakonia kaderini değiştirmek için." },
+  { yazi: "Savaşta Ejderha Kalbi parçalandı, parçaları dünyanın dört yanına dağıldı.", alt: "Yaratıklar değişti, kadim bölgeler bozuldu, eski uygarlıkların sırları açığa çıktı." },
+  { yazi: "Bugün iki krallık hâlâ savaşıyor.", alt: "Kalbin parçalarını ilk bulan, dünyanın kaderini yazacak." },
 ];
 
 /* ---------- Yapı taşları ---------- */

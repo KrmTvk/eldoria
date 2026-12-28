@@ -226,6 +226,7 @@ const SEKME = {
     this.body.Add(Text("Rütbeler", "section"));
     RUTBE.forEach(([s, ad, yazi], i) => B.append(el("div", "bk-r" + (i === r ? " on" : i > r ? " kapali" : ""), el("em", "bk-no", String(s)), el("div", "", el("b", "", ad), el("span", "", yazi)))));
     this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
+    this.foot.Add(Btn("Suya git", "btn primary", () => { const o = oyun(), y = window.eldoria.suBul?.(this.s.Data.Zone, this.s.Self, this.s.SelfPos); this.Close(); y ? o.$yereGit(y.x, y.z) : o.Hud.Toast("Yakında olta atılacak su yok", false); }));
   },
   yem(c, h, u) {
     const B = this.body.el;

@@ -329,7 +329,13 @@ const v3 = (a) => a.map((q) => new T.Vector3(...q));
 const ZEMIN = {
   "": { kat: ["cim", "toprak", "cakil", "kar"], boy: [2.6, 3.2, 3.4, 5], kol: 1, mey: [[0, -108, 16.6, 0], [93.53, 54, 22, 2.0944], [-93.53, 54, 22, -2.0944]],
     a: [[0.22, 0.185, 0.165], [0.44, 0.41, 0.35], [0.245, 0.23, 0.285]], b: [[0.17, 0.06, 0.045], [0.10, 0.155, 0.30], [0.13, 0.08, 0.215]], c: [[0.28, 0.235, 0.205], [0.55, 0.515, 0.44], [0.32, 0.30, 0.37]] },
-  bozkir: { kaya: [0.27, 0.25, 0.20], kat: ["cim", "toprak", "cakil", "kar"], a: [0.38, 0.35, 0.29], b: [0.10, 0.155, 0.30] },
+  /* 3.1.0: Valtheria. mey burada [x, z, r, dönüş] yerel ölçüyle ve d işaretiyle yazılır */
+  bozkir: { kaya: [0.27, 0.25, 0.20], kat: ["cim", "toprak", "cakil", "kar"], d: [[0, -98, 14.4], [14, 99, 16.4]], a: [0.36, 0.335, 0.28], b: [0.10, 0.155, 0.30] },
+  gumus: { kaya: [0.30, 0.29, 0.27], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.2, 3.4], d: [[0, -100, 14.4], [-2, 100, 17.4]], a: [0.43, 0.43, 0.42], b: [0.16, 0.21, 0.31] },
+  buz: { kaya: [0.25, 0.29, 0.36], kat: ["cim", "cakil", "kaya", "kar"], d: [[0, -98, 14.4], [6, 100, 17.4]], a: [0.40, 0.45, 0.52], b: [0.15, 0.26, 0.40] },
+  tac: { kaya: [0.40, 0.31, 0.19], kat: ["cim", "kum", "kesme", "toprak"], boy: [2.6, 3.4, 3.2, 3.2], d: [[0, -100, 14.4], [0, 102, 17.4]], a: [0.52, 0.45, 0.32], b: [0.42, 0.27, 0.07] },
+  harabe: { kaya: [0.17, 0.165, 0.18], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.2, 3.4], d: [[0, -100, 14.4], [0, 101, 19.4]], a: [0.27, 0.265, 0.285], b: [0.10, 0.11, 0.21] },
+  tackent: { kaya: [0.30, 0.28, 0.24], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.0, 2.9], kent: 1, d: [[0, 0, 22.4], [0, -46, 14.9], [28, 68, 9.5]], a: [0.46, 0.43, 0.37], b: [0.10, 0.155, 0.30], c: [0.56, 0.525, 0.45] },
   batak: { kaya: [0.075, 0.068, 0.105], kat: ["cim", "cakil", "kaya", "kar"], a: [0.15, 0.135, 0.20], b: [0.20, 0.07, 0.36], lav: 2 },
   col: { kaya: [0.36, 0.19, 0.115], kat: ["cim", "kum", "kaya", "kar"], a: [0.43, 0.345, 0.24], b: [0.26, 0.13, 0.085] },
   kor: { kaya: [0.10, 0.085, 0.08], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.165, 0.16], b: [0.24, 0.10, 0.055] },
@@ -353,7 +359,7 @@ const ZEMIN = {
   yayla: { kaya: [0.12, 0.075, 0.062], kat: ["cim", "cakil", "kaya", "kar"], a: [0.21, 0.155, 0.14], b: [0.30, 0.10, 0.05], lav: 1 },
   kuf: { kaya: [0.12, 0.115, 0.145], kat: ["cim", "toprak", "cakil", "kar"], a: [0.21, 0.195, 0.24], b: [0.14, 0.08, 0.23] },
   tuz: { kaya: [0.44, 0.40, 0.345], kat: ["cim", "kum", "kaya", "kar"], boy: [2.6, 3.6, 3.6, 5], a: [0.46, 0.43, 0.385], b: [0.30, 0.215, 0.155] },
-  ayaz: { kaya: [0.27, 0.30, 0.35], kat: ["cim", "toprak", "kaya", "kar"], a: [0.39, 0.42, 0.47], b: [0.17, 0.245, 0.35] },
+  ayaz: { kaya: [0.27, 0.30, 0.35], kat: ["cim", "toprak", "kaya", "kar"], d: [[0, -98, 14.4], [10, 98, 16.4]], a: [0.39, 0.42, 0.47], b: [0.17, 0.245, 0.35] },
   gunes: { kaya: [0.085, 0.077, 0.098], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.17, 0.205], b: [0.19, 0.09, 0.34], lav: 2 },
   gok: { kaya: [0.15, 0.14, 0.21], kat: ["cim", "cakil", "tas", "kar"], a: [0.34, 0.32, 0.42], b: [0.20, 0.10, 0.38], lav: 2 },
 };
@@ -365,9 +371,12 @@ const yer = {}; // diyar -> merkez; diyar.js bildirir
 function zemin(ad) {
   const id = ad.includes("diyar_") ? ad.split("diyar_")[1] : "", z = ZEMIN[id];
   const mer = yer[id] ?? { x: 0, z: 0 };
-  const mey = z.mey?.length === 0 ? [[0, 0, -99, 0], [0, 0, -99, 0], [0, 0, -99, 0]] : z.mey ?? [[-mer.x, mer.z - 56, 13.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
+  const yerel = z.d?.map(([x, y, r]) => { if (!z.kent) return [-(mer.x + x), mer.z + y, r, 0]; const a = (z.kent * 120 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [-(mer.x + x * c + y * s), mer.z - x * s + y * c, r, z.kent * 2.0944]; });
+  if (yerel) while (yerel.length < 3) yerel.push([0, 0, -99, 0]);
+  const mey = yerel ? yerel : z.mey?.length === 0 ? [[0, 0, -99, 0], [0, 0, -99, 0], [0, 0, -99, 0]] : z.mey ?? [[-mer.x, mer.z - 56, 13.8, 0], [-mer.x, mer.z + 55, 14.8, 0], [0, 0, -99, 0]];
   const uc = (q) => (Array.isArray(q[0]) ? v3(q) : v3([q, q, q]));
   const m = new T.MeshLambertMaterial({ map: R.texture(ad) }), mask = R.texture(ad + "_mask", { srgb: false }), hazir = { value: 0 };
+  m.$mask = mask;
   R.patch(m, {
     uniforms: {
       uRenk: renk, uNorm: norm, uIslak: islak, ...lamba,

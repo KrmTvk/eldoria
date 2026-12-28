@@ -82,6 +82,7 @@ import "./deniz_dunya.js";
 import "./denizler.js";
 import "./adalar.js";
 import "./seyir.js";
+import "./kent.js";
 import "./yukle.js";
 import "./yedek.js";
 import "./web.js";
