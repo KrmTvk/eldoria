@@ -1,8 +1,8 @@
 // ELDORIA 0.4.0: Okçu sınıfı ve eğitmende sınıf değiştirme.
 // Model "archer" ile uçan ok "arrow" assets/pack3.json içindedir; simgeler assets/manifest.json içinde.
 import { sar, yontem, V, olay, Box, Text, Btn, Icon, KOMUT, aktifAlan } from "./yenilikler.js";
+import { KARAKTER, YOL, karakterNo } from "./yol.js";
 const { U, E } = window.eldoria;
-const SINIF_SIRA = ["warrior", "mage", "archer", "ninja", "shaman", "raven"]; // ilk üçü Valtheria, son üçü Drakonia
 
 /* ---------- Veri ---------- */
 const SINIF = {
@@ -87,24 +87,25 @@ yontem(E.World, "Isinla", function (eski, p, ...a) {
   eski(p, ...a);
 });
 
-/* ---------- Sınıf değiştirme ---------- */
-const sinifUcreti = (c) => c.Level * 25;
-const silahlar = (veri, id) => [...veri.Items.Values].filter((d) => d.Type === 0 && d.ClassId === id);
+/* ---------- Gelişim yolu değiştirme: aynı karakterin öteki yolu ucuz, başka bir karakter pahalı ---------- */
+const sinifUcreti = (c, id) => c.Level * (karakterNo(id) === karakterNo(c.Class.Id) ? 25 : 60);
+/** Bir silahın öteki yoldaki eşi: aynı seviyenin silahı, aynı nitelikle ("k40_warrior~3" -> "k40_rune~3") */
+const esi = (veri, d, id) => {
+  const [kok, ...ek] = d.Id.split("~"), hepsi = [...veri.Items.Values], ef = /^ef_/.test(kok), sv = (hepsi.find((x) => x.Id === kok) ?? d).Level;
+  const l = hepsi.filter((x) => x.Type === 0 && x.ClassId === id && !/~|_b$/.test(x.Id) && /^ef_/.test(x.Id) === ef);
+  const y = l.reduce((a, b) => (a && Math.abs(a.Level - sv) <= Math.abs(b.Level - sv) ? a : b), null);
+  return y && (veri.Item([y.Id, ...ek].join("~")) ?? y);
+};
 KOMUT.sinif = function (p, k) {
   const c = p.C;
   const yeni = this.Data.Class(k.S);
   if (!yeni || yeni === c.Class || this.NearNpc(p, "quest") == null) return;
-  if ((SINIF_SIRA.indexOf(yeni.Id) < 3) !== (SINIF_SIRA.indexOf(c.Class.Id) < 3)) return this.Fail(p, "O sınıf öteki krallığın.");
-  if (this.Time < p.CombatUntil) return this.Fail(p, "Savaşın içindeyken sınıf değiştiremezsin.");
-  if (c.Gold < sinifUcreti(c)) return this.Fail(p, "Altının yetmiyor.");
-  c.Gold -= sinifUcreti(c);
+  if (this.Time < p.CombatUntil) return this.Fail(p, "Savaşın içindeyken yol değiştiremezsin.");
+  const ucret = sinifUcreti(c, yeni.Id);
+  if (c.Gold < ucret) return this.Fail(p, "Altının yetmiyor.");
+  c.Gold -= ucret;
   // Eski sınıfın silahları aynı kademede yeni sınıfın silahına döner, artısı kalır.
-  const eskiler = silahlar(this.Data, c.Class.Id);
-  const yeniler = silahlar(this.Data, yeni.Id);
-  for (const s of [...c.Equip, ...c.Bag]) {
-    const i = s ? eskiler.indexOf(s.Def) : -1;
-    if (i >= 0) s.Def = yeniler[i];
-  }
+  for (const s of [...c.Equip, ...c.Bag]) if (s?.Def.Type === 0 && s.Def.ClassId === c.Class.Id) s.Def = esi(this.Data, s.Def, yeni.Id) ?? s.Def;
   if (c.Ek.g) c.Ek.g.s ??= c.Class.Id;
   c.Class = yeni;
   c.Spec = "";
@@ -161,7 +162,7 @@ yontem(E.Effects, "Tick", function (eski, dt) {
 
 const okcuMu = (r, id) => {
   const g = r.Views.a.find((x) => x.Snap.Id === id && x.Snap.Kind === 0);
-  return !!g && /^(archer|raven)$/.test(r.session.Data.Classes.a[g.Snap.Def].Id);
+  return !!g && /^archer$/.test(r.session.Data.Classes.a[g.Snap.Def].Id);
 };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   const yer = V(o.X, o.Z);
@@ -169,7 +170,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T === "snf") {
     this.fx.Column(this.fx.Ground(yer), new U.Color(1, 0.8, 0.35));
     this.sound.Play("levelup", 0.8, E.Vec2.Distance(yer, this.session.SelfPos), 1.15);
-    if (o.Src === this.session.Latest.SelfId) this.hud.Banner(this.session.Data.Class(o.S).Name, "Yeni sınıfın hazır", 2.8);
+    if (o.Src === this.session.Latest.SelfId) this.hud.Banner(this.session.Data.Class(o.S).Name, YOL[o.S]?.ad ?? "", 2.8);
     return;
   }
   if (o.T === "imp" && o.S === "hunter_trap") {
@@ -268,7 +269,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
 yontem(E.Panels, "Npc", function (eski) {
   eski();
   if (!this.npc.Id.startsWith("trainer_")) return;
-  const b = Btn("Sınıf değiştir", "btn", () => {
+  const b = Btn("Gelişim yolu", "btn", () => {
     this.$sec = "";
     this.Go("sinif");
   });
@@ -279,33 +280,29 @@ yontem(E.Panels, "Rebuild", function (eski) {
   if (this.kind === "sinif") this.Siniflar();
 });
 E.Panels.prototype.Siniflar = function () {
-  const c = this.s.Self;
-  const ucret = sinifUcreti(c);
-  this.title.text = "Sınıf değiştir";
+  const c = this.s.Self, ben = karakterNo(c.Class.Id);
+  this.title.text = "Gelişim yolu";
   this.note.text = this.Num(c.Gold) + " altın";
   this.foot.Add(Btn("Geri", "btn", () => this.Go("npc")));
-  this.body.Add(
-    Text(
-      `Ücreti ${this.Num(ucret)} altın. Seviyen, altının ve zırhın kalır; silahın aynı güçte yeni sınıfının silahına dönüşür.` + (c.Spec ? " Uzmanlığını yeniden seçersin." : ""),
-      "text",
-    ),
-  );
-  /* Yalnız kendi krallığının üç sınıfı */
-  for (const k of this.s.Data.Classes.a.filter((k) => (SINIF_SIRA.indexOf(k.Id) < 3) === (SINIF_SIRA.indexOf(c.Class.Id) < 3))) {
-    const simdi = k.Id === c.Class.Id;
-    const kesin = this.$sec === k.Id;
-    const b = simdi
-      ? Text("Şu anki", "text muted alindi")
-      : Btn(kesin ? "Kesin seç" : "Seç", "btn small" + (kesin ? " primary" : ""), () => {
-          if (!kesin) {
-            this.$sec = k.Id;
-            return this.Rebuild();
-          }
-          this.$sec = "";
-          this.s.Request("sinif", 0, 0, k.Id);
-          this.Close();
-        });
-    if (!simdi) b.SetEnabled(c.Gold >= ucret);
-    this.body.Add(Box("item-row", [Icon("class_" + k.Id, "slot-icon"), Box("item-row-body", [Text(k.Name, "item-row-title"), Text(k.Role + ". " + k.Desc, "item-row-sub")]), b]));
+  this.body.Add(Text("Seviyen, altının ve zırhın kalır. Silahın aynı güçte yeni yolunun silahına döner, beceri puanların geri gelir.", "text"));
+  for (const no of [ben, ...Object.keys(KARAKTER).filter((k) => k !== ben)]) {
+    const K = KARAKTER[no];
+    this.body.Add(Text(`${K.ad}, ${K.tur}` + (no === ben ? "" : ` · ${this.Num(sinifUcreti(c, K.yol[0]))} altın`), "section" + (no === ben ? " first" : "")));
+    for (const id of K.yol) {
+      const Y = YOL[id], simdi = id === c.Class.Id, kesin = this.$sec === id, ucret = sinifUcreti(c, id);
+      const b = simdi
+        ? Text("Şu anki", "text muted alindi")
+        : Btn(kesin ? "Kesin seç" : "Seç", "btn small" + (kesin ? " primary" : ""), () => {
+            if (!kesin) {
+              this.$sec = id;
+              return this.Rebuild();
+            }
+            this.$sec = "";
+            this.s.Request("sinif", 0, 0, id);
+            this.Close();
+          });
+      if (!simdi) b.SetEnabled(c.Gold >= ucret);
+      this.body.Add(Box("item-row", [Icon("class_" + id, "slot-icon"), Box("item-row-body", [Text(Y.ad, "item-row-title"), Text(Y.rol.join(", ") + (no === ben && !simdi ? `. ${this.Num(ucret)} altın` : ""), "item-row-sub")]), b]));
+    }
   }
 };

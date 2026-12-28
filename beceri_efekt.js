@@ -372,4 +372,4 @@ yontem(E.WorldRenderer, "Skill", function (eski, o, ...a) {
 });
 void V;
 void kanli;
-export { nesne, SES, BSES, BAS, SARS, ARA };
+export { nesne, ark, SES, BSES, BAS, SARS, ARA };

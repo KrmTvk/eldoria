@@ -34,7 +34,7 @@ window.eldoria.hazirla = (metin) => {
   }
   yaz("monsters", mon);
   /* Yaratıklar sertleşince ince zırhlı sınıflar geride kalıyordu */
-  const DAYANIM = { mage: { hp: 118, hpPerLevel: 20, def: 3.6, defPerLevel: 0.95 }, archer: { hp: 122, hpPerLevel: 19.5, defPerLevel: 1 }, ninja: { hp: 128, hpPerLevel: 20.5, defPerLevel: 1.1 }, shaman: { hpPerLevel: 21.5 } };
+  const DAYANIM = { mage: { hp: 120, hpPerLevel: 20.4, def: 3.7, defPerLevel: 0.98 }, archer: { hp: 122, hpPerLevel: 19.5, defPerLevel: 1 }, ninja: { hp: 128, hpPerLevel: 20.5, defPerLevel: 1.1 }, shaman: { hpPerLevel: 21.5 } };
   yaz("classes", oku("classes").map((c) => {
     const d = DAYANIM[c.id];
     if (!d) return c;

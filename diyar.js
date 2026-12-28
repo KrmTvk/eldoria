@@ -166,7 +166,9 @@ const GOKLER = [
   ["shaman", "gok_dal", "Gök Dalı", "staff", 47, { hp: 60, mp: 80, crit: 0.05 }],
   ["mage", "gok_goz", "Gök Gözü", "staff", 50, { mp: 90, crit: 0.08 }],
   ["archer", "gok_yay", "Gök Yayı", "bow", 47, { crit: 0.11 }],
-  ["raven", "gok_arbalet", "Gök Arbaleti", "raven_1", 46, { crit: 0.12 }],
+  ["zihin", "gok_zihin", "Gök Ağırlığı", "sword", 49, { def: 8, crit: 0.05 }],
+  ["rune", "gok_rune", "Gök Rünü", "sword", 47, { crit: 0.08 }],
+  ["ejder", "gok_ejder", "Gök Ejderi", "staff", 47, { hp: 40, mp: 80, crit: 0.07 }],
 ];
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {

@@ -16,11 +16,13 @@ const gunNo = () => Math.floor((simdi() + 10800) / 86400), haftaNo = () => Math.
 /* ---------- Veri: her sınıftan bir kadın bir erkek dövüşçü ---------- */
 const DOVUS = {
   warrior: { behavior: "brute", range: 2.4, interval: 1.6, windup: 0.5, speed: 4.6 },
+  zihin: { behavior: "brute", range: 2.8, interval: 1.7, windup: 0.55, speed: 4.5 },
+  rune: { behavior: "brute", range: 2.5, interval: 1.4, windup: 0.42, speed: 5, onHit: "burn" },
+  ejder: { behavior: "ranged", range: 8.5, interval: 1.6, windup: 0.5, speed: 4.8, shot: "ember", onHit: "burn" },
   ninja: { behavior: "pack", range: 2.2, interval: 1.15, windup: 0.32, speed: 5.9, onHit: "poison" },
   shaman: { behavior: "ranged", range: 8, interval: 1.7, windup: 0.5, speed: 4.8, shot: "ember" },
   mage: { behavior: "ranged", range: 9, interval: 1.75, windup: 0.55, speed: 4.5, shot: "ember", onHit: "burn" },
   archer: { behavior: "ranged", range: 9.5, interval: 1.45, windup: 0.4, speed: 5, shot: "arrow" },
-  raven: { behavior: "ranged", range: 9.5, interval: 1.3, windup: 0.36, speed: 5, shot: "civata" },
 };
 const kimlik = (o) => "arena_" + o.sinif.Id + (o.kadin ? "_k" : "");
 const onceki = window.eldoria.hazirla;

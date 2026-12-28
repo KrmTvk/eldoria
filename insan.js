@@ -235,6 +235,7 @@ assets.spawn = (ad, ...a) => {
   if (!assets.urls["Insan/" + DOKU(ad) + "_r"]) return n;
   const agac = [];
   n.$o.traverse((h) => h.isMesh && agac.push(h));
+  if (!agac.length) return n; // modeli henüz inmedi
   const o = n.GetComponentInChildren(U.Renderer);
   let sancak = "fire";
   const kur = (m) => {

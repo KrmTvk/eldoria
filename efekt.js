@@ -384,7 +384,7 @@ const haleTak = (v, no) => {
     const uc = BOYLAR.get(an);
     if (!uc) continue;
     hGeo ??= new T.PlaneGeometry(1, 1);
-    const asa = ad0 === "mage" || ad0 === "shaman", dip = ad0 === "archer" ? uc.clone().setY(-uc.y) : asa ? uc.clone().multiplyScalar(0.62) : uc.clone().multiplyScalar(0.12);
+    const asa = ad0 === "mage" || ad0 === "shaman" || ad0 === "ejder", dip = ad0 === "archer" ? uc.clone().setY(-uc.y) : asa ? uc.clone().multiplyScalar(0.62) : uc.clone().multiplyScalar(0.12);
     const m = new T.Mesh(hGeo, new T.ShaderMaterial({
       ...CARPIK, side: T.DoubleSide,
       uniforms: { uDip: { value: dip }, uUc: { value: uc }, uEn: { value: asa ? 0.24 : 0.17 }, uRenk: { value: new T.Vector3(...H.renk).multiplyScalar(H.k) }, uAn: hAn },
@@ -1163,7 +1163,7 @@ yontem(E.WorldRenderer, "Skill", function (eski, o, v, uzak) {
 
 /* ---------- Vuruş, savurma, isabet ---------- */
 const HAYVAN = { wolf: 1, boar: 0.8, spider: 1, dragon: 2.6, guardian: 2, cat: 0.8 };
-const IZRENK = { yalaz: RENK.kor, ninja: [0.72, 0.62, 1], shaman: RENK.ruh, mage: [1, 0.55, 0.25] };
+const IZRENK = { yalaz: RENK.kor, zihin: [0.4, 0.8, 1], ninja: [0.72, 0.62, 1], rune: [1, 0.2, 0.28], shaman: [0.55, 0.85, 1], mage: [0.85, 0.2, 0.4], ejder: [1, 0.62, 0.2] };
 const bilgi = (w, id) => w.Views.a.find((q) => q.Snap.Id === id);
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   const fx = this.fx;
@@ -1189,7 +1189,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     const ad = v.name.replace(/_k$/, "");
     if (ad === "archer" || ad === "raven" || ad === "scout" || HAYVAN[ad]) return;
     const art = g.Snap.Flags & 4096 ? 1.15 : 0.85, r = IZRENK[ad] ?? [1, 0.86, 0.66];
-    izBasla(v, r, { guc: ad === "mage" || ad === "shaman" ? 0.5 : art });
+    izBasla(v, r, { guc: ad === "mage" || ad === "shaman" || ad === "ejder" ? 0.5 : art });
     if (ad === "ninja") izBasla(v, r, { guc: art, kemik: "propL" });
     return;
   }

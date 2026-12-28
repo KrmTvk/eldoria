@@ -41,7 +41,7 @@ const DUSMAN = [
   er("ulas", "Karakam Ulaş", "shaman", { ...BEY, behavior: "ranged", range: 8.5, shot: "spirit", hp: 2300, title: "Ruh bağlayan" }),
   er("balaban", "Balaban Bey", "archer", { ...BEY, behavior: "ranged", range: 9.5, shot: "arrow", interval: 1.5, hp: 2600, title: "Yolları kapatan av beyi" }),
   er("kulbaba", "Kül Baba", "mage", { ...BEY, behavior: "ranged", range: 8.5, shot: "ember", hp: 2500, tint: [0.75, 0.66, 0.64], title: "Ateşleri söndüren rahip" }),
-  ...["", "_k"].flatMap((k) => [er("yansi" + k, "Yansıman", "mage" + k, { ...BEY, behavior: "ranged", range: 9, shot: "spirit", hp: 1900, scale: 1, tint: [0.45, 0.55, 0.85] }), er("oteki" + k, "Öteki Sen", "raven" + k, { ...BEY, hp: 2300, scale: 1.05, tint: [2, 0.95, 0.5] })]),
+  ...["", "_k"].flatMap((k) => [er("yansi" + k, "Yansıman", "mage" + k, { ...BEY, behavior: "ranged", range: 9, shot: "spirit", hp: 1900, scale: 1, tint: [0.45, 0.55, 0.85] }), er("oteki" + k, "Öteki Sen", "rune" + k, { ...BEY, hp: 2300, scale: 1.05, tint: [2, 0.95, 0.5] })]),
   /* Yanında dövüşenler */
   er("d_kutay", "Kutay", "warrior"), er("d_ondort", "On Dört", "ninja"), er("d_nine", "Ayzıt Nine", "shaman_k", { tint: [0.75, 1.15, 1.3] }), er("d_karayele", "Karayele", "wolf", { scale: 1.9, tint: [0.24, 0.24, 0.34] }), er("d_sunay", "Sunay", "archer_k"),
 ];
@@ -84,15 +84,15 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   } catch {}
   return c;
 });
-const kayit = (c) => ((c.Ek.hk ??= { g: 0 })[c.Class.Id] ??= [0, 0, 0, 0]);
+const kayit = (c) => ((c.Ek.hk ??= { g: 0 })[c.Class.Kok] ??= [0, 0, 0, 0]);
 /** Sınıfının hikâyesi nerede? acik: bu bölüm seviyesine göre oynanabilir mi */
 export const hikaye = (c) => {
-  const s = c.Class.Id, h = HIKAYE[s], k = c.Ek.hk?.[s] ?? [0, 0, 0, 0], [b, a, n, karar] = k;
+  const s = c.Class.Kok, h = HIKAYE[s], k = c.Ek.hk?.[s] ?? [0, 0, 0, 0], [b, a, n, karar] = k;
   if (!h) return { s, h: null, b: 0, a: 0, n: 0, karar: 0, bolum: null, adim: null, acik: false, anahtar: "" };
   const bolum = h.bolum[b] ?? null;
   return { s, h, b, a, n, karar, bolum, adim: bolum?.[2][a] ?? null, acik: !!bolum && c.Level >= SV[b], anahtar: s + b + "." + a };
 };
-export const hikayeBitti = (c, s = c.Class.Id) => (c.Ek.hk?.[s]?.[0] ?? 0) >= 6;
+export const hikayeBitti = (c, s = c.Class.Kok) => (c.Ek.hk?.[s]?.[0] ?? 0) >= 6;
 const parcalar = (c) => SINIF.filter((s) => hikayeBitti(c, s));
 
 /* ================================================================ Yerler */
@@ -168,7 +168,7 @@ W.HkTemizle = function (p) {
 };
 W.HkKoy = function (p, id, yer, { can = 1, hasar = 1, ozel = {} } = {}) {
   const asil = this.Data.Monster("hk_" + id), L = Math.max(2, p.C.Level), k = L / 10, gc = L > 20 ? tasiGuc(10, L) : { hp: Math.pow(k, 1.5), atk: Math.pow(k, 0.9), def: Math.pow(k, 0.6), xp: k }, ol = p.$hkOl, kolay = Math.min(1, 0.62 + L * 0.03) * (ol && ol.a === hikaye(p.C).anahtar ? Math.max(0.4, 1 - 0.16 * ol.n) : 1); // aynı dövüşte her düşüş düşmanı biraz yumuşatır
-  const kalabalik = (1 + 0.25 * (p.Grup?.length ?? 0)) * (SERT[p.C.Class.Id] ?? 1);
+  const kalabalik = (1 + 0.25 * (p.Grup?.length ?? 0)) * (SERT[p.C.Class.Kok] ?? 1);
   const d = Object.assign(Object.create(Object.getPrototypeOf(asil)), asil, {
     Level: L, Hp: Math.max(12, Math.round(asil.Hp * gc.hp * can * kolay * kalabalik)), Atk: Math.round(asil.Atk * gc.atk * hasar * kolay), Def: Math.round(asil.Def * gc.def), Xp: Math.round(asil.Xp * gc.xp * 0.35), Drops: [],
   }, ozel);
@@ -538,11 +538,11 @@ export const YADIGAR = {
   archer: ["Mavi Tüylü Ok", "tuy", "saldırı +%0,6, kritik gücü +%1,5", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.006 * n))), (s.CritPower += 0.015 * n)), ["Eve Dönen Ok", "Her sekizinci vuruşun mavi bir oka döner, %80 daha sert vurur."], ["Ormanın Gözü", "Bosslara gücün +%8."]],
   raven: ["Kara Tüy", "tuy", "saldırı +%0,8, can +%0,8", (s, n) => ((s.Atk = Math.round(s.Atk * (1 + 0.008 * n))), (s.Hp = Math.trunc(s.Hp * (1 + 0.008 * n)))), ["Paylaşılan Kor", "Yendiğin her yaratık canının %3'ünü geri verir."], ["Taşınan Yemin", "Canın azaldıkça gücün artar, en çok +%15."]],
 };
-const guc = (c) => (c.$hkG = hikayeBitti(c) ? c.Class.Id + (c.Ek.hk[c.Class.Id][3] || 1) : "");
+const guc = (c) => (c.$hkG = hikayeBitti(c) ? c.Class.Kok + (c.Ek.hk[c.Class.Kok][3] || 1) : "");
 yontem(E.Character, "ComputeStats", function (eski) {
-  const s = eski(), k = this.Ek.hk?.[this.Class.Id];
+  const s = eski(), k = this.Ek.hk?.[this.Class.Kok];
   if (!k) return (this.$hkG = ""), s;
-  if (k[0]) YADIGAR[this.Class.Id][3](s, k[0]);
+  if (k[0]) YADIGAR[this.Class.Kok][3](s, k[0]);
   const g = guc(this);
   if (g === "warrior2") (s.Def = Math.round(s.Def * 1.08)), (s.Hp = Math.trunc(s.Hp * 1.04));
   else if (g === "mage2") (s.Atk = Math.round(s.Atk * 1.04)), (s.Mp = Math.trunc(s.Mp * 1.12));

@@ -1,6 +1,7 @@
-// ELDORIA 2.0.0: yeni oyun ekranı. Açılış hikâyesi, krallık seçimi, sınıf seçimi, isim. Dikeyde alt alta, yatayda yan yana dizilir.
+// ELDORIA 3.0.0: yeni oyun ekranı. Açılış hikâyesi, krallık, karakter ve gelişim yolu, isim. Dikeyde alt alta, yatayda yan yana dizilir.
 import { yontem, Btn, Icon, oyun } from "./yenilikler.js";
-import { KRALLIK, SINIFLAR } from "./krallik.js";
+import { KRALLIK } from "./krallik.js";
+import { KARAKTER, YOL, YOL_SIRA, karakterNo } from "./yol.js";
 import { modelAdi } from "./kadin.js";
 import { yuz } from "./arayuz.js";
 const { U, E } = window.eldoria;
@@ -82,14 +83,13 @@ const EKRAN = {
         el("div", "sc-ic",
           el("div", "sc-bas", el("div", "sc-arma " + k), el("div", "", el("h3", "", K.ad), el("span", "sc-tur", K.tur))),
           el("p", "sc-soz", "“" + K.soz + "”"),
-          el("div", "sc-siniflar", ...K.sinif.map((s) => el("span", "", ikon("class_" + s, "sc-sinif-ikon"), f.data.Class(s).Name))),
+          el("div", "sc-siniflar", ...Object.values(KARAKTER).map((x) => el("span", "", x.ad))),
           el("div", "sc-ek", el("div", "",
             el("p", "sc-anlat", K.yazi),
             el("p", "sc-baskent", el("b", "", "Başkent "), K.baskent),
             el("p", "sc-yemin", "“" + K.yemin + "”"),
             dugme("btn primary sc-katil", () => {
               f.faction = k;
-              if (!K.sinif.includes(f.cls)) f.cls = K.sinif[0];
               D.adim = "sinif";
               f.$ciz();
             }, K.ad + (k === "ice" ? "'ya katıl" : "'ya katıl")),
@@ -99,8 +99,7 @@ const EKRAN = {
         if (o.target.closest(".Button") || D.k === k) return;
         D.k = k;
         f.faction = k;
-        if (!K.sinif.includes(f.cls)) f.cls = K.sinif[0];
-        for (const x of KRALLIK[k].sinif) modelAdi(f.data.Class(x), true); // sıradaki ekranın dokuları şimdiden insin
+        for (const x of YOL_SIRA) modelAdi(f.data.Class(x), true); // sıradaki ekranın dokuları şimdiden insin
         kok.className = "sc sc-krallik ac ac-" + k;
         f.Clicked?.();
       });
@@ -111,20 +110,30 @@ const EKRAN = {
   },
 
   sinif(f, D) {
-    const k = f.faction, K = KRALLIK[k], s = SINIFLAR[f.cls], C = f.data.Class(f.cls), kok = el("div", "sc sc-sinif " + k);
+    const k = f.faction, K = KRALLIK[k], no = karakterNo(f.cls), P = KARAKTER[no], s = YOL[f.cls], kok = el("div", "sc sc-sinif " + k);
+    const sec = (id) => {
+      if (f.cls === id) return;
+      f.cls = id;
+      (D.yol ??= {})[karakterNo(id)] = id; // karaktere dönünce son bakılan yol açılır
+      f.$ciz();
+      f.Clicked?.();
+    };
     kok.append(
       el("div", "sc-cevir"),
-      el("div", "sc-tepe", f.$geri("krallik"), el("div", "sc-arma " + k), el("div", "", el("h2", "", K.ad), el("span", "sc-tur", "Sınıfını seç"))),
+      el("div", "sc-tepe", f.$geri("krallik"), el("div", "sc-arma " + k), el("div", "", el("h2", "", P.ad), el("span", "sc-tur", P.tur + " · " + K.ad))),
       el("div", "sc-panel",
-        el("div", "sc-uc", ...K.sinif.map((x) => dugme("sc-yuz" + (x === f.cls ? " on" : ""), () => {
-          if (f.cls === x) return;
-          f.cls = x;
-          f.$ciz();
-          f.Clicked?.();
-        }, ikon(yuz(x, f.$kadin), "sc-yuz-resim"), el("b", "", f.data.Class(x).Name)))),
-        el("div", "sc-rol", ...s.rol.map((r) => el("span", "", r))),
+        el("div", "sc-uc", ...Object.entries(KARAKTER).map(([n, x]) => {
+          const id = D.yol?.[n] ?? x.yol[0], b = dugme("sc-yuz" + (n === no ? " on" : ""), () => sec(id), ikon(yuz(n === no ? f.cls : id, f.$kadin), "sc-yuz-resim"), el("b", "", x.ad));
+          b.dataset.k = n;
+          return b;
+        })),
+        el("div", "sc-yollar", ...P.yol.map((id) => {
+          const b = dugme("sc-yol" + (id === f.cls ? " on" : ""), () => sec(id), el("b", "", YOL[id].ad), el("span", "", YOL[id].oz));
+          b.dataset.y = id;
+          return b;
+        })),
         el("p", "sc-anlat", s.yazi),
-        el("p", "sc-silah", ikon("class_" + f.cls, "sc-silah-ikon"), el("span", "", el("b", "", "Silah: "), s.silah)),
+        el("p", "sc-silah", el("span", "", el("b", "", "Silah: "), s.silah)),
         el("div", "sc-son",
           el("div", "sc-cins", ...[[false, "Erkek", "♂"], [true, "Kadın", "♀"]].map(([v, ad, im]) => {
             const b = dugme(!!f.$kadin === v ? "on" : "", () => {
@@ -142,7 +151,13 @@ const EKRAN = {
         ),
       ),
     );
-    void C;
+    /* Modeli henüz inmediyse yerinde bir satır yazı durur */
+    const yok = () => window.eldoria.assets.models[f.$onizleme()]?.$yok;
+    if (yok()) {
+      const b = el("div", "sc-bekle", "Kahraman geliyor");
+      kok.append(b);
+      const z = setInterval(() => (!kok.isConnected || !yok()) && (clearInterval(z), b.remove()), 250);
+    }
     cevir(f, kok.querySelector(".sc-cevir"));
     return kok;
   },
@@ -161,7 +176,7 @@ const EKRAN = {
     };
     kok.append(
       el("div", "sc-cevir"),
-      el("div", "sc-tepe", f.$geri("sinif"), el("div", "sc-arma " + k), el("div", "", el("h2", "", C.Name), el("span", "sc-tur", K.ad + " · " + K.baskent))),
+      el("div", "sc-tepe", f.$geri("sinif"), el("div", "sc-arma " + k), el("div", "", el("h2", "", C.Name), el("span", "sc-tur", YOL[f.cls].ad + " · " + K.ad))),
       el("div", "sc-panel", el("p", "sc-soz", "“" + K.soz + "”"), alan.el, hata, dugme("btn primary sc-basla", basla, "Maceraya başla")),
     );
     cevir(f, kok.querySelector(".sc-cevir"));
@@ -204,7 +219,7 @@ FS.Create = function () {
   this.$s = { adim: "hikaye", h: 0, k: "" };
   this.$don = 0;
   if (this.faction === "fire") this.faction = "ice";
-  if (!KRALLIK[this.faction].sinif.includes(this.cls)) this.cls = KRALLIK[this.faction].sinif[0];
+  if (!YOL[this.cls]) this.cls = YOL_SIRA[0];
   this.$ciz();
 };
 const kapat = (f) => {

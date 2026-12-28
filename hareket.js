@@ -407,6 +407,12 @@ const kosuKlip = (S, ad, tur, B, kosu, a) => {
   const b2 = { ...B, iki: undefined };
   return klip(S, ad, tur, D, b2);
 };
+/* Rün kılıcı: tek elde kılıç, öteki el büyü için boş */
+DURUS.rune = {
+  tur: { R: "kilic", L: "" },
+  nobet: { k: [-0.01, -0.085, -0.01], kd: [3, -30, 0], g: [8, -6, 0], b: [2, 0, 0], R: [-0.4, 1.08, 0.08, -0.2, 0.62, 0.76], L: [0.2, 1.24, 0.42], aR: [-0.18, -0.26, -52, 0, 0], aL: [0.13, 0.22, 8, 0, 0] },
+  rahat: { k: [-0.03, -0.012, 0], kd: [0, -7, -3], g: [1, 3, 4], b: [0, 0, 0], R: [-0.36, 0.93, 0.08, -0.2, -0.7, 0.68], L: [0.33, 0.92, 0.07], aR: [-0.12, -0.03, -20, 0, 0], aL: [0.17, 0.09, 26, 0, 0] },
+};
 const KOSU = {
   kalkan: { R: [-0.38, 1.0, -0.05, -0.34, -0.24, -0.9], sR: 0.15, yR: 0.03, wR: 0.12, L: [0.3, 1.08, 0.16, 0.72, 0.1, 0.68], sL: 0.09, yL: 0.03 },
   cift: { egim: 21, R: [-0.35, 1.02, -0.12, -0.3, -0.3, -0.9], sR: 0.15, yR: 0.04, wR: 0.12, L: [0.35, 1.02, -0.12, 0.3, -0.3, -0.9], sL: 0.15, yL: 0.04, wL: 0.12 },
@@ -416,6 +422,7 @@ const KOSU = {
   arbalet: { egim: 14, R: [-0.27, 1.08, 0.17, 0.1, 0.5, 0.86], sR: 0.07, yR: 0.03, wR: 0.05, L: [0.29, 1.1, 0.03], sL: 0.25, yL: 0.12 },
   bos: { R: [-0.29, 1.1, 0.02], sR: 0.26, yR: 0.12, L: [0.29, 1.1, 0.02], sL: 0.26, yL: 0.12 },
 };
+KOSU.rune = { ...KOSU.kalkan, egim: 16, L: [0.29, 1.1, 0.03], sL: 0.24, yL: 0.11 };
 KOSU.cekic = { ...KOSU.bos, R: [-0.36, 1.0, 0, -0.3, -0.3, 0.85], sR: 0.15, yR: 0.03 };
 KOSU.golem = { v: 2.69, sure: 0.9, bas: 0.36, gen: 0.24, egim: 14, R: [-0.68, 0.95, 0.06], sR: 0.3, yR: 0.1, L: [0.68, 0.95, 0.06], sL: 0.3, yL: 0.1 };
 const YURU = {
@@ -428,6 +435,7 @@ const YURU = {
   bos: { R: [-0.32, 0.91, 0.02], sR: 0.16, yR: 0.05, L: [0.32, 0.91, 0.02], sL: 0.16, yL: 0.05 },
 };
 YURU.golem = { v: 1.4, sure: 1.1, bas: 0.6, gen: 0.25, R: [-0.67, 0.86, 0.08], sR: 0.18, yR: 0.04, L: [0.67, 0.86, 0.08], sL: 0.18, yL: 0.04 };
+YURU.rune = { ...YURU.kalkan, L: [0.32, 0.92, 0.02], sL: 0.15, yL: 0.05 };
 YURU.cekic = { ...YURU.bos, R: [-0.35, 0.94, 0.04, -0.25, -0.5, 0.8], sR: 0.1, yR: 0.02 };
 
 /* ---------- Vuruşlar ----------
@@ -627,6 +635,9 @@ Object.assign(VUR.kalkan, {
 VUR.kalkan.Infaz = { ...VUR.ikiel.Atil, iki: undefined, L: [[0.13, 0.36, 1.5, 0.16, 0.7, 0.2, 0.68], [0.3, 0.46, 1.08, -0.02, 0.98, 0, 0.1], [0.62, 0.44, 1.04, 0.04, 0.95, 0, 0.25]] };
 VUR.kalkan.Guc = VUR.kalkan.Nara;
 VUR.cekic = VUR.kalkan;
+/* Rün kılıcının vuruşları kalkanlınınkiyle aynı kılıç yolunu izler; sol el açık kalır, avuç hedefe uzanır */
+VUR.rune = Object.fromEntries(Object.entries(VUR.kalkan).map(([ad, D]) => [ad, { ...D, L: D.L?.map((x) => x.slice(0, 4)) }]));
+VUR.rune.Darbe = { ...VUR.rune.V1, L: [[0.11, 0.36, 1.1, -0.02], [0.23, 0.1, 1.34, 0.6], [0.4, 0.1, 1.32, 0.62], [0.62, 0.3, 1.14, 0.2]] };
 VUR.asa = {
   // asayı ileri uzatır
   V1: { s: 1.12, vur: 0.3,
@@ -786,7 +797,7 @@ const sersem = (B, N) => ({
 });
 const BINEK = { s: 2.6, dongu: true, fps: 15 };
 
-const STIL = { guardian: "golem", goblin: "cekic", orc: "ikiel", warrior: "kalkan", soldier: "kalkan", captain: "kalkan", skeleton: "kalkan", ninja: "cift", yalaz: "ikiel", raven: "arbalet", mage: "asa", shaman: "asa", archer: "yay", scout: "yay", npc_smith: "cekic", npc_healer: "bos", npc_merchant: "bos", npc_trainer: "bos" };
+const STIL = { guardian: "golem", goblin: "cekic", orc: "ikiel", warrior: "kalkan", soldier: "kalkan", captain: "kalkan", skeleton: "kalkan", ninja: "cift", yalaz: "ikiel", zihin: "ikiel", rune: "rune", raven: "arbalet", mage: "asa", shaman: "asa", ejder: "asa", archer: "yay", scout: "yay", npc_smith: "cekic", npc_healer: "bos", npc_merchant: "bos", npc_trainer: "bos" };
 export const stilAl = (model) => STIL[model?.replace(/_k$/, "")];
 /* Olta: bekleyiş, savuruş, çekiş */
 const OLTA_TUR = { R: "kilic", L: "" };
@@ -1043,6 +1054,12 @@ const YETENEK = {
   keskin_atis: "Keskin", cifte_ok: "Cifte", hizli_yay: "Guc", olumcul_nisan: "Keskin", golge_kesisi: "Infaz", cift_bicak: "V3", sessiz_av: "Duman", olum_dansi: "Infaz",
   ruh_kalkani: "Sifa", lanet: "Em", karanlik_patlama: "Cagir", ruh_cagrisi: "Gok",
   catal_ok: "Keskin", ruzgar_adimi: "Guc", sahin_dalisi: "Yagmur", ejder_oku: "Keskin",
+  /* 3.0.0: sekiz yol */
+  yarma: "Infaz", kan_ofkesi: "Nara", enerji_kilici: "V1", uc_yarik: "V4", demir_irade: "Guc", agir_hava: "YerSapla", ic_guc: "Guc", enerji_patlamasi: "Kapi", gizlen: "Duman",
+  run_kesisi: "V3", zirh_sokumu: "V2", runlu_kilic: "Nara", karanlik_hamle: "Infaz", ruh_emen: "Kasirga", run_kiyameti: "YerVur",
+  kara_alev: "Firlat", golge_mizragi: "Firlat", ruh_zinciri: "Em", karanlik_kalkan: "Guc", kara_gunes: "Gok",
+  ejder_alevi: "Firlat", ejder_pencesi: "Cagir", ejder_gozu: "Guc", ejder_pulu: "Guc", kanat_vurusu: "Vur", kadim_ejder: "Gok",
+  simsek_oku: "Firlat", arinma: "Sifa", ruzgar_kutsamasi: "Sifa", gok_gazabi: "Gok",
 };
 const simdi = () => U.Time.time;
 const cal = (y, ad, { bas = 0, hiz = 1, gecis = 0.1, dongu = false } = {}) => {

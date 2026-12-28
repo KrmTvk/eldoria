@@ -11,10 +11,13 @@ export const uz = (a, b) => Math.hypot(a.X - b.X, a.Z - b.Z);
 /* Menzil, vuruş arası, kurulum, hız, can, savunma, vuruş katı ve sınıfına özgü yetenek */
 export const ER = {
   warrior: { r: 2.2, ara: 1.35, kur: 0.3, hiz: 5.6, can: 1.5, sav: 1.35, vur: 1, on: true, yt: "whirlwind", tur: "nova", R: 3.6, guc: 0.9, rol: "Ön saf", yazi: "Düşmanı üstüne çeker" },
-  ninja: { r: 2.1, ara: 0.95, kur: 0.2, hiz: 6.3, can: 0.95, sav: 0.9, vur: 0.85, yt: "venom_blade", tur: "vurus", guc: 2.1, rol: "Suikastçı", yazi: "Tek hedefe sert vurur" },
-  shaman: { r: 8, ara: 1.6, kur: 0.4, hiz: 5.4, can: 1, sav: 0.95, vur: 0.8, ok: "spirit_bolt", yt: "healing_wave", tur: "sifa", guc: 0.14, rol: "Şifacı", yazi: "Grubu iyileştirir" },
-  mage: { r: 9, ara: 1.6, kur: 0.45, hiz: 5.4, can: 0.85, sav: 0.8, vur: 1.15, ok: "flame_orb", yt: "ash_storm", tur: "alan", R: 3.8, guc: 1.1, rol: "Büyücü", yazi: "Alana ateş yağdırır" },
-  archer: { r: 10, ara: 1.25, kur: 0.32, hiz: 5.7, can: 0.95, sav: 0.9, vur: 0.95, ok: "arrow", yt: "arrow_rain", tur: "alan", R: 3.8, guc: 0.95, rol: "Okçu", yazi: "Uzaktan durmadan vurur" },
+  zihin: { r: 2.6, ara: 1.5, kur: 0.36, hiz: 5.4, can: 1.35, sav: 1.25, vur: 1.05, on: true, yt: "yer_yaran", tur: "nova", R: 4, guc: 1, rol: "Ön saf", yazi: "Alanı ezer, düşmanı yavaşlatır" },
+  ninja: { r: 2.1, ara: 0.95, kur: 0.2, hiz: 6.3, can: 0.95, sav: 0.9, vur: 0.85, yt: "venom_blade", tur: "vurus", guc: 2.1, rol: "Yakın dövüşçü", yazi: "Tek hedefe sert vurur" },
+  shaman: { r: 8, ara: 1.6, kur: 0.4, hiz: 5.4, can: 1, sav: 0.95, vur: 0.8, ok: "simsek_oku", yt: "healing_wave", tur: "sifa", guc: 0.14, rol: "Şifacı", yazi: "Grubu iyileştirir" },
+  mage: { r: 9, ara: 1.6, kur: 0.45, hiz: 5.4, can: 0.85, sav: 0.8, vur: 1.15, ok: "kara_alev", yt: "alev_cemberi", tur: "alan", R: 3.8, guc: 1.1, rol: "Kara büyücü", yazi: "Alanı ateşe verir" },
+  archer: { r: 10, ara: 1.25, kur: 0.32, hiz: 5.7, can: 0.95, sav: 0.9, vur: 0.95, ok: "arrow", yt: "arrow_rain", tur: "alan", R: 3.8, guc: 0.95, rol: "Uzak dövüşçü", yazi: "Uzaktan durmadan vurur" },
+  rune: { r: 2.4, ara: 1.2, kur: 0.28, hiz: 5.7, can: 1.2, sav: 1.05, vur: 1, on: true, yt: "ruh_emen", tur: "nova", R: 3.6, guc: 1, rol: "Büyülü kılıç", yazi: "Yakından vurur, savunma kırar" },
+  ejder: { r: 8.5, ara: 1.45, kur: 0.4, hiz: 5.5, can: 1.05, sav: 1, vur: 0.95, ok: "ejder_alevi", yt: "ejder_pencesi", tur: "alan", R: 3.6, guc: 1, rol: "Ejder çağıran", yazi: "Alev üfler, pençe indirir" },
   raven: { r: 9.8, ara: 1.1, kur: 0.26, hiz: 5.8, can: 0.95, sav: 0.9, vur: 0.85, ok: "civata", yt: "kuzgun_yagmuru", tur: "alan", R: 3.8, guc: 0.95, rol: "Nişancı", yazi: "Hızlı atar, kritik vurur" },
 };
 

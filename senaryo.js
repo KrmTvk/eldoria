@@ -102,7 +102,7 @@ yontem(E.Panels, "OpenNpc", function (eski, n) {
   sahneOynat({ satir: satirla(c, n, sahneAl(g.Id)), bul, bak: o ? { x: o.x, z: o.z } : null, son: () => s.Request("qturn", 0, 0, g.Id) });
 });
 
-const COGUL = { warrior: "Savaşçılar", mage: "Büyücüler", archer: "Okçular", ninja: "Ninjalar", shaman: "Şamanlar", raven: "Kuzgunlar" };
+const COGUL = { warrior: "Savaşçılar", zihin: "Savaşçılar", ninja: "Ninjalar", archer: "Ninjalar", rune: "Suralar", mage: "Suralar", ejder: "Şamanlar", shaman: "Şamanlar" };
 
 /* ================================================================ Kartlar */
 const kart = ({ arma, ust, baslik, yazi, dugme = "Devam", is }) => {
@@ -140,6 +140,13 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
         yalaz ? "Yalazların yolu burada bitti. Kahramanın artık Savaşçı, palası da aynı kademeden bir kılıç oldu." : `${COGUL[c.Class.Id]} ${K.ad}'nın yanında savaşıyor. Kahramanın başkent ${K.baskent}'da uyandı.`,
         "Seviyen, eşyaların, altının ve loncan seninle geldi. Yeni hikâyenin ilk adımı görev kutunda.",
       ],
+    }));
+  }
+  if (e.T === "yl3" && c) {
+    const Y = c.Class.Yol;
+    return void sonra(0.4, () => kart({
+      arma: c.Faction.Id, ust: "Kahramanın yenilendi", baslik: `${c.Name}, ${c.Class.Name}`,
+      yazi: [`Yolun ${Y.ad}. ${Y.yazi}`, "Seviyen, eşyaların ve altının duruyor. Becerilerin on seviyeli oldu, puanların yenilerine geçti. Öteki yolu ya da başka bir kahramanı başkentteki Savaşçı Eğitmeni'nden seçebilirsin."],
     }));
   }
   if (e.T === "blm" && c) {

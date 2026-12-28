@@ -40,7 +40,7 @@ export const KADEME = [
   [90, "k90", "Mühür", "Bilginler dövdü, adını yazmadı.", "İçinden bakınca dünya bir an eskir.", "Mühür tutmuş, seni de tutar.", "Taşı ısınınca Yarık yakındır."],
 ];
 /* Takım adından sonra gelen söz: Kızılçelik Kılıç, ötekilerde Zehirdamar Kılıcı */
-const IYELIK = { Kılıç: "Kılıcı", Balta: "Baltası", Hançer: "Hançeri", "Çift Bıçak": "Çift Bıçağı", Asa: "Asası", Yay: "Yayı", Arbalet: "Arbaleti", Miğfer: "Miğferi", Zırh: "Zırhı", Pantolon: "Pantolonu", Bilezik: "Bileziği", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi", Kalkan: "Kalkanı", "İkinci Hançer": "İkinci Hançeri", Tılsım: "Tılsımı" };
+const IYELIK = { Kılıç: "Kılıcı", Balta: "Baltası", Hançer: "Hançeri", "Çift Bıçak": "Çift Bıçağı", "Büyük Kılıç": "Büyük Kılıcı", Asa: "Asası", "Kara Asa": "Kara Asası", Yay: "Yayı", Miğfer: "Miğferi", Zırh: "Zırhı", Pantolon: "Pantolonu", Bilezik: "Bileziği", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi", Kalkan: "Kalkanı", "İkinci Hançer": "İkinci Hançeri", Tılsım: "Tılsımı" };
 const adla = (takim, x, s) => `${takim} ${s === 30 ? x : IYELIK[x] ?? x}`;
 const YENI_AD = ["Eldiven", "Çizme", "Kolye", "Küpe"];
 /* Pantolonlar: ilk dördünün adı, sonra on bir kademenin sözü */
@@ -73,9 +73,11 @@ const SILAH = [
   ["warrior", "Kılıç", "sword", 1, { def: 0.55 }, 0.07],
   ["ninja", "Hançer", "dagger", 0.98, {}, 0.13],
   ["shaman", "Ruh Asası", "staff", 1, { hp: 3, mp: 4 }, 0.05],
-  ["mage", "Asa", "staff", 1.06, { mp: 4.5 }, 0.08],
+  ["mage", "Kara Asa", "staff", 1.06, { mp: 4.5 }, 0.08],
   ["archer", "Yay", "bow", 1, {}, 0.11],
-  ["raven", "Arbalet", "raven_1", 0.98, {}, 0.12],
+  ["zihin", "Büyük Kılıç", "sword", 1.05, { def: 0.3 }, 0.05],
+  ["rune", "Rün Kılıcı", "sword", 1, { mp: 2, def: 0.15 }, 0.08],
+  ["ejder", "Ejder Asası", "staff", 1, { hp: 2, mp: 4 }, 0.07],
 ];
 /* Aynı kademenin öteki silahı. Gücü eşittir: balta savunma vermez ama ağır vurur, çift bıçak kritiği azaltıp hasarı düzleştirir */
 const SILAH2 = { warrior: ["Balta", 1.19, { def: 0.09 }, 0.07], ninja: ["Çift Bıçak", 1.03, {}, 0.07] };
@@ -89,11 +91,13 @@ const ILK_CESIT = [
 /* İkinci ekipman: sınıf → [ad, simge, dört ilk ad, on bir söz] */
 export const IKINCI = {
   warrior: ["Kalkan", "shield", ["Meşe Kalkan", "Şövalye Kalkanı", "Ejder Kalkanı", "Gök Kalkanı"], ["Üstünde eski bir balta izi var.", "Haçın kırmızısı boya değil.", "Pulları hâlâ sıcak.", "Rüzgârı iki yana ayırır.", "Vuran, vurduğuna pişman olur.", "Kabuğu her gece biraz kalınlaşır.", "Kemik sanırsın, tuz.", "Arkasında kar erimez.", "Işığı yutar, gölgeyi geri verir.", "Arkasında bir taht saklanabilir.", "Çarpınca mühür sesi çıkarır."]],
-  mage: ["Büyü Kitabı", "scroll", ["Çırak Kitabı", "Yıldız Kitabı", "Ejder Kitabı", "Gök Kitabı"], ["Kenarında çırağın notları duruyor.", "Sayfaları gece okunur.", "Kapağındaki göz ara sıra kırpılır.", "Rüzgâr sayfayı kendi seçer.", "Yazısı pas rengi. Pas değil.", "Açınca içinden bir kök uzanır.", "Sayfa aralarında tuz var.", "Mürekkebi donmuş, sözü donmamış.", "Bir sayfası hep eksik. Hep aynı değil.", "Krallar okumuş, anlamamış.", "Son cümlesi hâlâ yazılıyor."]],
+  mage: ["Kara Kitap", "scroll", ["Çırak Kitabı", "Yıldız Kitabı", "Ejder Kitabı", "Gök Kitabı"], ["Kenarında çırağın notları duruyor.", "Sayfaları gece okunur.", "Kapağındaki göz ara sıra kırpılır.", "Rüzgâr sayfayı kendi seçer.", "Yazısı pas rengi. Pas değil.", "Açınca içinden bir kök uzanır.", "Sayfa aralarında tuz var.", "Mürekkebi donmuş, sözü donmamış.", "Bir sayfası hep eksik. Hep aynı değil.", "Krallar okumuş, anlamamış.", "Son cümlesi hâlâ yazılıyor."]],
   archer: ["Ok Kesesi", "trap", ["Deri Ok Kesesi", "Doğan Ok Kesesi", "Ejder Ok Kesesi", "Gök Ok Kesesi"], ["Dibinde bir kurutulmuş elma var.", "Tüyleri doğanlar kendi bırakmış.", "Okun ucu burada ısınır.", "İçinde rüzgâr uğulduyor.", "Her ok bir kez kana değmiş.", "Oklar burada yeniden yeşerir.", "Tuzlu ok geç unutulur.", "Çekince parmak üşür.", "Kaç ok kaldığını söylemez.", "Askısı saray işi.", "Boşalınca mühür kapanır."]],
   ninja: ["İkinci Hançer", "dagger", ["Yedek Hançer", "Gece İkinci Hançeri", "Ejder İkinci Hançeri", "Gök İkinci Hançeri"], ["Asıl olan bu, öteki göstermelik.", "Kınına sessizce girer.", "Sol elde daha sıcak durur.", "Güneşe tutunca kaybolur.", "Kabzası parmak izini tutar.", "Damladığı yerde ot bitmez.", "Kesiği yakar.", "Çektiğinde hava çatlar.", "Bakınca yerini şaşırırsın.", "Bir kralın yastığının altından.", "Hedefini önceden bilir."]],
   shaman: ["Tılsım", "spirit", ["Kemik Tılsım", "Sürü Tılsımı", "Kor Tılsım", "Gök Tılsımı"], ["Üstünde beş çizik, beş dua.", "Tüyleri gece kabarır.", "Közünü üflemeden canlanır.", "Ayın ipiyle bağlanmış.", "Demir ruhu tutar mı? Bu tutar.", "İçindeki göz uyumaz.", "Beş kristal, beş ata.", "Kar tanesi erimemiş, bin yıldır.", "Halkanın içinden bakma.", "Taca bağlıyken de konuşurmuş.", "Mührü ilk duyan tılsım."]],
-  raven: ["Enerji Cıvatası", "arrow", ["Kıvılcım Cıvatası", "Gümüş Enerji Cıvatası", "Ejder Enerji Cıvatası", "Gök Enerji Cıvatası"], ["Ucunda minik bir çıtırtı var.", "Karanlıkta mor bir çizgi bırakır.", "Deldiği yer içeriden yanar.", "Uçarken ses geride kalır.", "Saplanınca pas kusar.", "Ucu zehir değil, sabırsızlık.", "Tuz kristali enerjiyi hapseder.", "İsabet ettiği yer donar, sonra ışır.", "Fırlayınca bir an gün kararır.", "Kralın kuzgunları bununla uyanır.", "Mühürden sızan ışıkla dolu."]],
+  zihin: ["Enerji Muskası", "efsun", ["Bakır Muska", "Gümüş Muska", "Ejder Muskası", "Gök Muskası"], ["İçindeki taş parmak ısıtır.", "Nefesini tutunca parlar.", "Ejder pulundan oyulmuş.", "Yere düşmez, ipinde süzülür.", "Kırmızı damarı kalbinle atar.", "Sarmaşık onu her sabah yeniden bağlar.", "Tuz tutmaz, enerji tutar.", "Üstündeki buz elini üşütmez.", "Işığı geç söner.", "Mührü taşıyanı da tartar.", "Açılınca içinden sessizlik çıkar."]],
+  rune: ["Rün Levhası", "scroll", ["Çatlak Rün Levhası", "Gümüş Rün Levhası", "Ejder Rün Levhası", "Gök Rün Levhası"], ["Yarısı kayıp. Yarısı yetiyor.", "Yazısı okununca silinir, sonra geri gelir.", "Rünleri köz gibi parlar.", "Rüzgâr üstünde harf arar.", "Kanla yazılmış, kimin kanı belli değil.", "Yosun harflerin arasını doldurmuş.", "Tuzdan harfler, dokunma.", "Buzun altında bir ad var.", "Gölgesi tersten okunur.", "İki kral da imzalamış.", "Son satırı henüz yazılmadı."]],
+  ejder: ["Ejder Tılsımı", "spirit", ["Pul Tılsım", "Pençe Tılsım", "Kor Tılsımı", "Gök Pulu Tılsımı"], ["Tek bir pul, sahibini özlüyor.", "Pençe avuca göre değil.", "İçindeki kor üç yüz yaşında.", "Bulutun arasında bulunmuş.", "Demir tadında bir nefes.", "Yeşil pulu yağmurda ıslanmaz.", "Tuz gölünde yüzen bir pul.", "Buz ejderinin göz kapağı.", "Güneş tutulunca kıpırdar.", "Tahtın basamağından koparılmış.", "Kalbin bir kıymığı. Hâlâ sıcak."]],
 };
 /* Efsaneviler: hepsi 100. seviye, her birinin adı ve sahibi var: [kimlik, ad, söz, tür, sınıf, hangi değerler] */
 const EFSANE = [
@@ -102,7 +106,9 @@ const EFSANE = [
   ["ef_shaman", "Ulu Kayının Dalı", "Dikersen tutar. Vurursan unutmaz.", "weapon", "silah", 2],
   ["ef_mage", "Uyumayan Göz", "Sen kapatınca o bakmaya devam eder.", "weapon", "silah", 3],
   ["ef_archer", "Yedi Kirişli Yay", "Altısı gevşek görünür. Yedincisini duyan olmadı.", "weapon", "silah", 4],
-  ["ef_raven", "Son Kuzgun", "Kundağında tek tüy var. Düşerse gece de düşer derler.", "weapon", "silah", 5],
+  ["ef_zihin", "Dağı Bekleten", "Dağ çekilmedi, o da çekilmedi. Bin yıldır bakışıyorlar.", "weapon", "silah", 5],
+  ["ef_rune", "Adı Silinmeyen", "Üstünde bir ad yazıyor. Her sahibi kendi adını okur.", "weapon", "silah", 6],
+  ["ef_ejder", "Son Nefes", "Asadaki ejder uyumuyor. Nefesini tutuyor.", "weapon", "silah", 7],
   ["ef_warrior_b", "Dağ Yaran", "Dağ durdu, balta durmadı.", "weapon", "silah2", 0],
   ["ef_ninja_b", "Ay ile Gölgesi", "Biri parlar, öteki parlayanı izler.", "weapon", "silah2", 1],
   ["ef_migfer", "Boynuzlu Taç", "Takan son üç kişi kral oldu. Kısa sürdü.", "helm", "migfer"],
@@ -118,7 +124,9 @@ const EFSANE = [
   ["ef_ikinci_archer", "Dipsiz Kese", "Bin yıldır ok çekiliyor, bir tane eksilmedi.", "offhand", "ikinci", "archer"],
   ["ef_ikinci_ninja", "Gecenin Üçüncü Dişi", "İkisini görürsün. Bunu görmezsin.", "offhand", "ikinci", "ninja"],
   ["ef_ikinci_shaman", "Ataların Düğümü", "Her düğümde bir ata oturur.", "offhand", "ikinci", "shaman"],
-  ["ef_ikinci_raven", "Kara Şimşek", "Kovanından çıkınca gündüz bir an söner.", "offhand", "ikinci", "raven"],
+  ["ef_ikinci_zihin", "Durgun Göl", "İçine bakınca dalga görmezsin. Kendini görürsün.", "offhand", "ikinci", "zihin"],
+  ["ef_ikinci_rune", "İlk Harf", "Bütün rünler bundan türedi derler. Okunuşunu bilen yok.", "offhand", "ikinci", "rune"],
+  ["ef_ikinci_ejder", "Kalp Kıymığı", "Ejderha Kalbi'nden bir parça. Avucunda atıyor.", "offhand", "ikinci", "ejder"],
 ];
 export const EFSANE_ID = EFSANE.map((x) => x[0]);
 const olcu = (s) => s * (1 + 0.002 * (s - 20));
@@ -131,7 +139,9 @@ const ikinciler = (o, k) => {
     archer: { atk: atk(G - 0.5 * o - 300 * c), hp: y(o), crit: +c.toFixed(3) },
     ninja: { atk: atk(G - 300 * c), crit: +c.toFixed(3) },
     shaman: { atk: atk(G - 2.3 * o), hp: y(3 * o), mp: y(2.4 * o) },
-    raven: { atk: atk(G - 0.4 * o - 300 * c), mp: y(1.2 * o), crit: +c.toFixed(3) },
+    zihin: { atk: atk(G - 2 * o), def: y(0.3 * o), hp: y(1.6 * o) },
+    rune: { atk: atk(G - 0.8 * o - 300 * c), mp: y(1.2 * o), hp: y(0.8 * o), crit: +c.toFixed(3) },
+    ejder: { atk: atk(G - 1.6 * o - 150 * c), hp: y(1.6 * o), mp: y(2.4 * o), crit: +(c / 2).toFixed(3) },
   };
 };
 const yeniler = (o, k) => {
@@ -163,7 +173,7 @@ Object.assign(E.Panels.SlotNames, { 0: "Silah", 1: "Başlık", 2: "Göğüslük"
 E.Panels.SlotSira = [0, 1, 2, 6, 10, 7, 8, 9, 3, 11];
 const TUR_AD = { 1: "başlık", 2: "göğüslük", 3: "bilezik", 6: "eldiven", 7: "ayakkabı", 8: "kolye", 9: "küpe", 10: "pantolon" };
 window.eldoria.$ikinciAd = (c) => IKINCI[c.Class.Id]?.[0];
-export const SILAH_AD = { warrior: "kılıç", ninja: "hançer", shaman: "ruh asası", mage: "asa", archer: "yay", raven: "karanlık arbalet" };
+export const SILAH_AD = { warrior: "kılıç", zihin: "büyük kılıç", ninja: "hançer", archer: "yay", rune: "rün kılıcı", mage: "kara asa", ejder: "ejder asası", shaman: "ruh asası" };
 const kucuk = (s) => s.toLocaleLowerCase("tr");
 sar(E.Panels, "TypeName", (eski, t) => (t.Type === 0 && t.ClassId ? (t.Alt ? kucuk(SILAH2[t.ClassId][0]) : SILAH_AD[t.ClassId]) : t.Type === 11 ? kucuk(IKINCI[t.ClassId]?.[0] ?? "ikinci ekipman") : TUR_AD[t.Type]) ?? eski(t));
 const TIP = ["weapon", "helm", "armor", "ring", "gloves", "boots", "necklace", "earring", "pants", "offhand"];

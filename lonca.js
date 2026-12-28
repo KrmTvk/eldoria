@@ -81,8 +81,8 @@ const YARATIKLAR = [
   rakip("rakip_savasci", "Lonca Savaşçısı", "warrior", { hp: 560, def: 15, behavior: "brute", speed: 4.2 }),
   rakip("rakip_ninja", "Lonca Ninjası", "ninja", { hp: 330, atk: 34, speed: 5.6, onHit: "poison" }),
   rakip("rakip_okcu", "Lonca Okçusu", "archer", { hp: 320, behavior: "ranged", range: 9, shot: "arrow" }),
-  rakip("rakip_buyucu", "Lonca Büyücüsü", "mage", { hp: 300, atk: 35, behavior: "ranged", range: 9, shot: "ember", onHit: "burn" }),
-  rakip("rakip_kuzgun", "Lonca Kuzgunu", "raven", { hp: 320, atk: 32, behavior: "ranged", range: 9, shot: "civata" }),
+  rakip("rakip_buyucu", "Lonca Kara Büyücüsü", "mage", { hp: 300, atk: 35, behavior: "ranged", range: 9, shot: "ember", onHit: "burn" }),
+  rakip("rakip_kuzgun", "Lonca Surası", "rune", { hp: 460, atk: 34, def: 13, speed: 4.6, onHit: "burn" }),
   rakip("rakip_bey", "Lonca Beyi", "warrior", { hp: 2300, atk: 40, def: 16, xp: 700, behavior: "boss", range: 3, interval: 2.3, windup: 0.95, radius: 0.8, scale: 1.3, boss: true, title: "Rakip lonca" }),
 ];
 const onceki = window.eldoria.hazirla;

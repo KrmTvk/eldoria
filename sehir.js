@@ -178,7 +178,7 @@ yontem(E.CameraRig, "Snap", function (eski, y) {
 
 /* ---------- Kalabalık ---------- */
 const ADLAR = ["Alper", "Ceren", "Kutlu", "Defne", "Toprak", "Ayça", "Sarp", "Mira", "Çağan", "Nil", "Ilgaz", "Ece", "Bora Han", "Şirin", "Atlas", "Pelin"];
-const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "raven", "soldier", "npc_trainer_k"];
+const KILIK = ["warrior", "mage", "ninja", "shaman", "archer", "rune", "soldier", "npc_trainer_k", "zihin", "ejder"];
 const HALKA = 7.4;
 const adet = () => [6, [1, 4, 8][window.eldoria.ayar?.halk ?? 1]];
 let kalabalik = null;
@@ -235,9 +235,11 @@ export function kur(f, kok, ust, adetler = adet()) {
     l.push({ v, t, yer: tezgahYeri(f, t, -0.45), yaw: bak(t.x, t.z) + f * 120, el: kok && levha({ t }, kok), faz: l.length * 1.7 });
   }
   const kisiler = window.eldoria.gezginler?.(f, gezgin);
+  /* Giriş ekranında kahraman modellerinin bir kısmı henüz inmemiş olur: yalnız inenler dolaşır */
+  const indi = (m) => !!m && !window.eldoria.assets.models[m]?.$yok, hazir = KILIK.filter(indi);
   for (let i = 0; i < gezgin; i++) {
     const o = kisiler?.[i];
-    const v = E.Art.Spawn(o?.model ?? KILIK[(i + f * 2) % KILIK.length], ust).GetComponent(E.EntityVisual);
+    const v = E.Art.Spawn(indi(o?.model) ? o.model : hazir[(i + f * 2) % hazir.length], ust).GetComponent(E.EntityVisual);
     yuru(v);
     const g = o?.f ?? f;
     v.Setup(1, g, U.Color.white);

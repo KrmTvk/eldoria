@@ -6,14 +6,15 @@ import { baskinZaman, isikVer } from "./nostalji.js";
 import { modelAdi } from "./kadin.js";
 import { diyar, halkaYolu } from "./diyar.js";
 import { yuru } from "./sehir.js";
+import { YOL_SIRA } from "./yol.js";
 const { U, E, R, assets } = window.eldoria;
 
 /* ---------- Kadro: en güçlüden başlayarak ---------- */
 const AD = "Kara Alper e|Ceren Han k|Demir Kutlu e|Gece Kuşu k|Boz Timur e|Ayça Su k|Kızıl Tuna e|Mira k|Yıldırım Efe e|Eylül k|Sarp Yamaç e|Defne Işık k|Kurt Bora e|Şirin k|Oğuz Ata e|Hazal k|Ilgaz e|Nehir k|Barlas e|Lara k|Toprak e|Azra k|Çağan e|Beren k|Koray e|Pelin k|Atlas e|İpek k|Rüzgâr e|Zehra k|Doğu e|Ada k|Yiğit e|Selin k|Cenk e|Bahar k|Taylan e|Duru k|Mert e|Ezgi k|Uras e|Melis k|Levent e|Asya k|Volkan e|Yonca k|Arda e|Gizem k|Emir e|Cemre k|Savaş e|Nil k|Berk e|Dilara k|Kaan e|Ece k|Yavuz e|Ilgın k|Deniz e|Su k".split("|");
 /* Her loncanın krallığı bellidir: [boş, Valtheria, Drakonia] */
 export const LONCA = [[], ["Altın Şafak", "Son Kale", "Ak Sancak", "Demir Yemin", "Şahin Ocağı"], ["Kara Taç", "Gece Nöbeti", "Kuzgun Yuvası", "Kor Yemini", "Sessiz Bıçak"]];
-/** Sınıfların sırası: önce Valtheria'nın üçü, sonra Drakonia'nın üçü */
-export const SINIF_SIRA = ["warrior", "mage", "archer", "ninja", "shaman", "raven"];
+/** Sekiz gelişim yolu; iki krallıkta da hepsi var */
+export const SINIF_SIRA = YOL_SIRA;
 const DEVIR = 1797966000; // yarışın başladığı an
 const kar = (n) => {
   n = Math.imul(n ^ (n >>> 15), 2246822519);
@@ -21,7 +22,7 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 export const ADLAR = AD.map((x) => [x.slice(0, -2), x.endsWith("k")]);
-export const sinifNo = (i) => Math.floor(kar(i * 7 + 3) * 6), sancakNo = (i) => (sinifNo(i) < 3 ? 1 : 2);
+export const sinifNo = (i) => Math.floor(kar(i * 7 + 3) * 8), sancakNo = (i) => 1 + ((i + (kar(i * 13 + 5) < 0.3 ? 1 : 0)) & 1);
 let KADRO = null;
 export const kadro = (veri) =>
   (KADRO ??= AD.map((x, i) => {
@@ -243,7 +244,7 @@ export const KONU = [
   () => [sec(["Herkese merhaba", "Selam millet", "İyi oyunlar herkese"]), sec(["Selam", "Hoş geldin", "Merhaba"])],
   () => ["Defterde Kül Kurdu'nu tamamladım, küçük küçük güç birikiyor"],
   () => ["Efsun Taşı en çok nereden düşüyor?", "Gök taşı ve Meydan Devi. Köy baskını da veriyor"],
-  () => ["Şaman mı büyücü mü daha rahat?", "Şaman kendini iyileştiriyor, tek başına oynayana iyi gelir", "Büyücü daha hızlı temizliyor ama kırılgan"],
+  () => ["Elyndra mı Azrakar mı daha rahat?", "Elyndra kendini iyileştiriyor, tek başına oynayana iyi gelir", "Azrakar kara büyüyle daha hızlı temizliyor ama kırılgan"],
   () => ["Güveç yemeden sınamaya girmem"],
   () => ["Arenada üç maçtır yenilmiyorum", sec(["Sıradaki rakibin benim o zaman", "Helal, hangi ligdesin?", "Dördüncüde görüşürüz"])],
   () => ["Boran beni üç kez aşağı attı, inadım inat", sec(["Alev solurken yanından geç", "Kuzgunlar gelince önce onları temizle", "Dördüncüde olur"])],

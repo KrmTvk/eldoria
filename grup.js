@@ -14,7 +14,8 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 /* Her sınıf gruba ayrı bir şey katar: savaşçı, büyücü, okçu, ninja, şaman, kuzgun */
-const UYUM = [["Savunma +%4", { Def: 0.04 }], ["Mana +%8", { Mp: 0.08 }], ["Saldırı +%3", { Atk: 0.03 }], ["Kritik +%1,5", { Crit: 0.015 }], ["Can +%4", { Hp: 0.04 }], ["Kritik +%1,5", { Crit: 0.015 }]];
+/* YOL_SIRA ile aynı sıra */
+const UYUM = [["Savunma +%4", { Def: 0.04 }], ["Savunma +%4", { Def: 0.04 }], ["Kritik +%1,5", { Crit: 0.015 }], ["Saldırı +%3", { Atk: 0.03 }], ["Saldırı +%3", { Atk: 0.03 }], ["Mana +%8", { Mp: 0.08 }], ["Kritik +%1,5", { Crit: 0.015 }], ["Can +%4", { Hp: 0.04 }]];
 export const uyelik = (c) => c.Ek.gr ?? [];
 const uyum = (c) => [...new Set(uyelik(c).map(sinifNo))].map((i) => UYUM[i]);
 
@@ -50,7 +51,7 @@ export const adaylar = (veri, c) => {
   const sec = [];
   const al = (f) => { const i = havuz.findIndex(f); if (i >= 0) sec.push(havuz.splice(i, 1)[0]); };
   al((x) => ER[x.o.sinif.Id].on);
-  al((x) => x.o.sinif.Id === "shaman");
+  al((x) => ER[x.o.sinif.Id].tur === "sifa");
   while (sec.length < 6 && havuz.length) sec.push(havuz.shift());
   return sec.map((x) => x.o);
 };

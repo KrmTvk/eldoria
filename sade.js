@@ -294,7 +294,7 @@ yontem(E.Hud, "PopNumber", function (eski, yer, yazi, sinif) {
 });
 
 /* ---------- Her karede ---------- */
-const VURUS = { warrior: "attack", ninja: "attack", raven: "arbalet", archer: "class_archer", mage: "class_mage", shaman: "class_shaman" };
+const VURUS = { warrior: "attack", zihin: "attack", ninja: "attack", rune: "attack", archer: "bow", mage: "staff", ejder: "staff", shaman: "staff" };
 const iksirVar = (c, ad) => c.CountOf(ad) > 0;
 yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);

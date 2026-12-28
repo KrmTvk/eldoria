@@ -4,6 +4,7 @@
 import { sar, yontem, V, olay, Text, tasiGuc, xpTaban, oyun, TOZ } from "./yenilikler.js";
 import { yerlestir, bak } from "./sehir.js";
 import { SINIF_SIRA } from "./oyuncular.js";
+import { YOL, YOL_SIRA, karakteri, kuzgunTasi } from "./yol.js";
 import { DEFTER } from "./yasam.js";
 import { EK_CANAVAR } from "./diyar.js";
 import { anaId, ANA_ZINCIR, bolumGorevleri } from "./gorev.js";
@@ -16,27 +17,21 @@ export const KRALLIK = {
     soz: "Onur, cesaret ve birlik!",
     yemin: "Son kalemiz düşse bile krallığımız yaşayacak. Çünkü Valtheria'nın gücü, halkının yüreğindedir!",
     yazi: "Eldoria'nın batı topraklarında kurulmuş güçlü bir insan krallığı. Halkı, özgürlüğün ve adaletin her şeyden üstün olduğuna inanır.",
-    sinif: ["warrior", "mage", "archer"], hukumdar: "Kral Aldric",
+    sinif: YOL_SIRA, hukumdar: "Kral Aldric",
   },
   shadow: {
     no: 2, ad: "Drakonia", tur: "Karanlık Krallığı", baskent: "Noxar", saray: "Karanlık Saray", yon: "Kuzeydoğu toprakları", renk: "#A855F7", vurgu: "#D9B8FF",
     soz: "Gücün hükmü, karanlığın mirası!",
     yemin: "Bizi karanlığa mahkûm edenlere boyun eğmeyeceğiz. Eldoria'nın gerçek gücü bizimle yükselecek!",
     yazi: "Eldoria'nın kuzeydoğu topraklarında kurulmuş karanlık bir imparatorluk. Halkı, büyünün sınırlarını aşmak ve Kadim Çekirdek'in gerçek gücünü ortaya çıkarmak ister.",
-    sinif: ["ninja", "shaman", "raven"], hukumdar: "Hükümdar Velmora",
+    sinif: YOL_SIRA, hukumdar: "Hükümdar Velmora",
   },
 };
-export const krallikId = (sinif) => (KRALLIK.shadow.sinif.includes(sinif) ? "shadow" : "ice");
+/** 1.x kaydında krallık sınıftan gelirdi; yalnız o kayıtlar taşınırken kullanılır */
+const eskiKrallik = (sinif) => (/^(ninja|shaman|raven)$/.test(sinif) ? "shadow" : "ice");
 
-/* Sınıfların yazısı tasarımdan */
-export const SINIFLAR = {
-  warrior: { rol: ["Yakın dövüş", "Savunma", "Fiziksel hasar"], silah: "Kılıç, kalkan ve balta", yazi: "Valtheria'nın en güçlü ön cephe savaşçılarındandır. Kılıç, kalkan ve balta kullanır. Dayanıklılığı ve fiziksel gücüyle düşmanlarının karşısında durur." },
-  mage: { rol: ["Büyü", "Alan hasarı", "Uzak saldırı"], silah: "Asa", yazi: "Kadim büyü sanatlarında uzmanlaşmış savaşçıdır. Ateş, yıldırım ve gizemli büyülerle düşmanlarına güçlü saldırılar gerçekleştirir." },
-  archer: { rol: ["Uzak saldırı", "Kritik hasar", "Saldırı hızı"], silah: "Yay", yazi: "Keskin nişan alma ve hızlı saldırılarıyla tanınır. Yay kullanarak düşmanlarını uzaktan etkisiz hâle getirir." },
-  ninja: { rol: ["Yakın dövüş", "Çeviklik", "Kritik hasar"], silah: "Hançer ve çift bıçak", yazi: "Gölgenin içinde hareket eden çevik savaşçıdır. Hançer ve çift bıçak kullanır. Hızlı saldırıları ve ani hamleleriyle düşmanlarını alt eder." },
-  shaman: { rol: ["Büyü", "İyileştirme", "Destek"], silah: "Ruh asası", yazi: "Karanlık enerjiyi ve ruhani güçleri kontrol eder. İyileştirme, lanet, destek ve büyü yetenekleriyle savaşın seyrini değiştirebilir." },
-  raven: { rol: ["Uzak saldırı", "Saldırı hızı", "Kritik hasar"], silah: "Karanlık enerjili arbalet", yazi: "Karanlık enerjiyle güçlendirilmiş özel arbalet kullanan uzak mesafe savaşçısıdır. Hızlı atışları ve ölümcül isabetleriyle tanınır." },
-};
+/* Yolların yazısı yol.js'te */
+export const SINIFLAR = YOL;
 
 /* ================================================================ Yer adları */
 export const TOPRAK = "İki Krallığın Toprakları";
@@ -255,9 +250,9 @@ window.eldoria.hazirla = (metin) => {
     if (!k) return { ...f, ...ESIT, name: "Sahipsiz", kingdom: "Kanlı Sınır", capital: "Kanlı Kale", theme: "İki krallığın kavgalı toprağı", color: "#B8452E", desc: "Kimsenin toprağı." };
     return { ...f, ...ESIT, name: k.ad, kingdom: k.ad, capital: k.baskent, theme: k.tur, color: k.renk, accent: k.vurgu, desc: k.yazi };
   }));
-  /* Sınıflar: önce Valtheria'nın üçü, sonra Drakonia'nın üçü */
+  /* Sekiz yol; ekranda karakterin adıyla anılır */
   const cl = oku("classes");
-  yaz("classes", SINIF_SIRA.map((id) => { const c = cl.find((x) => x.id === id), y = SINIFLAR[id]; return { ...c, role: y.rol.join(", "), desc: y.yazi }; }));
+  yaz("classes", SINIF_SIRA.map((id) => { const c = cl.find((x) => x.id === id), y = YOL[id]; return { ...c, name: karakteri(id).ad, role: y.rol.join(", "), desc: y.yazi }; }));
   yaz("skills", oku("skills").map((s) => (s.id === "ice_shield" ? { ...s, name: "Onur Kalkanı", desc: "Çevrendekileri sersemletir ve canının %35'i kadar kalkan verir. Sana vuran yavaşlar." } : s.id === "night_veil" ? { ...s, name: "Karanlığın Örtüsü" } : s)));
 
   /* Yaratıklar */
@@ -312,9 +307,9 @@ window.eldoria.hazirla = (metin) => {
   for (const ad in metin) if (ad.startsWith("Data/")) metin[ad] = cevir(metin[ad]);
 };
 
-/* ================================================================ Karakter: krallık sınıftan gelir */
+/* ================================================================ Karakter: dört karakteri iki krallık da seçer */
 sar(E.Character, "Create", (eski, veri, ad, k, sinif) => {
-  const c = eski(veri, ad, krallikId(sinif), sinif);
+  const c = eski(veri, ad, k === "shadow" ? "shadow" : "ice", sinif);
   if (c) c.Ek.v2 = 1;
   return c;
 });
@@ -328,7 +323,7 @@ export const kayitTasi = (o) => {
     o.spec = { destroyer: "berserker", oathblood: "guardian" }[o.spec] ?? "";
     for (const a of ["bag", "equip", "depo"]) if (o[a]) o[a] = gez(o[a], (v) => { if (typeof v !== "string") return v; const [id, ...n] = v.split("~"); return PALA[id] ? [PALA[id], ...n].join("~") : v; });
   }
-  const k = krallikId(o.class), once = o.faction;
+  const k = eskiKrallik(eskiSinif), once = o.faction;
   o.faction = k;
   const ad = (id) => id.replace(/^(fire|ice|shadow)_/, k + "_");
   if (o.quests) o.quests = Object.fromEntries(Object.entries(o.quests).map(([id, n]) => [ad(id), n]));
@@ -343,10 +338,9 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   try {
     const h = j.$get$String("ek");
     ek = h.IsNull ? {} : JSON.parse(h.ToString());
-    if (!ek.v2) {
-      tasindi = kayitTasi(JSON.parse(j.ToString()));
-      j = E.Json.Parse(JSON.stringify(tasindi.o));
-    }
+    if (!ek.v2) tasindi = kayitTasi(JSON.parse(j.ToString()));
+    const o = tasindi?.o ?? JSON.parse(j.ToString());
+    if (kuzgunTasi(o) || tasindi) j = E.Json.Parse(JSON.stringify(o));
   } catch (e) {
     console.warn("Kayıt taşınamadı", e);
   }

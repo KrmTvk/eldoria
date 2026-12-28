@@ -30,7 +30,7 @@ const TURLER = [
   { yazi: (n) => `Element direnci +%${n}`, a: 2, b: 10 },
 ];
 /* Fiziksel saldırı savaşçı, okçu, ninja ve kuzguna; büyü saldırısı büyücü ve şamana işler. Eşya, bulanın işine yarayanla gelir */
-const BUYU = /^(mage|shaman)$/, FIZ_NO = 1, BUYU_NO = 9;
+const BUYU = /^(mage|shaman|ejder)$/, FIZ_NO = 1, BUYU_NO = 9;
 const KANATLAR = [
   null,
   { ad: "Kartal Kanadı", seref: 250, yazi: "Can +%3", g: { hp: 0.03 } },

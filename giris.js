@@ -9,10 +9,10 @@ const { U, E, assets } = window.eldoria;
 
 /* ---------- Sahne ---------- */
 const VITRIN = 6.1; // kahramanların meydandaki yeri (kapı yönünde)
-/* Asteron'da Valtheria'nın, Noxar'da Drakonia'nın üç sınıfı durur */
+/* İki başkentte dört karakterden üçer yol durur */
 const UCLU = {
-  1: [["warrior", 0, 0], ["mage_k", -1.12, -0.85], ["archer", 1.12, -0.85]],
-  2: [["raven", 0, 0], ["shaman_k", -1.12, -0.85], ["ninja", 1.12, -0.85]],
+  1: [["warrior", 0, 0], ["ejder_k", -1.12, -0.85], ["archer", 1.12, -0.85]],
+  2: [["rune", 0, 0], ["shaman_k", -1.12, -0.85], ["ninja", 1.12, -0.85]],
 };
 const DEGIS = 15; // giriş ekranı kaç saniyede bir öteki başkente geçer
 const KANAT = ["wing1L", "wing1R", "wing2L", "wing2R", "wing3L", "wing3R"];
@@ -35,8 +35,13 @@ const kurSahne = (o) => {
   } catch {}
   const f = kayit ? kayit.Faction.Index : (o.$girisF ??= 1);
   const s = (o.$sahne = { f, k: [], g: [], kayit });
-  const siniflar = kayit ? [[modelAdi(kayit.Class, kayit.Ek.c), 0, 0], ...UCLU[f].filter(([m]) => m.replace("_k", "") !== kayit.Class.Model).slice(0, 2).map(([m], i) => [m, i ? 1.12 : -1.12, -0.9])] : UCLU[f];
+  const siniflar = kayit ? [[modelAdi(kayit.Class, kayit.Ek.c), 0, 0], ...UCLU[f].filter(([m]) => m.replace("_k", "") !== kayit.Class.Model).slice(0, 2).map(([m], i) => [m, i ? 1.12 : -1.12, -0.9])] : (window.eldoria.$dortlu?.[f] ?? UCLU[f]);
+  s.eksik = false;
   for (const [m, x, z] of siniflar) {
+    if (assets.models[m]?.$yok) {
+      s.eksik = true; // ikinci aşamada iner, inince sahne yeniden kurulur
+      continue;
+    }
     const v = E.Art.Spawn(m, o.transform).GetComponent(E.EntityVisual);
     v.Setup(1, f, U.Color.white);
     const arti = !x && kayit ? (kayit.Equip[0]?.Plus ?? 0) : 0;
@@ -116,6 +121,7 @@ yontem(E.GameRoot, "IdleCamera", function (eski, dt) {
       yikSahne(this);
     }
   } else perde(false);
+  if (this.$sahne?.yenile) yikSahne(this);
   if (!this.$sahne) kurSahne(this);
   const S = this.$sahne;
   for (const k of S.k) {
@@ -170,6 +176,12 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["yuz_rune", "Dört kahraman, sekiz yol", "Varkhan, Nyrak, Azrakar ve Elyndra. Her birinin iki gelişim yolu var; dördünü de iki krallıkta seçebilirsin."],
+  ["yuz_zihin", "Üç yepyeni yol", "Zihinsel Savaşçı iç enerjisiyle uzaktan biçer. Büyülü Silah Sura rün kılıcıyla zırh söker. Ejderha Gücü şamanı ejder çağırır."],
+  ["enerji_patlamasi", "48 beceri, on beceri seviyesi", "Beceriler baştan yazıldı. Beceri seviyesi ona çıkıyor; 2, 4, 7 ve 10. seviyede yeni bir özellik açılıyor."],
+  ["k50_rune", "Yeni silahlar", "Büyük kılıç, rün kılıcı ve ejder asası geldi. Yanlarında enerji muskası, rün levhası ve ejder tılsımı."],
+  ["yuz_mage", "Eski kahramanın yerinde", "Savaşçı Varkhan oldu; Ninja, Okçu ve Kuzgun Nyrak; Büyücü Azrakar; Şaman Elyndra. Seviyen, eşyaların ve altının duruyor."],
+  ["yuz_ejder", "Yolunu değiştir", "Başkentteki Savaşçı Eğitmeni'nde öteki yola ya da başka bir kahramana geç. Silahın eşine döner, beceri puanların geri gelir."],
   ["arma_ice", "Başkentler büyüdü", "Asteron ve Noxar'ın meydanı genişledi, surlar dışarı açıldı. Depocu, eğitmen, silah ustası, tezgâhlar ve ötekiler artık kendi köşesinde duruyor. Dokuz bölgedeki kamplar da ferahladı."],
   ["talk", "Tezgâhtarlar konuşuyor", "Tezgâhın önünde dur, düğme satıcının adını söylesin. Yazı yazarken alan artık klavyenin altında kalmaz. Limandaki ilk tekne görevinde kahraman artık kızağa takılmaz. Görev alırken ve verirken binekten iner, konuşanlar birbirine bakar."],
   ["pusula", "Dümen sende", "Gemini artık sen sürüyorsun. Çubukla dön, yelkeni aç, deniz haritasında bir yere dokun, gemi oraya gitsin. Kamera arkandan bütün gemiyi gösterir."],
@@ -198,7 +210,7 @@ export const HABERLER = [
   ["coin", "Dört para birimi", "Altın, Krallık Madalyası, Kadim Kristal ve Lonca Puanı. Hepsi Cüzdan'da: nereden kazanılır, nerede harcanır yazar. Şerefin olduğu gibi madalyaya döndü."],
   ["ocak", "Zindan ocağı", "Örümcek ipeğinden Kadim Mühür parçasına, her zindanın malzemesinden silah, zırh ve takı döv."],
   ["kos_15", "On bir yeni kostüm", "Madalyayla, lonca puanıyla, Zor zindanlarla ve bölge itibarıyla kazanılır."],
-  ["guclu_darbe", "Altı beceri, beş kademe", "Her sınıfın altı becerisi var. Her beceri beş kademe gelişir, beşincide ustalaşır. Yanında sınıfının üç pasifi. Menü, Beceriler."],
+  ["sancak_andi", "Altı beceri, beş kademe", "Her sınıfın altı becerisi var. Her beceri beş kademe gelişir, beşincide ustalaşır. Yanında sınıfının üç pasifi. Menü, Beceriler."],
   ["k60_ikinci_warrior", "On ekipman yuvası", "Pantolon ve sınıfının ikinci ekipmanı geldi: kalkan, büyü kitabı, ok kesesi, ikinci hançer, tılsım, enerji cıvatası. Yüzükler bilezik oldu."],
   ["k80_warrior_b", "Balta ve çift bıçak", "Savaşçı baltayla, ninja çift bıçakla da dövüşür. Gücü kılıçla ve hançerle eşit, vuruşu başka."],
   ["boss_sandigi_5", "Beş yaratık türü", "Normal yaratık Yangın Otu ve deri, güçlüsü silah, zırh ve Geliştirme Taşı, eliti kendine özel bir ekipman, boss ise Boss Sandığı düşürür."],
@@ -210,8 +222,7 @@ export const HABERLER = [
   ["k90_warrior", "En yüksek seviye 100", "Yirmi yeni seviye ve 90. seviyenin kendi takımı. Efsanevi eşya artık 100. seviyede kuşanılır."],
   ["ejder_ozu", "Bossun malzemesi", "Beş Ejderha Pulu bir Epik silah, beş Karanlık Zırh Parçası bir Epik zırh eder. Dünya Bossları penceresinden dövdür."],
   ["scroll", "Yeni yan görevler", "Her bölgede yeni görevler, seçkin yaratıklar ve gizli sandıklar. Eski diyarların görevleri yerini bunlara bıraktı."],
-  ["arma_ice", "İki Krallığın Mirası", "Eldoria baştan yazıldı. Batıda Valtheria, kuzeydoğuda Drakonia. Krallığını seç, onun üç sınıfından biriyle başla."],
-  ["yuz_raven", "Yeni sınıf: Kuzgun", "Karanlık enerjili arbaletle uzaktan vurur. Hızlı atar, kritik vurur, yağmur gibi cıvata indirir."],
+  ["arma_ice", "İki Krallığın Mirası", "Eldoria baştan yazıldı. Batıda Valtheria, kuzeydoğuda Drakonia. Krallığını seç ve başla."],
   ["arma_shadow", "Asteron ve Noxar", "İki yeni başkent. Asteron ak taşlı ve güneşli, Noxar mor ışıkların altında. Kraliyet Sarayı'nda Kral Aldric, Karanlık Saray'da Hükümdar Velmora seni bekliyor."],
   ["scroll", "Birinci bölüm: Yeni Bir Miras", "Hükümdarından emir al, ilk avına çık, silahını ve zırhını kazan, bir elit yen. Altı bölümlük hikâyenin ilk halkası."],
   ["power_ice", "Kanlı Sınır", "Güneydeki eski topraklar artık kimsenin değil. İki krallık üç taş için burada savaşıyor. 25. seviyede açılır."],
@@ -243,8 +254,8 @@ export const HABERLER = [
   ["ruh_alp", "Ruh taşı", "Silahına ve zırhına yedi çeşit ruh taşı tak. Üç taş birleşince bir üst taş olur. Çantada eşyana dokun, Ruh taşı de."],
   ["kazma", "Madencilik", "Haritadaki 43 damardan demir, gümüş, altın ve ay cevheri kaz; demircide eritip güçlendirme malzemesine çevir."],
   ["bilge", "Bilge, depo ve binek eğitimi", "Bilgenin on iki araştırması kalıcı güç verir. Depocu kırk eşyanı saklar. Bineğin de artık seviye atlıyor."],
-  ["loot", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; epik ve efsanevi olanın üstünden ışık yükseliyor."],
-  ["shop", "Yeni pazar ve eşyalar", "Tezgâhlarda gerçek meyve, cam iksir, balık, çelik ve kumaş var. Sandık, mezar taşı, kristal, mantar, saman, lav kayası ve ejder kafatası da baştan yapıldı."],
+  ["bag", "Yerdeki ganimet", "Düşen eşya artık kendisi gibi yatıyor: kılıç, miğfer, iksir, altın. Adı üstünde yazıyor; epik ve efsanevi olanın üstünden ışık yükseliyor."],
+  ["pazar", "Yeni pazar ve eşyalar", "Tezgâhlarda gerçek meyve, cam iksir, balık, çelik ve kumaş var. Sandık, mezar taşı, kristal, mantar, saman, lav kayası ve ejder kafatası da baştan yapıldı."],
   ["sword", "Gerçek hareketler", "Duruş, koşu ve vuruşların hepsi baştan yapıldı. Her sınıfın kendi kombosu, her yeteneğin kendi hareketi var; pelerin savruluyor, düşman darbeyle sarsılıyor. Kurtlar ve domuzlar da artık gerçekten koşup saldırıyor."],
   ["ors", "Parlayan silahlar", "+7 silah mavi, +8 altın, +9 mor ışıldıyor. Güçlü yapay zekâ oyuncuların silahı da öyle."],
   ["power_fire", "Yeni dövüş efektleri", "33 yeteneğin hepsi yeniden çizildi: gerçek alev ve patlama, buz dikenleri, şimşek, kılıç izi ve Orhun yazılı büyü çemberleri. Büyüler çevresini aydınlatıyor."],
@@ -298,7 +309,7 @@ yontem(E.FrontScreens, "Start", function (eski) {
   alt.className = "giris-alt";
   alt.textContent = "İndirme yok · Reklam yok · Satın alma yok";
   el.append(alt);
-  if (!this.logo.el.querySelector(".giris-soz")) this.logo.el.append(Object.assign(document.createElement("p"), { className: "giris-soz", textContent: "İki Krallık. Altı Sınıf. Tek Kader." }));
+  if (!this.logo.el.querySelector(".giris-soz")) this.logo.el.append(Object.assign(document.createElement("p"), { className: "giris-soz", textContent: "İki Krallık. Dört Kahraman. Tek Kader." }));
 });
 yontem(E.FrontScreens, "Build", function (eski) {
   this.body.el.classList.remove("giris");

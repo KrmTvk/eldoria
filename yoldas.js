@@ -140,7 +140,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   } catch {}
   return c;
 });
-export const petTanim = (c) => PET[c.Class.Id];
+export const petTanim = (c) => PET[c.Class.Pet];
 /** Kayıttaki yoldaş; geçen süreye göre acıkır ve sıkılır (en çok on iki saatlik) */
 export const pet = (c) => {
   const y = (c.Ek.pt ??= bos()), n = simdi(), g = Math.min(43200, Math.max(0, n - y.s)) / 3600;
@@ -167,7 +167,7 @@ const evrimHazir = (c) => { const y = c.Ek.pt, a = ASAMA[(y?.as ?? 5) + 1]; retu
 
 /* ================================================================ Yetenekler */
 yontem(E.Character, "ComputeStats", function (eski) {
-  const s = eski(), k = this.Class.Id;
+  const s = eski(), k = this.Class.Pet;
   if (!petVar(this)) return s;
   if (k === "warrior") s.Def = Math.round(s.Def * (1 + guc(this, 0)));
   else if (k === "mage") s.Mp = Math.trunc(s.Mp * (1 + guc(this, 0)));
@@ -181,7 +181,7 @@ yontem(E.World, "StepPlayer", function (eski, p) {
   eski(p);
   if (this.Tick % 20 !== 7 || p.Dead) return;
   if (!petVar(c)) return;
-  const k = c.Class.Id, savasta = t < p.CombatUntil, S = (p.$ptS ??= {}), h = p.Target ? this.FindMonster(p.Target) : null, dusman = h && !h.Dead && h.Side !== p.Side && this.CanHit(p, h) ? h : null;
+  const k = c.Class.Pet, savasta = t < p.CombatUntil, S = (p.$ptS ??= {}), h = p.Target ? this.FindMonster(p.Target) : null, dusman = h && !h.Dead && h.Side !== p.Side && this.CanHit(p, h) ? h : null;
   if (k === "mage") { if (p.Mp < p.MaxMp) p.Mp = Math.min(p.MaxMp, p.Mp + p.MaxMp * guc(c, 0) * 0.07); }
   else if (k === "warrior") {
     const v = guc(c, 2);
@@ -212,7 +212,7 @@ yontem(E.World, "StepPlayer", function (eski, p) {
 yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   const c = p?.C;
   if (!c || !petVar(c)) return eski(p, m, n, i);
-  const k = c.Class.Id;
+  const k = c.Class.Pet;
   let kat = 1;
   if (k === "archer") { if (m.$ptIs?.t > this.Time && m.$ptIs.p === p.Id) kat += guc(c, 0); }
   else if (k === "ninja") {
@@ -223,7 +223,7 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
 });
 yontem(E.World, "KillMonster", function (eski, m, ...a) {
   const r = eski(m, ...a), p = m.Target ? this.FindPlayer(m.Target) : null;
-  if (p && !p.Dead && p.C.Class.Id === "archer" && m.Side !== p.Side) { const v = guc(p.C, 2); if (v) (p.$ptHizSon = this.Time + 4), (p.$ptHizN = v); }
+  if (p && !p.Dead && p.C.Class.Pet === "archer" && m.Side !== p.Side) { const v = guc(p.C, 2); if (v) (p.$ptHizSon = this.Time + 4), (p.$ptHizN = v); }
   return r;
 });
 {
@@ -232,7 +232,7 @@ yontem(E.World, "KillMonster", function (eski, m, ...a) {
 }
 yontem(E.World, "DamagePlayer", function (eski, p, m, n) { return eski(p, m, m?.$ptZay?.t > this.Time ? n * m.$ptZay.k : n); });
 yontem(E.World, "HurtPlayer", function (eski, p, n, kim, f) {
-  const c = p.C, k = c?.Class.Id;
+  const c = p.C, k = c?.Class.Pet;
   if (n > 0 && !p.Dead && (k === "warrior" || k === "mage") && petVar(c) && this.Time >= p.SafeUntil) {
     const S = (p.$ptS ??= {}), t = this.Time;
     if (k === "warrior") {
@@ -246,11 +246,11 @@ yontem(E.World, "HurtPlayer", function (eski, p, n, kim, f) {
   }
   return eski(p, n, kim, f);
 });
-yontem(E.World, "HealPlayer", function (eski, p, n) { return eski(p, p?.C?.Class.Id === "shaman" ? Math.round(n * (1 + guc(p.C, 2))) : n); });
+yontem(E.World, "HealPlayer", function (eski, p, n) { return eski(p, p?.C?.Class.Pet === "shaman" ? Math.round(n * (1 + guc(p.C, 2))) : n); });
 yontem(E.World, "UseSkill", function (eski, p, i, h) {
   const once = p.SkillReady[i];
   eski(p, i, h);
-  if (p.C.Class.Id !== "mage" || p.SkillReady[i] === once || !(p.SkillReady[i] > this.Time)) return;
+  if (p.C.Class.Pet !== "mage" || p.SkillReady[i] === once || !(p.SkillReady[i] > this.Time)) return;
   const v = guc(p.C, 1);
   if (v && this.rng.Chance(v)) (p.SkillReady[i] = this.Time + (p.SkillReady[i] - this.Time) * 0.75), yok(this, p, "yanki", p);
 });
@@ -443,7 +443,7 @@ export const petOyna = (k, dt, kosar, vurur = false) => {
   for (const g of k.dis) g.transform.localRotation = U.Quaternion.Euler(0, 0, -b);
   k.salla = -Math.sin(k.faz - 0.5) * 0.05 * guc_;
 };
-const anahtar = (c) => { const y = c.Ek.pt; return `${c.Class.Id}|${y.gs || y.as}|${y.g}|${c.Faction.Index}`; };
+const anahtar = (c) => { const y = c.Ek.pt; return `${c.Class.Pet}|${y.gs || y.as}|${y.g}|${c.Faction.Index}`; };
 const TEK = new Map(); // yetenek sesleri
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
@@ -453,7 +453,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     petSil(once);
     this.$pet = null;
     this.$petK = ak;
-    if (ak) { const y = c.Ek.pt; this.$pet = Object.assign(petKur(c.Class.Id, y.gs || y.as, y.g, c.Faction.Index, this.transform), { poz: once?.poz ?? null, yaw: once?.yaw ?? 0 }); }
+    if (ak) { const y = c.Ek.pt; this.$pet = Object.assign(petKur(c.Class.Pet, y.gs || y.as, y.g, c.Faction.Index, this.transform), { poz: once?.poz ?? null, yaw: once?.yaw ?? 0 }); }
   }
   const k = this.$pet, ben = this.Find(s.Latest.SelfId);
   if (!k || !ben) return;
@@ -500,7 +500,7 @@ const RENKLER = { warrior: new U.Color(0.5, 0.8, 1), mage: new U.Color(0.75, 0.8
   window.eldoria.girisSahne = (s, o) => {
     const c = s.kayit;
     if (!petVar(c)) return s0(s, o);
-    s.pet = petKur(c.Class.Id, c.Ek.pt.gs || c.Ek.pt.as, c.Ek.pt.g, c.Faction.Index, o.transform);
+    s.pet = petKur(c.Class.Pet, c.Ek.pt.gs || c.Ek.pt.as, c.Ek.pt.g, c.Faction.Index, o.transform);
     s.g.push(s.pet.go); // sahne yıkılırken o da silinir
   };
   window.eldoria.girisKare = (s, o, dt, yer) => {
@@ -516,7 +516,7 @@ const RENKLER = { warrior: new U.Color(0.5, 0.8, 1), mage: new U.Color(0.75, 0.8
 const SOZLER = { uluma: "Uluma", siper: "Siper", kanat: "Koruyucu Kanat", ay: "Ayışığı Kalkanı", yanki: "Büyü Yankısı", pusu: "Pusu" };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T === "ptg") {
-    const k = o.Src === this.session.Latest.SelfId ? this.$pet : null, renk = RENKLER[this.session.Self.Class.Id], t = U.Time.time, hedef = o.Dst && o.Dst !== o.Src;
+    const k = o.Src === this.session.Latest.SelfId ? this.$pet : null, renk = RENKLER[this.session.Self.Class.Pet], t = U.Time.time, hedef = o.Dst && o.Dst !== o.Src;
     if (!k) return;
     if (hedef && o.S !== "nefes" && o.S !== "uluma") k.hamle = { t, sure: o.S === "isaret" ? 1.5 : 0.85, no: o.Dst };
     const y = this.fx.Ground(hedef && o.S !== "uluma" ? V(o.X2, o.Z2) : V(o.X, o.Z)), pz = k.go.transform.position;
@@ -533,7 +533,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     return;
   }
   if (o.T !== "ptl") return eski(o);
-  const c = this.session.Self, ad = petAd(c), y = this.fx.Ground(V(o.X, o.Z)), renk = RENKLER[c.Class.Id], h = this.hud;
+  const c = this.session.Self, ad = petAd(c), y = this.fx.Ground(V(o.X, o.Z)), renk = RENKLER[c.Class.Pet], h = this.hud;
   switch (o.S) {
     case "yumurta": return void this.sound.Play("quest", 0.8, 0, 1);
     case "hazir": h.Banner("Yumurta kıpırdıyor", "Yoldaşlar penceresini aç", 3.4); return void this.sound.Play("quest", 1, 0, 1.15);
@@ -551,7 +551,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
 const RADAR = { l: [], t: 0 };
 yontem(E.Hud, "Map", function (eski, s, ...a) {
   eski(s, ...a);
-  const c = s.Self, k = c.Class.Id, v = petVar(c) && (k === "archer" || k === "ninja") ? petTanim(c).yt[1][2][c.Ek.pt.as - 1] : 0, w = s.World, n = U.Time.unscaledTime;
+  const c = s.Self, k = c.Class.Pet, v = petVar(c) && (k === "archer" || k === "ninja") ? petTanim(c).yt[1][2][c.Ek.pt.as - 1] : 0, w = s.World, n = U.Time.unscaledTime;
   if (!v || !w?.monsters) { if (RADAR.l.length) for (const e of RADAR.l) e.style.display = "none"; return; }
   if (n < RADAR.t) return;
   RADAR.t = n + 0.35;
@@ -605,7 +605,7 @@ const konus = (l, son) => {
 yontem(E.Panels, "OpenNpc", function (eski, n) {
   if (!n.Id.startsWith("bakici_")) return eski(n);
   if (sahne.acik || sahne.perde) return;
-  const s = this.s, c = s.Self, y = pet(c), k = c.Class.Id, ac = () => { const P = oyun().Panels; if (P.Open) P.Close(); P.$ptSekme = 0; P.Begin("yoldas"); };
+  const s = this.s, c = s.Self, y = pet(c), k = c.Class.Pet, ac = () => { const P = oyun().Panels; if (P.Open) P.Close(); P.$ptSekme = 0; P.Begin("yoldas"); };
   if (c.Level < ACILIS) return konus([`bakici: Daha erken. ${ACILIS}. seviyeye gel, burada seni bekleyen biri var.`], null);
   if (y.d === 0) return konus(PET[k].soz, () => (s.Request("ptl", 0, 1, ""), ac()));
   if (y.d === 1 && y.k >= KULUCKA) return cikar();
@@ -614,7 +614,7 @@ yontem(E.Panels, "OpenNpc", function (eski, n) {
 });
 /** Yumurtadan çıkış sahnesi */
 const cikar = () => {
-  const o = oyun(), s = o.Session, k = s.Self.Class.Id;
+  const o = oyun(), s = o.Session, k = s.Self.Class.Pet;
   if (o.Panels.Open) o.Panels.Close();
   konus(CIKIS[k], () => s.Request("ptl", 0, 2, ""));
 };
@@ -622,11 +622,11 @@ const cikar = () => {
 /* ================================================================ Pencere */
 const V_ = { k: null, asama: 0 };
 const vitrinPet = (c, asama) => {
-  const o = oyun(), y = c.Ek.pt, renk = V_.renk ?? y?.g ?? 0, ak = [c.Class.Id, asama, renk, c.Faction.Index].join();
+  const o = oyun(), y = c.Ek.pt, renk = V_.renk ?? y?.g ?? 0, ak = [c.Class.Pet, asama, renk, c.Faction.Index].join();
   if (V_.k && V_.ak === ak && !U.$dead(V_.k.go)) return;
   petSil(V_.k);
   V_.ak = ak;
-  V_.k = petKur(c.Class.Id, asama, renk, c.Faction.Index, o.transform, true);
+  V_.k = petKur(c.Class.Pet, asama, renk, c.Faction.Index, o.transform, true);
 };
 R.hooks.push((dt) => {
   const k = V_.k;
@@ -725,7 +725,7 @@ const SEKME = [
     this.body.Add(Text("Rengi", "section"));
     const r = el("div", "pt-renkler");
     d.renk.forEach(([ad, t], i) => {
-      const ac = bs >= RENK_BAG[i], on = (V_.renk ?? y.g) === i, [a, b, e] = Array.isArray(t) ? t : [t.ak, t.ak, t.ak], q = el("button", (on ? "on" : "") + (ac ? "" : " kapali"), el("i"), el("span", "", ad), el("small", "", ac ? (y.g === i ? "Üstünde" : "Seç") : `Bağ ${RENK_BAG[i]}`)), to = TABAN[c.Class.Id];
+      const ac = bs >= RENK_BAG[i], on = (V_.renk ?? y.g) === i, [a, b, e] = Array.isArray(t) ? t : [t.ak, t.ak, t.ak], q = el("button", (on ? "on" : "") + (ac ? "" : " kapali"), el("i"), el("span", "", ad), el("small", "", ac ? (y.g === i ? "Üstünde" : "Seç") : `Bağ ${RENK_BAG[i]}`)), to = TABAN[c.Class.Pet];
       q.type = "button";
       q.firstChild.style.background = `rgb(${[a * to[0], b * to[1], e * to[2]].map((v) => Math.round(Math.min(255, v))).join()})`;
       q.addEventListener("click", () => { V_.renk = i; if (ac && y.g !== i) ist(this, 7, i); this.Rebuild(); });
@@ -762,7 +762,7 @@ PENCERE.yoldas = function () {
   ASAMA.forEach((a, i) => { if (!a) return; const n = el("button", i === (V_.asama || 3) ? "on" : "", el("i"), el("span", "", a.ad)); n.type = "button"; n.addEventListener("click", () => ((V_.asama = i), this.Rebuild())); nokta.append(n); });
   B.append(el("div", "pt-vitrin", vitrinTuval(AY, "pt-tuval"), el("div", "pt-ad", el("b", "", d.ad), el("span", "", d.tur))), nokta);
   if (y.d === 1) B.append(el("div", "pt-kutu", el("div", "", el("b", "", y.k >= KULUCKA ? "Yumurta kıpırdıyor" : "Yumurta ısınıyor"), el("span", "", y.k >= KULUCKA ? "Kabuk çatladı, yoldaşın çıkmak üzere" : `Avlandıkça ısınır · ${y.k}/${KULUCKA}`), cubuk(y.k, KULUCKA, "xp"))));
-  else this.body.Add(Text(c.Level < ACILIS ? `Her sınıfın kendi yoldaşı var. Seninki ${ACILIS}. seviyede seni bulur.` : `${BAKICILAR[c.Faction.Id][0]} başkentte seni bekliyor. Bu yumurtayı senden başkasına vermiyor.`, "text"));
+  else this.body.Add(Text(c.Level < ACILIS ? `Her kahramanın kendi yoldaşı var. Seninki ${ACILIS}. seviyede seni bulur.` : `${BAKICILAR[c.Faction.Id][0]} başkentte seni bekliyor. Bu yumurtayı senden başkasına vermiyor.`, "text"));
   this.body.Add(Text("Yetenekleri", "section"));
   d.yt.forEach(([ad, kisa, v, yazi], i) => B.append(el("div", "pt-yt", el("em", "", String(i + 1)), el("div", "", el("b", "", ad), el("span", "", yazi(v.find((x) => x > 0))), el("small", "", v[0] ? kisa : `${ASAMA[v.findIndex((x) => x > 0) + 1].ad} aşamasında açılır`)))));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
@@ -784,7 +784,7 @@ yontem(E.Hud, "Begin", function (eski, s) { this.$ptSv = undefined; eski(s); });
 /* ================================================================ Sohbet */
 const sec = (l) => l[Math.floor(Math.random() * l.length)];
 KONU.push(
-  () => ["Yoldaşım Olgun oldu, zırhını kuşandı", sec(["Hangi sınıfsın?", "Benimki daha yavru", "Resmini gördüm, çok yakışmış"])],
+  () => ["Yoldaşım Olgun oldu, zırhını kuşandı", sec(["Sen kimle oynuyorsun?", "Benimki daha yavru", "Resmini gördüm, çok yakışmış"])],
   () => ["Şahini geziye yolladım, sekiz saat sonra özle döndü", sec(["Bir saatlik de fena değil", "Benimki yumurta getirdi"])],
   () => ["Yoldaşın acıkınca yeteneği düşüyormuş, yeni fark ettim", sec(["Balık ver, seviyor", "Güveç daha iyi"])],
 );

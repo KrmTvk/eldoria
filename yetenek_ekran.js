@@ -2,7 +2,7 @@
 import { yontem, Text, Btn, Icon, oyun } from "./yenilikler.js";
 import { PENCERE } from "./yasam.js";
 import { KITAP } from "./gelisim.js";
-import { BECERI, BECERI_SIRA, PASIF, PASIF_TAVAN, KITAP_TAVAN, UZMANLIK, yt, bosPuan, toplamPuan, harcanan, engel, pasifEngel, ucret, kademeSv, sifirUcret, kademeli, dagit, yuvaSira, yuvaNo } from "./yetenek.js";
+import { BECERI, BECERI_SIRA, PASIF, PASIF_TAVAN, KITAP_TAVAN, UZMANLIK, yt, bosPuan, toplamPuan, harcanan, engel, pasifEngel, ucret, kademeSv, sifirUcret, kademeli, dagit, yuvaSira, yuvaNo, OZEL_SV, SV_TAVAN, seviyeYazi } from "./yetenek.js";
 const { E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const S = { sekme: "k", acik: 0 };
@@ -16,7 +16,7 @@ window.eldoria.$becHazir = (c) => {
 };
 window.eldoria.$becDagit = (c) => dagit(c);
 
-const elmas = (r) => { const k = el("span", "yk-elmas"); for (let i = 1; i <= 5; i++) k.append(el("i", i <= r ? (r === 5 ? "tam" : "var") : "")); return k; };
+const elmas = (r) => { const k = el("span", "yk-elmas"); for (let i = 1; i <= SV_TAVAN; i++) k.append(el("i", (i <= r ? (r === SV_TAVAN ? "tam" : "var") : "") + (OZEL_SV.includes(i) ? " oz" : ""))); return k; };
 const yenile = (P) => setTimeout(() => P.Kind === "beceri" && P.Rebuild(), 110);
 const iste = (P, s, n) => (P.s.Request("ytk", 0, n, s), yenile(P));
 const beceriKarti = (P, i) => {
@@ -28,14 +28,16 @@ const beceriKarti = (P, i) => {
   K.append(bas);
   if (gen) {
     const l = el("ol", "yk-kademe");
-    ["Beceri açılır", ...b.k.map((x) => x[0])].forEach((yz, n) => l.append(el("li", (n + 1 <= r && acik ? "var" : n === r ? "simdi" : "") + (n === 4 ? " usta" : ""), el("em", "", String(n + 1)), el("span", "", (n === 4 ? "Ustalık: " : "") + yz))));
+    /* Yalnız özellik getiren seviyeler yazılır; aradakiler tek satırda toplanır */
+    for (const n of [1, ...OZEL_SV]) l.append(el("li", (n <= r && acik ? "var" : n === r + 1 ? "simdi" : "") + (n === SV_TAVAN ? " usta" : ""), el("em", "", String(n)), el("span", "", (n === SV_TAVAN ? "Ustalık: " : "") + seviyeYazi(b, n))));
+    l.append(el("li", "ara", el("em", "", "+"), el("span", "", `Aradaki her seviye: ${seviyeYazi(b, 3).toLocaleLowerCase("tr")}`)));
     K.append(l, el("p", "yk-bilgi", `${s.Mp} mana · ${sayi(s.Cooldown)} saniye bekleme` + (s.Range > 0 ? ` · ${sayi(s.Range)} m` : s.Radius > 0 ? ` · ${sayi(s.Radius)} m çevre` : "")));
   }
-  if (acik && r < 5 && (gen || !ne)) {
-    const d = Btn(ne && !/puan/.test(ne) ? `${r + 1}. kademe ${ne}` : `${r + 1}. kademe · ${ucret(r + 1)} puan`, "btn small" + (ne ? "" : " primary"), () => iste(P, "k", i));
+  if (acik && r < SV_TAVAN && (gen || !ne)) {
+    const d = Btn(ne && !/puan/.test(ne) ? `Seviye ${r + 1}: ${ne}` : `Seviye ${r + 1} · ${ucret(r + 1)} puan`, "btn small" + (ne ? "" : " primary"), () => iste(P, "k", i));
     d.SetEnabled(!ne);
     K.append(el("div", "yk-alt", d.el));
-  } else if (gen && r === 5) K.append(el("div", "yk-alt", el("small", "yk-usta", "Bu beceride ustalaştın")));
+  } else if (gen && r === SV_TAVAN) K.append(el("div", "yk-alt", el("small", "yk-usta", "Bu beceride ustalaştın")));
   return K;
 };
 const pasifKarti = (P, i) => {
@@ -91,7 +93,7 @@ yontem(E.Panels, "CharacterPage", function (eski) {
   /* Eşya özellikleriyle aynı adlar: saldırının türü, saldırı hızı, element direnci */
   const satir = (ad) => [...this.body.el.querySelectorAll(":scope > .stat-line")].find((x) => x.firstChild.textContent === ad), g = c.ComputeStats(), yuzde = (n) => "%" + sayi(n * 100);
   const sal = satir("Saldırı"), krt = satir("Kritik");
-  if (sal) sal.firstChild.textContent = /^(mage|shaman)$/.test(c.Class.Id) ? "Büyü saldırısı" : "Fiziksel saldırı";
+  if (sal) sal.firstChild.textContent = /^(mage|shaman|ejder)$/.test(c.Class.Id) ? "Büyü saldırısı" : "Fiziksel saldırı";
   if (krt) {
     krt.firstChild.textContent = "Kritik vuruş";
     krt.after(E.Panels.Stat("Saldırı hızı", "+" + yuzde(g.AtkHiz ?? 0), "").el, E.Panels.Stat("Element direnci", yuzde(g.Diren ?? 0), "").el);
@@ -112,9 +114,9 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "ytk") return eski(o);
   const h = this.hud, c = this.session.Self;
   if (o.S === "yeni") return h.Banner("Becerilerin yenilendi", `${toplamPuan(c)} puanın dağıtıldı. Menü, Beceriler'den değiştirebilirsin`, 5);
-  const usta = o.S === "k" && o.Flag === 5, ad = o.S === "k" ? BECERI[BECERI_SIRA[c.Class.Id][o.N]].ad : PASIF[c.Class.Id][o.N][0];
+  const usta = o.S === "k" && o.Flag === SV_TAVAN, ad = o.S === "k" ? BECERI[BECERI_SIRA[c.Class.Id][o.N]].ad : PASIF[c.Class.Id][o.N][0];
   this.sound.Play("levelup", usta ? 0.9 : 0.5, 0, usta ? 1 : 1.3);
-  h.Toast(usta ? `${ad}: ustalaştın` : `${ad} ${o.Flag}. kademede`, true);
+  h.Toast(usta ? `${ad}: ustalaştın` : `${ad} seviye ${o.Flag}`, true);
 });
 void oyun; void yuvaSira; void yuvaNo; void kademeSv;
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
@@ -132,8 +134,9 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .yk-ad>span:last-child{display:block;margin-top:4px;font:400 14.5px/1.25 'AlegreyaSans-Medium',sans-serif;color:#d3c5a8;text-wrap:pretty}
 .yk-ad>small{display:block;margin-top:3px;font:400 13.5px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#ff9d86}
 .yk-kart.kapali .yk-ikon,.yk-ozet .kapali .yk-ikon{filter:grayscale(1) brightness(.5)}
-.yk-elmas{display:flex;gap:5px;margin:5px 0 1px 2px}
-.yk-elmas i{width:9px;height:9px;transform:rotate(45deg);background:#1a1214;box-shadow:0 0 0 1px #6b4b2c}
+.yk-elmas{display:flex;align-items:center;gap:4px;margin:6px 0 2px 1px}
+.yk-elmas i{width:9px;height:5px;background:#1a1214;box-shadow:0 0 0 1px #6b4b2c}
+.yk-elmas i.oz{width:8px;height:8px;margin:0 1px;transform:rotate(45deg)}
 .yk-elmas i.var{background:linear-gradient(135deg,#ffe6a8,#c98a28);box-shadow:0 0 0 1px #3a240f}
 .yk-elmas i.tam{background:linear-gradient(135deg,#fff,#7fd0ff 45%,#6a4cff);box-shadow:0 0 0 1px #2a1f5a,0 0 7px #8fb4ff}
 .yk-kademe{list-style:none;margin:0;padding:2px 11px 4px}
@@ -154,5 +157,6 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .yk-ozet>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;background:linear-gradient(#241a18,#130e10);box-shadow:inset 0 0 0 1px #5b4226}
 .yk-ozet b{font:400 13.5px/1.1 'AlegreyaSans-ExtraBold',sans-serif;color:#efe2c4;text-align:center;min-height:30px;display:flex;align-items:center}
 .yk-ozet small{font:400 13px/1 'AlegreyaSans-ExtraBold',sans-serif;color:#ff9d86}
-.yk-ozet .yk-elmas{margin:0;gap:4px}.yk-ozet .yk-elmas i{width:7px;height:7px}
+.yk-ozet .yk-elmas{margin:0;gap:2px}.yk-ozet .yk-elmas i{width:5px;height:4px}.yk-ozet .yk-elmas i.oz{width:5px;height:5px;margin:0 1px}
+.yk-kademe .ara{color:#a99570}
 .yk-ac{margin:0 0 8px!important}` }));

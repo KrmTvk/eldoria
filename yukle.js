@@ -1,5 +1,5 @@
 // ELDORIA 1.19.0: iki aşamalı açılış. Giriş ekranı yarı boyda dosyayla açılır; yaratıklar dünyaya girmeden, diyar ve gemiler arka planda iner.
-import { yontem } from "./yenilikler.js";
+import { yontem, oyun as gun0 } from "./yenilikler.js";
 import { diyar } from "./diyar.js";
 const { E, R, assets, gun } = window.eldoria;
 const M = { b: false, c: false, son: false, oran: { b: 0, c: 0 }, hata: 0 };
@@ -57,6 +57,12 @@ const asama = async (ad, yavas) => {
       if (yavas) await uyu(0); // çizim takılmasın
     }
     if (R.field) R.field.stale = true;
+    /* Seçim ekranında ya da girişte beklenen kahraman indiyse yerine gelsin */
+    const o = gun0?.();
+    if (o && !o.Session) {
+      o.previewKey = "";
+      if (o.$sahne?.eksik) o.$sahne.yenile = true;
+    }
   }
   M.oran[ad] = 1;
   M[ad] = true;

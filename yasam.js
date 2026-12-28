@@ -950,7 +950,7 @@ export const PENCERE = {
     const tls = TILSIM.findIndex((t, i) => t && c.CountOf(t) && !((c.Ek.y?.[0] ?? 0) & (1 << i)));
     if (tls > 0) oneri.push([YOLDASLAR[tls].ikon, `${veri.Item(TILSIM[tls]).Name} sende`, `${YOLDASLAR[tls].ad} çağrılmayı bekliyor`, "Çağır", () => this.Go("yoldas")]);
     else if (!((c.Ek.y?.[0] ?? 0) & 30) && c.Level < 10) oneri.push(["tilki", "İlk dostunu düşür", "Domuz ve goblinlerden Tilki Tılsımı çıkar", "Bak", () => ((this.$ptSekme = 3), this.Go("yoldas"))]);
-    if (c.Level >= 10 && (c.Ek.pt?.d ?? 0) < 2) oneri.unshift([window.eldoria.$petIkon(c), "Sınıfının yoldaşı seni bekliyor", c.Ek.pt?.d ? "Yumurtan avlandıkça ısınıyor" : "Başkentteki bakıcıyla konuş", "Bak", () => ((this.$ptSekme = 0), this.Go("yoldas"))]);
+    if (c.Level >= 10 && (c.Ek.pt?.d ?? 0) < 2) oneri.unshift([window.eldoria.$petIkon(c), "Kahramanının yoldaşı seni bekliyor", c.Ek.pt?.d ? "Yumurtan avlandıkça ısınıyor" : "Başkentteki bakıcıyla konuş", "Bak", () => ((this.$ptSekme = 0), this.Go("yoldas"))]);
     const guclen = c.Equip.find((s) => s?.Def.IsEquipment && s.Plus < 9 && c.CountOf(E.World.UpgradeMaterial(s.Def)) >= E.World.UpgradeMaterials(s) && c.Gold >= E.World.UpgradeCost(s) && c.CountOf(TOZ) >= tozGerek(s));
     if (guclen) oneri.push(["ors", `${guclen.Title} güçlenmeye hazır`, "Demirciye uğra, malzemen tamam", "Git", () => (this.Close(), o.WalkTo(veri.Zone.Npcs.a.find((n) => n.NpcId === "smith_" + c.Faction.Id).Pos, null))]);
     const d = patronZaman();
