@@ -199,8 +199,8 @@ const avYeri = (veri, c, yer) => {
     const m = veri.Monster(h.MonsterId), d = diyar(h.Center);
     /* Kanlı Sınır'ın sürüleri 25. seviyeden sonra av yeridir */
     if (m.Boss || h.Count < 2 || m.Faction >= 0 || m.Level > c.Level + 1 || d?.ek || !acikMi(c, d) || (!d && veri.Zone.Influence(c.Faction.Index, h.Center) < 0.4 && !(m.Id.startsWith("ks_") && c.Level >= 25))) continue;
-    /* Kendi krallığının bölgeleri önce gelir; eski sınır topraklarına ancak orada yer yoksa */
-    const k = m.Level * 40 - (m.Level > c.Level ? 55 : 0) - (d === burada ? uz(h.Center, yer) : 70) + (d?.k === c.Faction.Index ? 130 : 0) - (!d && KENTLER.some((q) => q.f === c.Faction.Index) ? 160 : 0);
+    /* Kendi krallığının bölgeleri önce gelir; eski sınır topraklarına ancak orada yer yoksa. Bulunduğun bölge uzak köşesinden bile öteki bölgeden yakındır: iki harita arasında gidip gelinmez */
+    const k = m.Level * 40 - (m.Level > c.Level ? 55 : 0) - (d === burada ? Math.min(66, uz(h.Center, yer) * 0.4) + uz(h.Center, yer) * 0.01 : 70) + (d?.k === c.Faction.Index ? 130 : 0) - (!d && KENTLER.some((q) => q.f === c.Faction.Index) ? 160 : 0);
     if (k > u) (u = k), (en = h);
   }
   return en;

@@ -57,8 +57,8 @@ export const KOSTUM = [
   { ad: "Azhur'un Işığı", renk: [0.15, 0.055, 0.34], metal: [1.2, 1.05, 1.5], g: { Atk: 0.03, Crit: 0.015 }, kosul: kosul((c) => zindanSayi(c, 4, true), 3, "Kadim Mühür'ü Zor'da 3 kez bitir") },
   { ad: "Kor Yürüyüşçüsü", renk: [0.30, 0.07, 0.018], metal: [0.55, 0.36, 0.28], g: { Atk: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[1] ?? 0, 8, "Ateş Dağı itibarı") },
   { ad: "Kum Bekçisi", renk: [0.46, 0.35, 0.19], metal: [1.1, 0.85, 0.5], g: { Def: 0.02, Hp: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[2] ?? 0, 8, "Kadim Tapınak itibarı") },
-  { ad: "Dip Karanlığı", renk: [0.045, 0.028, 0.105], metal: [0.5, 0.42, 0.8], g: { Dodge: 0.015, Atk: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[3] ?? 0, 8, "Kara Vadi Derinlikleri itibarı") },
-  { ad: "Taht Muhafızı", renk: [0.19, 0.018, 0.018], metal: [1.25, 0.8, 0.3], g: { Hp: 0.02, Atk: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[4] ?? 0, 8, "Ejderha Tahtı itibarı") },
+  { ad: "Dip Karanlığı", renk: [0.045, 0.028, 0.105], metal: [0.5, 0.42, 0.8], g: { Dodge: 0.015, Atk: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[3] ?? 0, 8, "Gölge Derinlikleri itibarı") },
+  { ad: "Taht Muhafızı", renk: [0.19, 0.018, 0.018], metal: [1.25, 0.8, 0.3], g: { Hp: 0.02, Atk: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[4] ?? 0, 8, "Kor Yuvası itibarı") },
   { ad: "Yarık Gezgini", renk: [0.23, 0.15, 0.44], metal: [0.95, 0.9, 1.25], g: { Crit: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[5] ?? 0, 8, "Mühür Yarığı itibarı") },
 ];
 KOSTUM.forEach((k, i) => k && giysiEkle("k" + i, k.renk, k.metal));

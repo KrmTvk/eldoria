@@ -256,7 +256,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   const o = oyun(), t = o.$tzg;
   if (!t) return;
   if (U.Time.unscaledTime > t.son || o.Panels.Open) o.$tzg = null;
-  else if (E.Vec2.Distance(t.yer, s.SelfPos) < 2.2) {
+  else if (E.Vec2.Distance(t.yer, s.SelfPos) < (o.route == null ? 3.4 : 2.2)) {
     o.StopRoute();
     o.$tezgahAc(t.no);
   }

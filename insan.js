@@ -40,6 +40,9 @@ export const MADEN = [
   { m: [0.66, 0.96, 1.36], s: [1.05, 1.24, 1.5], t: [0.4, 1.2, 1.9], i: [0.06, 0.2, 0.36] },
   { m: [1.55, 1.2, 0.66], s: [1.6, 1.12, 0.4], t: [1.9, 1.3, 0.3], i: [0.2, 0.13, 0.03] },
   { m: [0.34, 0.36, 0.52], s: [1.1, 0.84, 0.42], t: [0.4, 0.9, 1.9], i: [0.03, 0.08, 0.24] },
+  /* 25: ejder çeliği, 26: gece çeliği (Drakonia) */
+  { m: [0.24, 0.12, 0.11], s: [1.2, 0.62, 0.3], t: [1.9, 0.4, 0.08], i: [0.34, 0.07, 0.01] },
+  { m: [0.30, 0.27, 0.36], s: [0.92, 0.72, 0.46], t: [1.2, 0.4, 1.9], i: [0.08, 0.03, 0.2] },
 ];
 /* "z:kumaş:zırh:silah" */
 const coz = (s) => {
@@ -49,7 +52,7 @@ const coz = (s) => {
 };
 
 /* Özel boyalı ejderler: Aybars ak, Boran fırtına rengi */
-const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] } };
+const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] }, kul: { boz: 1, agar: 1.25, renk: [0.72, 0.6, 0.58] } };
 
 /* Metalin yansıtacağı gök: üstte mavi-gri, ufukta açık altın, altta toprak; güneş tarafı çok parlak. */
 function gok() {
@@ -152,10 +155,25 @@ export function malzeme(ad, sancak, parla = null, gizle = "") {
     uniforms: { uGizle: { value: new T.Vector4(+gizle.includes("s"), +gizle.includes("m"), +gizle.includes("k"), gizle.includes("c") ? 1.7 : 9) }, ...globalThis.$doku.lamba, uNorm: globalThis.$doku.norm, uSancak: { value: new T.Color(...(SANCAK[kumas] ?? SANCAK.neutral)) }, uAgar: { value: OZEL[sancak]?.agar ?? { boar: 2.9, spider: 1.7 }[ad] ?? 1.2 }, uBoz: { value: OZEL[sancak]?.boz ?? 0 }, uOzel: { value: new T.Vector3(...(OZEL[sancak]?.renk ?? [1, 1, 1])) }, uParla: { value: parla ?? new T.Color(0, 0, 0) }, uAn: AN, uMetal: v3(zr?.m ?? METAL[kumas]), uMetalS: v3(sl?.m ?? METAL[kumas]), uSus: v3(zr?.s), uSusS: v3(sl?.s), uTas: v3(zr?.t), uTasS: v3(sl?.t), uIsi: v3(zr?.i), uIsiS: v3(sl?.i) },
   });
   m.name = "Gercek";
+  m.$doku = ad;
+  istenen.add(ad);
   canliKes(m);
   if (!parla) kap.set(k, m);
   return m;
 }
+/** 3.2.0: ekran kartında yalnız görünürdeki gövdelerin dokusu durur (elli yaratık gövdesi telefona fazla). Bırakılan doku yeniden görününce kendiliğinden yüklenir */
+const istenen = new Set();
+window.eldoria.dokuBirak = () => {
+  const canli = new Set();
+  R.scene.traverseVisible((o) => { for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.$doku) canli.add(m.$doku); });
+  let n = 0;
+  for (const ad of istenen) if (!canli.has(ad)) {
+    R.texture("Insan/" + ad + "_r", { flip: false }).dispose();
+    R.texture("Insan/" + ad + "_o", { flip: false, srgb: false }).dispose();
+    n++;
+  }
+  return n;
+};
 
 /* Gece ve kapalı havada metal, gündüz göğünü yansıtmasın */
 R.hooks.push(() => {

@@ -53,6 +53,13 @@ export const DAMAR = [
   [2895, -596, 70, 3], [3106, -594, 200, 2], [2958, -506, 10, 2], [3054, -512, 330, 3], [3102, -652, 270, 2], [2902, -652, 100, 2], [3046, -686, 40, 2], // buz
   [3106, 614, 90, 2], [2906, 658, 130, 2], [3050, 692, 10, 2], [2950, 692, 340, 3], [3102, 550, 250, 2], // tac
   [3704, 24, 90, 3], [3494, 14, 270, 3], [3686, 72, 60, 3], [3512, 66, 300, 2], [3700, -42, 250, 2], // harabe
+  /* 3.2.0: Drakonia'nın bölgeleri (yerler: tools/damar_bul.mjs) */
+  [1810, 713, 190, 1], [1679, 611, 100, 0], [1911, 590, 280, 0], [1879, 506, 320, 0], [1716, 530, 50, 1], // kuf
+  [1239, 1306, 200, 2], [1085, 1220, 100, 1], [1310, 1170, 290, 1], [1139, 1306, 150, 2], [1110, 1137, 60, 0], // gunes
+  [2420, 114, 190, 2], [2278, 11, 100, 1], [2518, -21, 280, 2], [2307, -78, 50, 1], [2501, 71, 240, 2], // kanli
+  [2421, -1079, 190, 3], [2288, -1180, 100, 2], [2493, -1254, 300, 2], [2504, -1151, 250, 2], [2332, -1104, 150, 3], // lanet
+  [3030, -1086, 200, 3], [3115, -1242, 290, 2], [2901, -1154, 120, 3], [2889, -1252, 70, 2], [3078, -1108, 220, 3], [2956, -1320, 20, 2], // kizil
+  [3630, -489, 200, 3], [3538, -707, 30, 2], [3715, -642, 290, 3], [3489, -560, 110, 3], [3638, -705, 340, 2], [3711, -548, 250, 3], // taht
 ];
 const OCAK = [
   { al: "cevher_demir", n: 4, ver: "dark_ore", m: 1 },
@@ -62,18 +69,18 @@ const OCAK = [
 ];
 /** Bilge'nin araştırmaları: hangi yaratıktan, kaç örnek, kaçıncı seviyede; g: kalıcı güç [can, saldırı, savunma, kritik] */
 const ARASTIRMA = [
-  { ad: "Kurumuş Azı", kim: ["snow_boar", "bz_domuz", "bog_goblin"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Hayvanların dişi her kış uzuyor, goblinler de bunları boyunlarına asıyor. Nedenini bulmam için on azı getir." },
-  { ad: "Kurt Pençesi", kim: ["frost_wolf", "storm_wolf", "night_spider", "goblin_chief", "bz_kurt", "kf_sapka"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, iki krallıkta birden. Pençelerinde bir iz olmalı." },
-  { ad: "Goblin Tılsımı", kim: ["ice_spider", "bog_goblin", "bz_haydut", "kf_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
-  { ad: "Zehir Kesesi", kim: ["skeleton", "crystal_spider", "void_spider", "kf_orumcek", "ay_orumcek", "kg_yiyen", "bz_okcu"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
-  { ad: "Yazılı Kemik", kim: ["cursed_knight", "bone_archer", "bone_knight", "kf_bekci", "bz_muhafiz"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde eski bir yazı var. Hepsini yan yana dizince bir cümle çıkacak." },
-  { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "kf_kok", "ay_bekci", "kg_dev"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
-  { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "obsidian_golem", "kf_bekci", "bz_muhafiz"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
-  { ad: "Yol Taşı Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu", "kf_kok", "kf_goblin", "kf_bekci"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Eski yolların taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
-  { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_sirtlan", "ay_orumcek", "ay_nobetci", "ay_dev", "kg_tazi", "kg_yiyen", "kg_rahip", "kg_muhafiz"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
-  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek", "gm_iskelet", "gm_hortlak", "gm_okcu", "gm_muhafiz"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
-  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt", "bu_dev", "bu_golem", "ta_akrep", "ta_golem"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
-  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek", "ha_piyade", "ha_okcu", "ha_hayalet"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
+  { ad: "Kurumuş Azı", kim: ["snow_boar", "bz_domuz", "bog_goblin", "kc_kurt", "kc_goblin"], n: 10, sv: 3, g: [2, 0, 0, 0], soz: "Hayvanların dişi her kış uzuyor, goblinler de bunları boyunlarına asıyor. Nedenini bulmam için on azı getir." },
+  { ad: "Kurt Pençesi", kim: ["frost_wolf", "storm_wolf", "night_spider", "goblin_chief", "bz_kurt", "kc_kurt", "kc_suru"], n: 12, sv: 5, g: [0, 1.5, 0, 0], soz: "Kurtlar aynı gece uluyor, iki krallıkta birden. Pençelerinde bir iz olmalı." },
+  { ad: "Goblin Tılsımı", kim: ["ice_spider", "bog_goblin", "bz_haydut", "kc_goblin"], n: 12, sv: 7, g: [0, 0, 3, 0], soz: "Goblinler bunları kendileri yapmıyor. Birinden alıyorlar. Kimden?" },
+  { ad: "Zehir Kesesi", kim: ["skeleton", "crystal_spider", "void_spider", "ay_orumcek", "bz_okcu", "bz_orumcek", "kc_orumcek", "kc_akrep", "kc_bocek"], n: 14, sv: 9, g: [3, 0, 0, 0], soz: "Panzehiri bulacağım. Dikkat et, keseyi delme." },
+  { ad: "Yazılı Kemik", kim: ["cursed_knight", "bone_archer", "bone_knight", "bz_muhafiz", "kc_akrep", "kc_sarmasik", "kt_er"], n: 14, sv: 11, g: [0, 2, 0, 0], soz: "Kemiklerin üstünde eski bir yazı var. Hepsini yan yana dizince bir cümle çıkacak." },
+  { ad: "Taş Yürek", kim: ["stone_golem", "obsidian_golem", "ay_bekci", "ay_muhafiz", "bz_ayi", "kc_agac", "kt_golem"], n: 12, sv: 13, g: [0, 0, 4, 0], soz: "Golemin yüreği durduktan sonra bir saat daha atıyor. Sıcakken getir." },
+  { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "obsidian_golem", "bz_muhafiz", "kc_cadi", "kc_agac", "kt_muhafiz"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
+  { ad: "Yol Taşı Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu", "kc_agac", "kc_goblin", "kc_orumcek"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Eski yolların taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
+  { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_sirtlan", "ay_orumcek", "ay_nobetci", "ay_dev", "kt_er", "kt_tazi", "kt_okcu", "kt_muhafiz", "kt_golem"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
+  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek", "gm_iskelet", "gm_hortlak", "gm_okcu", "gm_muhafiz", "kv_minotor", "kv_buyucu", "kv_golem", "kv_orumcek"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
+  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt", "bu_dev", "bu_golem", "ta_akrep", "ta_golem", "lo_agac", "lo_cadi", "kz_tazi", "kz_akrep", "kz_golem"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
+  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek", "ha_piyade", "ha_okcu", "ha_hayalet", "et_muhafiz", "et_okcu", "et_sovalye", "et_savasci"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
 ];
 const ORNEK_SANS = 0.45;
 

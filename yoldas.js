@@ -69,7 +69,7 @@ export const PET = {
       ["Gölge Nefesi", "Hedefine karanlık üfler", [0, 45, 55, 65, 75], (v) => `10 sn'de bir hedefine saldırının %${v}'i kadar vurur`],
       ["Gece Gözü", "Zayıf yeri gösterir", [0, 0, 2, 3, 4], (v) => `Kritik şansı +%${v}`],
     ],
-    soz: ["bakici: Kara Vadi'nin dibinden çıktı. Taş sandık, kırmaya kalktık.", "bakici: Balta kırıldı.", "ben: İçinde bir şey kıpırdıyor.", "bakici: Acıkmış. Sen avlan, o senin gölgenden beslenir. Yirmi beş av sonra kabuğu yer."] },
+    soz: ["bakici: Kırık Taç Havzası'nın altından çıktı. Taş sandık, kırmaya kalktık.", "bakici: Balta kırıldı.", "ben: İçinde bir şey kıpırdıyor.", "bakici: Acıkmış. Sen avlan, o senin gölgenden beslenir. Yirmi beş av sonra kabuğu yer."] },
 };
 const CIKIS = {
   warrior: ["- Yavru başını avucuna dayadı. Dişleri iğne gibi, sesi daha çok hırıltı.", "ben: Demir Pençe.", "bakici: Adına bakan büyür. Aç bırakma, sevmeyi de unutma."],

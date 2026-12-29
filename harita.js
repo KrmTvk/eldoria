@@ -9,16 +9,17 @@ import { takip } from "./takip.js";
 const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 
-/* 3.1.0: belgedeki dört dünya. Valtheria'nın kendi haritası var; ötekiler eski dünya resminde, kendi noktalarıyla görünür */
-const YER = { kuf: [79, 59.4], gunes: [80, 21], gok: [50, 28], col: [23.5, 85], kor: [76.5, 85.6] };
+/* 3.1.0: belgedeki dört dünya. İki krallığın kendi haritası var; ötekiler eski dünya resminde, kendi noktalarıyla görünür */
+const YER = { gok: [50, 28], col: [23.5, 85], kor: [76.5, 85.6] };
 const VAL_YER = { bozkir: [33, 70.6], ayaz: [73.5, 67.6], gumus: [27, 50.4], buz: [73.5, 42.4], tac: [26.5, 28.2], harabe: [66, 20.2] };
+const DRA_YER = { kuf: [67, 70.6], gunes: [26.5, 67.6], kanli: [73, 50.4], lanet: [26.5, 42.4], kizil: [73.5, 28.2], taht: [34, 20.2] };
 const DUNYALAR = [["valtheria", "Valtheria"], ["drakonia", "Drakonia"], ["ortak", "Ortak Dünya"], ["pvp", "PVP"]];
 const ANA = [
   { id: "asteron", w: "valtheria", x: 50, y: 87.4, ad: "Taçkent", k: 1, f: 1, yazi: "Valtheria'nın başkenti. Kraliyet kalesi, Oyuncu Pazarı, zanaat ustaları, lonca ve görev merkezi, depo ve ışınlanma noktası." },
-  { id: "noxar", w: "drakonia", x: 78.5, y: 39.4, ad: "Noxar", sv: [1, 10], k: 2, f: 2, yazi: "Drakonia'nın merkezi. Karanlık pazar, silah ustası, zırh ustası ve görev alanları." },
+  { id: "noxar", w: "drakonia", x: 50, y: 87.4, ad: "Noxar", k: 2, f: 2, yazi: "Drakonia'nın karanlık başkenti. Karanlık Kale, Oyuncu Pazarı, ustalar, lonca merkezi, görev komutanlığı, depo ve ışınlanma noktası." },
   { id: "sinir", w: "pvp", x: 50, y: 49.6, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "İki krallığın karşılaştığı savaş bölgesi. Savaş görevleri, kaynaklar ve bölge hâkimiyeti." },
 ];
-const NOKTA = [...ANA, ...DIYARLAR.filter((d) => VAL_YER[d.id] || YER[d.id]).map((d) => { const [x, y] = VAL_YER[d.id] ?? YER[d.id]; return { id: d.id, w: d.k === 1 ? "valtheria" : d.k === 2 ? "drakonia" : "ortak", x, y, ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." }; }), { id: "liman", w: "ortak", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
+const NOKTA = [...ANA, ...DIYARLAR.filter((d) => VAL_YER[d.id] || DRA_YER[d.id] || YER[d.id]).map((d) => { const [x, y] = VAL_YER[d.id] ?? DRA_YER[d.id] ?? YER[d.id]; return { id: d.id, w: d.k === 1 ? "valtheria" : d.k === 2 ? "drakonia" : "ortak", x, y, ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." }; }), { id: "liman", w: "ortak", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
 const BOSS_YER = [[50, 70.6], [92.4, 9.4], [50, 14.5]];
 const dunyasi = (id) => NOKTA.find((n) => n.id === id)?.w ?? (BOSSLAR.some((b) => b.yer === id || "boss_" + b.id === id) ? "ortak" : null);
 
@@ -126,7 +127,7 @@ const dunya = (P) => {
   P.note.text = NOKTA.find((n) => n.id === su)?.ad ?? DIYARLAR.find((d) => d.id === su)?.ad ?? s.Data.Zone.RegionName(s.SelfPos);
   if (!P.$hrSecili || P.$hrOturum !== P.$acilis) (P.$hrSecili = buDunya.some((n) => n.id === gv) ? gv : buDunya.some((n) => n.id === su) ? su : (buDunya.filter((n) => n.sv && c.Level >= n.sv[0]).at(-1) ?? buDunya[0]).id), (P.$hrOturum = P.$acilis);
   const harita = el("div", "dh-harita"), govde = el("div", "dh-govde", harita), yan = el("div", "dh-yan");
-  harita.style.backgroundImage = `url("${new URL(dn === "valtheria" ? "./assets/ui/harita_valtheria.webp" : "./assets/ui/dunya.webp", import.meta.url).href}")`;
+  harita.style.backgroundImage = `url("${new URL(dn === "valtheria" || dn === "drakonia" ? `./assets/ui/harita_${dn}.webp` : "./assets/ui/dunya.webp", import.meta.url).href}")`;
   const sec = (id) => {
     P.$hrSecili = id;
     for (const x of harita.children) x.classList.toggle("secili", x.dataset.id === id);

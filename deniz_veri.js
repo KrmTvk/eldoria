@@ -135,9 +135,9 @@ export const AVLAK = {
   liman: { ad: "Liman", yer: "İskeleler ve kumsal", sv: 1 },
   yesil: { ad: "Yeşilova göletleri", yer: "Yeşilova", sv: 5 },
   kuzey: { ad: "Buzlu gölcükler", yer: "Kuzey Geçidi", sv: 11 },
-  orman: { ad: "Karanlık göletler", yer: "Lanetli Orman", sv: 16 },
+  orman: { ad: "Karanlık göletler", yer: "Karaçalık, Kırık Taç Havzası, Lanetli Orman", sv: 16 },
   havuz: { ad: "Kutsal Havuz", yer: "Kadim Tapınak", sv: 24 },
-  lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Ejderha Tahtı", sv: 32 },
+  lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Kızıl Çoraklık, Ejderha Tahtı", sv: 32 },
   kiyi: { ad: "Körfez", yer: "Balıkçı Teknesi'yle", gemi: 1 },
   acik: { ad: "Kuzey Rotası", yer: "Yakamoz'la", gemi: 0 },
   mercan: { ad: "Sisli Deniz", yer: "Tüccar Gemisi'yle", gemi: 2 },
@@ -145,7 +145,7 @@ export const AVLAK = {
   firtina: { ad: "Ejderha Denizi", yer: "Savaş Gemisi'yle", gemi: 3 },
   kadim: { ad: "Kadim Derinlikler", yer: "Kadim Gemi'yle", gemi: 4 },
 };
-const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", gumus: "yesil", buz: "kuzey", tac: "havuz", harabe: "orman", kuf: "orman", col: "havuz", yayla: "lav", kor: "lav" };
+const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", gumus: "yesil", buz: "kuzey", tac: "havuz", harabe: "orman", kuf: "orman", gunes: "orman", lanet: "orman", kizil: "lav", taht: "lav", col: "havuz", yayla: "lav", kor: "lav" };
 export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
 
 /* ---------- Gemi yapımı: kolay değil ---------- */

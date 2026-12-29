@@ -156,7 +156,7 @@ window.eldoria.hazirla = (metin) => {
   M("ad_nobetci", "Batık Nöbetçi", "mu_muhafiz", { tint: [0.6, 0.95, 1] }); M("ad_koruyucu", "Mercan Devi", "mu_koruyucu", { tint: [0.6, 1, 0.95] });
   M("ad_kacakci", "Kaçakçı Reisi", "dz_reis", { scale: 1.3, title: "Fener Adası'nın beyi", tint: [0.9, 0.8, 0.66] });
   M("ad_cadi", "Fısıldayan", "hk_kulbaba", { model: "mage_k", level: 10, scale: 1.45, boss: true, title: "Sisin sesi", tint: [0.72, 1, 1.05] });
-  M("ad_kizil", "Kızıl Reis", "kg_zulmet", { scale: 1.5, boss: true, title: "Kanca Adası'nın efendisi" });
+  M("ad_kizil", "Kızıl Reis", "kt_general", { model: "captain", scale: 1.5, boss: true, title: "Kanca Adası'nın efendisi" });
   M("ad_koz", "Közün Efendisi", "dev_kul", { scale: 0.95, boss: true, title: "Köz Adası'nın ejderi" });
   M("ad_taht", "Batık Hükümdar", "mz_vordak", { scale: 1.62, boss: true, title: "Denizlerin ilk hükümdarı", tint: [0.62, 0.95, 1.05] });
   M("ad_kabuk", "Yaşlı Kabuk", "dev_ag", { scale: 2.1, boss: true, title: "Hazinenin bekçisi", tint: [1.6, 0.9, 0.55] });

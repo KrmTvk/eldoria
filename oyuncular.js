@@ -229,7 +229,7 @@ yontem(E.WorldRenderer, "End", function (eski) {
 const sec = (l) => l[Math.floor(Math.random() * l.length)];
 const sirala = (x) => x;
 /* Konuşan oyuncular senin krallığından: kendi bölgeleri ve ortak topraklar */
-const YER = { get l() { return oyun().Session?.Self?.Faction.Index === 2 ? ["Lanetli Orman", "Kara Vadi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"] : ["Yeşilova", "Kuzey Geçidi", "Kanlı Sınır", "Kadim Tapınak", "Ateş Dağı", "Ejderha Tahtı"]; } };
+const YER = { get l() { return oyun().Session?.Self?.Faction.Index === 2 ? ["Karaçalık", "Kırık Taç Havzası", "Kanlı Vadi", "Lanetli Orman", "Kızıl Çoraklık", "Ejderha Tahtı"] : ["Yeşilova", "Kuzey Geçidi", "Gümüşhisar", "Ayaz Dağları", "Güneş Tacı", "Kraliyet Harabeleri"]; } };
 const drak = () => oyun().Session?.Self?.Faction.Index === 2;
 const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu bilezik", "Kurt Tılsımı", "10 Geliştirme Taşı", "+6 asa", "Ejder Miğferi"];
 /* Tek satır ya da soru cevap; her biri bir işlev, o anki dünyaya göre konuşur. */
@@ -256,8 +256,8 @@ export const KONU = [
   () => ["Anka mı ejder mi?", "Ejder daha hızlı ama ankanın kuyruğu bir başka"],
   () => ["Mühür Yarığı'na giden var mı? Azhur çok sert vuruyor", sec(["Halkaların arasında durmadan olmuyor", "+9 zırhla ancak dayandım", "Gökyüzü için bile gidilir"])],
   () => ["Ignar uyandı, Ateş Dağı'nda toplanıyoruz", sec(["Kızıl halkada durmayın", "Geliyorum, pul lazım", "Beş pulla silah dövdürdüm, değiyor"])],
-  () => ["Morvax'ın gölgeleri bitmiyor", sec(["Önce onları temizle, sonra ona dön", "Kara Vadi'nin dibinden sağ çıkan az"])],
-  () => (drak() ? ["Ruh Golemi'ni ilk denemede yıktım", "Lanetli Orman'ın en sevdiğim yanı o ışıklar"] : ["Taş Dev'i ilk denemede yıktım", "Yeşilova'nın en sevdiğim yanı değirmenin orası"]),
+  () => ["Morvax'ın gölgeleri bitmiyor", sec(["Önce onları temizle, sonra ona dön", "Derinliklerden sağ çıkan az"])],
+  () => (drak() ? ["Kök Ana'yı ilk denemede yıktım", "Karaçalık'ın en sevdiğim yanı o mantarlar"] : ["Taş Dev'i ilk denemede yıktım", "Yeşilova'nın en sevdiğim yanı değirmenin orası"]),
   () => ["Kızgan'dan Ejder Kıran düştü!", sec(["Vay be", "Satılık mı?", "Hayırlı olsun"])],
   () => ["Kadim Tapınak'taki havuzun yanında mola verdim, ne güzel yer"],
   () => ["Yarık açıldı, Cam Savaşı çıktı. Zor ama hızlı bitti"],
@@ -279,7 +279,7 @@ export const CEVAP = [
   [/yapay|robot|bot (mu|mı|mus)|botsun|gerçek (mi|kişi|oyuncu|insan)|insan mı/, () => ["Ben yapay zekâyım. Buradaki öteki oyuncular da öyle, tek gerçek oyuncu sensin", "Doğru, bizi oyun yönetiyor. Ama sohbeti seviyoruz"]],
   [/\b(slm|selam|merhaba|sa|hey|mrb|günaydın|iyi akşamlar)\b/, (b) => [`Selam ${b}!`, sec(["Hoş geldin", "Merhaba, iyi oyunlar", "Aleyküm selam"])]],
   [/nasılsın|naber|ne haber|napıyorsun|nasıl gidiyor/, () => [sec(["İyiyim, defteri dolduruyorum. Sen?", "Avdan döndüm şimdi, sen nasılsın?", "Örsle kavga ediyorum yine"])]],
-  [/uçan|binek|kartal|kuzgun|anka|ejderha|tüy|pul\b/, () => [drak() ? "Kuzgun Lanetli Orman'dan, kartal Kara Vadi'den, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor" : "Kuzgun Yeşilova'dan, kartal Kuzey Geçidi'nden, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor", "Menüde Binekler'e bak, günde bir deneme uçuşu bedava"]],
+  [/uçan|binek|kartal|kuzgun|anka|ejderha|tüy|pul\b/, () => [drak() ? "Kuzgun Karaçalık'tan, kartal Kırık Taç Havzası'ndan, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor" : "Kuzgun Yeşilova'dan, kartal Kuzey Geçidi'nden, anka Ateş Dağı'ndan, ejder Mühür Yarığı'ndan düşüyor", "Menüde Binekler'e bak, günde bir deneme uçuşu bedava"]],
   [/arena|lig\b|puan/, () => ["Arena Menü'de. Üç rakip çıkıyor, güçlüsünü yenersen puanı bol", "Haftalık lig sandığını açmayı unutma"]],
   [/boran|gök av|fırtına/, () => ["Boran alev solurken karşısında durma, takla düğmesi havada da çalışıyor", "Bineğin yoksa bile gidebilirsin, kartal ödünç veriyorlar"]],
   [/unvan|başarım/, () => ["Menü'de Başarımlar'a bak, ödülünü alınca unvanı da açılıyor"]],
@@ -289,7 +289,7 @@ export const CEVAP = [
   [/gece|gündüz|hava|yağmur/, () => ["Geceleri yarıklar daha sık açılıyor, yağmurda da balıklar iştahlı oluyor", "Saati Menü'nün altında görürsün"]],
   [/tilki/, () => ["Tilki Tılsımı domuz ve goblinlerden düşüyor. Bana altmışıncı avda çıktı", "Altın kasacaksan ilk onu düşür"]],
   [/baykuş/, () => ["Baykuş Tılsımı örümcek ve iskeletlerden düşüyor", "Seviye atlarken baykuş şart"]],
-  [/kurt yavru|kurt tılsım/, () => [drak() ? "Kurtlardan düşüyor, Lanetli Orman'daki Gölge Avcıları iyi yer" : "Kurtlardan düşüyor, Yeşilova'daki kurtlar iyi yer"]],
+  [/kurt yavru|kurt tılsım/, () => [drak() ? "Kurtlardan düşüyor, Karaçalık'taki Gölge Patikası iyi yer" : "Kurtlardan düşüyor, Yeşilova'daki kurtlar iyi yer"]],
   [/ejder yavru|ejder tılsım/, () => ["Golemlerden düşüyor ama asıl şans ejderlerde: Vorath, Ignar, Kızgan"]],
   [/yumurta|yoldaş|\bpet|tılsım/, () => ["Yoldaşlar tılsım olarak düşüyor: domuz ve goblinden tilki, kurttan kurt yavrusu, örümcek ve iskeletten baykuş, golemden ejder", "Yumurta da Meydan Devi'nden, yarıklardan, bazen balıktan çıkıyor"]],
   [/patron|boss|dev\b|dünya patron/, () => [patronZaman().acik ? `${patronZaman().kim[1]} şu an meydanda, Buyruklar'dan katıl` : `${patronZaman().kim[1]} ${sureYaz(patronZaman().kalan)} sonra iner. 8. seviye gerekiyor`]],

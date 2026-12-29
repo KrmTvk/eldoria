@@ -11,21 +11,21 @@ const C = (r, g, b) => new U.Color(r, g, b);
 const M = E.Atmosphere.moods;
 Object.assign(M[0], { Fog: C(0.74, 0.5, 0.42), Sky: C(0.7, 0.58, 0.58), Ground: C(0.42, 0.29, 0.24), Sun: C(1, 0.76, 0.56), Near: 38, Far: 310 });
 Object.assign(M[1], { Fog: C(0.72, 0.8, 0.88), Sky: C(0.8, 0.86, 0.94), Ground: C(0.5, 0.53, 0.42), Sun: C(1, 0.94, 0.82), Near: 48, Far: 360 });
-Object.assign(M[2], { Fog: C(0.46, 0.36, 0.64), Sky: C(0.72, 0.64, 0.94), Ground: C(0.38, 0.33, 0.5), Sun: C(0.96, 0.82, 1), Near: 26, Far: 260 });
+Object.assign(M[2], { Fog: C(0.45, 0.31, 0.42), Sky: C(0.73, 0.67, 0.78), Ground: C(0.42, 0.37, 0.42), Sun: C(1.06, 0.92, 0.88), Near: 30, Far: 280 });
 /** Noktanın üç toprağa yakınlığı: [Kanlı Sınır, Valtheria, Drakonia] */
 const agirlik = (zone, p) => [0, 1, 2].map((i) => zone.Influence(i, p));
 let W = [0, 0, 0];
 MEVSIM.isik = (d, oyunda, yer, zone) => {
-  if (d) return (W = [0, 0, 0]), d.gokRenk ? { gok: d.gokRenk, bulut: d.bulut } : null;
+  if (d) return (W = [0, 0, 0]), d.gokRenk ? { gok: d.gokRenk, bulut: d.bulut, bulutR: d.bulutRenk } : null;
   if (!yer || !zone?.Influence) return (W = [0, 0, 0]), null;
   const [s, , k] = (W = agirlik(zone, yer)), t = s + k;
   if (t < 0.02) return null;
   const kar = (a, b, w) => 1 + (a - 1) * w + (b - 1) * 0;
   return {
-    gece: 0.3 * k, lamba: 0.72 * k + 0.12 * s,
-    sis: [(0.4 * k + 0.62 * s) / t, (0.24 * k + 0.33 * s) / t, (0.58 * k + 0.25 * s) / t], k: 0.5 * k + 0.28 * s,
-    ortam: [kar(0.86, 0, k) * kar(1.02, 0, s), kar(0.76, 0, k) * kar(0.9, 0, s), kar(1.06, 0, k) * kar(0.84, 0, s)],
-    gok: [kar(0.66, 0, k) * kar(1.04, 0, s), kar(0.36, 0, k) * kar(0.76, 0, s), kar(1.0, 0, k) * kar(0.66, 0, s)],
+    gece: 0.2 * k, lamba: 0.72 * k + 0.12 * s,
+    sis: [(0.5 * k + 0.62 * s) / t, (0.26 * k + 0.33 * s) / t, (0.46 * k + 0.25 * s) / t], k: 0.5 * k + 0.28 * s,
+    ortam: [kar(1.12, 0, k) * kar(1.02, 0, s), kar(1.0, 0, k) * kar(0.9, 0, s), kar(1.12, 0, k) * kar(0.84, 0, s)],
+    gok: [kar(1.0, 0, k) * kar(1.04, 0, s), kar(0.36, 0, k) * kar(0.76, 0, s), kar(0.86, 0, k) * kar(0.66, 0, s)], bulut: 0.72 * k, bulutR: [0.86, 0.42, 0.66],
     gunes: 1 - 0.3 * k - 0.1 * s,
   };
 };

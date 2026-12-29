@@ -4,6 +4,7 @@ import { yontem, sar, V, olay, Box, Text, Btn, Icon, Show, KOMUT, oyun, tam, tas
 import { yerlestir, bak, GECIT, krokiAna } from "./sehir.js";
 import { DEFTER, PATRONLAR, YUMURTA, tilsimEkle } from "./yasam.js";
 import { VALTHERIA } from "./valtheria.js";
+import { DRAKONIA } from "./drakonia.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
 const W = E.World.prototype;
@@ -26,35 +27,12 @@ export const yerleri = (d) => d.plan?.yer ?? YERLER;
    canavar: [kimlik, ad, model, gücünün kökü, seviye, boy, renk]; dev: aynısı + unvan */
 const D = (id, ad, sv, ac, x, z, o) => ({ id, ad, sv, ac, x, z, ...o });
 const VAL = Object.fromEntries(VALTHERIA.map((d) => [d.id, d])); // 3.1.0: Valtheria'nın bölgeleri valtheria.js'te
+const DRA = Object.fromEntries(DRAKONIA.map((d) => [d.id, d])); // 3.2.0: Drakonia'nınkiler drakonia.js'te
 export const DIYARLAR = [
   VAL.bozkir,
   VAL.ayaz,
-  D("kuf", "Lanetli Orman", [5, 20], 5, 1800, 600, {
-    k: 2, yazi: "Gölge kurtları, karanlık örümcekler ve lanetli yaratıklar", yeni: true, plan: PLAN_B, karanlik: 0.42, bulut: 0.7, zerre: [0, 0, 1, 0], gokRenk: [0.44, 0.25, 0.54],
-    hava: [[0.33, 0.29, 0.42], [0.54, 0.50, 0.68], [0.31, 0.30, 0.35], [0.88, 0.82, 1], 14, 155], pal: 2,
-    yerler: ["Karanlık Ağlar", "Lanetli Çukur", "Gölge Patikası", "Kemikli Açıklık", "Yürüyen Kökler"],
-    canavar: [
-      ["kf_orumcek", "Karanlık Örümcek", "spider", "ice_spider", 10, 1.15, [0.72, 0.55, 1.05]],
-      ["kf_goblin", "Lanetli Goblin", "goblin", "ember_goblin", 12, 1.1, [0.8, 0.68, 1.1]],
-      ["kf_sapka", "Gölge Avcısı", "wolf", "ash_wolf", 6, 1.05, [0.44, 0.38, 0.66]],
-      ["kf_bekci", "Lanetli İskelet", "skeleton", "cursed_knight", 14, 1.1, [0.86, 0.76, 1.05]],
-      ["kf_kok", "Kök Yürüyen", "guardian", "stone_golem", 17, 0.76, [0.66, 0.6, 0.72]],
-    ],
-    dev: ["kf_ana", "Ruh Golemi", "guardian", "ruin_guardian", 19, 1.3, [0.78, 0.56, 1.35], "Elit"],
-  }),
-  D("gunes", "Kara Vadi", [15, 30], 15, 1200, 1200, {
-    k: 2, yazi: "Karanlık şövalyeler, taş yaratıklar ve elit düşmanlar", yeni: true, plan: PLAN_B, karanlik: 0.44, bulut: 0.6, zerre: [0, 0, 1, 0], gokRenk: [0.46, 0.22, 0.6],
-    hava: [[0.30, 0.25, 0.40], [0.56, 0.50, 0.72], [0.35, 0.31, 0.42], [0.92, 0.80, 1], 26, 230], pal: 2,
-    yerler: ["Tazı Koşusu", "Zehirli Yarıklar", "Taş Nöbetçiler", "Kırık Kule", "Şövalye Sırtı"],
-    canavar: [
-      ["kg_tazi", "Vadi Tazısı", "wolf", "ash_wolf", 16, 1.25, [0.5, 0.42, 0.66]],
-      ["kg_yiyen", "Taş Kemiren", "spider", "crystal_spider", 19, 1.3, [0.75, 0.6, 1]],
-      ["kg_dev", "Kara Taş Golemi", "guardian", "obsidian_golem", 25, 0.84, [0.62, 0.54, 0.8]],
-      ["kg_rahip", "Kara Büyücü", "scout", "bone_archer", 23, 1.08, [0.7, 0.56, 0.9]],
-      ["kg_muhafiz", "Karanlık Şövalye", "soldier", "cursed_knight", 21, 1.18, [1, 1, 1]],
-    ],
-    dev: ["kg_zulmet", "Lanetli Muhafız", "captain", "bone_king", 29, 1.6, [1, 1, 1], "Elit"],
-  }),
+  DRA.kuf,
+  DRA.gunes,
   D("yayla", "Ateş Dağı", [40, 50], 40, 1200, 600, {
     ust: "sinir", dunya: true, zor: 1.1, yazi: "Kanlı Sınır'ın ardında. Ateş Ejderhası Ignar burada uyanır", yeni: true, plan: PLAN_B, aksam: 0.35, karanlik: 0.24, bulut: 0.62, zerre: [1, 0, 0, 0], gokRenk: [0.92, 0.42, 0.3],
     hava: [[0.54, 0.31, 0.23], [0.60, 0.47, 0.45], [0.48, 0.29, 0.21], [1, 0.74, 0.52], 28, 260], pal: 0,
@@ -81,8 +59,8 @@ export const DIYARLAR = [
     ],
     dev: ["cl_kagan", "Mühür Bekçisi", "skeleton", "bone_king", 60, 2.6, [1.7, 1.3, 0.66], "Tapınağın son rahibi"],
   }),
-  D("batak", "Kara Vadi Derinlikleri", [60, 70], 58, -600, 0, {
-    ust: "gunes", dunya: true, zor: 1.3, yazi: "Kara Vadi'nin dibi. Gölge Efendisi Morvax burada bekler", karanlik: 0.62, bulut: 1, zerre: [0, 0, 1, 0], gokRenk: [0.16, 0.09, 0.27],
+  D("batak", "Gölge Derinlikleri", [60, 70], 58, -600, 0, {
+    ust: "gunes", dunya: true, zor: 1.3, yazi: "Kırık Taç Havzası'nın altında. Gölge Efendisi Morvax burada bekler", karanlik: 0.62, bulut: 1, zerre: [0, 0, 1, 0], gokRenk: [0.16, 0.09, 0.27],
     hava: [[0.17, 0.12, 0.29], [0.56, 0.48, 0.8], [0.35, 0.29, 0.48], [0.86, 0.74, 1], 14, 140], pal: 2,
     yerler: ["Işıksız Geçit", "Gölge Çukuru", "Uçurum Kapısı", "Suskun Taşlar", "Çağıran Sesler"],
     canavar: [
@@ -94,7 +72,7 @@ export const DIYARLAR = [
     ],
     dev: ["bt_ana", "Morvax", "morvax", "bone_king", 65, 1.75, [1, 1, 1], "Gölge Efendisi"],
   }),
-  D("kor", "Ejderha Tahtı", [60, 80], 60, 0, -600, {
+  D("kor", "Kor Yuvası", [60, 80], 60, 0, -600, {
     yazi: "Ejderha muhafızları, kadim yaratıklar ve yüksek seviye ekipman", karanlik: 0.22, bulut: 0.65, gokRenk: [0.86, 0.46, 0.36],
     hava: [[0.46, 0.30, 0.25], [0.52, 0.42, 0.42], [0.46, 0.27, 0.19], [1, 0.72, 0.52], 26, 230], pal: 0,
     yerler: ["Köpek Yatağı", "Yavru Yuvaları", "Lav Gölleri", "Muhafız Sırası", "Alev Siperi"],
@@ -121,6 +99,7 @@ export const DIYARLAR = [
     dev: ["gk_ejder", "Azhur", "azhur", "ruin_guardian", 100, 2.1, [1, 1, 1], "Kadim Varlık"],
   }),
   VAL.gumus, VAL.buz, VAL.tac, VAL.harabe,
+  DRA.kanli, DRA.lanet, DRA.kizil, DRA.taht,
 ];
 /* Defterdeki sıra eski kayıtlarla aynı kalsın: eski diyarların türleri kendi yerinde */
 const DEFTER_SIRA = "bz_domuz bz_kurt bz_haydut bz_okcu bz_muhafiz bz_han bt_orumcek bt_goblin bt_golem bt_ork bt_ruh bt_ana cl_kurt cl_orumcek cl_iskelet cl_golem cl_okcu cl_kagan kr_kurt kr_goblin kr_golem kr_ork kr_okcu kr_ejder gk_kurt gk_golem gk_iskelet gk_okcu gk_orumcek gk_ejder yy_domuz yy_balta yy_kement yy_kurt yy_nine yy_bork kf_orumcek kf_goblin kf_kok kf_bekci kf_sapka kf_ana tz_akrep tz_sirtlan tz_asker tz_avci tz_golem tz_sah ay_kurt ay_orumcek ay_dev ay_nobetci ay_bekci ay_han kg_tazi kg_rahip kg_dev kg_muhafiz kg_yiyen kg_zulmet".split(" ");
@@ -171,7 +150,7 @@ const buyukKur = (d, z, { ekle, serp, dolu, r, KAMP, DEV }) => {
   for (const [x, y, yr] of p.yer) dolu.push([x, y, Math.min(11, yr - 2.5)]);
   if (p.kuzey) { ekle("gecit", p.kuzey[0], p.kuzey[1] + 3, 0, 1.15, 3); dolu.push([p.kuzey[0], p.kuzey[1], 6]); for (const s of [1, -1]) ekle("torch", p.kuzey[0] + 4.6 * s, p.kuzey[1] - 1, 0, 1.1, 3); }
   dolu.push([0, KAMP.z - 21, 5]);
-  ekle("arch", 0, -121.5, 0, 1.7, 3); for (const s of [1, -1]) ekle("banner_ice", 5.4 * s, -119, 0, 1.2, 1), ekle("brazier", 3.4 * s, -117.6, 0, 0.9, 3);
+  ekle("arch", 0, -121.5, 0, 1.7, 3); for (const s of [1, -1]) ekle(d.k === 2 ? "banner_shadow" : "banner_ice", 5.4 * s, -119, 0, 1.2, d.k), ekle("brazier", 3.4 * s, -117.6, 0, 0.9, 3);
   if (p.su) ekle("su_" + d.id, 0, 0, 0, 1, 3);
   for (const [m, x, y, yaw] of p.kopru) ekle(m, x, y, yaw, 1, 3), dolu.push([x, y, 7]);
   for (const [x, y, q] of p.engel) if (q > 0.5) dolu.push([x, y, q + 0.8]);
@@ -254,7 +233,8 @@ window.eldoria.hazirla = (metin) => {
       tasi(m, false, m[7] ?? "", d);
       const y = yeni[yeni.length - 1];
       if (y.level < 7) ilkGuc(y);
-      if (m[0] === "bz_domuz") y.drops = [{ item: "boar_hide", chance: 0.75, min: 1, max: 1 }, ...y.drops]; // ilk görevlerden biri post ister
+      if (m[0] === "bz_domuz" || m[0] === "kc_bocek") y.drops = [{ item: "boar_hide", chance: 0.75, min: 1, max: 1 }, ...y.drops]; // iki krallığın da ilk görevlerinden biri deri ister
+      if (d.id === "kizil") y.drops.push({ item: "cevher_altin", chance: 0.1, min: 1, max: 1 }, { item: "cevher_ay", chance: 0.045, min: 1, max: 1 }, { item: "kadim_toz", chance: 0.06, min: 1, max: 1 }); // Kızıl Çoraklık: nadir üretim malzemeleri
       if (m[7]) elitGuc(y);
     }
     tasi(d.dev, true, d.dev[7], d);
@@ -273,7 +253,9 @@ window.eldoria.hazirla = (metin) => {
   Object.assign(z.colliders, { kaktus: c(0.45), tapinak: { t: "b", a: 11.4, b: 6.8 }, ejder_taht: { t: "b", a: 6.8, b: 4.8 }, muhur_halka: { t: "b", a: 7.5, b: 3.7 }, lanetli_agac: c(2.7), kara_kule: c(4.6), degirmen: c(3), palmiye: c(0.32), kece_cadir: c(2.45), kumtasi: c(2.3), saz: null, nilufer: null, lav_gol: c(2.95), bazalt: c(1.7), gok_sutun: c(0.85), ucan_ada: null, bulut: null, gecit: { t: "b2", a: 2.25, b: 0.42 }, gemi_kucuk: c(2.6), samandira: c(0.7), baba: c(0.3), ag_aski: c(1.2), koza: c(0.9),
     /* 3.1.0 yapıları */
     ev_a: { t: "b", a: 3.45, b: 3.75 }, ev_b: { t: "b", a: 4.9, b: 3.5 }, ev_c: { t: "b", a: 3.3, b: 3.3 }, lonca_konagi: { t: "b", a: 8.9, b: 6.6 }, gorev_evi: { t: "b", a: 5.4, b: 4.6 }, gorev_panosu: { t: "b", a: 1.95, b: 0.3 }, depo_bina: { t: "b", a: 6.5, b: 4.6 }, simyahane: c(4.0), silahhane: { t: "b", a: 4.9, b: 3.7 }, pazar_hali: { t: "b2", a: 5.4, b: 3.4 }, oyuncu_tezgahi: { t: "b", a: 1.3, b: 0.85 }, ahir: { t: "b", a: 4.9, b: 3.2 },
-    avci_kulubesi: { t: "b", a: 3.1, b: 2.7 }, magara_agzi: c(5.4), buz_magara: c(5.4), kale_harabe: { t: "b", a: 9.4, b: 3.4 }, gunes_tapinagi: { t: "b", a: 11.2, b: 8.6 }, gunes_anit: c(1.5), kral_kirik: { t: "b", a: 5.2, b: 2.5 }, tac_kemer: { t: "b2", a: 4.3, b: 1.95 }, yol_tabelasi: c(0.3), su_kemeri: { t: "b", a: 10.2, b: 1.4 }, tas_kopru: null, ahsap_kopru: null, su_bozkir: null, su_ayaz: null, su_gumus: null, su_tac: null, su_harabe: null });
+    avci_kulubesi: { t: "b", a: 3.1, b: 2.7 }, magara_agzi: c(5.4), buz_magara: c(5.4), kale_harabe: { t: "b", a: 9.4, b: 3.4 }, gunes_tapinagi: { t: "b", a: 11.2, b: 8.6 }, gunes_anit: c(1.5), kral_kirik: { t: "b", a: 5.2, b: 2.5 }, tac_kemer: { t: "b2", a: 4.3, b: 1.95 }, yol_tabelasi: c(0.3), su_kemeri: { t: "b", a: 10.2, b: 1.4 }, tas_kopru: null, ahsap_kopru: null, su_bozkir: null, su_ayaz: null, su_gumus: null, su_tac: null, su_harabe: null,
+    /* 3.2.0 yapıları */
+    ejder_anit: c(2.6), kara_fener: c(0.35), gargoyl: { t: "b", a: 0.62, b: 0.62 }, savas_enkaz: c(1.5), yikik_ev: { t: "b", a: 3.5, b: 3.2 }, ates_tapinagi: { t: "b", a: 9.4, b: 7.4 }, diken_kemer: { t: "b2", a: 3.4, b: 0.7 }, lanetli_cicek: c(0.5), ejder_kapi: { t: "b2", a: 6.2, b: 2.2 }, kan_tasi: c(1.35), su_kuf: null, su_gunes: null, su_kanli: null, su_lanet: null, su_kizil: null, su_taht: null });
   for (const d of DIYARLAR) {
     const r = tohum(d.x * 7 + d.z * 13 + 5), KAMP = kampi(d), DEV = devi(d);
     const dolu = [[KAMP.x, KAMP.z, KAMP.r - 2], [DEV.x, DEV.z, DEV.r + 0.5]];
@@ -330,7 +312,7 @@ window.eldoria.hazirla = (metin) => {
     const dik = (x, y, m, s, f = d.pal) => (ekle(m, x, y, r() * 360, s, f), dolu.push([x, y, 3 * s]));
     if (d.b) { buyukKur(d, z, { ekle, serp, dolu, r, KAMP, DEV }); continue; }
     if (d.id === "batak") {
-      /* Kara Vadi Derinlikleri: dibi mor ışıkla çatlamış karanlık */
+      /* Gölge Derinlikleri: dibi mor ışıkla çatlamış karanlık */
       kenar(["rock_b", "bazalt", "rock_b", "bazalt"], 56, 80, [1.4, 2.6]);
       kenar(["cliff"], 22, 93, [1.6, 2.4]);
       for (const [x, y, k] of [[-44, -14, 2.2], [-27, -29, 1.7], [45, -24, 2.4], [-20, 10, 1.6], [22, 8, 1.8], [-47, 34, 2.1], [48, 20, 1.9], [18, -40, 1.6]]) dik(x, y, "crystal", k, 2);
@@ -353,7 +335,7 @@ window.eldoria.hazirla = (metin) => {
       for (const [x, y] of [[-4, -30], [4, -30], [-4, 30], [4, 30]]) ekle("brazier", x, y, 0, 1, 3), dolu.push([x, y, 1.1]);
       serp("wall_ruin", 10, { ara: 3, f: 3 }); serp("kaktus", 22, { ara: 2.2, s: [0.75, 1.35], f: 3 }); serp("rock_c", 24, { ara: 1.4 }); serp("bones", 16, { ara: 0.5 }); serp("palmiye", 8, { ara: 3, f: 3 }); serp("rubble", 60, { ara: 0.2 });
     } else if (d.id === "kor") {
-      /* Ejderha Tahtı: lav gölleri, yuvalar, eski ejderhaların kemikleri */
+      /* Kor Yuvası: lav gölleri, yuvalar, eski ejderhaların kemikleri */
       kenar(["bazalt", "lava_rock", "bazalt", "rock_b"], 48, 79, [1.3, 2.2]);
       kenar(["spire"], 13, 172, [0.9, 1.25], 0);
       [[40, -4], [45, -26], [-18, 6], [18, 14], [-46, 14], [-24, 36], [22, -44], [48, 38]].forEach(([x, y], i) => dik(x, y, "lav_gol", 0.95 + (i % 3) * 0.2, 0));
@@ -375,28 +357,6 @@ window.eldoria.hazirla = (metin) => {
       for (let i = 0; i < 11; i++) { const a = (i / 11) * 6.2832 + 0.28; ekle("bazalt", Math.sin(a) * 18.6, 55 + Math.cos(a) * 18.6, r() * 360, 0.75 + r() * 0.5, 0); }
       ekle("ribs", 14, 34, 70, 2, 3); ekle("skull", -13, 37, 160, 1.7, 3); dolu.push([14, 34, 5], [-13, 37, 3.6]);
       serp("lava_rock", 26, { ara: 2.4, f: 0 }); serp("bazalt", 18, { ara: 3, s: [0.7, 1.3], f: 0 }); serp("dead_tree", 24, { ara: 2.6, s: [0.9, 1.4], f: 0 }); serp("vent", 16, { ara: 2.2, f: 0 }); serp("bones", 18, { ara: 0.4 }); serp("rubble", 50, { ara: 0.2 });
-    } else if (d.id === "kuf") {
-      /* Lanetli Orman: gölge ağaçları, dev mantarlar, yutulmuş köyün taşları */
-      kenar(["shadow_tree", "dead_tree", "shadow_tree", "rock_b"], 60, 79, [1.3, 2.3]);
-      kenar(["cliff"], 20, 92, [1.2, 1.7]);
-      for (const [x, y] of [[-20, -10], [30, 14], [-58, 6], [54, -22]]) { dik(x, y, "pool", 1); for (let i = 0; i < 6; i++) { const a = r() * 6.28; ekle("saz", x + Math.sin(a) * 3.7, y + Math.cos(a) * 3.7, r() * 360, 1.1, 3); } }
-      for (const [x, y, a] of [[8, 12, 20], [-14, 9, 75], [-10, -7, 130], [12, -4, 220]]) ekle("wall_ruin", x, y, a, 1, 2), dolu.push([x, y, 3]); // yutulmuş köy
-      dik(0, 14, "well", 1, 2);
-      ekle("lanetli_agac", 0, 79, 0, 1.55, 2, -0.6); dolu.push([0, 79, 8]);
-      for (const [x, y] of [[32, -40], [16, -39], [33, -22]]) ekle("koza", x, y, r() * 360, 1.2, 3), dolu.push([x, y, 1.6]);
-      for (const [x, y, k] of [[56, 8, 1.7], [38, 13, 1.4], [-52, 30, 1.8], [-30, -34, 1.4]]) dik(x, y, "crystal", k, 2);
-      serp("shadow_tree", 78, { ara: 2.9, s: [1.1, 2.1] }); serp("big_mushroom", 30, { ara: 2.2, s: [0.9, 2] }); serp("dead_tree", 26, { ara: 2.6, s: [1, 1.5] }); serp("grave", 12, { ara: 1.5, f: 2 }); serp("log", 9, { ara: 2 }); serp("mushroom", 70, { ara: 0.2, s: [1, 1.8] }); serp("fern", 100, { ara: 0.2, s: [1, 1.9] });
-    } else if (d.id === "gunes") {
-      /* Kara Vadi: kara taş nöbetçiler, kırık kule, mor damarlı yer */
-      kenar(["bazalt", "rock_b", "bazalt", "rock_b"], 54, 80, [1.4, 2.5]);
-      kenar(["spire"], 14, 172, [0.95, 1.35]);
-      for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832 + 0.26; ekle(i % 3 ? "obelisk" : "gok_sutun", Math.sin(a) * 17.6, 55 + Math.cos(a) * 17.6, (a * 180) / Math.PI, i % 3 ? 1.35 : 1.05, 2); }
-      for (const [x, y, k] of [[-26, 5, 2], [20, -4, 1.7], [58, 20, 2.2], [-58, 8, 1.8], [-22, -18, 1.5], [36, -40, 1.9]]) dik(x, y, "crystal", k, 2);
-      ekle("kara_kule", -12, 18, 160, 1, 2); dolu.push([-12, 18, 6]);
-      for (const [x, y, a] of [[3, 12, 0], [-13, -5, 180], [4, -5, 270]]) ekle("column_broken", x, y, a, 1.4, 2), dolu.push([x, y, 1.6]);
-      for (const [x, y] of [[56, 9], [37, 8], [40, -6], [-52, 29], [-37, 30]]) dik(x, y, "statue", 1.25, 2);
-      for (const [x, y] of [[14, -40], [31, -21], [-24, -40], [-44, -13], [50, 16], [30, 36], [-38, 36]]) ekle("brazier", x, y, 0, 1.1, 2), dolu.push([x, y, 1.2]);
-      serp("bazalt", 24, { ara: 3, s: [0.8, 1.6] }); serp("column_broken", 14, { ara: 2 }); serp("grave", 14, { ara: 1.6 }); serp("dead_tree", 20, { ara: 2.4 }); serp("shadow_tree", 10, { ara: 3 }); serp("crystal", 14, { ara: 1.8, s: [0.6, 1.1] }); serp("bones", 16, { ara: 0.4 }); serp("rubble", 44, { ara: 0.2 });
     } else {
       /* Mühür Yarığı: havada kalmış adalar, mühür taşları, enerji sütunları */
       kenar(["bulut"], 46, 80, [1.6, 3], 2);
@@ -544,9 +504,11 @@ yontem(E.PathFinder, "Find", function (eski, a, b) {
 const kampYeri = (d) => (d.ek ? V(d.x + d.ek.giris[0], d.z + d.ek.giris[1]) : V(d.x + kampi(d).x, d.z + kampi(d).z + 1.5));
 /* ---------- Yürünerek geçilen kapılar: [yer, x, z, hedef]; hedef: { d, kuzey } bölge, { ev } başkent. kent.js de buraya ekler ---------- */
 export const KAPILAR = [];
-VALTHERIA.forEach((d, i) => {
-  const o = VALTHERIA[i - 1], s = VALTHERIA[i + 1];
-  KAPILAR.push({ d, x: d.x, z: d.z - 120.5, g: o ? { d: o, kuzey: true } : { ev: 1 } });
+/** Krallıkların kendi bölgeleri, güneyden kuzeye: [_, Valtheria, Drakonia] */
+export const TOPRAKLAR = [[], VALTHERIA, DRAKONIA];
+for (const SIRA of TOPRAKLAR) SIRA.forEach((d, i) => {
+  const o = SIRA[i - 1], s = SIRA[i + 1];
+  KAPILAR.push({ d, x: d.x, z: d.z - 120.5, g: o ? { d: o, kuzey: true } : { ev: d.k } });
   if (s) KAPILAR.push({ d, x: d.x + d.plan.kuzey[0], z: d.z + d.plan.kuzey[1] + 3, g: { d: s } });
   if (d.zindan) KAPILAR.push({ d, x: d.x + d.zindan.x, z: d.z + d.zindan.z, g: { zindan: d.zindan.no } });
 });
@@ -702,6 +664,7 @@ const gecis = (d, zone) => {
   if (d && !S.zemin.has(d)) S.zemin.set(d, kurZemin(d, zone));
   for (const [k, m] of S.zemin) m.visible = k === d;
   if (d) bellek(d);
+  globalThis.$doku.suRenk.value.set(...(d?.suRenk ?? [1, 1, 1]));
   const m = E.Atmosphere.moods[3];
   S.hava ??= { Fog: m.Fog, Sky: m.Sky, Ground: m.Ground, Sun: m.Sun, Near: m.Near, Far: m.Far };
   if (d?.hava) {
@@ -715,7 +678,9 @@ yontem(E.Atmosphere, "Tick", function (eski, p, zone, ...a) {
   if (d !== S.d) {
     gecis(d, zone);
     this.set = false; // hava bir anda değişsin
+    S.birak = U.Time.unscaledTime + 7;
   }
+  if (S.birak && U.Time.unscaledTime > S.birak) (S.birak = 0), window.eldoria.dokuBirak?.(); // geride kalan yaratıkların dokusu bellekten iner
   eski(p, zone, ...a);
 });
 yontem(E.Atmosphere, "Emit", function (eski, fx, p) {
@@ -750,11 +715,16 @@ sar(E.Hud, "RegionNote", (eski, veri, ad) => {
 });
 
 /* Zırhlı yaratıkların kendi rengi: kumaş, zırhın ve silahın madeni (insan.js: SANCAK, MADEN) */
-const GORUNUM = { ay_han: "z:kara:17:17", kg_muhafiz: "z:kara:17:17", kg_zulmet: "z:lanet:18:18", bt_ork: "z:lanet:17:18", kr_ork: "z:alev:19:19", ks_firari: "z:pas:20:20", ks_avci: "z:kan:17:19", sc_gunes: "z:lanet:17:18",
+const GORUNUM = { ay_han: "z:kara:17:17", bt_ork: "z:lanet:17:18", kr_ork: "z:alev:19:19", ks_firari: "z:pas:20:20", ks_avci: "z:kan:17:19",
   bz_okcu: "z:yesil:20:20", bz_reis: "z:deri:20:3", ay_nobetci: "z:dag:20:20", ay_bey: "z:dag:3:3",
   gm_okcu: "z:gumusk:21:21", gm_kule: "z:kul:21:21", gm_muhafiz: "z:gumusk:21:21", gm_sovalye: "z:kara:21:21", bu_nobetci: "z:buz:22:22",
   ta_muhafiz: "z:gunes:23:23", ta_rahip: "z:gunes:23:23", ta_okcu: "z:tac:23:23", ta_savasci: "z:tac:23:23", ta_rahipbasi: "z:gunes:23:23",
-  ha_okcu: "z:kral:24:24", ha_hayalet: "z:hayalet:24:24", ha_katip: "z:kara:24:24", ha_sovalye: "z:lanet:18:18", ha_muhafiz: "z:kral:24:24", ha_kral: "z:kral:24:24", sc_harabe: "z:kara:24:24" };
+  ha_okcu: "z:kral:24:24", ha_hayalet: "z:hayalet:24:24", ha_katip: "z:kara:24:24", ha_sovalye: "z:lanet:18:18", ha_muhafiz: "z:kral:24:24", ha_kral: "z:kral:24:24", sc_harabe: "z:kara:24:24",
+  /* 3.2.0 Drakonia */
+  kc_cadi: "z:kara:17:18", kt_okcu: "z:pas:20:20", kt_muhafiz: "z:kara:17:17", kt_sancak: "z:kan:20:17", kt_zulmet: "z:lanet:18:18", kt_general: "z:kan:26:17",
+  kv_minotor: "z:kan:20:20", kv_sampiyon: "z:kara:17:17", kv_gorath: "z:kan:25:25", kv_buyucu: "z:kan:17:19", kv_sovalye: "z:kan:17:17", lo_avci: "z:lanet:17:18", lo_avcibasi: "z:kara:18:18", lo_cadi: "z:lanet:18:18", lo_golge: "z:kara:18:18",
+  kz_muhafiz: "z:alev:19:19", kz_cellat: "z:alev:25:25", kz_rahip: "z:alev:19:19", kz_okcu: "z:alev:20:19", kz_komutan: "z:kan:19:19",
+  et_muhafiz: "z:kan:25:25", et_savasci: "z:lanet:26:26", et_general: "z:kara:25:19", et_okcu: "z:kara:26:26", et_sovalye: "z:kara:17:18", et_rahip: "z:kan:25:25", et_taht: "z:kan:25:25", sc_taht: "z:kul:26:26" };
 /* Kimi patron başka bir paletle boyanır */
 export const PALET = new Map(DIYARLAR.filter((d) => d.dev[8] !== undefined).map((d) => [d.dev[0], d.dev[8]]));
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
@@ -830,7 +800,7 @@ yontem(E.Panels, "Map", function (eski) {
   nokta(K.x, K.z, "kamp", "Kamp", true);
   yerleri(d).forEach(([x, z], i) => nokta(x, z, "av" + (d.canavar[i][7] ? " elit" : "") + (d.canavar[i][4] > L + 3 ? " zor" : ""), `${d.canavar[i][1]} ${d.b ? "" : "Sv "}${d.canavar[i][4]}`, true));
   nokta(B.x, B.z, "dev", `${d.dev[1]} ${d.b ? "" : "Sv "}${d.dev[4]}`, true);
-  if (d.b?.plan.kuzey) { const s = VALTHERIA[VALTHERIA.indexOf(d) + 1]; nokta(d.b.plan.kuzey[0], d.b.plan.kuzey[1], "kapi", s ? `${s.ad} geçidi` : "", true); }
+  if (d.b?.plan.kuzey) { const l = TOPRAKLAR[d.k], s = l[l.indexOf(d) + 1]; nokta(d.b.plan.kuzey[0], d.b.plan.kuzey[1], "kapi", s ? `${s.ad} geçidi` : "", true); }
   if (d.zindan) nokta(d.zindan.x, d.zindan.z, "kapi", `${d.zindan.ad} zindanı`, true);
   nokta(this.s.SelfPos.X - d.x, this.s.SelfPos.Z - d.z, "ben", "");
   this.body.el.append(h);

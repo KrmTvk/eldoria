@@ -1,5 +1,5 @@
-// ELDORIA 2.0.0: ana senaryonun 2-6. bölümleri. İki krallığın iki zinciri; her bölgenin kampında bir kişi bekler, yol kıyısında bir sandık durur.
-//   Yazılar senaryo_metin.js'te. Kimlik: krallık_b<bölüm><sıra>, örnek ice_b203. Birinci bölüm krallik.js'te (ice_s01-06).
+// ELDORIA 2.0.0: ana senaryo. İki krallığın iki zinciri; her bölgenin kampında bir kişi bekler, yol kıyısında bir sandık durur.
+//   Yazılar senaryo_metin.js'te. Kimlik: krallık_k<bölüm><sıra>, örnek ice_k203. Birinci bölümün ilk altı adımı krallik.js'te (ice_s01-06).
 import { TOZ, xpTaban } from "./yenilikler.js";
 import { YUMURTA } from "./yasam.js";
 import { DIYARLAR, kampi } from "./diyar.js";
@@ -7,8 +7,8 @@ import { ANA, KISILER } from "./senaryo_metin.js";
 const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi", PARCA = "efsane_parcasi";
 
 export const HIKAYE_SIRA = DIYARLAR.map((d) => d.id);
-/* 3.1.0: Valtheria'nın bölümleri yeniden yazıldı; bitmiş eski görevlerle karışmasın diye kimlikleri k'lidir (ice_k203) */
-export const anaId = (k, b, n) => `${k}_${k === "ice" ? "k" : "b"}${b}${String(n).padStart(2, "0")}`;
+/* 3.1.0 ve 3.2.0'da iki krallığın bölümleri yeniden yazıldı; bitmiş eski görevlerle (ice_b203) karışmasın diye kimlikleri k'lidir (ice_k203) */
+export const anaId = (k, b, n) => `${k}_k${b}${String(n).padStart(2, "0")}`;
 /* Birinci bölümün ilk altı adımı krallik.js'te; devamı varsa numarası yediden sürer */
 const ilkNo = (b) => (b === 1 ? 7 : 1);
 /** Bölümün bütün görevlerinin kimlikleri, sırayla */
@@ -26,8 +26,8 @@ export const ANA_SAHNE = {};
 const KISA = { hkm: "hukumdar_", kom: "officer_", egt: "trainer_" };
 const kimlik = (k, x) => (KISA[x] ? KISA[x] + k : x);
 /* Yol kıyısındaki sandıklar: [x, z, yön]. İkincisi yan işler içindir (yan_gorev.js) */
-export const SANDIK = { bozkir: [-27, 35.6, 180], gumus: [87.4, 1, 270], buz: [38.6, -13, 270], tac: [8.6, 12, 270], harabe: [80, -17, 270], batak: [29, 21, 240], col: [-29, 21, 60], kor: [29, 21, 300], gok: [-29, 21, 150], yayla: [17, 4, 210], kuf: [18, 4, 200], ayaz: [-12.6, -37, 60], gunes: [18, 6, 210] };
-export const SANDIK2 = { bozkir: [-3.6, -50, 90], gumus: [-85, 14, 90], buz: [-60.6, -33.4, 45], tac: [-60.6, 44, 140], harabe: [-83, 14, 90], batak: [-29, 21, 60], col: [29, 21, 300], kor: [-29, 21, 60], gok: [29, 21, 210], yayla: [-17, 5, 150], kuf: [-18, 5, 160], ayaz: [19.6, 51, 270], gunes: [-18, 6, 150] };
+export const SANDIK = { bozkir: [-27, 35.6, 180], gumus: [87.4, 1, 270], buz: [38.6, -13, 270], tac: [8.6, 12, 270], harabe: [80, -17, 270], batak: [29, 21, 240], col: [-29, 21, 60], kor: [29, 21, 300], gok: [-29, 21, 150], yayla: [17, 4, 210], ayaz: [-12.6, -37, 60], kuf: [-61.1, 13.4, 108], gunes: [-17.1, -1.2, 218], kanli: [-72.8, 12.6, 277], lanet: [10.5, 31.4, 254], kizil: [4.1, 42.9, 273], taht: [-6.8, 44.1, 90] };
+export const SANDIK2 = { bozkir: [-3.6, -50, 90], gumus: [-85, 14, 90], buz: [-60.6, -33.4, 45], tac: [-60.6, 44, 140], harabe: [-83, 14, 90], batak: [-29, 21, 60], col: [29, 21, 300], kor: [-29, 21, 60], gok: [29, 21, 210], yayla: [-17, 5, 150], ayaz: [19.6, 51, 270], kuf: [-16.7, -75.1, 31], gunes: [73.1, 23.6, 294], kanli: [-53.1, 14.7, 176], lanet: [-78.8, 19.5, 275], kizil: [79.1, 2.6, 93], taht: [69.1, -44.3, 314] };
 /** Bir sandığı koyar, çevresindeki süsleri kaldırır */
 export const sandikKoy = (z, d, id, [x, y, yon]) => {
   z.objects.push({ id, name: "Eski Sandık", model: "chest", x: d.x + x, z: d.z + y, yaw: yon });
@@ -67,7 +67,7 @@ window.eldoria.hazirla = (metin) => {
       for (let s = sv; s < sonraki; s++) ara += xpTaban(s);
       const xp = Math.round(Math.max(xpTaban(sv) * ({ talk: 0.05, open: 0.08 }[tur] ?? (iri ? 0.2 : 0.12)), ara * 0.4));
       const T = takim(sv), items = [];
-      if (iri) items.push({ item: T[0] + "~d", n: 1 }, { item: TOZ, n: sv > 22 ? 8 : 4 }, ...(dunya ? [{ item: PARCA, n: { 45: 3, 65: 5, 100: 12 }[m.level] ?? 3 }] : k === "ice" && m.boss && b > 3 ? [{ item: PARCA, n: [3, 5, 12][b - 4] }] : []));
+      if (iri) items.push({ item: T[0] + "~d", n: 1 }, { item: TOZ, n: sv > 22 ? 8 : 4 }, ...(dunya ? [{ item: PARCA, n: { 45: 3, 65: 5, 100: 12 }[m.level] ?? 3 }] : m.boss && b > 3 ? [{ item: PARCA, n: [3, 5, 12][b - 4] }] : []));
       else if (tur === "talk") items.push({ item: "health_potion", n: 5 }, { item: "mana_potion", n: 3 });
       else items.push({ item: T[[2, 8, 9, 1, 4, 5, 3, 6, 7][parca++ % 9]] + "~n", n: 1 }, tur === "open" ? { item: b % 2 ? KITAP : YUMURTA, n: 1 } : { item: EFSUN, n: 1 });
       if (sahne) ANA_SAHNE[id] = sahne;
@@ -75,7 +75,7 @@ window.eldoria.hazirla = (metin) => {
       yeni.push({
         id, faction: k, name: ad, giver: kimlik(k, veren), turnin: kimlik(k, alan), minLevel: sv, text: yazi, done: kapanis,
         objective: { type: tur, target: tur === "talk" ? kimlik(k, hedef) : hedef, count: adet, label: etiket },
-        rewards: { xp, gold: Math.round((60 + sv * 22) * (iri ? 3 : tur === "talk" ? 0.5 : 1)), ...(/soldier|capture/.test(tur) || dunya || (k === "ice" && m?.boss) ? { honor: 60 } : {}), items }, next: l[i + 1]?.id ?? "",
+        rewards: { xp, gold: Math.round((60 + sv * 22) * (iri ? 3 : tur === "talk" ? 0.5 : 1)), ...(/soldier|capture/.test(tur) || m?.boss ? { honor: 60 } : {}), items }, next: l[i + 1]?.id ?? "",
       });
     });
   }

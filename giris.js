@@ -179,6 +179,11 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["arma_shadow", "Noxar", "Drakonia'nın yeni başkenti. Karanlık Kale, Oyuncu Pazarı, Ustalar Meydanı, lonca merkezi, görev komutanlığı, depo, ruh evi, ahır ve ışınlanma noktası. Ortasında eski bir ejder anıtı yükseliyor."],
+  ["harita_eski", "Drakonia'nın altı bölgesi", "Karaçalık, Kırık Taç Havzası, Kanlı Vadi, Lanetli Orman, Kızıl Çoraklık ve Ejderha Tahtı. 1'den 100. seviyeye kapılarla birbirine bağlı; her birinde dokuz av yeri ve bir bölge lideri var."],
+  ["hikaye", "Kalbin öteki yarısı", "Valtheria parçaları gömüp unuttu, Drakonia onlarla başka bir şey yaptı. Drakonia'nın hikâyesi baştan yazıldı: altı bölüm, elliden fazla görev, yeni kişiler. Kahramanın seviyesine uyan bölümden başlar."],
+  ["c_dragon", "Altmış yaratık daha", "Akrepler, etobur sarmaşıklar, yürüyen ağaçlar, minotorlar, ejder muhafızları ve altı bölge lideri. En sonunda Kül, Tahtın Ejderi bekliyor."],
+  ["cevher_ay", "Kızıl Çoraklık'ın cevheri", "Bu bölgenin yaratıkları altın ve ay cevheri de düşürür. Ejderha Tapınağı'nın kapısı da burada açılır."],
   ["arma_ice", "Taçkent", "Valtheria'nın yeni başkenti. Kraliyet kalesi, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi, depo, şifahane, ahır. Haritada bir yere dokun, kahramanın oraya yürüsün."],
   ["map", "Altı büyük bölge", "Yeşilova, Kuzey Geçidi, Gümüşhisar, Ayaz Dağları, Güneş Tacı ve Kraliyet Harabeleri. 1'den 100. seviyeye kapılarla birbirine bağlı; her birinde dokuz av yeri ve bir bölge lideri var."],
   ["scroll", "Ejderha Kalbi", "Valtheria'nın hikâyesi baştan yazıldı: altı bölüm, elliden fazla görev, yeni kişiler. Kahramanın seviyesine uyan bölümden başlar, öncekileri Hikâye penceresinde okursun."],

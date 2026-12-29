@@ -15,7 +15,7 @@ const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.class
 export const TUR_AD = ["Normal", "Güçlü", "Elit", "Boss", "Dünya bossu"];
 const TUR_YAZI = ["Yangın Otu, deri ve bir alt kademenin ekipmanını düşürür", "Silah, zırh ve Geliştirme Taşı düşürür", "Nadir malzeme ve yalnız onda bulunan bir ekipman düşürür", "Boss Sandığı ve en az Nadir takı düşürür", "Efsanevi malzeme ve özel ganimet düşürür"];
 /* Her bölgenin ağır ve zırhlı yaratıkları */
-const GUCLU = new Set("bz_ayi ay_muhafiz gm_muhafiz gm_golem gm_hortlak bu_dev bu_yeti bu_golem ta_muhafiz ta_golem ta_olu ha_hayalet ha_sovalye ha_gargoyl glacier_orc cursed_knight stone_golem obsidian_golem bone_knight void_spider bz_muhafiz bz_domuz kf_kok kf_bekci ay_dev ay_bekci kg_dev kg_muhafiz ks_yagmaci ks_hortlak ks_golem yy_nine yy_domuz cl_golem cl_iskelet bt_ork bt_golem kr_golem kr_ork gk_golem gk_iskelet".split(" "));
+const GUCLU = new Set("bz_ayi ay_muhafiz gm_muhafiz gm_golem gm_hortlak bu_dev bu_yeti bu_golem ta_muhafiz ta_golem ta_olu ha_hayalet ha_sovalye ha_gargoyl glacier_orc cursed_knight stone_golem obsidian_golem bone_knight void_spider bz_muhafiz bz_domuz kc_agac kc_akrep kt_muhafiz kt_golem kt_parali kv_minotor kv_golem kv_savasci lo_agac lo_bocek kz_muhafiz kz_golem kz_olu et_muhafiz et_sovalye et_savasci et_obsidyen ay_dev ay_bekci ks_yagmaci ks_hortlak ks_golem yy_nine yy_domuz cl_golem cl_iskelet bt_ork bt_golem kr_golem kr_ork gk_golem gk_iskelet".split(" "));
 const DUNYA = new Set(["yy_bork", "bt_ana", "gk_ejder"]);
 const turBul = (m) => (DUNYA.has(m.id) ? 4 : /^(Elit|Seçkin)$/.test(m.title ?? "") ? 2 : m.boss ? 3 : GUCLU.has(m.id) ? 1 : 0);
 const TURLER = {};
@@ -34,11 +34,11 @@ export const sandikNo = (sv) => (sv < 25 ? 0 : sv < 40 ? 1 : sv < 61 ? 2 : sv < 
 /* Elitlerin kendine özel ekipmanı: [yaratık, kimlik, ad, tür, seviye, değerler, sabit özellikler, söz] */
 const OZEL_ESYA = [
   ["bz_suru", "oz_kurtbasi", "Kurtbaşı Kürkü", "armor", 5, { def: 9, hp: 48 }, [[0, 4]], "Sürünün başı bunu kendi rızasıyla vermedi."],
-  ["goblin_chief", "oz_golge", "Gölge Sürüsü Pençesi", "gloves", 5, { atk: 4, def: 3, crit: 0.012 }, [[3, 1]], "Gölgesi elinden bir an sonra kapanır."],
+  ["kc_suru", "oz_golge", "Kara Yele Pençesi", "gloves", 5, { atk: 4, def: 3, crit: 0.012 }, [[3, 1]], "Gölgesi elinden bir an sonra kapanır."],
   ["bz_han", "oz_tasdev", "Taş Dev'in Dizliği", "pants", 16, { def: 14, hp: 92 }, [[2, 4], [0, 4]], "Diz çökünce yer de çöker."],
-  ["kf_ana", "oz_golem", "Ruh Golemi'nin Yüreği", "necklace", 17, { atk: 9, hp: 128, mp: 70 }, [[0, 4], [11, 5]], "Üç ruh, tek kalp. Bazen tartışıyorlar."],
+  ["kc_ana", "oz_golem", "Kök Ana'nın Yüreği", "necklace", 17, { atk: 9, hp: 128, mp: 70 }, [[0, 4], [11, 5]], "Otuz iki ses, tek kalp. Bazen tartışıyorlar."],
   ["ay_han", "oz_sovalye", "Kara Şövalye'nin Miğferi", "helm", 27, { def: 40, hp: 270, crit: 0.04 }, [[2, 5], [12, 5]], "Siperliği hiç kalkmadı. İçinde kim vardı bilinmiyor."],
-  ["kg_zulmet", "oz_muhafiz", "Lanetli Muhafızın Göğüslüğü", "armor", 28, { def: 47, hp: 315 }, [[0, 5], [12, 5]], "Laneti çözüldü. Ağırlığı kaldı."],
+  ["kt_general", "oz_muhafiz", "Taçsız General'in Göğüslüğü", "armor", 28, { def: 47, hp: 315 }, [[0, 5], [12, 5]], "Tacı kayboldu. Ağırlığı kaldı."],
   ["ks_avci", "oz_avci", "Kan Avcısı'nın Bileziği", "ring", 40, { atk: 53, def: 25, hp: 351, mp: 146, crit: 0.078 }, [[6, 2], [4, 5]], "Her av için bir çentik. Sonuncusu yarım."],
 ];
 const OZEL = new Map(OZEL_ESYA.map((o) => [o[1], o]));

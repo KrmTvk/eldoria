@@ -1,4 +1,4 @@
-// ELDORIA 2.0.0: ana senaryo. Altı bölümlük Hikâye penceresi, konuşma sahneleri, bölüm kartları, eski kahramana karşılama.
+// ELDORIA 3.2.0: ana senaryo. İki krallığın altışar bölümlük Hikâye penceresi, konuşma sahneleri, bölüm kartları, eski kahramana karşılama.
 //   Birinci bölümün sahneleri burada, ötekiler senaryo_metin.js içinde (gorev.js toplar).
 import { yontem, Btn, KOMUT, oyun } from "./yenilikler.js";
 import { PENCERE, MENU_EK } from "./yasam.js";
@@ -11,15 +11,7 @@ const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
 
-/* ================================================================ Altı bölüm (tasarım dosyasından) */
-export const BOLUMLER = [
-  ["Yeni Bir Miras", "Krallığının genç savaşçılarından biri olarak yola çık. Hükümdarından emir al, ilk avını yap, silahını ve zırhını kazan.", 1],
-  ["Kayıp Topraklar", "Yeni bölgeler keşfedilir. Yaratıklar, nadir eşyalar ve güçlü canavarlar seni bekler.", 7],
-  ["Unutulmuş Tapınak", "Kadim Çekirdek'in geçmişine dair ilk bilgiler ortaya çıkar. İlk büyük zindanlar açılır.", 28],
-  ["İki Krallığın Savaşı", "Valtheria ve Drakonia ortak savaş bölgelerinde karşı karşıya gelir. Krallık savaşları ve bölge hâkimiyeti başlar.", 45],
-  ["Karanlığın Uyanışı", "Kadim Mühür zayıflar. Yeni yaratıklar, dünya bossları ve tehlikeli zindanlar ortaya çıkar.", 58],
-  ["İki Krallığın Mirası", "İki krallığın geçmişindeki gerçek ortaya çıkar. Eldoria'nın geleceği için büyük mücadele başlar.", 80],
-];
+/* ================================================================ Altı bölüm */
 /* 3.1.0: Valtheria'nın hikâyesi bölge bölge ilerler, her bölümde Ejderha Kalbi'nden bir parça */
 const VAL_BOLUM = [
   ["İlk Parça", "Krallığının genç savaşçılarından biri olarak yola çık. Yeşilova'da toprağın altından kararmış taşlar çıkıyor.", 1],
@@ -37,17 +29,24 @@ const VAL_SOZ = [
   "Beşinci parça da sende. Savaşın her çarpışması onları biraz daha ısıtıyor.",
   "Valtheria'nın altı parçası bir arada. Öteki yarısı Noxar'da ve ikisi aynı anda atıyor.",
 ];
-export const bolumleri = (k) => (k === "ice" ? VAL_BOLUM : BOLUMLER);
-/* Bölüm bitince söylenen: [Valtheria, Drakonia] */
-const SON_SOZ = [
-  ["Artık Valtheria'nın savaşçısısın. Üç taş parçası Kral'da, ama kaç parça daha olduğunu kimse bilmiyor.", "Artık Drakonia'nın savaşçısısın. Üç taş parçası Hükümdar'da, ama kaç parça daha olduğunu kimse bilmiyor."],
-  ["Kuzeydeki mezarlar bizimmiş. Kralın dedesi, parçaları gömen birliğin dönmesine izin vermemiş.", "Lanetli Orman eskiden bir köymüş. Drakonia'nın gücü otuz iki gönüllünün üstünde duruyor."],
-  ["Kadim Çekirdek bir güç değil, bir kilit. Kral bunu baştan beri biliyormuş.", "Kadim Çekirdek bir güç değil, bir kilit. Yüz yıldır kilidin arkasındakinden güç alıyormuşsunuz."],
-  ["Ignar düştü, sınır kan içinde. İki komutan gizlice aynı aynaya baktı: mühür zayıflıyor.", "Ignar düştü, sınır kan içinde. İki komutan gizlice aynı aynaya baktı: mühür zayıflıyor."],
-  ["Üç koruyucu da sustu. Kapıyı kapatmanın tek yolu iki krallığın ortak yemini.", "Morvax sustu, üçüncü koruyucu da. Kapıyı kapatmanın tek yolu iki krallığın ortak yemini."],
-  ["Azhur yeniden mühürlendi. İki krallık artık neyin üstünde durduğunu biliyor.", "Azhur yeniden mühürlendi. Göğsündeki ışık artık onun değil, senin."],
+/* 3.2.0: Drakonia'nın hikâyesi: Valtheria'nın gömdüğünü o ekti, içti, dövdü */
+const DRA_BOLUM = [
+  ["Kara Tohum", "Krallığının genç savaşçılarından biri olarak yola çık. Karaçalık'ta ağaçlar yürüyor, köklerinin altında bir şey atıyor.", 1],
+  ["Kırık Taç", "Kırık Taç Havzası'nda dört yüz yıldır bitmeyen bir savaş, iki imzalı bir emir ve tacını kaybetmiş bir general.", 20],
+  ["Kan Yemini", "Kanlı Vadi'de ordunun gücü bir ırmaktan içiliyor. Sürgün Vesna, bedelini kimin ödediğini biliyor.", 35],
+  ["Gölgenin Adı", "Lanetli Orman'da gölgeler çalınıyor. Kör falcı Ophira, ağaçların kimi çağırdığını duyuyor.", 50],
+  ["Sönmeyen Ocak", "Kızıl Çoraklık'ın ocakları iki orduya da silah döver. En dipteki dev ise bir zincir dövüyor.", 65],
+  ["Ejderha Tahtı", "Tahtın altında son parçayı saklayan bir ejder, dört yüz yıldır herkese aynı soruyu soruyor.", 80],
 ];
-
+export const bolumleri = (k) => (k === "ice" ? VAL_BOLUM : DRA_BOLUM);
+const DRA_SOZ = [
+  "İlk parça elinde. Onu toprağa tohum diye ektirenler Noxar'ın mührünü taşıyormuş.",
+  "Kalbi iki kral birlikte kırdı. Theodar vurdu, Morvax tuttu.",
+  "Üçüncü parça bir kadehteydi. Valtheria saklamış, Drakonia içmiş.",
+  "Eldoria bir ülkenin adı değil. Üstünde yürüdüğün şeyin adı.",
+  "Kor Devi silah değil, zincir dövüyormuş. Birinin uyandığını senden önce duymuş.",
+  "Drakonia'nın altı parçası bir arada. Öteki yarısı Taçkent'te ve ikisi aynı anda atıyor.",
+];
 /* ================================================================ Birinci bölümün sahneleri. "ben" oyuncu, "o" karşısındaki, "" anlatıcı */
 const SAHNE = {
   ice_s01: [
@@ -73,10 +72,10 @@ const SAHNE = {
   ],
   shadow_s01: [
     ["o", "Yaklaş, {ad}. Karanlıktan korkmuyorsun. Güzel."],
-    ["o", "Valtheria bizi karanlığa mahkûm etti. Biz karanlığı kendimize ev yaptık."],
-    ["ben", "Emrin nedir?"],
-    ["o", "Ev bile başıboş kalınca dişlerini gösterir. Noxar'ın çevresinde bir sürü dolaşıyor, bizden korkmuyor."],
-    ["o", "İlk emrin bu: sustur onları. Gücün hükmü, karanlığın mirası!"],
+    ["o", "Valtheria bizi karanlığa mahkûm etti. Biz karanlığı kendimize ev yaptık. Ama bu gece evin bahçesi yürüyor."],
+    ["ben", "Bahçesi mi?"],
+    ["o", "Karaçalık. Ağaçlar yer değiştiriyor, kurtlar onlardan kaçıp yola iniyor. Kurdu kaçıran şeyi bana getir."],
+    ["o", "Güney kapısından çık, sürüyü seyrelt, kampta Bekçi Nyra'yı bul. Gücün hükmü, karanlığın mirası!"],
   ],
   shadow_s05: [
     ["ben", "Sürünün başının göğsünde bu vardı."],
@@ -86,10 +85,11 @@ const SAHNE = {
     ["o", "Bilginler çok şey der. Ben bir şeyin uyandığını düşünüyorum. Bunu yalnız Hükümdar bilsin."],
   ],
   shadow_s06: [
-    ["o", "İki parça daha. Kadim Çekirdek bizi çağırıyor."],
-    ["ben", "Örümcekler taşların çevresine ağ örmüştü. Onları koruyorlardı."],
-    ["o", "Ya da tadını çıkarıyorlardı. Valtheria bu gücü saklamamızı istiyor, çünkü korkuyor. Korkular dünyanın büyümesini engeller."],
-    ["o", "Kalan parçaları biz bulacağız. Sen artık Drakonia'nın savaşçısısın, {ad}."],
+    ["o", "İki kırıntı daha. Elini kapatma, bırak atsınlar."],
+    ["ben", "Goblinler bunları topraktan söküyordu, Hükümdarım. Köklerin arasından."],
+    ["o", "Ejderha Kalbi dünyayı ayakta tutardı. Kırıldı, parçaları dört bir yana dağıldı. Bize yıllarca bunu Valtheria yaptı dediler."],
+    ["ben", "Yapmadı mı?"],
+    ["o", "Bunu sen öğreneceksin. Nyra'ya dön. Sen artık Drakonia'nın savaşçısısın, {ad}."],
     ["", "Bizi karanlığa mahkûm edenlere boyun eğmeyeceğiz. Eldoria'nın gerçek gücü bizimle yükselecek."],
   ],
 };
@@ -168,20 +168,22 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
     }));
   }
   if (e.T === "tkt" && c) {
-    const b = bitenBolum(c), B = bolumleri(c.Faction.Id)[b];
+    const b = bitenBolum(c), B = bolumleri(c.Faction.Id)[b], v = c.Faction.Id === "ice";
     const ac = () => (o.Hud.$snKok?.classList.contains("acik") ? sonra(1, ac) : kart({
-      arma: c.Faction.Id, ust: "Valtheria yeniden kuruldu", baslik: "Taçkent'e hoş geldin",
+      arma: c.Faction.Id, ust: v ? "Valtheria yeniden kuruldu" : "Drakonia yeniden kuruldu", baslik: v ? "Taçkent'e hoş geldin" : "Noxar'a hoş geldin",
       yazi: [
-        "Krallığın yeni başkentindesin: saray, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi. Güney kapısı Yeşilova'ya açılır; oradan Kraliyet Harabeleri'ne kadar altı bölge birbirine bağlı.",
+        v
+          ? "Krallığın yeni başkentindesin: saray, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi. Güney kapısı Yeşilova'ya açılır; oradan Kraliyet Harabeleri'ne kadar altı bölge birbirine bağlı."
+          : "Krallığın yeni başkentindesin: Karanlık Kale, Oyuncu Pazarı, Ustalar Meydanı, lonca merkezi ve görev komutanlığı. Güney kapısı Karaçalık'a açılır; oradan Ejderha Tahtı'na kadar altı bölge birbirine bağlı.",
         B ? `Hikâyen yeniden yazıldı. ${b ? `Seviyenin altında kalan ${b} bölümü Hikâye penceresinde okuyabilirsin; senin` : "Senin"} sıran ${b + 1}. bölümde: ${B[0]}.` : "Hikâyen yeniden yazıldı. Altı bölümün hepsini Hikâye penceresinde okuyabilirsin.",
-        "Eski kale, sınırda Sınır Kalesi adıyla duruyor. Seviyen, eşyaların ve altının seninle geldi.",
+        `Eski kale, sınırda ${v ? "Sınır" : "Gece"} Kalesi adıyla duruyor. Seviyen, eşyaların ve altının seninle geldi.`,
       ],
     }));
     return void sonra(0.5, ac);
   }
   if (e.T === "blm" && c) {
     const k = c.Faction.Id, B = bolumleri(k), s = B[e.N];
-    return void sonra(1.1, () => kart({ arma: k, ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: B[e.N - 1][0], yazi: [k === "ice" ? VAL_SOZ[e.N - 1] : SON_SOZ[e.N - 1][1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
+    return void sonra(1.1, () => kart({ arma: k, ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: B[e.N - 1][0], yazi: [(k === "ice" ? VAL_SOZ : DRA_SOZ)[e.N - 1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
   }
   eski(e);
 });

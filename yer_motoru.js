@@ -118,7 +118,8 @@ export class Yer {
   /** Dünya noktalarıyla: ara duraklar (Vec2 listesi) ya da null */
   yol(zone, a, b) {
     if (!this.$dolu) this.$yolKur(zone);
-    const n = this.$yn, bas = this.$bos(a.X - this.x, a.Z - this.z), son = this.$bos(b.X - this.x, b.Z - this.z);
+    const n = this.$yn, bas = this.$bos(a.X - this.x, a.Z - this.z);
+    let son = this.$bos(b.X - this.x, b.Z - this.z), kiyi = false;
     if (bas < 0 || son < 0) return null;
     const { $dolu: D, $mal: M, $on: O, $iz: Z } = this, acik = ++this.$tur * 2, kapali = acik + 1, sx = son % n, sy = (son / n) | 0;
     const kalan = (k) => { const x = Math.abs((k % n) - sx), y = Math.abs(((k / n) | 0) - sy); return x > y ? x + 0.4142 * y : y + 0.4142 * x; };
@@ -144,7 +145,11 @@ export class Yer {
         (M[k] = m), (O[k] = c), (Z[k] = acik), it(m + kalan(k) * 1.001, k);
       }
     }
-    if (!bulundu) return null;
+    if (!bulundu) { // hedef iki eşyanın arasında kalmışsa dibine kadar gidilir
+      let u = 17;
+      for (let q = -4; q <= 4; q++) for (let p = -4; p <= 4; p++) { const X = sx + p, Y = sy + q, k = Y * n + X, d = p * p + q * q; if (X >= 0 && Y >= 0 && X < n && Y < n && Z[k] === kapali && d < u) (u = d), (son = k), (kiyi = true); }
+      if (!kiyi) return null;
+    }
     const l = [];
     for (let k = son; k >= 0; k = O[k]) l.push(k);
     l.reverse();
@@ -156,7 +161,7 @@ export class Yer {
       i = s;
     }
     const v = zone.Resolve(b, 0.42);
-    if (o.Count === 0 || E.Vec2.Distance(o.a[o.Count - 1], v) > 0.6) o.Add(v);
+    if (o.Count === 0 || (!kiyi && E.Vec2.Distance(o.a[o.Count - 1], v) > 0.6)) o.Add(v);
     return o;
   }
   /* ---------- Zemin ağı ---------- */

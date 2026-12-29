@@ -1,4 +1,4 @@
-// ELDORIA 2.0.0: üç dünya bossu. Ignar Ateş Dağı'nda, Morvax Kara Vadi'nin derinliklerinde, Azhur Mühür Yarığı'nda bekler.
+// ELDORIA 2.0.0: üç dünya bossu. Ignar Ateş Dağı'nda, Morvax Gölge Derinlikleri'nde, Azhur Mühür Yarığı'nda bekler.
 //   Yenilen boss yarım saat sonra döner; dövüş başlayınca çevredeki yapay zekâ oyuncular yardıma koşar.
 //   Kayıt: Ek.db = { y: [son yenilme anı (saniye) x3], n: [kaç kez yenildi x3] }
 import { yontem, sar, olay, tam, Text, Btn, KOMUT, oyun } from "./yenilikler.js";
@@ -23,7 +23,7 @@ export const BOSSLAR = [
   },
   {
     id: "bt_ana", yer: "batak", ad: "Morvax", unvan: "Gölge Efendisi", sv: 65, ac: 58, resim: "boss_morvax",
-    yazi: "Kara Vadi'nin derinliklerinde bulunur. Çağırdığı gölgeleri önce temizle.",
+    yazi: "Gölge Derinlikleri'nde bulunur. Çağırdığı gölgeleri önce temizle.",
     dusen: "Karanlık zırh ve özel aksesuarlar", malzeme: "karanlik_plaka", adet: [2, 3], parca: 4, yardim: 5, cagri: [["bt_goblin", 3, 0.7], ["bt_goblin", 4, 0.4]],
     takas: ["Zırh döv", (c) => ["zirh", "migfer", "eldiven", "pantolon", "cizme"].map((x, i) => ["k60_" + x + "~d", c.Equip[[2, 1, 6, 10, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0]], kesin: ["k60_zirh", "k60_pantolon", "k60_yuzuk", "k60_kolye", "k60_kupe"], renk: [0.7, 0.25, 1],
   },
@@ -48,7 +48,7 @@ window.eldoria.hazirla = (metin) => {
   );
   metin["Data/items"] = JSON.stringify(l);
 };
-KAYNAK.push([/^ejderha_pulu$/, "Ignar, Ateş Dağı"], [/^karanlik_plaka$/, "Morvax, Kara Vadi Derinlikleri"]);
+KAYNAK.push([/^ejderha_pulu$/, "Ignar, Ateş Dağı"], [/^karanlik_plaka$/, "Morvax, Gölge Derinlikleri"]);
 
 /* ================================================================ Kayıt ve durum */
 const kayit = (c) => (c.Ek.db ??= { y: [0, 0, 0], n: [0, 0, 0] });
