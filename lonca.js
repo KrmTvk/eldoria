@@ -502,11 +502,11 @@ yontem(E.Panels, "Rebuild", function (eski) {
   eski();
   if (this.kind === "lonca") this.Lonca();
 });
-const SEKME = ["Genel", "Üyeler", "Görevler", "Depo", "Dükkân", "Savaş", "Sıralama"];
+export const SEKME = ["Genel", "Üyeler", "Görevler", "Depo", "Dükkân", "Savaş", "Sıralama"];
 const sekmeler = (P, l, no, sec) => { const d = el("div", "ln-sekme"); l.forEach((ad, i) => { const b = el("button", i === no ? "on" : "", ad); b.type = "button"; b.addEventListener("click", () => (P.Clicked?.(), sec(i))); d.append(b); }); P.body.el.append(d); };
 const satir = (sol, baslik, alt, ...sag) => el("div", "ln-satir", sol, el("div", "ln-govde", el("b", "", baslik), el("span", "", alt)), ...sag);
 const uyeYuz = (o) => Icon(window.eldoria.yuz(o.sinif.Id, o.kadin), "sira-ikon f" + o.f).el;
-const BOLUM = [
+export const BOLUM = [
   function genel(P, c, l) {
     const son = l.v >= TAVAN, B = P.body.el, dolu = el("u");
     dolu.style.width = (son ? 100 : (l.x / gerek(l.v)) * 100) + "%";

@@ -77,7 +77,7 @@ export const BALIK = {
   ates_baligi: { ad: "Ateş Balığı", boy: [75, 190], kilo: 9, fiyat: 1200, r: "epic", yer: { lav: 2 }, yazi: "Kanı lavdan sıcak. Simyacıların en sevdiği." },
   kadim_ejder: { ad: "Kadim Ejderha Balığı", boy: [430, 980], kilo: 2.6, fiyat: 45000, r: "legendary", yer: { havuz: 0.04, lav: 0.08, firtina: 0.12, kadim: 0.3 }, yazi: "İki krallıktan da yaşlı. Göreni az, tutanı yok denir." },
 };
-/* Nadirlik basamağı: 0 Sıradan, 1 Nadir, 2 Epik, 3 Efsanevi */
+/* Nadirlik basamağı: 0 Sıradan, 1 Nadir, 2 Destansı, 3 Efsanevi */
 export const balikNadir = (id) => ({ common: 0, rare: 1, epic: 2 })[BALIK[id]?.r] ?? 3;
 export const BALIK_ID = Object.keys(BALIK);
 export const kiloHesap = (id, cm) => BALIK[id].kilo * Math.pow(cm / 100, 3);
@@ -121,7 +121,7 @@ export const YEM = [
   { id: "yem_ejder", ad: "Ejder Yemi", usta: 52, yazi: "Kadim Ejderha Balığı'nın yemi", su: ["lav", "havuz", "firtina", "kadim"], bek: 1.25, f: ozel({ kadim_ejder: 3.2, 2: 1.5, 3: 1 }) },
 ];
 export const yemUygun = (i, b) => !!YEM[i]?.su.includes(b);
-/* Nokta: [Sıradan, Nadir, Epik, Efsanevi] sıklığı */
+/* Nokta: [Sıradan, Nadir, Destansı, Efsanevi] sıklığı */
 export const NOKTA = [
   { ad: "Kıyı", yazi: "Çabuk vurur, balığı ufaktır", ag: [1.5, 0.7, 0.45, 0.35], bek: 0.78, u: 0.6 },
   { ad: "Açık", yazi: "Her boydan balık", ag: [1, 1, 1, 1], bek: 1, u: 1 },
@@ -173,7 +173,7 @@ export const RUTBE = [
   [11, "Çırak Balıkçı", "Derin nokta ve kendiliğinden tutma"],
   [21, "Usta Balıkçı", "Arada bir çift balık gelir"],
   [36, "Uzman Balıkçı", "Yemin dörtte biri harcanmaz"],
-  [51, "Efsanevi Balıkçı", "Epik ve efsanevi balık %25 daha sık"],
+  [51, "Efsanevi Balıkçı", "Destansı ve efsanevi balık %25 daha sık"],
 ];
 export const rutbe = (n) => RUTBE.reduce((a, [s], i) => (n >= s ? i : a), 0);
 export const ustalik = (xp) => { let n = 1; while (n < USTA_TAVAN && xp >= ustaGerek(n)) xp -= ustaGerek(n++); return { n, xp, gerek: n < USTA_TAVAN ? ustaGerek(n) : 0 }; };

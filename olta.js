@@ -695,7 +695,7 @@ export const yeniAcilan = (n) => {
 const kart = { acik: false };
 export const balikKarti = (h, id, cm, sv, rekor, usta, cift) => {
   document.querySelector(".bk")?.remove();
-  const b = BALIK[id], k = el("div", "bk n" + balikNadir(id) + (rekor ? " rekor" : ""), el("div", "bk-resim", Icon(id, "bk-ikon").el), el("div", "bk-yazi", el("em", "", `Sv ${sv}${["", " · Nadir", " · Epik", " · Efsanevi"][balikNadir(id)]}`), el("b", "", b.ad), el("span", "", `${boyYaz(cm)} · ${kiloYaz(kiloHesap(id, cm))}`), ...(rekor || usta || cift ? [el("i", "", cift ? "Çift geldi" : rekor ? "Yeni rekorun" : "Ustaca")] : [])));
+  const b = BALIK[id], k = el("div", "bk n" + balikNadir(id) + (rekor ? " rekor" : ""), el("div", "bk-resim", Icon(id, "bk-ikon").el), el("div", "bk-yazi", el("em", "", `Sv ${sv}${["", " · Nadir", " · Destansı", " · Efsanevi"][balikNadir(id)]}`), el("b", "", b.ad), el("span", "", `${boyYaz(cm)} · ${kiloYaz(kiloHesap(id, cm))}`), ...(rekor || usta || cift ? [el("i", "", cift ? "Çift geldi" : rekor ? "Yeni rekorun" : "Ustaca")] : [])));
   h.root.el.append(k);
   kart.acik = true;
   const sure = balikNadir(id) > 1 ? 3.6 : rekor ? 2.6 : 1.9;

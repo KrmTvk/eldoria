@@ -1,18 +1,18 @@
-// ELDORIA 2.2.0: on ekipman yuvası, beş nadirlik, altı ekipman grubu, +9 geliştirme. Aynı eşya Sıradan, Gelişmiş, Nadir ya da Epik düşer.
+// ELDORIA 2.2.0: on ekipman yuvası, beş nadirlik, altı ekipman grubu, +9 geliştirme. Aynı eşya Sıradan, Gelişmiş, Nadir ya da Destansı düşer.
 // Efsanevi eşya yalnız en üst seviyenin (100) eşyasıdır: bulunur, saklanır, en üst seviyede kuşanılır.
 import { sar, yontem, olay, Text, Btn, KOMUT, AYAR, kademe, yeniKademe } from "./yenilikler.js";
 import { KAYNAK } from "./yasam.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
 
-/* ---------- Nadirlikler: Sıradan, Gelişmiş, Nadir, Epik; Efsanevi ayrı eşyadır ---------- */
+/* ---------- Nadirlikler: Sıradan, Gelişmiş, Nadir, Destansı; Efsanevi ayrı eşyadır ---------- */
 export const NITELIK = [
   { no: 0, ek: "", k: 1, kr: 1, fiyat: 1 },
   { no: 1, ek: "~g", k: 1.07, kr: 1.08, fiyat: 1.5 },
   { no: 2, ek: "~n", k: 1.14, kr: 1.15, fiyat: 2.2 },
   { no: 3, ek: "~d", k: 1.3, kr: 1.3, fiyat: 5 },
 ];
-export const NADIRLIK = ["Sıradan", "Gelişmiş", "Nadir", "Epik", "Efsanevi"];
+export const NADIRLIK = ["Sıradan", "Gelişmiş", "Nadir", "Destansı", "Efsanevi"];
 const RENK = [["common", "#C9CDD2", "•"], ["fine", "#7ED07A", "◆"], ["rare", "#5AA9FF", "◆◆"], ["epic", "#B983FF", "◆◆◆"], ["legendary", "#FFB03A", "◆◆◆◆"]];
 /* Şanslar: [sıradan, gelişmiş, nadir, epik]. Yaratığın türü ne kadar güçlüyse eşyası o kadar iyidir. Efsanevi ayrı zardır. */
 const SANS = { av: [60, 27, 11, 2], guclu: [42, 33, 19, 6], elit: [10, 32, 38, 20], patron: [0, 22, 46, 32], dunya: [0, 0, 45, 55], olay: [24, 33, 31, 12], pazar: [32, 33, 26, 9] };
@@ -337,6 +337,7 @@ sar(E.GameData, "Load", (eski, oku) => {
   const v = eski(oku);
   for (const id of EFSANE_ID) { const d = v.Items.get_Item(id); if (d) d.Efsane = true; }
   for (const d of v.Items.Values) if (d.Type === 0 && d.Id.endsWith("_b")) d.Alt = true;
+  v.$silah = null; // sınıf silahlarının sırası bu işaretler konmadan çıkarılmış olabilir: baltalar kademeyi kaydırıyordu
   return v;
 });
 

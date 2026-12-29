@@ -1,9 +1,10 @@
-// ELDORIA 2.3.0: beş zindan. Dört oda; her zindanın kendi yaratıkları, görevleri, hükümdarı ve ganimeti var.
-//   Örümcek Yuvası 15-25 · Unutulmuş Mahzen 30-40 · Ejderha Tapınağı 45-60 · Karanlık Uçurum 65-80 · Kadim Mühür 85-100
-//   Kurallar: 1-5 kişi, seviye şartı, bitirince bekleme süresi, Boss Sandığı, Normal ve Zor.
-//   Kayıt: Ek.zd = { y: [yeniden açılacağı an x10], h: [en hızlı bitiriş x10], n: [kaç kez x10], g: [görev yıldızları x10] }; ilk beş Normal, son beş Zor.
+// ELDORIA 3.4.0: sekiz zindan ve haftalık zindan. Dört oda; her zindanın kendi yaratıkları, görevleri, bossu ve ganimeti var. Normal, Zor, Usta.
+//   Kurt Mağarası 8-20 · Kırık Kule 20-32 · Lanetli Mahzen 30-44 · Ejderha Yuvası 44-58 · Karanlık Taht 57-72 · Kadim Tapınak 70-86 · Mühür Yarığı 84-97 · Ejderha Kalbi Odası 94-100
+//   Örümcek Yuvası haftalık zindandır: seviyene göre ayarlanır, her hafta başka bir lanet taşır.
+//   Kayıt: Ek.zd = { y: [yeniden açılacağı an], h: [en hızlı bitiriş], n: [kaç kez], g: [görev yıldızları] }; sıra: zorluk * 9 + zindan (0 Normal, 1 Zor, 2 Usta)
 import { yontem, sar, V, olay, Text, Btn, Icon, KOMUT, ETKINLIK, TOZ, tam, oyun, xpTaban } from "./yenilikler.js";
 import { PENCERE, MENU_EK, simdi, KAYNAK } from "./yasam.js";
+import { sandikNo } from "./tur.js";
 import { ruhId, RUH } from "./gelisim.js";
 import { kadro, hal } from "./oyuncular.js";
 import { uz } from "./er.js";
@@ -12,7 +13,8 @@ import { asamaKur, odayaYol } from "./yerler.js";
 import { PLAN } from "./ekplan.js";
 import { PALET } from "./diyar.js";
 import "./zindan_akil.js";
-const { U, E } = window.eldoria;
+import yeniVeri, { KURALLAR, LANET } from "./zindan_yeni.js";
+const { U, E, R, assets } = window.eldoria;
 const W = E.World.prototype;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi", PARCA = "efsane_parcasi";
@@ -20,32 +22,57 @@ export const sureYaz2 = (n) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60
 const bekleYaz = (n) => (n >= 3600 ? `${Math.floor(n / 3600)} sa ${Math.floor((n % 3600) / 60)} dk` : `${Math.max(1, Math.ceil(n / 60))} dk`);
 
 /* ================================================================ Zindanlar */
-/* bekle: bitirdikten sonra kapının kapalı kaldığı dakika [Normal, Zor] */
+/* bekle: bitirdikten sonra kapının kapalı kaldığı dakika [Normal, Zor, Usta]; g: ödül kademesi; kd: ekipman kademeleri; kadro: Yaratık Kitabı'ndaki sayfası */
 export const ZINDAN = [
-  { id: "magara", no: 7, ad: "Örümcek Yuvası", sv: [15, 25], patron: "Kraliçe Arachna", ikon: "c_arachna", sure: [420, 540], bekle: [30, 120],
-    yazi: "Ağlarla örülü dört oda. Yumurtaları çatlamadan kır, kozadaki yolcuları kurtar.",
-    kim: ["Yuva örümcekleri", "Zehirli örümcekler", "Dev örümcek muhafızı"], dusen: ["orumcek_ipegi", "zehir_agzi"], ozel: "Nadir zırh parçaları",
+  { id: "magara", no: 7, ad: "Örümcek Yuvası", hafta: true, sv: [15, 100], patron: "Kraliçe Arachna", dev: "zn_bingoz", ikon: "c_arachna", sure: [420, 540, 660], bekle: [0, 0, 0], g: 0, sandik: 1, kd: [14, 19, 30, 40, 50, 60, 70, 80, 90],
+    yazi: "Ağlarla örülü dört oda. Yumurtaları çatlamadan kır, kozadaki yolcuları kurtar.", kadro: ["zn_yavru", "zn_avci", "zn_tukuren", "zn_muhafiz", "zn_bingoz"],
+    dusen: ["orumcek_ipegi", "zehir_agzi"], ozel: "Seviyene göre Destansı ekipman",
     gorev: ["Hiçbir yumurta çatlamadan bitir", (s) => !s.catlak], ipucu: "Arachna tavana çekilince yavrularını temizle; hepsi bitince sersemler. Yoldaşını ağla sararsa kozayı kır." },
-  { id: "mahzen", no: 15, ad: "Unutulmuş Mahzen", sv: [30, 40], patron: "Kral Vordak", ikon: "c_vordak", sure: [480, 600], bekle: [30, 120],
-    yazi: "Kralın lahit salonları. Lahitleri kır, ikiz şövalyeleri birlikte düşür.",
-    kim: ["İskelet savaşçılar", "Lanetli muhafızlar", "Mahzen şövalyeleri"], dusen: ["kadim_metal"], ozel: "Özel silahlar ve Epik ekipman",
+  { id: "mahzen", no: 15, ad: "Lanetli Mahzen", sv: [30, 44], patron: "Kral Vordak", dev: "mz_vordak", ikon: "c_vordak", sure: [480, 600, 720], bekle: [30, 120, 300], g: 1, sandik: 2, kd: [30, 40],
+    yazi: "Kralın lahit salonları. Lahitleri kır, ikiz şövalyeleri birlikte düşür.", kadro: ["mz_iskelet", "mz_muhafiz", "mz_sovalye", "mz_vordak"],
+    dusen: ["kadim_metal"], ozel: "Özel silahlar ve Destansı ekipman",
     gorev: ["Şövalyeler bir kez bile yeniden kalkmasın", (s) => !s.kalkan_], ipucu: "Lanetlenince kutsal ateşe koş. Kemik Fırtınası'nı becerilerinle boz." },
-  { id: "in", no: 8, ad: "Ejderha Tapınağı", sv: [45, 60], patron: "Ignar", ikon: "ejder_ini", sure: [480, 600], bekle: [40, 150],
-    yazi: "Lavın ortasında bir tapınak. Üç alev mührünü kır, köz köprüsünü geç.",
-    kim: ["Ejderha yavruları", "Alev muhafızları", "Ejderha şövalyeleri"], dusen: ["ejderha_pulu", "ates_kristali"], ozel: "Efsanevi silah malzemeleri",
+  { id: "in", no: 8, ad: "Ejderha Yuvası", sv: [44, 58], patron: "Ignar", dev: "zn_zifir", ikon: "ejder_ini", sure: [480, 600, 720], bekle: [40, 150, 330], g: 2, sandik: 3, kd: [40, 50],
+    yazi: "Lavın ortasında ejderha yuvası. Üç alev mührünü kır, köz köprüsünü geç.", kadro: ["zn_ejdercik", "zn_bekci", "zn_sovalye", "zn_zifir"],
+    dusen: ["ejderha_pulu", "ates_kristali"], ozel: "Efsanevi silah malzemeleri",
     gorev: ["Ignar'ı her havalanışında mancınıkla düşür", (s) => !s.kacan], ipucu: "Ignar havalanınca iki mancınığı da doldurun. Yere düşünce bütün gücünle vur." },
-  { id: "ucurum", no: 16, ad: "Karanlık Uçurum", sv: [65, 80], patron: "Morvax", ikon: "c_morvax", sure: [510, 630], bekle: [40, 150],
-    yazi: "Boşluğun üstünde dört kaya. Fener yanarken gölgeler ölmez, önce onları söndür.",
-    kim: ["Gölge yaratıkları", "Ruh avcıları", "Karanlık şövalyeler"], dusen: ["golge_ozu", "karanlik_plaka"], ozel: "Karanlık zırhlar ve nadir aksesuarlar",
+  { id: "ucurum", no: 16, ad: "Karanlık Taht", sv: [57, 72], patron: "Morvax", dev: "uc_morvax", ikon: "c_morvax", sure: [510, 630, 750], bekle: [40, 150, 330], g: 3, sandik: 4, kd: [50, 60, 70],
+    yazi: "Boşluğun üstünde dört kaya, sonuncusunda bir taht. Fener yanarken gölgeler ölmez, önce onları söndür.", kadro: ["uc_golge", "uc_avci", "uc_sovalye", "uc_yansi", "uc_morvax"],
+    dusen: ["golge_ozu", "karanlik_plaka"], ozel: "Karanlık zırhlar ve nadir aksesuarlar",
     gorev: ["Karanlık çökünce dışarıda kalma", (s) => !s.karanlik], ipucu: "Karanlık çökerken ışık halkasına gir. Yansımaları yenmeden Morvax'a vurulmaz." },
-  { id: "muhur", no: 17, ad: "Kadim Mühür", sv: [85, 100], patron: "Azhur", ikon: "c_azhur", sure: [540, 660], bekle: [60, 180],
-    yazi: "Eldoria'nın altındaki son mühür. Enerji çekirdeklerini sustur, üç halkayı birden tut.",
-    kim: ["Kadim muhafızlar", "Mühür yaratıkları", "Enerji koruyucuları"], dusen: ["muhur_parcasi"], ozel: "Kadim silahlar, efsanevi zırhlar, özel kozmetikler",
+  { id: "muhur", no: 17, ad: "Mühür Yarığı", sv: [84, 97], patron: "Azhur", dev: "mu_azhur", ikon: "c_azhur", sure: [540, 660, 780], bekle: [60, 180, 360], g: 4, sandik: 5, kd: [80, 90], efsane: [0.035, 0.14, 0.22],
+    yazi: "Eldoria'nın altındaki yarılmış mühür. Enerji çekirdeklerini sustur, üç halkayı birden tut.", kadro: ["mu_muhafiz", "mu_yaratik", "mu_koruyucu", "mu_azhur"],
+    dusen: ["muhur_parcasi"], ozel: "Kadim silahlar, efsanevi zırhlar, özel kozmetikler",
     gorev: ["Mühürleri her seferinde zamanında kapat", (s) => !s.muhurKacan], ipucu: "Azhur yükselince mühürlere dağılın, hepsi aynı anda dolmalı." },
+  { id: "kurt", no: 18, ad: "Kurt Mağarası", sv: [8, 20], patron: "Gümüşdiş", dev: "kr_gumusdis", ikon: "yirtici_disi", sure: [420, 540, 660], bekle: [20, 60, 180], g: 0, sandik: 1, kd: [9, 14, 19],
+    yazi: "Buz tutmuş inler, uluyan karanlık. İnleri yık, sürünün efendisini bul.", kadro: ["kr_yavru", "kr_kurt", "kr_sirtlan", "kr_ayi", "kr_gumusdis"],
+    dusen: ["ay_tasi", "yaban_postu"], ozel: "Nadir zırh parçaları",
+    gorev: ["Gümüşdiş uluyamadan sürüsünü bitir", (s) => !s.kacti], ipucu: "Gümüşdiş hamle yaparken bir buz dikitinin önünde dur, son anda kaç. Dikite çarpınca sersemler." },
+  { id: "kkule", no: 19, ad: "Kırık Kule", sv: [20, 32], patron: "Meldor", dev: "ku_meldor", ikon: "run_parcasi", sure: [450, 570, 690], bekle: [25, 90, 240], g: 1, sandik: 2, kd: [19, 30],
+    yazi: "Fırtınanın ortasında asılı kalmış bir büyücü kulesi. Yanan rünleri sırayla söndür.", kadro: ["ku_muhafiz", "ku_cirak", "ku_ruh", "ku_gargoyl", "ku_suret", "ku_meldor"],
+    dusen: ["run_parcasi", "lanetli_bez"], ozel: "Nadir silahlar ve takılar",
+    gorev: ["Suretleri her seferinde süresinde sustur", (s) => !s.kacti], ipucu: "Mavi suretler sönmeden Meldor'a vurulmaz. Yerdeki şimşek yollarının arasında dur." },
+  { id: "tapinak", no: 20, ad: "Kadim Tapınak", sv: [70, 86], patron: "Nefrah", dev: "tp_sfenks", ikon: "zaman_kumu", sure: [480, 600, 720], bekle: [45, 160, 330], g: 3, sandik: 4, kd: [70, 80],
+    yazi: "Kumun altında kalmış güneş tapınağı. Aynaları çevir, kum yükselirken ışıkta kal.", kadro: ["tp_nobetci", "tp_akrep", "tp_rahip", "tp_aslan", "tp_sfenks"],
+    dusen: ["zaman_kumu", "isik_ozu"], ozel: "Destansı takılar ve zırhlar",
+    gorev: ["Nefrah'ın bütün bilmecelerini bil", (s) => !s.yanlis], ipucu: "Nefrah bilmece sorunca doğru yanıtın rengindeki halkaya koş. Bilirsen susar." },
+  { id: "kalp", no: 21, ad: "Ejderha Kalbi Odası", sv: [94, 100], patron: "Eldrakh", dev: "ka_eldrakh", ikon: "kalp_kristali", sure: [560, 690, 810], bekle: [60, 180, 360], g: 4, sandik: 5, kd: [90], efsane: [0.05, 0.18, 0.3],
+    yazi: "Ejderha Kalbi burada atıyor. Damarlarını kesmeden bekçisi düşmez.", kadro: ["ka_muhafiz", "ka_yavru", "ka_golem", "ka_damar", "ka_eldrakh"],
+    dusen: ["kalp_kristali", "kor_ozu"], ozel: "Efsanevi ekipman, Kadim silahlar",
+    gorev: ["Eldrakh bir kez bile damarlardan doymasın", (s) => !s.kacti], ipucu: "Eldrakh havalanınca bütün damarları kes. Kalp atarken önce uzaklaş, sonra içeri gir." },
 ];
+export const ZORLUK = ["Normal", "Zor", "Usta"];
+/** Ekranda seviye sırasıyla; haftalık zindan ayrı durur */
+export const SIRALI = ZINDAN.map((z, i) => [z, i]).filter(([z]) => !z.hafta).sort((a, b) => a[0].sv[0] - b[0].sv[0]);
+const Z9 = ZINDAN.length;
 const NO = Object.fromEntries(ZINDAN.map((z, i) => [z.id, i]));
+/* Hafta: pazartesi 00.00'da değişir (telefonun saatiyle) */
+const haftaBasi = (n = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + n * 7); return Math.floor(d.getTime() / 1000); };
+export const haftaNo = () => Math.round((haftaBasi() / 86400 + 3) / 7);
+export const haftaBitis = () => haftaBasi(1);
+export const lanetNo = () => haftaNo() % LANET.length;
 /** Görevler: kendine özgü olan, kimse düşmeden, süresinde */
-const GOREV = (z, zor) => [z.gorev[0], "Hiç düşmeden bitir", `${Math.round(z.sure[zor] / 60)} dakikada bitir`];
+const GOREV = (z, zor) => [z.gorev[0], "Hiç düşmeden bitir", `${Math.round(z.sure[+zor] / 60)} dakikada bitir`];
 
 /* ================================================================ Yaratıklar ve eşyalar */
 const er = (id, name, model, level, o) => ({ id, name, model, level, hp: 400, atk: 26, def: 10, xp: 90, gold: [0, 0], speed: 5, aggro: 13, leash: 60, behavior: "pack", range: 2.2, interval: 1.6, windup: 0.45, radius: 0.55, respawn: 1e9, scale: 1, boss: false, drops: [], ...o });
@@ -93,27 +120,32 @@ const MAL = [
   ["zehir_agzi", "Zehirli Hançer Ağzı", 18, "rare", 220, "Arachna'nın dişinden kopan ağız. Sınıfının silahına takılır."],
   ["kadim_metal", "Kadim Metal", 30, "epic", 420, "Mahzenin kapı menteşelerinden. Artık kimse bu alaşımı bilmiyor."],
   ["ates_kristali", "Ateş Kristali", 45, "epic", 760, "İçinde hâlâ yanan bir nefes var. Üçü bir Efsane Parçası eder."],
-  ["golge_ozu", "Gölge Özü", 65, "epic", 1100, "Şişeye konunca dibi görünmez. Beşinden Epik bir takı çıkar."],
+  ["golge_ozu", "Gölge Özü", 65, "epic", 1100, "Şişeye konunca dibi görünmez. Beşinden Destansı bir takı çıkar."],
   ["muhur_parcasi", "Kadim Mühür Parçası", 85, "legendary", 2400, "Son mühürden kopan taş. Kadim silahlar bununla dövülür."],
 ];
+const YV = yeniVeri({ er, sabit, hukum });
+YARATIK.push(...YV.YARATIK);
+MAL.push(...YV.MAL);
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   metin["Data/monsters"] = JSON.stringify([...JSON.parse(metin["Data/monsters"]), ...YARATIK]);
   metin["Data/items"] = JSON.stringify([...JSON.parse(metin["Data/items"]), ...MAL.map(([id, name, level, rarity, price, desc]) => ({ id, name, type: "material", level, rarity, price, icon: id, stack: 99, desc }))]);
-  const u = window.eldoria.assets.urls, yedek = { orumcek_ipegi: "orumcek", zehir_agzi: "spirit", kadim_metal: "ore", ates_kristali: "flame", golge_ozu: "spirit", muhur_parcasi: "ejder_ozu", zn_mahzen: "skull", zn_ucurum: "spirit", zn_muhur5: "ejder_ozu" };
+  const u = window.eldoria.assets.urls, yedek = { orumcek_ipegi: "orumcek", zehir_agzi: "spirit", kadim_metal: "ore", ates_kristali: "flame", golge_ozu: "spirit", muhur_parcasi: "ejder_ozu", ay_tasi: "spirit", run_parcasi: "scroll", zaman_kumu: "kum", kalp_kristali: "ejder_ozu", zn_mahzen: "skull", zn_ucurum: "spirit", zn_muhur5: "ejder_ozu" };
   for (const k in yedek) u["UI/Icons/" + k] ??= u["UI/Icons/" + yedek[k]];
 };
-KAYNAK.push([/^(orumcek_ipegi|zehir_agzi)$/, "Örümcek Yuvası"], [/^kadim_metal$/, "Unutulmuş Mahzen"], [/^ates_kristali$/, "Ejderha Tapınağı"], [/^golge_ozu$/, "Karanlık Uçurum"], [/^muhur_parcasi$/, "Kadim Mühür"]);
+KAYNAK.push([/^(orumcek_ipegi|zehir_agzi)$/, "Örümcek Yuvası"], [/^kadim_metal$/, "Lanetli Mahzen"], [/^ates_kristali$/, "Ejderha Yuvası"], [/^golge_ozu$/, "Karanlık Taht"], [/^muhur_parcasi$/, "Mühür Yarığı"], [/^ay_tasi$/, "Kurt Mağarası"], [/^run_parcasi$/, "Kırık Kule"], [/^zaman_kumu$/, "Kadim Tapınak"], [/^kalp_kristali$/, "Ejderha Kalbi Odası"]);
 PALET.set("zn_zifir", 0);
+PALET.set("ka_eldrakh", 0);
+PALET.set("kr_dikit", "ice");
 
 /* ================================================================ Kayıt */
-const bos = () => ({ y: Array(10).fill(0), h: Array(10).fill(0), n: Array(10).fill(0), g: Array(10).fill(0) });
+const bos = () => ({ y: Array(Z9 * 3).fill(0), h: Array(Z9 * 3).fill(0), n: Array(Z9 * 3).fill(0), g: Array(Z9 * 3).fill(0) });
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j), ham = j.$get$String("ek");
   if (!c || ham.IsNull) return c;
   try {
-    const o = JSON.parse(ham.ToString()), on = (a, t) => Array.from({ length: 10 }, (_, i) => tam(a?.[i], 0, t));
+    const o = JSON.parse(ham.ToString()), eski10 = (o.zd?.n?.length ?? 0) <= 10, on = (a, t) => Array.from({ length: Z9 * 3 }, (_, i) => tam(eski10 ? (i < 5 ? a?.[i] : i >= Z9 && i < Z9 + 5 ? a?.[i - Z9 + 5] : 0) : a?.[i], 0, t)); // 3.3.0 ve öncesi: ilk beş Normal, son beş Zor
     if (o.zd) c.Ek.zd = { y: on(o.zd.y, 4e9), h: on(o.zd.h, 1e5), n: on(o.zd.n, 1e6), g: on(o.zd.g, 7) };
     else if (Array.isArray(o.zn)) {
       /* 2.2.0 ve öncesi: Örümcek Mağarası ile Ejder İni'nin sayıları yeni zindanlara geçer */
@@ -125,11 +157,13 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   return c;
 });
 const kayit = (c) => (c.Ek.zd ??= bos());
-/** Bu zindan kaç kez bitti (i: zindan sırası; zor: yalnız Zor) */
-export const zindanSayi = (c, i, zor = false) => (c.Ek.zd?.n[i + 5] ?? 0) + (zor ? 0 : c.Ek.zd?.n[i] ?? 0);
-export const zindanBekle = (c, i, zor) => Math.max(0, (c.Ek.zd?.y[i + (zor ? 5 : 0)] ?? 0) - simdi());
-export const zindanYildiz = (c, i, zor) => { let n = 0; for (let g = c.Ek.zd?.g[i + (zor ? 5 : 0)] ?? 0; g; g &= g - 1) n++; return n; };
-const zorAcik = (c, i) => zindanSayi(c, i) > 0;
+/** Bu zindan kaç kez bitti (i: zindan sırası; zor: yalnız Zor ve Usta) */
+export const zindanSayi = (c, i, zor = false) => (c.Ek.zd?.n[i + Z9] ?? 0) + (c.Ek.zd?.n[i + Z9 * 2] ?? 0) + (zor ? 0 : c.Ek.zd?.n[i] ?? 0);
+export const zindanBekle = (c, i, zor) => Math.max(0, (c.Ek.zd?.y[i + zor * Z9] ?? 0) - simdi());
+export const zindanYildiz = (c, i, zor) => { let n = 0; for (let g = c.Ek.zd?.g[i + zor * Z9] ?? 0; g; g &= g - 1) n++; return n; };
+const zorAcik = (c, i, zor = 1) => !zor || (c.Ek.zd?.n[i + (zor - 1) * Z9] ?? 0) > 0 || (zor === 1 && zindanSayi(c, i) > 0);
+/** Haftalık zindan bu hafta kaç zorlukta bitti */
+export const haftalikBitti = (c) => [0, 1, 2].filter((k) => zindanBekle(c, 0, k) > 0).length;
 
 /* ================================================================ Ortak işler */
 W.YumurtaCatla = function (m) {
@@ -167,10 +201,12 @@ W.HerkeseYaz = function (s, yazi, tur = 0) {
 const oda = (id) => { const y = PLAN[id]; return (i, a, u) => { const [x, z] = y.daire[i + 1], t = (a * Math.PI) / 180; return V(y.x + x + Math.sin(t) * u, y.z + z + Math.cos(t) * u); }; };
 const M = oda("magara"), H = oda("mahzen"), I = oda("in"), K = oda("ucurum"), S5 = oda("muhur");
 /* Zindanların vuruş ağırlığı: seviye arttıkça kahraman dayanıklı olur, yaratıklar da ona göre vurur */
-const AGIR = { magara: 1.75, mahzen: 1, in: 1.45, ucurum: 1.12, muhur: 1.3 };
+const AGIR = { magara: 1.75, mahzen: 1, in: 1.45, ucurum: 1.12, muhur: 1.3, kurt: 1.6, kkule: 1.25, tapinak: 1.2, kalp: 1.3 };
 const koy = (w, id, sv, yer, o = {}) => {
-  const z = w.sinama?.zor ? 1 : 0, g = AGIR[w.sinama?.tur] ?? 1;
-  const m = w.EtkinlikDusmani(w.Data.Monster(id), { seviye: sv, yer, xp: 0.4, ...o, can: (o.can ?? 1) * (z ? 1.3 : 1), hasar: (o.hasar ?? 0.85) * (z ? 1.26 : 1) * g, ozel: { Aggro: 14, ...o.ozel } });
+  const s = w.sinama, z = +(s?.zor ?? 0), g = s?.tur === "magara" && sv > 26 ? 1.15 : AGIR[s?.tur] ?? 1, l = s?.lanet;
+  const m = w.EtkinlikDusmani(w.Data.Monster(id), { seviye: sv, yer, xp: 0.4, ...o, can: (o.can ?? 1) * [1, 1.3, 1.75][z] * (l === 2 ? 1.35 : 1), hasar: (o.hasar ?? 0.85) * [1, 1.26, 1.5][z] * g * (l === 3 ? 1.18 : 1), ozel: { Aggro: 14, ...o.ozel } });
+  if (l === 0) m.$emer = true;
+  if (l === 3 && !m.Def.Boss) m.Enraged = true;
   if (o.sabit) (m.$sabit = true), (m.$hedef = true), (m.Yaw = o.yaw ?? w.rng.Range(0, 360)), (m.Pos = yer.$c());
   return m;
 };
@@ -426,11 +462,11 @@ const DEV = {
       const p = w.FindPlayer(s.lanetli.id);
       s.lanetli = null;
       w.NoktaSil(s, (n) => n.lanet);
-      if (p && !p.Dead) w.HurtPlayer(p, Math.round(p.MaxHp * (s.zor ? 0.5 : 0.38)), d, 0), w.AddStatus(p, 1, 3, 0.4, d.Id, false), w.Emit(olay({ T: "imp", Src: d.Id, S: "burst", X: p.Pos.X, Z: p.Pos.Z, R: 3 }));
+      if (p && !p.Dead) w.HurtPlayer(p, Math.round(p.MaxHp * ([0.38, 0.5, 0.6][+s.zor || 0])), d, 0), w.AddStatus(p, 1, 3, 0.4, d.Id, false), w.Emit(olay({ T: "imp", Src: d.Id, S: "burst", X: p.Pos.X, Z: p.Pos.Z, R: 3 }));
     }
     if (t >= (s.okur ??= t + 19) && !s.divan && !mesgul(s, d)) {
       s.okur = t + (s.zor ? 20 : 25);
-      w.BuyuBasla(s, d, { ad: "Kemik Fırtınası", sure: s.zor ? 3.4 : 4, bitince: (m) => w.Kiyim(s, m, s.zor ? 0.55 : 0.42) });
+      w.BuyuBasla(s, d, { ad: "Kemik Fırtınası", sure: s.zor ? 3.4 : 4, bitince: (m) => w.Kiyim(s, m, [0.42, 0.55, 0.66][+s.zor || 0]) });
       w.Uyar(s, "Vordak Kemik Fırtınası okuyor!", 2.4);
     }
   },
@@ -449,7 +485,7 @@ const DEV = {
         if (s.dusur >= 2) return;
         s.kacan = (s.kacan ?? 0) + 1;
         w.Uyar(s, "Ignar ateşiyle indi!", 2.5);
-        w.Kiyim(s, d, s.zor ? 0.55 : 0.42);
+        w.Kiyim(s, d, [0.42, 0.55, 0.66][+s.zor || 0]);
       });
       for (const k of [-1, 1]) w.NoktaKoy(s, { x: y.x + 2 + k * 10.6, z: y.z + 57 + k * 1.4, R: 2.5, sure: 2.2, tur: 1, mnc: true, kalici: true, bitince: () => {
         if (++s.dusur < 2) return void w.Uyar(s, "Biri hazır, ötekini de doldurun!", 3, 1);
@@ -467,7 +503,7 @@ const DEV = {
   /* Morvax: karanlık çökertir, yansımalarının arkasına saklanır, ruh emer */
   ucurum(w, s, d, burada) {
     const t = w.Time;
-    karanlikAdim(w, s, d, s.zor ? 0.5 : 0.38);
+    karanlikAdim(w, s, d, [0.38, 0.5, 0.6][+s.zor || 0]);
     if (s.yansi && !canli(w, s.yansi)) (s.yansi = null), (d.$kalkan = null), w.Sersemlet(s, d, 4.5), w.Uyar(s, "Yansımalar dağıldı, Morvax açıkta!", 3, 1);
     if (!s.yansi && !s.buyu) {
       const n = esik(s, d, [0.72, 0.42, 0.18]);
@@ -481,7 +517,7 @@ const DEV = {
     if (t >= (s.kar ??= t + 12) && !s.buyu) return (s.kar = t + (d.Enraged ? 21 : 26)), karanlikCok(w, s, d, burada, K(3, 0, 0), 11);
     if (t >= (s.okur ??= t + 22) && !s.yansi && !s.gece && !mesgul(s, d)) {
       s.okur = t + 26;
-      w.BuyuBasla(s, d, { ad: "Ruh Emme", sure: s.zor ? 3.4 : 4, bitince: (m) => { w.Kiyim(s, m, s.zor ? 0.35 : 0.25); m.Hp = Math.min(m.MaxHp, m.Hp + Math.round(m.MaxHp * 0.07)); w.Emit(olay({ T: "heal", Src: m.Id, Dst: m.Id, N: Math.round(m.MaxHp * 0.07), X: m.Pos.X, Z: m.Pos.Z })); } });
+      w.BuyuBasla(s, d, { ad: "Ruh Emme", sure: s.zor ? 3.4 : 4, bitince: (m) => { w.Kiyim(s, m, [0.25, 0.35, 0.44][+s.zor || 0]); m.Hp = Math.min(m.MaxHp, m.Hp + Math.round(m.MaxHp * 0.07)); w.Emit(olay({ T: "heal", Src: m.Id, Dst: m.Id, N: Math.round(m.MaxHp * 0.07), X: m.Pos.X, Z: m.Pos.Z })); } });
       w.Uyar(s, "Morvax ruhunu emiyor!", 2.4);
     }
     if (t >= (s.golge ??= t + 7) && !s.gece && d.State !== 2) (s.golge = t + (d.Enraged ? 9 : 12)), YAGMUR(w, s, d, burada, 3, 2.3, 0.9, 3.4);
@@ -499,7 +535,7 @@ const DEV = {
         if (s.kapali >= adet) return;
         s.muhurKacan = (s.muhurKacan ?? 0) + 1;
         w.Uyar(s, "Mühür çözüldü!", 2.5);
-        w.Kiyim(s, d, s.zor ? 0.65 : 0.5);
+        w.Kiyim(s, d, [0.5, 0.65, 0.75][+s.zor || 0]);
         d.Hp = Math.min(d.MaxHp, d.Hp + Math.round(d.MaxHp * 0.05));
       });
       for (let i = 0; i < adet; i++) w.NoktaKoy(s, { ...dunya(S5(3, 45 + (i * 360) / adet + n * 30, 12.4)), R: 2.5, sure: 2.4, tur: 2, mhr: true, kalici: true, bitince: () => {
@@ -513,7 +549,7 @@ const DEV = {
     }
     if (t >= (s.okur ??= t + 20) && !mesgul(s, d)) {
       s.okur = t + (s.zor ? 21 : 26);
-      w.BuyuBasla(s, d, { ad: "Boşluk Işını", sure: s.zor ? 3.4 : 4, bitince: (m) => w.Kiyim(s, m, s.zor ? 0.55 : 0.44) });
+      w.BuyuBasla(s, d, { ad: "Boşluk Işını", sure: s.zor ? 3.4 : 4, bitince: (m) => w.Kiyim(s, m, [0.44, 0.55, 0.66][+s.zor || 0]) });
       w.Uyar(s, "Azhur Boşluk Işını topluyor!", 2.4);
       return;
     }
@@ -523,6 +559,21 @@ const DEV = {
       HALKA(w, d, 9, s.tek ? 5.2 : 8.8, 1.5, 2.5, 1, w.rng.Range(0, 40));
     }
   },
+};
+const YK = KURALLAR({ koy, ikizle, YAGMUR, HALKA, esik, mesgul, canli, oda, HIZLI, dunya, sarma });
+Object.assign(ODALAR, YK.ODALAR);
+Object.assign(ODA_ADIM, YK.ODA_ADIM);
+Object.assign(DEV, YK.DEV);
+/* Haftalık zindanın laneti süren tehlike de olabilir */
+ODA_ADIM.magara = (w, s, burada) => {
+  if (s.lanet === 1 && w.Time >= (s.sis ??= w.Time + 6)) { s.sis = w.Time + 6.5; const m = [...s.kalan].map((i) => w.FindMonster(i)).find((k) => k && !k.Dead && k.Def.Atk > 0); if (m) YAGMUR(w, s, m, burada, 2, 2.1, 0.6, 4); }
+  if (s.lanet !== 4 || !burada.length) return;
+  const m = [...s.kalan].map((i) => w.FindMonster(i)).find((k) => k && !k.Dead);
+  if (!m) return void (s.gece = null);
+  karanlikAdim(w, s, m, 0.28);
+  if (w.Time < (s.kar ??= w.Time + 10)) return;
+  s.kar = w.Time + 20;
+  karanlikCok(w, s, m, burada, M(s.dalga - 1, 0, 0), 6);
 };
 W.ArachnaIn = function (s, d, burada) {
   const temiz = s.yuva?.temiz, iyi = temiz && (s.catlak ?? 0) === s.yuva.once, p = burada[0];
@@ -549,47 +600,41 @@ const aglar = (w, s, d, burada) => {
 const TURLER = Object.keys(RUH);
 const buyu = (L) => 1 + Math.max(0, L - 20) / 18;
 const ZIRH = [["migfer", 1], ["zirh", 2], ["eldiven", 6], ["pantolon", 10], ["cizme", 7]], TAKI = [["yuzuk", 3], ["kolye", 8], ["kupe", 9]];
-const ESKI_AD = { k14_migfer: "dragon_helm", k14_zirh: "dragon_plate", k14_yuzuk: "ancient_seal", k19_migfer: "gok_migfer", k19_zirh: "gok_zirh", k19_yuzuk: "gok_muhur" };
+const ESKI_AD = { k09_migfer: "knight_helm", k09_zirh: "knight_plate", k09_yuzuk: "guardian_heart", k14_migfer: "dragon_helm", k14_zirh: "dragon_plate", k14_yuzuk: "ancient_seal", k19_migfer: "gok_migfer", k19_zirh: "gok_zirh", k19_yuzuk: "gok_muhur" };
 export const parcaId = (k, ad) => ESKI_AD[`${k}_${ad}`] ?? `${k}_${ad}`;
 /** Bir listeden kahramanın en zayıf yuvasına gidecek parça */
 export const zayif = (c, k, l) => parcaId(k, l.map(([ad, y]) => [ad, c.Equip[y]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0]);
 export { ZIRH, TAKI };
 const kd = (L, l) => l.filter((n) => n <= L).pop() ?? l[0];
-const SILAH = { 14: 5, 19: 6, 30: 7, 40: 8, 50: 9, 60: 10, 70: 11, 80: 12, 90: 13 };
+const SILAH = { 9: 4, 14: 5, 19: 6, 30: 7, 40: 8, 50: 9, 60: 10, 70: 11, 80: 12, 90: 13 };
 export const silahId = (n) => "class_weapon_" + SILAH[n];
-const KADEMELER = [[14, 19], [30, 40], [40, 50], [60, 70], [80, 90]];
-/* Bitirince gelebilecek özel ekipman */
-const OZEL = [
-  (c, k) => zayif(c, "k" + k, ZIRH),
-  (c, k, r) => (r.Chance(0.55) ? silahId(k) : `k${k}_ikinci`),
-  (c, k, r) => (r.Chance(0.5) ? silahId(k) : zayif(c, "k" + k, ZIRH)),
-  (c, k, r) => (r.Chance(0.5) ? zayif(c, "k" + k, TAKI) : zayif(c, "k" + k, ZIRH)),
-  (c, k, r) => (r.Chance(0.5) ? silahId(k) : zayif(c, "k" + k, ZIRH)),
-];
+/* Bitirince gelebilecek özel ekipman: silah, ikinci ekipman, zırh ya da takı */
+const OZEL = (z, c, k, r) => { const x = r.Next(), g = z.g, q = "k" + String(k).padStart(2, "0"); return x < (g ? 0.36 : 0.2) ? silahId(k) : x < 0.5 ? `${q}_ikinci` : x < (/tapinak|ucurum|kule/.test(z.id) ? 0.78 : 0.62) ? zayif(c, q, TAKI) : zayif(c, q, ZIRH); };
 W.ZindanOdul = function (p, i, zor, s, sure) {
-  const z = ZINDAN[i], c = p.C, L = c.Level, r = this.rng, Lz = Math.min(L, z.sv[1]), b = i + (zor ? 5 : 0), a = kayit(c), k = zor ? 1.55 : 1;
+  const z = ZINDAN[i], c = p.C, L = c.Level, r = this.rng, Lz = Math.min(L, z.sv[1]), b = i + zor * Z9, a = kayit(c), g = z.hafta ? sandikNo(L) : z.g, k = [1, 1.55, 2.2][zor] * (z.hafta ? 1.7 : 1);
   const ilk = !a.n[b], rekor = !a.h[b] || sure < a.h[b];
   if (rekor) a.h[b] = sure;
   a.n[b]++;
-  a.y[b] = Math.floor(simdi()) + z.bekle[zor ? 1 : 0] * 60;
-  const gorev = [z.gorev[1](s), !s.can?.[p.Id], sure <= z.sure[zor ? 1 : 0]], yeni = gorev.map((v, n) => v && !(a.g[b] & (1 << n)));
+  a.y[b] = z.hafta ? haftaBitis() : Math.floor(simdi()) + z.bekle[zor] * 60;
+  const gorev = [z.gorev[1](s), !s.can?.[p.Id], sure <= z.sure[zor]], yeni = gorev.map((v, n) => v && !(a.g[b] & (1 << n)));
   gorev.forEach((v, n) => v && (a.g[b] |= 1 << n));
-  const nit = zor ? (r.Chance(0.55) ? "~d" : "~n") : r.Chance(0.12) ? "~d" : "~n", kk = kd(Lz, KADEMELER[i]);
-  const esya = [["boss_sandigi_" + (i + 1), zor ? 2 : 1], [TOZ, [3, 4, 5, 6, 8][i] + (zor ? 3 : 0)], [KITAP, 1 + (i > 1)], [ruhId(TURLER[r.Int(0, TURLER.length - 1)], r.Chance(0.2 + 0.12 * i) ? 2 : 1), 1]];
-  z.dusen.forEach((id, n) => { const ad = Math.round(r.Int(n ? 1 : 2, n ? 2 : 3) * (zor ? 1.8 : 1)); if (!n || r.Chance(zor ? 0.95 : 0.6)) esya.push([id, ad]); });
-  if (r.Chance(0.5)) esya.push([EFSUN, 1]);
-  if (r.Chance(zor ? 1 : 0.42) || ilk) esya.push([OZEL[i](c, kk, r).replace(/~.$/, "") + nit, 1]);
-  if (i >= 2) { const n = [0, 0, 1, 2, 4][i] * (zor ? 2 : 1); if (r.Chance(0.6) || zor) esya.push([PARCA, n]); }
-  if (L >= 10) esya.push(["yoldas_ozu", 1 + (i > 1) + (zor ? 1 + (i > 2) : 0)]); // yoldas.js: Yoldaş Özü
+  const nit = r.Chance(z.hafta ? [0.7, 0.9, 1][zor] : [0.12, 0.55, 0.88][zor]) ? "~d" : "~n", kk = kd(Lz, z.kd);
+  const esya = [["boss_sandigi_" + (z.hafta ? g + 1 : z.sandik), (zor ? zor + 1 : 1) + (z.hafta ? 1 : 0)], [TOZ, Math.round(([3, 4, 5, 6, 8][g] + [0, 3, 6][zor]) * (z.hafta ? 1.5 : 1))], [KITAP, 1 + (g > 1) + (zor > 1)], [ruhId(TURLER[r.Int(0, TURLER.length - 1)], r.Chance(0.2 + 0.12 * g + 0.15 * zor) ? 2 : 1), 1]];
+  z.dusen.forEach((id, n) => { const ad = Math.round(r.Int(n ? 1 : 2, n ? 2 : 3) * [1, 1.8, 2.7][zor]); if (!n || r.Chance([0.6, 0.95, 1][zor])) esya.push([id, ad]); });
+  if (r.Chance(0.5 + 0.25 * zor)) esya.push([EFSUN, 1 + (zor > 1)]);
+  if (z.hafta || ilk || r.Chance([0.42, 1, 1][zor])) esya.push([OZEL(z, c, kk, r).replace(/~.$/, "") + nit, 1]);
+  if (zor > 1 && r.Chance(0.4)) esya.push([OZEL(z, c, kk, r).replace(/~.$/, "") + "~d", 1]);
+  if (g >= 2) { const n = [0, 0, 1, 2, 4][g] * (zor + 1); if (r.Chance(0.6) || zor || z.hafta) esya.push([PARCA, n]); }
+  if (L >= 10) esya.push(["yoldas_ozu", 1 + (g > 1) + (zor ? zor + (g > 2) : 0)]); // yoldas.js: Yoldaş Özü
   const yildiz = yeni.filter(Boolean).length;
-  if (yildiz) esya.push([z.dusen[0], yildiz * (zor ? 2 : 1)], [TOZ, yildiz * 2]);
+  if (yildiz) esya.push([z.dusen[0], yildiz * (zor + 1)], [TOZ, yildiz * 2]);
   /* Aynı şeyler tek satırda toplansın */
   const top = [];
   for (const [id, n] of esya) { const v = top.find((x) => x[0] === id); v ? (v[1] += n) : top.push([id, n]); }
-  const altin = Math.round((250 + Lz * 32) * buyu(Lz) * k), xp = Math.round(xpTaban(Math.min(L, z.sv[1] + 1)) * (zor ? 0.17 : 0.11));
-  this.Odullendir(p, { altin, xp, seref: Math.round((25 + 12 * i) * k), esya: top });
+  const altin = Math.round((250 + Lz * 32) * buyu(Lz) * k), xp = Math.round(xpTaban(Math.min(L, z.sv[1] + 1)) * [0.11, 0.17, 0.24][zor] * (z.hafta ? 1.6 : 1));
+  this.Odullendir(p, { altin, xp, seref: Math.round((25 + 12 * g) * k), esya: top });
   let efsane = null;
-  if (i === 4 && r.Chance(zor ? 0.14 : 0.035)) {
+  if (r.Chance(z.efsane?.[zor] ?? (z.hafta && L >= 80 ? [0.03, 0.08, 0.14][zor] : 0))) {
     const l = window.eldoria.$sinifEf(c), id = l[r.Int(0, l.length - 1)], yer = c.Bag.indexOf(null);
     if (yer >= 0) (c.Bag[yer] = this.EfsaneVer(id, p)), (efsane = id);
   }
@@ -597,7 +642,7 @@ W.ZindanOdul = function (p, i, zor, s, sure) {
   this.QuestProgress(p, "zindan", z.id);
   this.QuestProgress(p, "zindan_zor", zor ? z.id : "");
   p.Touch();
-  this.Emit(olay({ T: "znd", N: sure, Flag: rekor ? 1 : 0, S: JSON.stringify({ i, zor: zor ? 1 : 0, g: gorev.map(Number), y: yeni.map(Number), a: altin, x: xp, l: efsane ? [[efsane, 1], ...top] : top }), X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
+  this.Emit(olay({ T: "znd", N: sure, Flag: rekor ? 1 : 0, S: JSON.stringify({ i, zor, g: gorev.map(Number), y: yeni.map(Number), a: altin, x: xp, l: efsane ? [[efsane, 1], ...top] : top }), X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
 };
 
 /* ================================================================ Etkinlik */
@@ -613,7 +658,8 @@ const tanim = (i) => {
     },
     kur(burada, s) {
       const L = Math.max(...burada.map((p) => p.C.Level));
-      s.sv = Math.max(z.sv[0], Math.min(z.sv[1], L)) + (s.zor ? 2 : 0);
+      s.sv = Math.min(103, Math.max(z.sv[0], Math.min(z.sv[1], L)) + [0, 2, 4][+s.zor || 0]);
+      if (z.hafta) s.lanet ??= lanetNo();
       s.bas ??= this.Time;
       s.kuyruk = [];
       s.ikiz = [];
@@ -642,6 +688,10 @@ const tanim = (i) => {
       }
       if (id === "magara") aglar(this, s, d, burada);
       DEV[id](this, s, d, burada);
+      if (YK.ODA_ADIM[id] === undefined) YK.yolAdim(this, s);
+      /* Usta: bossun ek hamlesi */
+      const u = s.zor === 2 && YK.USTA[id];
+      if (u && !d.$asili && d.State !== 0 && !s.buyu && !(d.$sersem > this.Time) && this.Time >= (s.ustaAt ??= this.Time + u[0] * 0.8)) (s.ustaAt = this.Time + u[0]), u[1](this, s, d, burada);
     },
     gecti(burada, s) {
       asamaKur(this.Zone, id, s.dalga);
@@ -656,7 +706,7 @@ const tanim = (i) => {
           continue;
         }
         this.Dinlendir(p, 1, 1);
-        this.ZindanOdul(p, i, !!s.zor, s, sure);
+        this.ZindanOdul(p, i, +s.zor || 0, s, sure);
       }
       return !son;
     },
@@ -668,14 +718,14 @@ const tanim = (i) => {
   };
 };
 ZINDAN.forEach((z, i) => (ETKINLIK[z.id] = tanim(i)));
-/** N 1-5: zindan, S "zor": zorlu hâli */
+/** N 1-9: zindan, S: "", "zor" ya da "usta" */
 KOMUT.zin = function (p, k) {
-  const i = k.N - 1, z = ZINDAN[i], zor = k.S === "zor", c = p.C;
+  const i = k.N - 1, z = ZINDAN[i], zor = Math.max(0, ["", "zor", "usta"].indexOf(k.S ?? "")), c = p.C;
   if (!z) return;
   if (c.Level < z.sv[0]) return this.Fail(p, `${z.ad} ${z.sv[0]}. seviyede açılır.`);
-  if (zor && !zorAcik(c, i)) return this.Fail(p, "Zor hâli, Normal'i bir kez bitirince açılır.");
+  if (!zorAcik(c, i, zor)) return this.Fail(p, `${ZORLUK[zor]} hâli, ${ZORLUK[zor - 1]} hâlini bir kez bitirince açılır.`);
   const suren = this.sinama?.tur === z.id, b = zindanBekle(c, i, zor);
-  if (!suren && b > 0) return this.Fail(p, `Kapı ${bekleYaz(b)} sonra yeniden açılır.`);
+  if (!suren && b > 0) return this.Fail(p, z.hafta ? "Bu hafta ödülünü aldın. Pazartesi yeniden açılır." : `Kapı ${bekleYaz(b)} sonra yeniden açılır.`);
   this.EtkinligeGir(p, z.id);
   if (this.sinama?.tur !== z.id) return;
   const y = PLAN[z.id];
@@ -689,6 +739,9 @@ sar(E.RoomHost, "Must", (eski, t) => eski(t) || t === "znd" || t === "ekg");
 const SIN_NO = Object.fromEntries(ZINDAN.map((z) => [z.no, z.id]));
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T === "ekg") {
+    /* İçerideki yaratıkların dokusu kapıda istenir */
+    const zk = ZINDAN.find((z) => z.id === o.S)?.kadro ?? [];
+    for (const id of zk) { const m = this.session.Data.Monster(id)?.Model; for (const [e, a] of [["_r", { flip: false }], ["_o", { flip: false, srgb: false }]]) if (m && assets.urls["Insan/" + m + e]) R.texture("Insan/" + m + e, a); }
     this.rig.Snap(this.session.Latest.Yaw);
     this.fx.Column(this.fx.Ground(V(o.X, o.Z)), new U.Color(0.7, 0.5, 1));
     this.sound.Play("horn", 0.6, 0, 0.75);
@@ -741,45 +794,56 @@ export const kart = (P, { gorsel, ad, sag, yazi, alt, dugme, kapali, tikla, ek, 
   return d;
 };
 export const yildizlar = (n, top = 3) => { const y = el("i", "z-yildiz"); for (let k = 0; k < top; k++) y.append(el("u", k < n ? "dolu" : "", "★")); return y; };
+const gunYaz = (n) => (n >= 86400 ? `${Math.floor(n / 86400)} gün ${Math.floor((n % 86400) / 3600)} sa` : bekleYaz(n));
 const durumYaz = (c, i, zor) => { const b = zindanBekle(c, i, zor); return b > 0 ? `${bekleYaz(b)} sonra açılır` : "Kapı açık"; };
+const topYildiz = (c, i) => zindanYildiz(c, i, 0) + zindanYildiz(c, i, 1) + zindanYildiz(c, i, 2);
 PENCERE.zindan = function () {
-  const c = this.s.Self, g = uyelik(c).length;
+  const c = this.s.Self, g = uyelik(c).length, H = ZINDAN[0], hacik = c.Level >= H.sv[0], hb = haftalikBitti(c), hac = () => ((this.$zi = 0), (this.$zz = Math.min(2, [0, 1, 2].find((k) => zorAcik(c, 0, k) && !zindanBekle(c, 0, k)) ?? 0)), this.Go("zindan1"));
   this.title.text = "Zindanlar";
   this.note.text = g ? `Grubun ${g + 1} kişi` : "Tek başınasın";
-  ZINDAN.forEach((z, i) => {
+  this.body.Add(Text("Haftanın zindanı", "section first"));
+  kart(this, { yan: true, gorsel: "magara", ad: H.ad, sag: `${gunYaz(haftaBitis() - simdi())} kaldı`, yazi: `${LANET[lanetNo()][0]}: ${LANET[lanetNo()][1]}`, kapali: !hacik, tikla: hac, ek: yildizlar(topYildiz(c, 0), 9),
+    alt: hacik ? (hb ? `${hb}/3 zorluğun ödülü alındı` : "Seviyene göre ayarlanır") : `${H.sv[0]}. seviyede açılır`, dugme: Btn("Bak", "btn small" + (hacik && hb < 3 ? " primary" : ""), hac) }).classList.add("z-kart");
+  this.body.Add(Text("Sekiz zindan", "section"));
+  for (const [z, i] of SIRALI) {
     const acik = c.Level >= z.sv[0], ac = () => ((this.$zi = i), (this.$zz = 0), this.Go("zindan1"));
-    kart(this, { yan: true, gorsel: z.id, ad: z.ad, sag: `Sv ${z.sv[0]}–${z.sv[1]}`, yazi: z.patron, kapali: !acik, tikla: ac, ek: yildizlar(zindanYildiz(c, i, 0) + zindanYildiz(c, i, 1), 6),
+    kart(this, { yan: true, gorsel: z.id, ad: z.ad, sag: `Sv ${z.sv[0]}–${z.sv[1]}`, yazi: z.patron, kapali: !acik, tikla: ac, ek: yildizlar(topYildiz(c, i), 9),
       alt: acik ? durumYaz(c, i, 0) : `${z.sv[0]}. seviyede açılır`, dugme: Btn("Bak", "btn small" + (acik && !zindanBekle(c, i, 0) ? " primary" : ""), ac) }).classList.add("z-kart");
-  });
+  }
   this.body.Add(Text("Tek başına ya da en çok beş kişiyle girilir. Bitirince kapı bir süre kapanır; ödülün Boss Sandığı ve o zindanın malzemesidir.", "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
-  this.foot.Add(Btn("Zindan ocağı", "btn primary", () => this.Go("ocak")));
+  this.foot.Add(Btn("Ocak", "btn", () => this.Go("ocak")));
+  this.foot.Add(Btn("Akınlar", "btn primary", () => this.Go("akin")));
 };
 PENCERE.zindan1 = function () {
-  const c = this.s.Self, D = this.s.Data, i = this.$zi ?? 0, zor = this.$zz ?? 0, z = ZINDAN[i], g = uyelik(c).length, b = i + zor * 5, a = c.Ek.zd, acik = c.Level >= z.sv[0], zorA = zorAcik(c, i), bekle = zindanBekle(c, i, zor);
+  const c = this.s.Self, D = this.s.Data, i = this.$zi ?? 0, zor = this.$zz ?? 0, z = ZINDAN[i], g = uyelik(c).length, b = i + zor * Z9, a = c.Ek.zd, acik = c.Level >= z.sv[0], zorA = zorAcik(c, i, zor), bekle = zindanBekle(c, i, zor);
   this.title.text = z.ad;
-  this.note.text = `Sv ${z.sv[0]}–${z.sv[1]}`;
+  this.note.text = z.hafta ? "Haftalık zindan" : `Sv ${z.sv[0]}–${z.sv[1]}`;
   const B = this.body.el, bas = el("div", "z-bas", el("div", "z-ad", el("b", "", z.patron), el("span", "", `${sayi(a?.n[b])} kez yenildi${a?.h[b] ? ` · en hızlı ${sureYaz2(a.h[b])}` : ""}`)));
   bas.style.backgroundImage = `linear-gradient(180deg, rgba(10,7,9,0) 40%, rgba(10,7,9,.92) 100%), url("${resim(z.id)}")`;
   B.append(bas);
   const sec = el("div", "seg");
-  ["Normal", "Zor"].forEach((ad, k) => { const d = Btn(ad, "seg-btn" + (k === zor ? " on" : ""), () => ((this.$zz = k), this.Rebuild())); if (k && !zorA) d.SetEnabled(false); sec.append(d.el); });
+  ZORLUK.forEach((ad, k) => sec.append(Btn(ad, "seg-btn" + (k === zor ? " on" : "") + (zorAcik(c, i, k) ? "" : " kilitli"), () => ((this.$zz = k), this.Rebuild())).el));
   B.append(sec);
-  if (!zorA) B.append(el("div", "text muted", "Zor hâli, Normal'i bir kez bitirince açılır."));
+  if (!zorA) B.append(el("div", "text gold", `${ZORLUK[zor]} hâli, ${ZORLUK[zor - 1]} hâlini bir kez bitirince açılır.`));
+  if (zor) B.append(el("div", "text muted", zor === 1 ? "Zor: yaratıklar %30 daha dayanıklı, %26 daha sert. Ganimet daha bol, en az Nadir." : "Usta: yaratıklar %75 daha dayanıklı, %50 daha sert, bossun bir hamlesi daha var. Ganimetin çoğu Destansı."));
+  if (z.hafta) B.append(el("div", "z-lanet", el("b", "", LANET[lanetNo()][0]), el("span", "", LANET[lanetNo()][1])));
   this.body.Add(Text(z.yazi + " " + z.ipucu, "text"));
   this.body.Add(Text("İçeride", "section"));
-  B.append(el("div", "z-kim", ...z.kim.map((k) => el("span", "", k))));
+  const kim = el("div", "z-kim");
+  for (const id of z.kadro) { const m = D.Monster(id); if (!m) continue; const e = el("button", "", m.Name); e.addEventListener("click", () => ((this.$yr = id), this.Go("yaratik"))); kim.append(e); }
+  B.append(kim);
   this.body.Add(Text("Zindan görevleri", "section"));
   GOREV(z, zor).forEach((y, n) => { const t = !!((a?.g[b] ?? 0) & (1 << n)); B.append(el("div", "z-gorev" + (t ? " tamam" : ""), el("u", "", "★"), el("span", "", y), el("em", "", t ? "Tamam" : "ek ödül"))); });
   this.body.Add(Text("Ganimet", "section"));
-  const l = el("div", "z-ganimet");
-  for (const id of ["boss_sandigi_" + (i + 1), ...z.dusen, ...(i >= 2 ? [PARCA] : []), TOZ]) { const d = D.Item(id), k = el("div", "", Icon(d.Icon, "slot-icon").el, el("span", "", d.Name)); k.style.setProperty("--renk", d.Rarity.Color); l.append(k); }
-  B.append(l, el("div", "text muted", `${z.ozel}${zor ? "; Zor'da en az Nadir, çoğu Epik" : ""}. Bitirince kapı ${z.bekle[zor] >= 60 ? z.bekle[zor] / 60 + " saat" : z.bekle[zor] + " dakika"} kapanır.`));
+  const l = el("div", "z-ganimet"), gk = z.hafta ? sandikNo(c.Level) : z.g;
+  for (const id of ["boss_sandigi_" + (z.hafta ? gk + 1 : z.sandik), ...z.dusen, ...(gk >= 2 ? [PARCA] : []), TOZ]) { const d = D.Item(id), k = el("div", "", Icon(d.Icon, "slot-icon").el, el("span", "", d.Name)); k.style.setProperty("--renk", d.Rarity.Color); l.append(k); }
+  B.append(l, el("div", "text muted", z.hafta ? `${z.ozel}. Her zorluk haftada bir kez ödül verir; pazartesi yenilenir.` : `${z.ozel}. Bitirince kapı ${z.bekle[zor] >= 60 ? (z.bekle[zor] / 60).toLocaleString("tr-TR") + " saat" : z.bekle[zor] + " dakika"} kapanır.`));
   B.append(el("div", "text muted", g ? `Grubun ${g + 1} kişi. Yaratıklar kalabalığa göre güçlenir.` : "Tek başınasın. Grup kurarsan yoldaşların mekanikleri paylaşır."));
   this.foot.Add(Btn("Zindanlar", "btn", () => this.Go("zindan")));
   if (g < 4) this.foot.Add(Btn("Grup", "btn", () => this.Go("grup")));
-  const gir = Btn(!acik ? `${z.sv[0]}. seviye` : bekle > 0 ? bekleYaz(bekle) : "Gir", "btn primary", () => (this.Close(), this.s.Request("zin", 0, i + 1, zor ? "zor" : "")));
-  gir.SetEnabled(acik && bekle <= 0 && (!zor || zorA));
+  const gir = Btn(!acik ? `${z.sv[0]}. seviye` : bekle > 0 ? (z.hafta ? "Ödülün alındı" : bekleYaz(bekle)) : "Gir", "btn primary", () => (this.Close(), this.s.Request("zin", 0, i + 1, ["", "zor", "usta"][zor])));
+  gir.SetEnabled(acik && bekle <= 0 && zorA);
   this.foot.Add(gir);
 };
 const sayi = (n) => (n ?? 0).toLocaleString("tr-TR");
@@ -788,7 +852,7 @@ PENCERE.zson = function () {
   if (!o) return this.Go("zindan");
   const z = ZINDAN[o.i], B = this.body.el;
   this.title.text = z.ad;
-  this.note.text = o.zor ? "Zor" : "Normal";
+  this.note.text = ZORLUK[+o.zor || 0];
   const bas = el("div", "z-bas z-son", el("div", "z-ad", el("b", "", `${z.patron} düştü`), el("span", "", `${sureYaz2(o.n)}${o.r ? " · yeni rekorun" : ""}`)));
   bas.style.backgroundImage = `linear-gradient(180deg, rgba(10,7,9,0) 30%, rgba(10,7,9,.92) 100%), url("${resim(z.id)}")`;
   B.append(bas);
@@ -805,7 +869,7 @@ PENCERE.zson = function () {
   this.foot.Add(Btn("Çanta", "btn", () => this.Go("bag")));
   this.foot.Add(Btn("Krallığına dön", "btn primary", () => (this.Close(), this.s.Request("zcik", 0, 0, ""))));
 };
-MENU_EK.push(["orumcek", "Zindanlar", "zindan", (c) => ZINDAN.some((z, i) => c.Level >= z.sv[0] && c.Level <= z.sv[1] + 4 && !zindanSayi(c, i))]);
+MENU_EK.push(["orumcek", "Zindanlar", "zindan", (c) => SIRALI.some(([z, i]) => c.Level >= z.sv[0] && c.Level <= z.sv[1] + 4 && !zindanSayi(c, i))]);
 document.head.append(Object.assign(document.createElement("style"), { textContent: `
 .yer-kart { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 196px; margin: 0 0 10px; padding: 10px 11px; background-size: cover; background-position: 50% 30%; box-shadow: inset 0 0 0 1px #000, inset 0 0 0 2px #8a6334aa, 0 2px 6px #000a; border-radius: 2px; }
 .yer-kart.kapali { filter: saturate(.35) brightness(.72); }
@@ -825,14 +889,17 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .z-ad b { display: block; font: 21px/1.15 'Cinzel-Bold', serif; color: #ffe6b3; text-shadow: 0 2px 5px #000; }
 .z-ad span { font-size: 13px; color: #d9c4a0; text-shadow: 0 1px 2px #000; }
 .z-kim { display: flex; flex-wrap: wrap; gap: 5px; }
-.z-kim span { padding: 3px 9px; font-size: 13px; color: #e6d6bb; background: #1d1519; box-shadow: inset 0 0 0 1px #5a4129; }
+.z-kim button { padding: 6px 10px; font: 13.5px/1.1 'AlegreyaSans-Medium', sans-serif; color: #e6d6bb; background: #1d1519; border: 0; box-shadow: inset 0 0 0 1px #5a4129; }
+.seg-btn.kilitli { opacity: .55; }
+.z-lanet { display: flex; gap: 10px; align-items: baseline; padding: 7px 11px; margin: 0 0 6px; background: #1c0f14; box-shadow: inset 3px 0 0 #b3352a; font-size: 14px; line-height: 17px; color: #e4cdbd; }
+.z-lanet b { flex: 0 0 auto; color: #ffb08a; font: 15px/17px 'Cinzel-Bold', serif; }
 .z-gorev { display: flex; align-items: center; gap: 8px; padding: 5px 9px; margin: 0 0 4px; background: #171115; box-shadow: inset 0 0 0 1px #3a2a20; font-size: 14px; color: #cdbda6; }
 .z-gorev u { font-size: 17px; }
 .z-gorev span { flex: 1; }
 .z-gorev em { font-style: normal; font-size: 12px; color: #9c8a72; }
 .z-gorev.tamam { color: #f2e3c4; box-shadow: inset 0 0 0 1px #7d5b2c; }
 .z-gorev.tamam em { color: #ffcf7a; }
-.z-ganimet { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.z-ganimet { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin: 0 0 7px; flex: 0 0 auto; }
 .z-ganimet > div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px 5px; background: #171115; box-shadow: inset 0 0 0 1px #3a2a20; text-align: center; font-size: 12px; line-height: 1.15; color: var(--renk, #e6d6bb); }
 .z-ganimet .slot-icon { width: 42px; height: 42px; position: static; }
 .z-karanlik { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 48%, #0000 14%, #05030ad0 62%, #020105f0 100%); transition: opacity .3s; z-index: 0; }

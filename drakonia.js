@@ -169,7 +169,7 @@ export const DRAKONIA = [
     },
     kenar: [["rock_b", "bazalt", "kumtasi", "lava_rock"], [1.4, 2.3], 0, ["kumtasi", "rock_b"], "volcano"],
     orman: [["kumtasi", 26, 4, [0.6, 1.2]], ["bazalt", 24, 3, [0.7, 1.2]], ["lava_rock", 34, 2.4, [0.9, 1.8]], ["dead_tree", 36, 3, [1.2, 2]], ["rock_c", 40, 1.6], ["vent", 14, 2.4, [0.9, 1.4]], ["obelisk_r", 7, 2.8, [1.1, 1.8]], ["lav_gol", 8, 5, [0.6, 0.9]], ["bones", 34, 0.4, [0.9, 1.5]], ["ribs", 6, 3, [1, 1.5]], ["rubble", 90, 0.2, [1, 1.5]], ["kaktus", 14, 2.2, [0.9, 1.3], 3]],
-    zindan: { x: 104, z: 48.4, no: 2, ad: "Ejderha Tapınağı" },
+    zindan: { x: 104, z: 48.4, no: 2, ad: "Ejderha Yuvası" },
   }),
   D("taht", "Ejderha Tahtı", [80, 100], 3600, -600, {
     yazi: "Kadim ejderha muhafızları, karanlık şövalyeler ve Kalbin karanlık parçaları", karanlik: 0.26, bulut: 0.86, zerre: [0.9, 0, 0.5, 0], gokRenk: [1.3, 0.34, 0.34], bulutRenk: [0.96, 0.34, 0.32],

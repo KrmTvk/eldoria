@@ -179,6 +179,13 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["defter", "Yaratık Kitabı", "221 yaratığın resmi, dövüşü, ganimeti ve yeri. Artık her biri kendi hamleleriyle dövüşür: kimi sürüsünü çağırır, kimi toprağa girer, kimi ikiye bölünür. Avlarken hatıralarını da topla."],
+  ["c_arachna", "Sekiz zindan", "Kurt Mağarası, Kırık Kule, Lanetli Mahzen, Ejderha Yuvası, Karanlık Taht, Kadim Tapınak, Mühür Yarığı ve Ejderha Kalbi Odası. Kapıları bölgelerde. Hepsinin Normal, Zor ve Usta hâli var."],
+  ["orumcek", "Haftalık zindan", "Örümcek Yuvası artık seviyene göre ayarlanır ve her hafta başka bir lanet taşır. Üç zorluğun da ödülü haftada birdir."],
+  ["meclis_nisani", "Akınlar", "On savaşçıyla iki büyük savaş: üç ejderhanın toplandığı Ejderha Meclisi ve dağın altından kalkan Barhun. Haftalık ödülü ve kendi dükkânı var."],
+  ["guild", "Lonca bossu: Harkon", "Zincirli Dev'in canı bütün hafta loncanla birlikte iner. Zincirler gevşeyince halkaya koş ve ger. Can indikçe dört ödül açılır."],
+  ["patron", "Krallık bossu", "Yarım saatte bir meydana inen deve artık krallığın savaşçılarıyla birlikte vurursun. En çok vuran en iyi ödülü alır."],
+  ["sword", "Savaşçının silahları", "Düşen ve dövülen silahların kademesi düzeldi: savaşçı seviyesinin altında silah buluyordu."],
   ["map", "Ortak Dünya", "İki krallığın da girebildiği beş büyük bölge: Sisli Sınır (30–45), Kayıp Krallık (45–60), Ejderha Vadisi (60–75), Kadim Tapınak (75–90) ve Mühür Yarığı (90–100). Her birinde dokuz av yeri ve yeni yan görevler var."],
   ["c_dragon", "Elli yeni yaratık, beş dünya bossu", "Nerath, Morvax, Ignar, Zaruk ve Azhur kendi bölgelerinde bekliyor. Sisin Efendisi Nerath ile Kum Hükümdarı Zaruk yeni; malzemelerinden Epik silah ve zırh dövülür."],
   ["yarik", "Ortak Yarık", "Yarım saatte bir, seviyene uygun ortak bölgede bir yarık açılır. İki krallığın savaşçılarıyla üç dalgayı yen, savunmasız kalınca yarığa vur."],

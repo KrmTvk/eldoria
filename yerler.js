@@ -3,6 +3,7 @@
 import { yontem, sar, V, Text, Btn, Show, KOMUT, ETKINLIK, oyun } from "./yenilikler.js";
 import { EKYER, diyar } from "./diyar.js";
 import { PLAN } from "./ekplan.js";
+import { SUS } from "./yer_susu.js";
 const { U, E, R, assets } = window.eldoria;
 const T = R.THREE;
 const YARI = 100;
@@ -49,15 +50,20 @@ const yukseklik = (y) => (x, z) => {
 /* ---------- Yerler ---------- */
 const YER = {
   magara: { ad: "Örümcek Yuvası", hava: [[0.055, 0.06, 0.08], [0.40, 0.44, 0.56], [0.22, 0.21, 0.27], [0.62, 0.70, 0.95], 13, 62], gunes: 0.42, lamba: 1.25, gok: [0.002, 0.0025, 0.004], zerre: [0, 0, 1, 0] },
-  in: { ad: "Ejderha Tapınağı", hava: [[0.10, 0.045, 0.035], [0.50, 0.40, 0.40], [0.36, 0.20, 0.14], [1, 0.74, 0.58], 15, 78], gunes: 0.4, lamba: 1.25, gok: [0.006, 0.002, 0.0016], zerre: [1, 0, 0, 0] },
+  in: { ad: "Ejderha Yuvası", hava: [[0.10, 0.045, 0.035], [0.50, 0.40, 0.40], [0.36, 0.20, 0.14], [1, 0.74, 0.58], 15, 78], gunes: 0.4, lamba: 1.25, gok: [0.006, 0.002, 0.0016], zerre: [1, 0, 0, 0] },
   kale: { ad: "Kuşatma Alanı", hava: [[0.62, 0.58, 0.56], [0.62, 0.66, 0.78], [0.44, 0.40, 0.33], [1, 0.86, 0.66], 34, 260], gunes: 0.95, lamba: 0.35, gok: null, zerre: [0.25, 0, 0, 0.5], gece: 0.8 },
   ova: { ad: "Kızıl Ova", hava: [[0.52, 0.32, 0.27], [0.60, 0.50, 0.54], [0.48, 0.30, 0.22], [1, 0.72, 0.50], 30, 210], gunes: 0.9, lamba: 0.6, gok: [0.95, 0.52, 0.42], zerre: [0.6, 0, 0, 0.3], gece: 0.6 },
   stadyum: { ad: "Savaş Arenası", hava: [[0.70, 0.60, 0.48], [0.66, 0.66, 0.74], [0.54, 0.46, 0.36], [1.06, 0.90, 0.68], 44, 270], gunes: 1, lamba: 0.5, gok: [1.05, 0.86, 0.66], zerre: [0.15, 0, 0, 0.5], gece: 0.8 },
   kirik: { ad: "Kırık Taht", hava: [[0.44, 0.31, 0.34], [0.60, 0.50, 0.60], [0.42, 0.31, 0.30], [1, 0.76, 0.66], 34, 240], gunes: 0.9, lamba: 0.7, gok: [0.78, 0.40, 0.46], zerre: [0.5, 0, 0.3, 0], gece: 0.6 },
+  kurt: { ad: "Kurt Mağarası", hava: [[0.055, 0.074, 0.10], [0.50, 0.57, 0.71], [0.27, 0.27, 0.33], [0.78, 0.90, 1.14], 15, 74], gunes: 0.56, lamba: 1.3, gok: [0.002, 0.003, 0.005], zerre: [0, 0, 0, 0.6] },
+  kkule: { ad: "Kırık Kule", hava: [[0.10, 0.125, 0.20], [0.50, 0.56, 0.78], [0.27, 0.27, 0.36], [0.80, 0.88, 1.06], 22, 170], gunes: 0.6, lamba: 1.2, gok: [0.065, 0.085, 0.16], zerre: [0, 0, 0.6, 0.3], gece: 0.2 },
+  tapinak: { ad: "Kadim Tapınak", hava: [[0.105, 0.08, 0.046], [0.58, 0.52, 0.42], [0.42, 0.32, 0.20], [1, 0.86, 0.60], 16, 88], gunes: 0.5, lamba: 1.3, gok: [0.005, 0.004, 0.002], zerre: [0.4, 0, 0, 0.2] },
+  kalp: { ad: "Ejderha Kalbi Odası", hava: [[0.115, 0.026, 0.036], [0.56, 0.36, 0.42], [0.40, 0.15, 0.17], [1, 0.64, 0.62], 16, 92], gunes: 0.42, lamba: 1.3, gok: [0.008, 0.001, 0.002], zerre: [1, 0, 0.3, 0] },
+  meclis: { ad: "Ejderha Meclisi", hava: [[0.36, 0.20, 0.18], [0.58, 0.46, 0.52], [0.44, 0.26, 0.22], [1, 0.72, 0.58], 34, 240], gunes: 0.8, lamba: 0.9, gok: [0.25, 0.115, 0.12], zerre: [0.9, 0, 0, 0], gece: 0.5 },
   ani: { ad: "Sönen Gece", hava: [[0.05, 0.065, 0.1], [0.34, 0.42, 0.6], [0.17, 0.19, 0.25], [0.55, 0.66, 0.95], 16, 92], gunes: 0.4, lamba: 1.25, gok: [0.013, 0.019, 0.036], zerre: [0.25, 0, 0, 0.5] },
-  mahzen: { ad: "Unutulmuş Mahzen", hava: [[0.042, 0.062, 0.060], [0.38, 0.48, 0.47], [0.24, 0.25, 0.23], [0.78, 0.92, 0.86], 15, 74], gunes: 0.44, lamba: 1.3, gok: [0.0016, 0.003, 0.0028], zerre: [0, 0, 0.6, 0] },
-  ucurum: { ad: "Karanlık Uçurum", hava: [[0.085, 0.055, 0.150], [0.46, 0.40, 0.68], [0.24, 0.19, 0.36], [0.76, 0.64, 1.0], 18, 128], gunes: 0.5, lamba: 1.2, gok: [0.045, 0.026, 0.095], zerre: [0, 0, 1, 0] },
-  muhur: { ad: "Kadim Mühür", hava: [[0.24, 0.18, 0.42], [0.66, 0.60, 0.92], [0.46, 0.40, 0.52], [1, 0.93, 0.82], 34, 250], gunes: 0.86, lamba: 0.8, gok: [0.52, 0.34, 0.92], zerre: [0.25, 0, 0.75, 0] },
+  mahzen: { ad: "Lanetli Mahzen", hava: [[0.042, 0.062, 0.060], [0.38, 0.48, 0.47], [0.24, 0.25, 0.23], [0.78, 0.92, 0.86], 15, 74], gunes: 0.44, lamba: 1.3, gok: [0.0016, 0.003, 0.0028], zerre: [0, 0, 0.6, 0] },
+  ucurum: { ad: "Karanlık Taht", hava: [[0.085, 0.055, 0.150], [0.46, 0.40, 0.68], [0.24, 0.19, 0.36], [0.76, 0.64, 1.0], 18, 128], gunes: 0.5, lamba: 1.2, gok: [0.045, 0.026, 0.095], zerre: [0, 0, 1, 0] },
+  muhur: { ad: "Mühür Yarığı", hava: [[0.24, 0.18, 0.42], [0.66, 0.60, 0.92], [0.46, 0.40, 0.52], [1, 0.93, 0.82], 34, 250], gunes: 0.86, lamba: 0.8, gok: [0.52, 0.34, 0.92], zerre: [0.25, 0, 0.75, 0] },
   kopru: { ad: "Kızıl Köprü", hava: [[0.40, 0.26, 0.24], [0.56, 0.48, 0.52], [0.46, 0.26, 0.18], [1, 0.76, 0.56], 26, 190], gunes: 0.8, lamba: 0.8, gok: [0.55, 0.36, 0.34], zerre: [1, 0, 0, 0], gece: 0.5 },
 };
 /** Odalar hangi aşamaya kadar açık? Zindan sürerken artar, yoksa her yer açıktır. */
@@ -203,7 +209,7 @@ const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const z = JSON.parse(metin["Data/zone"]), c = (a) => ({ t: "c", a, b: 0 });
-  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35), arena_tribun: null, kirik_taht: c(8.4), kusatma_kulesi: { t: "b", a: 1.9, b: 2.1 }, lahit: { t: "b", a: 0.86, b: 1.42 }, enerji: c(1.0), ruh_feneri: c(0.45), kitaplik: { t: "b", a: 1.25, b: 0.34 }, davul: c(1.05), ocak: c(3.45), pervaz: { t: "b2", a: 0.78, b: 0.2 }, kapi_kanat: { t: "b", a: 1.1, b: 0.2 }, el_duvari: { t: "b", a: 1.75, b: 0.35 } });
+  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35), arena_tribun: null, kirik_taht: c(8.4), ejder_kalbi: c(5.2), gunes_aynasi: c(1.0), kalp_damari: c(0.95), kurt_ini: c(1.55), run_sutunu: c(0.95), kusatma_kulesi: { t: "b", a: 1.9, b: 2.1 }, lahit: { t: "b", a: 0.86, b: 1.42 }, enerji: c(1.0), ruh_feneri: c(0.45), kitaplik: { t: "b", a: 1.25, b: 0.34 }, davul: c(1.05), ocak: c(3.45), pervaz: { t: "b2", a: 0.78, b: 0.2 }, kapi_kanat: { t: "b", a: 1.1, b: 0.2 }, el_duvari: { t: "b", a: 1.75, b: 0.35 } });
   for (const id of Object.keys(YER)) {
     const y = PLAN[id], r = tohum(y.x * 3 + y.z * 7 + 11), dolu = [];
     const ekle = (m, x, w, don = r() * 360, s = 1, f = 3, yuk) => z.props.push({ m, x: +(y.x + x).toFixed(2), z: +(y.z + w).toFixed(2), r: +don.toFixed(1), s: +s.toFixed(2), f, ...(yuk !== undefined ? { y: +yuk.toFixed(2) } : {}) });
@@ -221,7 +227,8 @@ window.eldoria.hazirla = (metin) => {
         k++;
       }
     };
-    if (id === "magara") {
+    if (SUS[id]) SUS[id]({ y, r, ekle, serp, dolu, alan });
+    else if (id === "magara") {
       serp("dikit", 30, { a: -1.6, b: 0.6, s: [0.7, 1.5], ara: 2.2 });
       serp("ag", 22, { a: 0.1, b: 0.9, s: [0.75, 1.25], ara: 2.6, bakis: true, f: 2, yolsuz: false, yuk: () => 0.2 });
       serp("koza", 12, { a: -2.2, b: -0.9, s: [0.85, 1.15], bolge: [10, 17, 14], ara: 1.5 });
@@ -441,7 +448,7 @@ const kurDar = (d, zone) => {
 };
 
 /* ---------- Kapılar: mağarada ağ, inde kor perde ---------- */
-const PERDE_RENK = { in: [[0.85, 0.10, 0.02], [1.6, 0.72, 0.20]], mahzen: [[0.01, 0.26, 0.18], [0.22, 0.95, 0.68]], ucurum: [[0.13, 0.02, 0.36], [0.50, 0.20, 0.95]], muhur: [[0.26, 0.12, 0.50], [0.95, 0.70, 0.52]] };
+const PERDE_RENK = { in: [[0.85, 0.10, 0.02], [1.6, 0.72, 0.20]], mahzen: [[0.01, 0.26, 0.18], [0.22, 0.95, 0.68]], ucurum: [[0.13, 0.02, 0.36], [0.50, 0.20, 0.95]], muhur: [[0.26, 0.12, 0.50], [0.95, 0.70, 0.52]], kurt: [[0.04, 0.16, 0.34], [0.50, 0.80, 1.05]], kkule: [[0.04, 0.12, 0.46], [0.45, 0.75, 1.30]], tapinak: [[0.42, 0.20, 0.03], [1.25, 0.85, 0.35]], kalp: [[0.50, 0.02, 0.05], [1.35, 0.35, 0.28]] };
 const PERDE = (id) => new T.ShaderMaterial({
   transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, uniforms: { uT: { value: 0 }, uA: { value: 1 }, uB: { value: new T.Vector3(...(PERDE_RENK[id] ?? PERDE_RENK.in)[0]) }, uC: { value: new T.Vector3(...(PERDE_RENK[id] ?? PERDE_RENK.in)[1]) } },
   vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }",
@@ -540,9 +547,19 @@ export const odayaYol = (y, p, i, durak) => {
   if (Math.hypot(x - cx, z - cz) < 1.8 && l[s + 1]) [cx, cz] = l[s + 1];
   return V(y.x + cx, y.z + cz);
 };
+/* Krallık bossu başkentin meydanında: OTO orada da çalışır */
+const meydanda = (p, t) => Math.hypot(p.Pos.X - t.alan.x, p.Pos.Z - t.alan.z) < t.alan.r + 5;
+yontem(E.World, "SetAutoHunt", function (eski, p, ac) {
+  const t = this.sinama && ETKINLIK[this.sinama.tur];
+  if (!ac || !t?.oto || !meydanda(p, t)) return eski(p, ac);
+  p.AutoHunt = true;
+  p.AutoAnchor = p.Pos.$c();
+  p.AutoUntil = this.Time + 1200;
+  p.LastManual = this.Time - 1;
+});
 yontem(E.World, "StepAutoHunt", function (eski, p) {
   const s = this.sinama, t = s && ETKINLIK[s.tur], d = t?.ek ? diyar(p.Pos) : null;
-  if (!d || d.id !== t.ek) return eski(p);
+  if (!(t?.oto && meydanda(p, t)) && (!d || d.id !== t.ek)) return eski(p);
   if (p.Hp < p.MaxHp * 0.45 && this.Time >= p.PotionReady) {
     const i = p.C.Bag.findIndex((q) => q?.Def.Heal > 0);
     if (i >= 0) this.UseItem(p, i, null);

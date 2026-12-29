@@ -90,7 +90,9 @@ export const PATRONLAR = new Set(["ruin_guardian", "bone_king", "spider_queen", 
 const ANA = DEFTER.length; // sonradan eklenen diyar canavarları daha az güç verir
 const esikler = (i) => (PATRONLAR.has(DEFTER[i]) ? [1, 5, 15] : [25, 100, 300]);
 const kademe = (i, n) => esikler(i).filter((e) => n >= e).length;
-const defterGuc = (i) => (i < ANA ? 0.4 : 0.25); // kademe başına yüzde
+const defterGuc = (i) => (i < ANA ? 0.4 : i < (DEFTER.$zindan ?? 1e9) ? 0.25 : 0.1); // kademe başına yüzde
+/** Yaratık Kitabı: kaç av, kaçıncı yıldız, eşikler, yıldız başına güç */
+export const defterDurum = (c, id) => { const i = DEFTER.indexOf(id), n = c.Ek.d?.[i] ?? 0; return { i, n, k: kademe(i, n), esik: esikler(i), guc: defterGuc(i) }; };
 export const defterToplam = (c) => {
   const t = [0, 0, 0];
   (c.Ek.d ?? []).forEach((n, i) => (t[i % 3] += kademe(i, n) * defterGuc(i)));
@@ -211,7 +213,7 @@ KOMUT.yol = function (p, k) {
 };
 KOMUT.yum = function (p) {
   const y = p.C.Ek.y;
-  if (!p.C.RemoveItem(YUMURTA, 1)) return this.Fail(p, "Yumurtan yok. Meydan Devi'nden, yarıklardan ya da balıktan çıkar.");
+  if (!p.C.RemoveItem(YUMURTA, 1)) return this.Fail(p, "Yumurtan yok. krallık bossundan, yarıklardan ya da balıktan çıkar.");
   const yok = [1, 2, 3, 4].filter((i) => !(y[0] & (1 << i)));
   const no = yok.length ? yok[this.rng.Int(0, yok.length - 1)] : this.rng.Int(1, 4);
   if (yok.length) {
@@ -391,9 +393,9 @@ ETKINLIK.patron = {
   no: 4,
   alan: { ...AYAR.meydan },
   yazi: {
-    dalga: () => "Meydan Devi",
+    dalga: () => "Krallık bossu",
     basla: () => [patronZaman().kim[1], patronZaman().kim[4]],
-    gecti: () => ["Meydan Devi yıkıldı!", "Adın bu devirde anılacak"],
+    gecti: () => ["Krallık bossu yıkıldı!", "Adın bu devirde anılacak"],
     son: (n, kazandi) => (kazandi ? ["Zafer senin", "Bir sonraki dev yarım saat sonra"] : ["Dev ayakta kaldı", "Güçlen ve yeniden dene"]),
   },
   kur(burada, s) {
@@ -423,7 +425,7 @@ ETKINLIK.patron = {
 };
 KOMUT.dev = function (p) {
   const z = patronZaman();
-  if (p.C.Level < PATRON.seviye) return this.Fail(p, `Meydan Devi ${PATRON.seviye}. seviyede açılır.`);
+  if (p.C.Level < PATRON.seviye) return this.Fail(p, `Krallık bossu ${PATRON.seviye}. seviyede açılır.`);
   if (!z.acik) return this.Fail(p, "Dev henüz inmedi.");
   if (p.C.Ek.u[0] === z.no) return this.Fail(p, "Bu devi yendin, sıradakini bekle.");
   const once = p.Pos.$c();
@@ -669,7 +671,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       return;
     }
     case "dev":
-      h.Banner("Meydan Devi indi", `${DEV[o.N][1]} meydanda. Buyruklar'dan katıl`, 3);
+      h.Banner("Krallık bossu indi", `${DEV[o.N][1]} başkentin meydanında. Buyruklar'dan katıl`, 3);
       this.sound.Play("growl", 1, 0, 0.6);
       return;
     case "blk": {
@@ -852,7 +854,7 @@ export const PENCERE = {
     const b = baskinZaman(), d = patronZaman();
     this.body.Add(Text("Saatler", "section"));
     for (const f of MENU_SAAT) f.call(this);
-    this.Satir("patron", d.acik ? d.kim[1] + " meydanda!" : "Meydan Devi", d.acik ? `${sn(d.kalan)} daha burada` : `${d.kim[1]} ${sn(d.kalan)} sonra iner`, d.acik && c.Level >= PATRON.seviye && c.Ek.u?.[0] !== d.no ? Btn("Katıl", "btn small primary", () => (this.s.Request("dev", 0, 1, ""), this.Close())) : Text("", "text"));
+    this.Satir("patron", d.acik ? d.kim[1] + " meydanda!" : "Krallık bossu", d.acik ? `${sn(d.kalan)} daha burada` : `${d.kim[1]} ${sn(d.kalan)} sonra iner`, d.acik && c.Level >= PATRON.seviye && c.Ek.u?.[0] !== d.no ? Btn("Katıl", "btn small primary", () => (this.s.Request("dev", 0, 1, ""), this.Close())) : Text("", "text"));
     this.Satir("shield", b.acik ? "Köy baskını sürüyor!" : "Köy baskını", b.acik ? `${sn(b.kalan)} daha açık` : `${sn(b.kalan)} sonra`, Text("", "text"));
   },
   yoldas() {
@@ -870,7 +872,7 @@ export const PENCERE = {
       const satir = Box("item-row yoldas-satir" + (yanda ? " secili" : "") + (var_ ? "" : " yok"), [Icon(d.ikon, "yoldas-ikon"), Box("item-row-body", [Text(d.ad + (var_ ? ` · Sv ${sv}` : ""), "item-row-title"), Text(d.yazi(guc), "item-row-sub"), Text(var_ ? (sv >= 10 ? "En üst seviyede" : `Sonraki seviye ${xp - taban}/${ust - taban}`) : tls ? "Tılsımı çantanda!" : `${TILSIM_YER[i]} düşer · en geç ${NASIP - (avSayisi(this.s.Data, c, i) % NASIP)} avda`, "item-row-sub")]), var_ && tls && xp < 1500 ? Box("yoldas-dugme", [dugme, Btn(`Besle (${tls})`, "btn small", cagir)]) : dugme]);
       this.body.Add(satir);
     });
-    this.body.Add(Text("Yoldaş Yumurtası da sende olmayan birini verir: Meydan Devi, yarıklar, diyar bossları ve balık.", "text muted"));
+    this.body.Add(Text("Yoldaş Yumurtası da sende olmayan birini verir: krallık bossu, yarıklar, bölge liderleri ve balık.", "text muted"));
     const b = Btn(n ? "Yumurtayı kır" : "Yumurtan yok", "btn primary", () => this.s.Request("yum", 0, 1, ""));
     b.SetEnabled(n > 0);
     this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
@@ -988,7 +990,7 @@ export const PENCERE = {
       if (!esya.length) sonuc.Add(Text(q ? "Bu adla bir eşya yok. Adının bir parçasını yazman yeter." : "Aradığın eşyanın adını yaz, nereden düştüğünü söyleyeyim.", "text muted"));
       for (const i of esya) {
         const l = [...new Set((kaynak.get(i.Id) ?? []).map((m) => m.Name))].slice(0, 4);
-        const ek = { [YUMURTA]: "Meydan Devi, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, bosslar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden madalyayla" : "");
+        const ek = { [YUMURTA]: "Krallık bossu, yarık, balık", [EFSUN]: "Gök taşı, köy baskını, yarık", [TOZ]: "Kadim Sınama, buyruklar, bosslar", [GUVEC]: "Üç balıktan pişir, pazar" }[i.Id] ?? KAYNAK.find(([r]) => r.test(i.Id))?.[1] ?? (BALIKLAR.includes(i.Id) ? "Göllerde balık tut" : i.Honor ? "Savaş Beyi'nden madalyayla" : "");
         sonuc.Add(this.Row(i, i.Name + (i.IsEquipment ? " · Sv " + i.Level : ""), [l.join(", "), ek].filter(Boolean).join(" · ") || "Tüccar ve pazar", Text("", "text")));
       }
     };
@@ -1017,7 +1019,7 @@ yontem(E.GameRoot, "Menu", function (eski, ad) {
 });
 BOLUMLER.push(function (c) {
   const d = patronZaman(), L = c.Level;
-  this.body.Add(Text("Meydan Devi", "section"));
+  this.body.Add(Text("Krallık bossu", "section"));
   const yendi = c.Ek.u?.[0] === d.no;
   const b = Btn(yendi && d.acik ? "Yendin" : "Katıl", "btn small" + (d.acik && !yendi ? " primary" : ""), () => (this.s.Request("dev", 0, 1, ""), this.Close()));
   b.SetEnabled(d.acik && !yendi && L >= PATRON.seviye);

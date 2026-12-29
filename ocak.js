@@ -1,7 +1,7 @@
 // ELDORIA 2.3.0: Zindan ocağı. Zindanların malzemesinden ekipman ve Efsane Parçası dövülür; ürün her zaman en zayıf yuvana göre seçilir.
 import { sar, olay, Text, Btn, Icon, KOMUT } from "./yenilikler.js";
 import { PENCERE, MENU_EK } from "./yasam.js";
-import { ZINDAN, ZIRH, TAKI, zayif, silahId } from "./zindan.js";
+import { ZINDAN, SIRALI, ZIRH, TAKI, zayif, silahId } from "./zindan.js";
 import { el, sayi } from "./cuzdan.js";
 const { E } = window.eldoria;
 const W = E.World.prototype;
@@ -11,13 +11,20 @@ const TAM_TAKI = TAKI.map((x) => x);
 export const TARIF = [
   { z: 0, ad: "İpek işi zırh", yazi: "En zayıf zırh parçana Nadir bir karşılık", al: [["orumcek_ipegi", 6]], altin: 1200, k: [14, 19], ver: (c, k) => zayif(c, "k" + k, ZIRH), nit: "~n" },
   { z: 0, ad: "Zehirli silah", yazi: "Sınıfının Nadir silahı, ağzı Arachna'dan", al: [["zehir_agzi", 3], ["orumcek_ipegi", 2]], altin: 1800, k: [14, 19], ver: (c, k) => silahId(k), nit: "~n" },
-  { z: 1, ad: "Kadim metalden silah", yazi: "Sınıfının Epik silahı", al: [["kadim_metal", 6]], altin: 6500, k: [30, 40], ver: (c, k) => silahId(k), nit: "~d" },
-  { z: 1, ad: "Kadim metalden ikinci ekipman", yazi: "Sınıfının Epik ikinci ekipmanı", al: [["kadim_metal", 5]], altin: 5500, k: [30, 40], ver: (c, k) => `k${k}_ikinci`, nit: "~d" },
-  { z: 2, ad: "Ejderha silahı", yazi: "Pul ve kristalle dövülmüş Epik silah", al: [["ejderha_pulu", 6], ["ates_kristali", 2]], altin: 16000, k: [40, 50], ver: (c, k) => silahId(k), nit: "~d" },
+  { z: 1, ad: "Kadim metalden silah", yazi: "Sınıfının Destansı silahı", al: [["kadim_metal", 6]], altin: 6500, k: [30, 40], ver: (c, k) => silahId(k), nit: "~d" },
+  { z: 1, ad: "Kadim metalden ikinci ekipman", yazi: "Sınıfının Destansı ikinci ekipmanı", al: [["kadim_metal", 5]], altin: 5500, k: [30, 40], ver: (c, k) => `k${k}_ikinci`, nit: "~d" },
+  { z: 2, ad: "Ejderha silahı", yazi: "Pul ve kristalle dövülmüş Destansı silah", al: [["ejderha_pulu", 6], ["ates_kristali", 2]], altin: 16000, k: [40, 50], ver: (c, k) => silahId(k), nit: "~d" },
   { z: 2, ad: "Efsane Parçası", yazi: "Kristalin içindeki nefes ayrılır", al: [["ates_kristali", 3]], altin: 3000, esya: ["efsane_parcasi", 1] },
-  { z: 3, ad: "Karanlık zırh", yazi: "En zayıf zırh parçana Epik bir karşılık", al: [["karanlik_plaka", 5]], altin: 24000, k: [60, 70], ver: (c, k) => zayif(c, "k" + k, ZIRH), nit: "~d" },
-  { z: 3, ad: "Gölge takı", yazi: "En zayıf takına Epik bir karşılık", al: [["golge_ozu", 5]], altin: 24000, k: [60, 70], ver: (c, k) => zayif(c, "k" + k, TAM_TAKI), nit: "~d" },
-  { z: 4, ad: "Kadim silah", yazi: "Mühür taşından dövülmüş Epik silah", al: [["muhur_parcasi", 8]], altin: 60000, k: [80, 90], ver: (c, k) => silahId(k), nit: "~d" },
+  { z: 3, ad: "Karanlık zırh", yazi: "En zayıf zırh parçana Destansı bir karşılık", al: [["karanlik_plaka", 5]], altin: 24000, k: [60, 70], ver: (c, k) => zayif(c, "k" + k, ZIRH), nit: "~d" },
+  { z: 3, ad: "Gölge takı", yazi: "En zayıf takına Destansı bir karşılık", al: [["golge_ozu", 5]], altin: 24000, k: [60, 70], ver: (c, k) => zayif(c, "k" + k, TAM_TAKI), nit: "~d" },
+  { z: 4, ad: "Kadim silah", yazi: "Mühür taşından dövülmüş Destansı silah", al: [["muhur_parcasi", 8]], altin: 60000, k: [80, 90], ver: (c, k) => silahId(k), nit: "~d" },
+  { z: 5, ad: "Ay taşlı zırh", yazi: "En zayıf zırh parçana Nadir bir karşılık", al: [["ay_tasi", 5], ["yaban_postu", 4]], altin: 700, k: [9, 14, 19], ver: (c, k) => zayif(c, "k" + String(k).padStart(2, "0"), ZIRH), nit: "~n" },
+  { z: 6, ad: "Rünlü silah", yazi: "Sınıfının Nadir silahı", al: [["run_parcasi", 6]], altin: 2600, k: [19, 30], ver: (c, k) => silahId(k), nit: "~n" },
+  { z: 6, ad: "Rünlü takı", yazi: "En zayıf takına Nadir bir karşılık", al: [["run_parcasi", 5], ["lanetli_bez", 3]], altin: 2400, k: [19, 30], ver: (c, k) => zayif(c, "k" + k, TAM_TAKI), nit: "~n" },
+  { z: 7, ad: "Zamansız takı", yazi: "En zayıf takına Destansı bir karşılık", al: [["zaman_kumu", 6]], altin: 34000, k: [70, 80], ver: (c, k) => zayif(c, "k" + k, TAM_TAKI), nit: "~d" },
+  { z: 7, ad: "Güneş zırhı", yazi: "En zayıf zırh parçana Destansı bir karşılık", al: [["zaman_kumu", 5], ["isik_ozu", 3]], altin: 34000, k: [70, 80], ver: (c, k) => zayif(c, "k" + k, ZIRH), nit: "~d" },
+  { z: 8, ad: "Kalpten dövülmüş silah", yazi: "Sınıfının en üst Destansı silahı", al: [["kalp_kristali", 6], ["kor_ozu", 4]], altin: 90000, k: [90], ver: (c, k) => silahId(k), nit: "~d" },
+  { z: 8, ad: "Efsane Parçası ×6", yazi: "Kalbin gücü parçalara ayrılır", al: [["kalp_kristali", 4]], altin: 30000, esya: ["efsane_parcasi", 6] },
   { z: 4, ad: "Efsane Parçası ×4", yazi: "Mührün gücü parçalara ayrılır", al: [["muhur_parcasi", 5]], altin: 20000, esya: ["efsane_parcasi", 4] },
 ];
 const urun = (c, t) => { if (t.esya) return t.esya[0]; const k = kademe(c.Level, t.k); return k ? t.ver(c, k) + t.nit : null; };
@@ -46,7 +53,7 @@ PENCERE.ocak = function () {
   const c = this.s.Self, D = this.s.Data, B = this.body.el;
   this.title.text = "Zindan ocağı";
   this.note.text = `${sayi(c.Gold)} altın`;
-  ZINDAN.forEach((z, i) => {
+  [...SIRALI, [ZINDAN[0], 0]].forEach(([z, i]) => {
     const l = TARIF.map((t, no) => [t, no]).filter(([t]) => t.z === i), var_ = l.some(([t]) => t.al.some(([id]) => c.CountOf(id) > 0));
     if (c.Level < z.sv[0] && !var_) return;
     B.append(el("div", "section", z.ad));

@@ -185,7 +185,7 @@ export const VALTHERIA = [
     },
     kenar: [["kumtasi", "rock_b", "kumtasi", "palmiye"], [1.2, 2.1], 3, ["kumtasi", "oak"], "mountain"],
     orman: [["palmiye", 44, 3.6, [1, 1.6], 3], ["oak", 26, 4, [1, 1.5], 3], ["rock_c", 40, 1.6], ["kumtasi", 12, 4, [0.6, 1]], ["kaktus", 14, 2.4, [0.9, 1.3], 3], ["column_broken", 22, 2.4, [1, 1.6], 3], ["gunes_anit", 6, 4, [0.8, 1], 3], ["bush", 90, 0.6, [0.9, 1.3], 3], ["flowers", 130, 0.2, [1, 1.6], 3], ["rubble", 80, 0.2, [1, 1.5], 3], ["obelisk", 8, 3, [1, 1.4], 3]],
-    zindan: { x: -31.2, z: 67.4, no: 3, ad: "Karanlık Uçurum" },
+    zindan: { x: -31.2, z: 67.4, no: 3, ad: "Karanlık Taht" },
   }),
   D("harabe", "Kraliyet Harabeleri", [80, 100], 3600, 0, {
     yazi: "Lanetli şövalyeler, düşmüş kral ve Ejderha Kalbi'nin izi", karanlik: 0.26, bulut: 0.75, zerre: [0, 0, 0.5, 0], gokRenk: [0.36, 0.34, 0.5],

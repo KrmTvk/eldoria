@@ -13,7 +13,7 @@ const SURE = 1800, PARCA = "efsane_parcasi";
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
 
-/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, nadirliği Epik). Kayıtlar bu sırayla tutulur: yeni boss sona eklenir */
+/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, nadirliği Destansı). Kayıtlar bu sırayla tutulur: yeni boss sona eklenir */
 const EN_ZAYIF = (k) => (c) => ["zirh", "migfer", "eldiven", "pantolon", "cizme"].map((x, i) => [`${k}_${x}~d`, c.Equip[[2, 1, 6, 10, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0];
 export const BOSSLAR = [
   {
@@ -37,7 +37,7 @@ export const BOSSLAR = [
   {
     id: "ss_nerath", yer: "kor", ad: "Nerath", unvan: "Sisin Efendisi", sv: 45, ac: 30, resim: "boss_nerath",
     yazi: "Sisli Sınır'ın bittiği yerde fenerini yakmış bekler. Sis dalga dalga gelir, dalganın yanına kaç.",
-    dusen: "Sis Özü ve ilk Epik silahın malzemesi", malzeme: "sis_ozu", adet: [2, 3], parca: 2, yardim: 4, cagri: [["ss_hayalet", 2, 0.66], ["ss_hayalet", 3, 0.33]],
+    dusen: "Sis Özü ve ilk Destansı silahın malzemesi", malzeme: "sis_ozu", adet: [2, 3], parca: 2, yardim: 4, cagri: [["ss_hayalet", 2, 0.66], ["ss_hayalet", 3, 0.33]],
     takas: ["Silah döv", () => "class_weapon_8~d"], kesin: ["class_weapon_8", "k40_ikinci", "k40_eldiven", "k40_cizme"], renk: [0.55, 0.95, 1],
   },
   {
@@ -58,10 +58,10 @@ window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const l = JSON.parse(metin["Data/items"]);
   l.push(
-    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 70, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 70. seviyenin Epik silahı dövülür.` },
-    { id: "sis_ozu", name: "Sis Özü", type: "material", level: 40, rarity: "epic", price: 900, icon: "mavi_ruh", stack: 99, desc: `Nerath'ın fenerinden. ${TAKAS_ADET} tanesinden 40. seviyenin Epik silahı dövülür.` },
-    { id: "hukumdar_muhru", name: "Hükümdar Mührü", type: "material", level: 80, rarity: "epic", price: 2600, icon: "ancient_seal", stack: 99, desc: `Zaruk'un asasından koptu. ${TAKAS_ADET} tanesinden 80. seviyenin Epik zırh parçası dövülür.` },
-    { id: "karanlik_plaka", name: "Karanlık Zırh Parçası", type: "material", level: 60, rarity: "epic", price: 1600, icon: "dark_ore", stack: 99, desc: `Morvax'ın zırhından koptu, hâlâ soğuk. ${TAKAS_ADET} tanesinden 60. seviyenin Epik zırh parçası dövülür.` },
+    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 70, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 70. seviyenin Destansı silahı dövülür.` },
+    { id: "sis_ozu", name: "Sis Özü", type: "material", level: 40, rarity: "epic", price: 900, icon: "mavi_ruh", stack: 99, desc: `Nerath'ın fenerinden. ${TAKAS_ADET} tanesinden 40. seviyenin Destansı silahı dövülür.` },
+    { id: "hukumdar_muhru", name: "Hükümdar Mührü", type: "material", level: 80, rarity: "epic", price: 2600, icon: "ancient_seal", stack: 99, desc: `Zaruk'un asasından koptu. ${TAKAS_ADET} tanesinden 80. seviyenin Destansı zırh parçası dövülür.` },
+    { id: "karanlik_plaka", name: "Karanlık Zırh Parçası", type: "material", level: 60, rarity: "epic", price: 1600, icon: "savas_hurdasi", stack: 99, desc: `Morvax'ın zırhından koptu, hâlâ soğuk. ${TAKAS_ADET} tanesinden 60. seviyenin Destansı zırh parçası dövülür.` },
   );
   metin["Data/items"] = JSON.stringify(l);
 };
@@ -109,7 +109,7 @@ yontem(E.World, "KillMonster", function (eski, m) {
   }
   this.DbDagit(m, 9);
 });
-/* Boss ganimeti: malzeme, Efsane Parçası, kendi sınıfına uygun Epik bir parça */
+/* Boss ganimeti: malzeme, Efsane Parçası, kendi sınıfına uygun Destansı bir parça */
 yontem(E.World, "RollLoot", function (eski, p, m) {
   eski(p, m);
   const i = NO.get(m.Def.Id);

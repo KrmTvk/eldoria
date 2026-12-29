@@ -52,7 +52,7 @@ const coz = (s) => {
 };
 
 /* Özel boyalı ejderler: Aybars ak, Boran fırtına rengi */
-const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] }, kul: { boz: 1, agar: 1.25, renk: [0.72, 0.6, 0.58] } };
+const OZEL = { ak: { boz: 1, agar: 4.4, renk: [1, 1, 1.03] }, firtina: { boz: 1, agar: 2.9, renk: [0.6, 0.8, 1.25] }, kul: { boz: 1, agar: 1.25, renk: [0.72, 0.6, 0.58] }, gece: { boz: 1, agar: 1.5, renk: [0.4, 0.3, 0.74] }, tunc: { boz: 0.75, agar: 1.25, renk: [1.02, 0.74, 0.5] }, sis: { boz: 1, agar: 0.72, renk: [0.52, 0.5, 0.6] } };
 
 /* Metalin yansıtacağı gök: üstte mavi-gri, ufukta açık altın, altta toprak; güneş tarafı çok parlak. */
 function gok() {

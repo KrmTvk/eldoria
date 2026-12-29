@@ -73,6 +73,14 @@ const GOKLER = [
   ["rune", "gok_rune", "Gök Rünü", "sword", 47, { crit: 0.08 }],
   ["ejder", "gok_ejder", "Gök Ejderi", "staff", 47, { hp: 40, mp: 80, crit: 0.07 }],
 ];
+/* 3.4.0: sekiz zindanın bölgelerdeki kapıları: [x, z, yola bakan yön, zindan sırası, ad, iki yanındaki yapı, boyu, rengi] */
+const ZKAPI = {
+  bozkir: [72, 57, 293, 5, "Kurt Mağarası", "kurt_ini", 0.72, 3], kuf: [60, 69, 198, 5, "Kurt Mağarası", "kurt_ini", 0.72, 3],
+  ayaz: [66, -45, 317, 6, "Kırık Kule", "run_sutunu", 0.9, 3], gunes: [81, 12, 254, 6, "Kırık Kule", "run_sutunu", 0.9, 3],
+  kor: [48, 72, 203, 1, "Lanetli Mahzen", "obelisk_r", 1.5, 0], yayla: [72, -6, 104, 2, "Ejderha Yuvası", "ribs", 0.9, 3], lanet: [63, -57, 322, 3, "Karanlık Taht", "obelisk_r", 1.7, 0],
+  col: [21, 18, 176, 7, "Kadim Tapınak", "obelisk", 1.6, 0], gok: [-24, 39, 122, 4, "Mühür Yarığı", "run_sutunu", 1, 3], harabe: [78, -39, 298, 8, "Ejderha Kalbi Odası", "kalp_damari", 0.62, 3], taht: [93, -6, 283, 8, "Ejderha Kalbi Odası", "kalp_damari", 0.62, 3],
+};
+for (const d of DIYARLAR) if (ZKAPI[d.id] && !d.zindan) { const [x, z, yon, no, ad, yan, s, f] = ZKAPI[d.id]; d.zindan = { x, z, no, ad, yon, yan, s, f }; }
 /* 3.1.0: büyük bölgeler. Her yerin kendi süsü valtheria.js'te (d.kur); orman, sınır ve dağlar burada serpilir */
 const buyukKur = (d, z, { ekle, dolu, r, KAMP, DEV }) => {
   const b = d.b, p = d.plan;
@@ -90,6 +98,12 @@ const buyukKur = (d, z, { ekle, dolu, r, KAMP, DEV }) => {
   /* bina: yeni yapıların ön yüzü -z'dedir; yon baktığı yöndür */
   const bina = (m, x, y, yon = 180, s = 1) => (ekle(m, x, y, yon + 180, s, 3), dolu.push([x, y, m === "yol_tabelasi" || m === "gunes_anit" ? 1.4 : 4 * s]));
   d.kur({ ekle, bina, dik, dolu, r, ayir });
+  if (d.zindan?.yan) { // zindan kapısı: geçit, iki yanında yapı ve meşale; sık orman buraya girmez
+    const { x, z: y, yon, yan, s, f } = d.zindan, t = (yon * Math.PI) / 180, on = [Math.sin(t), Math.cos(t)], kol = [Math.cos(t), -Math.sin(t)];
+    ekle("gecit", x, y, yon, 0.95, 3);
+    for (const k of [1, -1]) { ekle(yan, x + kol[0] * 5 * k - on[0] * 1.2, y + kol[1] * 5 * k - on[1] * 1.2, yon + 180 + k * 14, s, f); ekle("brazier", x + kol[0] * 3.1 * k + on[0] * 2.2, y + kol[1] * 3.1 * k + on[1] * 2.2, 0, 1, 3); }
+    dolu.push([x, y, 7.4]);
+  }
   /* Orman */
   for (const [m, n, ara, s = [0.85, 1.25], f = d.pal] of d.orman) {
     for (let i = 0, k = 0; i < n * 16 && k < n; i++) {

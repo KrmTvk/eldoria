@@ -54,7 +54,7 @@ W.NoktaSil = function (s, hangi = () => true) {
 const grubu = (w, p) => (p.Grup ?? []).map((g) => w.FindMonster(g.m)).filter((m) => m && !m.Dead && !m.$yatar && !m.$sarili);
 /** Boş noktalara gruptan en yakın kişiyi yollar; kişi yetmezse kalanı oyuncuya kalır */
 W.NoktaPay = function (s) {
-  const acik = (s.nokta ?? []).filter((n) => !n.bitti && !n.tek);
+  const acik = (s.nokta ?? []).filter((n) => !n.bitti && !n.tek && n.oto !== false);
   const er = [...s.kimler].map((id) => this.FindPlayer(id)).filter(Boolean).flatMap((p) => grubu(this, p));
   for (const m of er) if (m.$er.git && (m.$er.git.no < 0 ? this.Time >= m.$er.git.bit : !acik.some((n) => n.no === m.$er.git.no))) m.$er.git = null;
   for (const n of acik) {
@@ -92,7 +92,7 @@ W.NoktaGit = function (s, p) {
   const alinan = new Set(this.monsters.a.filter((m) => m.$er?.git && !m.Dead && !m.$yatar).map((m) => m.$er.git.no));
   let en = null, u = 1e9;
   for (const n of s.nokta ?? []) {
-    if (n.bitti || (alinan.has(n.no) && !n.tek)) continue;
+    if (n.bitti || n.oto === false || (alinan.has(n.no) && !n.tek && !n.herkes)) continue;
     const k = uz(p.Pos, V(n.x, n.z));
     if (k < u) (u = k), (en = n);
   }
@@ -106,7 +106,7 @@ W.Uyar = function (s, yazi, sure = 3, tur = 0, kim = null) {
 };
 W.BuyuBasla = function (s, m, { ad, sure = 3.8, bitince, bozulunca, gerek }) {
   const kac = [...s.kimler].reduce((t, id) => t + (this.FindPlayer(id) ? 1 + grubu(this, this.FindPlayer(id)).length : 0), 0);
-  s.buyu = { m: m.Id, ad, bit: this.Time + sure, sure, kir: 0, gerek: gerek ?? 46 + 15 * (kac - 1), bitince, bozulunca };
+  s.buyu = { m: m.Id, ad, bit: this.Time + sure, sure, kir: 0, gerek: gerek ?? (kac === 1 ? 36 : 46 + 15 * (kac - 1)), bitince, bozulunca };
   m.$buyude = true;
   m.State = 4;
   m.StateUntil = this.Time + sure;

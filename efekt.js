@@ -913,14 +913,15 @@ const hancer = (x, z, om, renk = [0.62, 0.68, 0.86]) => {
 degis("Meteor", (t, r) => IMP.meteor(-t.X, t.Z, r));
 /* Ejder soluğu: ağızdan yere yayılan gerçek alev */
 degis("Breath", (v, e, n, w) => {
+  const sol = window.eldoria.$solukRenk ?? RENK.kor;
   const o = U.$dead(v) ? null : v.transform, kf = o && (v.$bas ??= v.gameObject.$o.getObjectByName("jaw") ?? v.gameObject.$o.getObjectByName("head") ?? 0), m = kf ? (kf.updateWorldMatrix(true, false), kf.matrixWorld.elements) : null, sc = v?.scale ?? 1; // ağızdan çıkar
   const ax = m ? m[12] - o.forward.x * 0.7 * sc : o ? -(o.position.x + o.forward.x * 4.2) : -e.X, ay = m ? m[13] : o ? o.position.y + 2.7 : yuk(-e.X, e.Z) + 2, az = m ? m[14] + o.forward.z * 0.7 * sc : o ? o.position.z + o.forward.z * 4.2 : e.Z;
   const bx = -n.X, bz = n.Z, by = yuk(bx, bz) + 0.5, L = Math.hypot(bx - ax, bz - az) || 1, sx = -(bz - az) / L, sz = (bx - ax) / L;
   for (let i = kac(90); i--; ) {
     const b = Math.random() * 0.85, hiz = ara(0.85, 1.1) * 15, om = (L / hiz) * ara(0.7, 1.05), yn = ara(-0.5, 0.5) * w, q = ara(0.55, 1);
-    zerre(Math.random() < 0.62 ? S.patlama : S.alev, ax, ay, az, { ...renkli(RENK.kor, 1.05), sr: 0.2, sy: 0.17, sm: 0.16, k: 0.4, vx: ((bx - ax) / L) * hiz + (sx * yn) / om, vy: ((by - ay) / L) * hiz, vz: ((bz - az) / L) * hiz + (sz * yn) / om, d: 0.35, om: om + 0.25, b0: 0.8 * q, b1: w * 0.85 * q, a: Math.random() * TAU, da: ara(-2, 2), gi: 0.02, ci: 0.6, bekle: b, yer: yuk(ax, az) + 0.3 });
+    zerre(Math.random() < 0.62 ? S.patlama : S.alev, ax, ay, az, { ...renkli(sol, 1.05), sr: 0.2, sy: 0.17, sm: 0.16, k: 0.4, vx: ((bx - ax) / L) * hiz + (sx * yn) / om, vy: ((by - ay) / L) * hiz, vz: ((bz - az) / L) * hiz + (sz * yn) / om, d: 0.35, om: om + 0.25, b0: 0.8 * q, b1: w * 0.85 * q, a: Math.random() * TAU, da: ara(-2, 2), gi: 0.02, ci: 0.6, bekle: b, yer: yuk(ax, az) + 0.3 });
   }
-  for (let i = 0; i < 6; i++) { const f = (i + 1) / 6, x = ax + (bx - ax) * f, z = az + (bz - az) * f; setTimeoutOyun(0.1 + f * 0.35, () => (isik(x, yuk(x, z) + 1.2, z, 8, RENK.kor, 2.4, 0.7), alevler(x, z, w * 0.3 * (0.4 + f), 3, 1.5, { om: 0.9 }), kozler(x, yuk(x, z) + 0.3, z, w * 0.4, 5, RENK.kor, { hiz: 2.6 }))); }
+  for (let i = 0; i < 6; i++) { const f = (i + 1) / 6, x = ax + (bx - ax) * f, z = az + (bz - az) * f; setTimeoutOyun(0.1 + f * 0.35, () => (isik(x, yuk(x, z) + 1.2, z, 8, sol, 2.4, 0.7), alevler(x, z, w * 0.3 * (0.4 + f), 3, 1.5, { om: 0.9 }), kozler(x, yuk(x, z) + 0.3, z, w * 0.4, 5, sol, { hiz: 2.6 }))); }
   yerIz(4, ax + (bx - ax) * 0.55, az + (bz - az) * 0.55, w * 0.62, { rz: L * 0.5, yaw: (Math.atan2(-(bx - ax), bz - az) * 180) / Math.PI, doku: S.catlak, renk: [0.55, 0.2, 0.05], om: 3, bekle: 0.3, ac: 0, koyu: 0.95, ci: 0.4 });
 });
 

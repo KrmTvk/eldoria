@@ -10,7 +10,7 @@ const arti = (c) => Math.max(0, ...[...c.Equip, ...c.Bag].map((s) => (s?.Def.IsE
 const av = (c) => (c.Ek.q?.length === 4 ? c.Ek.q[0] : 0);
 /** Kaç sınıfın hikâyesi bitti (hikaye.js: Ek.hk) */
 const boss = (i) => (c) => c.Ek.db?.n[i] ?? 0;
-const zn = (c, i) => (c.Ek.zd?.n[i] ?? 0) + (c.Ek.zd?.n[i + 5] ?? 0);
+const zn = (c, i) => [0, 9, 18].reduce((n, k) => n + (c.Ek.zd?.n[i + k] ?? 0), 0);
 const efsane = (c) => c.Equip.filter((x) => x?.Def.Efsane).length;
 const bitenHikaye = (c) => Object.values(c.Ek.hk ?? {}).filter((x) => Array.isArray(x) && x[0] >= 6).length;
 /* [ad, ne istenir, simge, ölçü, hedef, altın, toz, unvan] — sıra kayıtta kullanılır, sonuna eklenir */
@@ -44,7 +44,7 @@ export const BASARIM = [
   ["Meraklı", "Defterde 20 tür tanı", "defter", (c) => (c.Ek.d ?? []).filter(Boolean).length, 20, 500, 3, "Gezgin"],
   ["Sancaktar", "Loncanı 5. seviyeye çıkar", "guild", (c) => c.Ek.l?.v ?? 0, 5, 1000, 5, "Sancaktar"],
   ["Ağ Yırtan", "Örümcek Yuvası'nı bitir", "orumcek", (c) => zn(c, 0), 1, 500, 3],
-  ["Ejder Avcısı", "Ejderha Tapınağı'nı 5 kez bitir", "ejder_ini", (c) => zn(c, 2), 5, 3000, 10, "Ejder Avcısı"],
+  ["Ejder Avcısı", "Ejderha Yuvası'nı 5 kez bitir", "ejder_ini", (c) => zn(c, 2), 5, 3000, 10, "Ejder Avcısı"],
   ["Hisar Fatihi", "Kara Hisar'ı fethet", "kale", (c) => c.Ek.kb?.f ?? 0, 1, 1200, 6, "Hisar Fatihi"],
   ["Sancak Bekçisi", "Kara Hisar'ı 5 kez savun", "kale", (c) => c.Ek.kb?.d ?? 0, 5, 2500, 8, "Sancak Bekçisi"],
   ["Köprüyü Tutan", "Kızıl Köprü'de 10 savaş kazan", "kopru", (c) => c.Ek.kp?.[3] ?? 0, 10, 1500, 6, "Köprü Muhafızı"],
@@ -65,9 +65,9 @@ export const BASARIM = [
   ["Gölgeyi Yaran", "Morvax'ı yen", "c_morvax", boss(1), 1, 15000, 12, "Gölgeyi Yaran"],
   ["Mührü Kapatan", "Azhur'u yen", "c_azhur", boss(2), 1, 60000, 25, "Mührü Kapatan"],
   ["Eldoria'nın Zirvesi", "100. seviyeye ulaş", "kupa", (c) => c.Level, 100, 250000, 40, "Eldoria'nın Zirvesi"],
-  ["Beş Kapı", "Beş zindanı da bitir", "orumcek", (c) => [0, 1, 2, 3, 4].filter((i) => zn(c, i)).length, 5, 40000, 20, "Beş Kapının Anahtarı"],
-  ["Lahit Kıran", "Unutulmuş Mahzen'i 5 kez bitir", "c_vordak", (c) => zn(c, 1), 5, 6000, 8, "Lahit Kıran"],
-  ["Zorun Ustası", "Zor'da 10 zindan bitir", "kupa", (c) => [5, 6, 7, 8, 9].reduce((n, i) => n + (c.Ek.zd?.n[i] ?? 0), 0), 10, 30000, 20, "Zorun Ustası"],
+  ["Beş Kapı", "Beş ayrı zindan bitir", "orumcek", (c) => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => zn(c, i)).length, 5, 40000, 20, "Beş Kapının Anahtarı"],
+  ["Lahit Kıran", "Lanetli Mahzen'i 5 kez bitir", "c_vordak", (c) => zn(c, 1), 5, 6000, 8, "Lahit Kıran"],
+  ["Zorun Ustası", "Zor'da 10 zindan bitir", "kupa", (c) => (c.Ek.zd?.n ?? []).slice(9).reduce((n, k) => n + k, 0), 10, 30000, 20, "Zorun Ustası"],
   ["Taş Fatihi", "30 savaş taşı al", "stone", (c) => c.Ek.sn?.y[0] ?? 0, 30, 8000, 8, "Taş Fatihi"],
   ["Sınır Gazisi", "300 düşman askeri yen", "sword", (c) => c.Ek.sn?.y[1] ?? 0, 300, 12000, 10, "Sınır Gazisi"],
   ["Savaş Kurdu", "40 savaş görevi bitir", "sinir", (c) => c.Ek.sn?.t ?? 0, 40, 15000, 12, "Savaş Kurdu"],
@@ -75,6 +75,12 @@ export const BASARIM = [
   ["Krallık Şampiyonu", "Haftalık krallık sıralamasını birinci bitir", "kupa", (c) => (c.Ek.sn?.e === 1 ? 1 : 0), 1, 50000, 30, "Krallık Şampiyonu"],
   ["Sancak Diken", "20 bölge karakolu al ya da savun", "hakimiyet", (c) => (c.Ek.bh?.n ?? []).reduce((a, b) => a + b, 0), 20, 12000, 10, "Sancak Diken"],
   ["Söz Sahibi", "Loncanda komutan ya da lider ol, katkın 4.000 olsun", "guild", (c) => (c.Ek.l && c.Ek.l.r <= 1 ? c.Ek.l.k : 0), 4000, 10000, 10, "Söz Sahibi"],
+  ["Sekiz Kapı", "Sekiz zindanın hepsini bitir", "c_arachna", (c) => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => zn(c, i)).length, 8, 80000, 25, "Kapıların Efendisi"],
+  ["Usta İşi", "Usta zorluğunda 8 zindan bitir", "kupa", (c) => (c.Ek.zd?.n ?? []).slice(18).reduce((n, k) => n + k, 0), 8, 90000, 30, "Zindan Ustası"],
+  ["Meclisi Dağıtan", "Ejderha Meclisi'ni bitir", "c_dragon", (c) => c.Ek.ak?.n[0] ?? 0, 1, 25000, 15, "Meclisi Dağıtan"],
+  ["Dağı Uyutan", "Barhun'un Uyanışı'nı bitir", "c_guardian", (c) => c.Ek.ak?.n[1] ?? 0, 1, 35000, 18, "Dağı Uyutan"],
+  ["Zincirleri Tutan", "Loncanla Harkon'u düşür", "guild", (c) => c.Ek.lb?.s ?? 0, 1, 20000, 15, "Zincirleri Tutan"],
+  ["Yaratık Bilgini", "Yaratık Kitabı'nda 60 hatıra topla", "defter", (c) => c.Ek.yk?.length ?? 0, 60, 40000, 20, "Yaratık Bilgini"],
 ];
 const alindi = (c, i) => ((c.Ek.o?.[Math.floor(i / 30)] ?? 0) >> i % 30) & 1;
 /* Sınıf hikâyeleri 2.0.0'da kalktı: onları bitirmiş olan başarımını ve unvanını korur, ötekiler listede görmez */

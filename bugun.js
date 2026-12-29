@@ -3,7 +3,9 @@ import { yontem, Text, Btn, oyun, bugun } from "./yenilikler.js";
 import { PENCERE, KAYNAK, simdi, sureYaz } from "./yasam.js";
 import { KONU, CEVAP } from "./oyuncular.js";
 import { arenaDurum } from "./arena.js";
-import { zindanBekle, zindanSayi, ZINDAN } from "./zindan.js";
+import { zindanBekle, zindanSayi, haftalikBitti, ZINDAN, SIRALI } from "./zindan.js";
+import { AKIN, akinOdulu } from "./akin.js";
+import { harkonDurum, harkonOdulu } from "./lonca_bossu.js";
 import { kaleZaman, kaleBeyi } from "./kale.js";
 import { kopruZaman } from "./kopru.js";
 import { evDurum } from "./takas.js";
@@ -19,11 +21,14 @@ KAYNAK.push(
 const liste = (c) => {
   const L = c.Level, l = [], g = c.Ek.g, sandik = g?.t === bugun() ? g.o : [0, 0, 0, 0];
   l.push(["chest", "Günün buyrukları", sandik[3] ? "Sandığını açtın" : `${sandik[0] + sandik[1] + sandik[2]}/3 ödül`, !!sandik[3], () => oyun().Menu("etkinlik")]);
-  ZINDAN.forEach((z, i) => { if (L < z.sv[0] || L > z.sv[1] + 6) return; const b = zindanBekle(c, i, 0); l.push([z.ikon, z.ad, b > 0 ? `Kapı ${sureYaz(Math.ceil(b))} sonra açılır` : zindanSayi(c, i) ? "Kapı açık" : `${z.patron} seni bekliyor`, b > 0, "zindan"]); });
+  if (L >= ZINDAN[0].sv[0]) l.push(["c_arachna", "Haftanın zindanı", haftalikBitti(c) ? `${haftalikBitti(c)}/3 ödül alındı` : "Bu haftanın ödülü seni bekliyor", haftalikBitti(c) >= 3, "zindan"]);
+  AKIN.forEach((A, i) => { if (L >= A.sv) l.push(["meclis_nisani", A.ad, akinOdulu(c, i) ? "Haftalık akın ödülü bekliyor" : "Bu haftanın ödülünü aldın", !akinOdulu(c, i), "akin"]); });
+  SIRALI.forEach(([z, i]) => { if (L < z.sv[0] || L > z.sv[1] + 6) return; const b = zindanBekle(c, i, 0); l.push([z.ikon, z.ad, b > 0 ? `Kapı ${sureYaz(Math.ceil(b))} sonra açılır` : zindanSayi(c, i) ? "Kapı açık" : `${z.patron} seni bekliyor`, b > 0, "zindan"]); });
   if (L >= 12) {
     const z = kaleZaman(), v = c.Ek.kb?.v === gunNo();
     if (!c.Ek.l) l.push(["guild", "Lonca", "Kur ya da birine katıl", false, () => oyun().Menu("lonca")]);
     else {
+      if (L >= 20) { const h = harkonDurum(c), od = harkonOdulu(c); l.push(["patron", "Lonca bossu", od ? "Lonca ödülü hazır" : h.kalan <= 0 ? "Harkon bu hafta düştü" : `Bugün ${h.hak} girişin var`, !od && (h.kalan <= 0 || !h.hak), () => ((oyun().Panels.$lnSekme = 7), oyun().Menu("lonca"))]); }
       if (kaleBeyi(c)) l.push(["kale", "Hisarın vergisi", v ? "Topladın" : "Toplanmayı bekliyor", v, "kale"]);
       l.push(["kale", "Kale savaşı", z.acik ? `Açık, ${sureYaz(Math.round(z.kalan))} kaldı` : `${z.sonraki}`, !z.acik || c.Ek.kb?.s === z.no, "kale"]);
       const q = c.Ek.l.q?.[0] === gunNo() ? c.Ek.l.q[4] : 0, n = (q & 1) + ((q >> 1) & 1) + ((q >> 2) & 1);
@@ -69,7 +74,7 @@ KONU.push(
   () => ["Kara Hisar bu gece kimin?", sec(["Bizim loncanın, vergi güzel", "Yarın almaya geliyoruz", "Sancak hâlâ dikili"])],
   () => ["Koçbaşının yanından ayrılmayın yoksa yürümüyor"],
   () => ["Ortak Yarık açıldı, gelen var mı?", sec(["Yoldayım", "Drakonialılar bile bize yardım ediyor, tuhaf bir his", "Üçüncü dalgada elitler çıkıyor, dikkat"])],
-  () => ["Haritada yıldız gördüm, nadir çıkmış", sec(["Bekle geliyorum", "Dün Kehribar Kabuk'tan Epik eldiven düşürdüm", "Tek başına girme, çok sert vuruyor"])],
+  () => ["Haritada yıldız gördüm, nadir çıkmış", sec(["Bekle geliyorum", "Dün Kehribar Kabuk'tan Destansı eldiven düşürdüm", "Tek başına girme, çok sert vuruyor"])],
   () => ["Kırık Taht'ta kim oturuyor şimdi?", sec(["Bizimkiler, kaynaklar akıyor", "İki saat sonra değişir o", "Mühürleri boş bırakmayın yeter"])],
   () => ["Üçe üç için bir kişi lazım", sec(["Şifacıyım, gelirim", "Bu akşam Altın takıma çıkarız", "Önce ısınma maçı yapalım"])],
   () => ["Ayaz Limanı'nda kar yağarken balık daha mı çok geliyor?", sec(["Bana öyle geldi", "Balığa değil manzaraya gidiyorum", "Eldivenini unutma"])],
@@ -84,7 +89,7 @@ KONU.push(
   () => ["Bugün çeşme başında nikâh vardı", sec(["Havai fişekleri gördüm", "Mutluluklar", "Davetiye gelmedi bana"])],
 );
 CEVAP.unshift(
-  [/zindan|yuva|mahzen|uçurum|arachna|vordak|kadim mühür/, () => ["Zindanlar Menü'nün Savaş bölümünde. İlki 15, sonuncusu 85. seviyede açılıyor", "Yanına bir ön saf bir şifacı al, rahat edersin", "Bitirince kapı bir süre kapanıyor, o arada ötekine git"]],
+  [/zindan|yuva|mahzen|uçurum|arachna|vordak|kadim mühür/, () => ["Zindanlar Menü'nün Savaş bölümünde. İlki 8, sonuncusu 94. seviyede açılıyor", "Yanına bir ön saf bir şifacı al, rahat edersin", "Bitirince kapı bir süre kapanıyor, o arada ötekine git"]],
   [/kale|hisar|kuşat|vergi/, () => [kaleZaman().acik ? "Kale savaşı şu an açık, Menü'den Kale'ye bas" : `Sıradaki kale savaşı ${kaleZaman().sonraki}. O zamana kadar talim yap`, "Yedi aşama var, ilkinde iki hazırlık seçiyorsun"]],
   [/kanlı sınır|savaş görev|sıralama|madalya/, () => ["Kanlı Sınır'da her gün dört savaş görevi var, hepsi madalya veriyor", "Madalyayı Cüzdan'daki dükkânda harca"]],
   [/bölge|karakol|hâkimiyet|hakimiyet/, () => ["Bölge karakolları dört saatte bir yeniden kapışılıyor. Askerleri yen, sancağın dibinde dur"]],
