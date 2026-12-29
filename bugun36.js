@@ -14,7 +14,7 @@ const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 BUGUN.push(
   (c) => { if (c.Level < 5) return null; const n = hazirSay(c), h = haftaBiten(c); return ["pano", "Görev Panosu", n ? `${n} ödül seni bekliyor` : `Bu hafta ${h}/6 görev`, !n && h >= 6, "gorevpano"]; },
   (c) => { if (c.Level < 5) return null; const s = sz(c), p = s.g[0] === gunNo() ? Math.floor(s.g[1]) : 0, n = sezonHazir(c); return ["sezon", sezon()[0], n ? `${n} sezon ödülü seni bekliyor` : `Bugün ${p}/${GUNLUK} sezon puanı`, !n && p >= GUNLUK, "sezon"]; },
-  ...CANLI.map((o, i) => (c) => { const d = isDurum(c, i); return d && (d.z.acik || d.bitti) && [o.ikon, o.ad, d.bitti ? "Bunu bitirdin" : `${d.d.ad} · açık, ${sureYaz(d.z.kalan)}`, d.bitti, () => oyun().$istilayaGit(i)]; }),
+  ...CANLI.slice(0, 2).map((o, i) => (c) => { const d = isDurum(c, i); return d && (d.z.acik || d.bitti) && [o.ikon, o.ad, d.bitti ? "Bunu bitirdin" : `${d.d.ad} · açık, ${sureYaz(d.z.kalan)}`, d.bitti, () => oyun().$istilayaGit(i)]; }),
   (c) => { const o = ykDurum(c); return o && ["hikaye", "Kalbin Yankısı", o.bitti ? `Dinledin · ${sureYaz(o.z.kalan)} sonra yenisi` : `${YANKI[o.i][0]} · ${o.d.ad}`, o.bitti, () => oyun().$yankiyaGit()]; },
   (c) => { const k = kn(c); if (!k) return null; const n = (k.r ?? 0) - simdi(); return ["ev", "Evinde dinlen", n > 0 ? `${sureYaz(n)} sonra yeniden` : "Bir saat deneyim +%8", n > 0, "ev"]; },
 );

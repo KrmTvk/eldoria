@@ -116,6 +116,21 @@ export const PLAN = {
     kapi: [],
     oda: ["Bahçe"],
   },
+  /* 3.7.0: lonca merkezi. İki krallığın arazisi aynı planda; zemini, süsü ve göğü ayrı. Binaların yerleri merkez_yer.js'te */
+  lmv: {
+    x: 2400, z: 600, tur: "tepe", h: 9, egim: 30, giris: [0, -27, 0],
+    daire: [[0, 1, 35, 0], [0, 26, 14, 0]],
+    yol: [[0, -52, 0, 0, 3.4, 0]],
+    kapi: [],
+    oda: ["Lonca Ateşi"],
+  },
+  lmd: {
+    x: 2400, z: -600, tur: "tepe", h: 12, egim: 24, giris: [0, -27, 0],
+    daire: [[0, 1, 35, 0], [0, 26, 14, 0]],
+    yol: [[0, -52, 0, 0, 3.4, 0]],
+    kapi: [],
+    oda: ["Lonca Ateşi"],
+  },
   meclis: {
     x: -1200, z: 1200, tur: "tepe", h: 15, egim: 24, giris: [0, -40, 0],
     daire: [[0, 0, 34, 0], [0, -42, 9, 0]],

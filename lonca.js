@@ -17,7 +17,8 @@ const gerek = (v) => 150 + 130 * v;
 export const RUTBE = ["Lonca lideri", "Komutan", "Subay", "Üye", "Aday"];
 /* Katıldığın loncada rütben katkınla yükselir */
 const RUTBE_KATKI = [12000, 4000, 1200, 250, 0];
-const KAPASITE = (v) => 10 + v, DEPO_N = (v) => 20 + 2 * v;
+/* Lonca merkezi üye yerini ve depoyu büyütür (merkez.js) */
+const KAPASITE = (v, c) => 10 + v + (window.eldoria.$merkezYer?.(c) ?? 0), DEPO_N = (v, c) => 20 + 2 * v + (window.eldoria.$merkezDepo?.(c) ?? 0);
 const CEKME = [999, 12, 6, 3, 0]; // günde depodan kaç eşya alınır
 const YOLDASLAR = [
   null,
@@ -28,10 +29,10 @@ const YOLDASLAR = [
 
 /* ================================================================ Amblem: beş kalkan, on renk, altı desen, on iki simge; hepsi çizgiyle */
 export const ARMALAR = ["guild", "wolf", "flame", "skull", "frost", "spirit"]; // eski kayıtların arması
-const KALKAN = ["M32 3 L59 10 V34 C59 52 46 63 32 69 C18 63 5 52 5 34 V10 Z", "M6 6 H58 V40 L32 69 L6 40 Z", "M32 3 C44 10 52 11 59 10 C61 34 54 58 32 69 C10 58 3 34 5 10 C12 11 20 10 32 3 Z", "M32 3 A31 33 0 1 1 31.9 3 Z", "M8 5 H56 L60 18 L52 34 L56 52 L32 69 L8 52 L12 34 L4 18 Z"];
-const RENKLER = ["#8c1f22", "#1f3f86", "#4c2378", "#1f5a35", "#b0852e", "#22242c", "#c9c2b2", "#7a3b14", "#17606b", "#5d1536"];
-const DESEN = [null, "M32 0 H64 V72 H32 Z", "M0 0 H64 L0 72 Z", "M22 0 H42 V72 H22 Z", "M0 46 L32 22 L64 46 V66 L32 42 L0 66 Z", "M32 0 H64 V34 H32 Z M0 34 H32 V72 H0 Z"];
-const SIMGE = [
+export const KALKAN = ["M32 3 L59 10 V34 C59 52 46 63 32 69 C18 63 5 52 5 34 V10 Z", "M6 6 H58 V40 L32 69 L6 40 Z", "M32 3 C44 10 52 11 59 10 C61 34 54 58 32 69 C10 58 3 34 5 10 C12 11 20 10 32 3 Z", "M32 3 A31 33 0 1 1 31.9 3 Z", "M8 5 H56 L60 18 L52 34 L56 52 L32 69 L8 52 L12 34 L4 18 Z"];
+export const RENKLER = ["#8c1f22", "#1f3f86", "#4c2378", "#1f5a35", "#b0852e", "#22242c", "#c9c2b2", "#7a3b14", "#17606b", "#5d1536"];
+export const DESEN = [null, "M32 0 H64 V72 H32 Z", "M0 0 H64 L0 72 Z", "M22 0 H42 V72 H22 Z", "M0 46 L32 22 L64 46 V66 L32 42 L0 66 Z", "M32 0 H64 V34 H32 Z M0 34 H32 V72 H0 Z"];
+export const SIMGE = [
   "M32 14 L35 20 V40 H42 V44 H34.5 V54 H29.5 V44 H22 V40 H29 V20 Z", // kılıç
   "M20 54 V30 H17 V20 H22 V24 H27 V20 H37 V24 H42 V20 H47 V30 H44 V54 H36 V44 A4 4 0 0 0 28 44 V54 Z", // kule
   "M40 16 A20 20 0 1 0 40 54 A16 16 0 1 1 40 16 Z", // hilal
@@ -111,11 +112,11 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
     c.Ek.l = { a: o.a, v, x: tam(o.x, 0, gerek(v)), y: tam(o.y, 0, 3), z: tam(o.z, 0, 9999), g: [tam(o.g?.[0], 0, 1e6), tam(o.g?.[1], 0, 99)],
       e: Array.isArray(o.e) ? [tam(o.e[0], 0, 4), tam(o.e[1], 0, 9), tam(o.e[2], 0, 9), tam(o.e[3], 0, 5), tam(o.e[4], 0, 11)] : [0, [0, 5, 0, 5, 1, 2][tam(o.s, 0, 5)], 4, 0, [5, 0, 4, 7, 3, 10][tam(o.s, 0, 5)]],
       r: eskiMi ? 0 : tam(o.r, 0, 4), t: tam(o.t, 0, 9), p: eskiMi ? 40 * v : tam(o.p, 0, 1e7), k: eskiMi ? 200 * v : tam(o.k, 0, 1e8), pr: eskiMi ? 500 + 260 * v + 30 * tam(o.z, 0, 9999) : tam(o.pr, 0, 1e7),
-      u: eskiMi ? [] : o.u.slice(0, 24).map((x) => [tam(x[0], 0, 61), tam(x[1], 0, 4), tam(x[2], 0, 1e7)]).filter((x, i, l) => l.findIndex((y) => y[0] === x[0]) === i),
+      u: eskiMi ? [] : o.u.slice(0, 30).map((x) => [tam(x[0], 0, 61), tam(x[1], 0, 4), tam(x[2], 0, 1e7)]).filter((x, i, l) => l.findIndex((y) => y[0] === x[0]) === i),
       q: say(o.q, 5, 1e6), c: say(o.c, 2, 1e6), d: say(o.d, 8, 1e6), o: tam(o.o, 0, 1e5), w: eskiMi ? 0 : tam(o.w, 0, 1e6) };
     if (eskiMi) c.Ek.l.$yeni = true; // 2.2.0 loncası: üyeleri dünyaya girince gelir
     const d = j.$get$String("ldepo");
-    if (!d.IsNull) for (let i = 0; i < DEPO_N(v); i++) { const s = E.Character.StackFrom(veri, d.$get$Int32(i)); if (s) c.LoncaDepo.push(s); }
+    if (!d.IsNull) for (let i = 0; i < DEPO_N(v) + 40; i++) { const s = E.Character.StackFrom(veri, d.$get$Int32(i)); if (s) c.LoncaDepo.push(s); }
   } catch {}
   return c;
 });
@@ -136,7 +137,7 @@ const BAGIS_MAL = [["dark_ore", 5], ["boar_hide", 6], ["health_potion", 6], ["ma
 const depoyaKoy = (c, s) => {
   const d = c.LoncaDepo, v = c.Ek.l.v;
   if (s.Def.Stack > 1) for (const y of d) if (y && y.Def === s.Def && y.Plus === s.Plus) { const n = Math.min(s.Count, y.Def.Stack - y.Count); (y.Count += n), (s.Count -= n); if (!s.Count) return true; }
-  if (d.length >= DEPO_N(v)) return false;
+  if (d.length >= DEPO_N(v, c)) return false;
   d.push(s);
   return true;
 };
@@ -319,7 +320,7 @@ KOMUT.luye = function (p, k) {
   const u = l.u.find((x) => x[0] === k.N);
   if (k.S === "al") {
     if (l.r > 2) return this.Fail(p, "Başvuruları subaylar ve üstü kabul eder.");
-    if (l.u.length + 1 >= KAPASITE(l.v)) return this.Fail(p, "Loncada yer yok. Seviye atladıkça kapasitesi büyür.");
+    if (l.u.length + 1 >= KAPASITE(l.v, p.C)) return this.Fail(p, "Loncada yer yok. Seviye atladıkça kapasitesi büyür.");
     if (u || !basvurular(this.Data, p.C).some((o) => o.no === k.N)) return;
     l.u.push([k.N, 4, 0]);
     this.Emit(olay({ T: "luy", S: "geldi", N: k.N, OnlyFor: p.Id }));
@@ -536,7 +537,7 @@ export const BOLUM = [
   },
   function uyeler(P, c, l) {
     const B = P.body.el, D = P.s.Data, K = kadro(D), yetki = l.r <= 1;
-    P.body.Add(Text(`Üye ${l.u.length + 1}/${KAPASITE(l.v)}`, "section first"));
+    P.body.Add(Text(`Üye ${l.u.length + 1}/${KAPASITE(l.v, c)}`, "section first"));
     const liste = [...l.u.map(([no, r, k]) => ({ o: K[no], r, k })), { ben: true, r: l.r, k: l.k }].sort((a, b) => a.r - b.r || b.k - a.k);
     for (const x of liste) {
       const ac = P.$uye === (x.ben ? -1 : x.o.no), s = satir(x.ben ? Icon(window.eldoria.yuz(c.Class.Id, !!c.Ek.c), "sira-ikon f" + c.Faction.Index).el : uyeYuz(x.o), x.ben ? c.Name + " (sen)" : x.o.ad, x.ben ? `Sv ${c.Level} ${c.Class.Name} · katkı ${sayi(x.k)}` : `Sv ${hal(x.o).sv} ${x.o.sinif.Name} · katkı ${sayi(x.k)}`, el("em", "ln-rutbe r" + x.r, RUTBE[x.r]));
@@ -553,7 +554,7 @@ export const BOLUM = [
     }
     const a = basvurular(D, c);
     P.body.Add(Text("Bugünkü başvurular", "section"));
-    for (const o of a) { const b = Btn("Kabul et", "btn small primary", () => P.s.Request("luye", 0, o.no, "al")); b.SetEnabled(l.r <= 2 && l.u.length + 1 < KAPASITE(l.v)); B.append(satir(uyeYuz(o), o.ad, `Sv ${hal(o).sv} ${o.sinif.Name}`, b.el)); }
+    for (const o of a) { const b = Btn("Kabul et", "btn small primary", () => P.s.Request("luye", 0, o.no, "al")); b.SetEnabled(l.r <= 2 && l.u.length + 1 < KAPASITE(l.v, c)); B.append(satir(uyeYuz(o), o.ad, `Sv ${hal(o).sv} ${o.sinif.Name}`, b.el)); }
     if (!a.length) P.body.Add(Text("Bugün başvuran kalmadı.", "text muted"));
     P.body.Add(Text((yetki ? "Rütbe vermek için bir üyeye dokun. " : "") + "Rütbeler: Lonca lideri, Komutan, Subay, Üye, Aday. Üyeler yapay zekâ oyunculardır.", "text muted"));
   },
@@ -571,9 +572,9 @@ export const BOLUM = [
   function depo(P, c, l) {
     const d = c.LoncaDepo, g = l.c[0] === gunNo() ? l.c[1] : 0, hak = CEKME[l.r];
     P.body.Add(Text(hak ? `Üstteki lonca deposu, alttaki çantan. ${hak > 99 ? "" : `Bugün ${Math.max(0, hak - g)} eşya daha alabilirsin.`}` : "Adaylar depoya koyar, alamaz. Katkın 250 olunca Üye olursun.", "text muted"));
-    P.body.Add(Text(`Lonca deposu ${d.length}/${DEPO_N(l.v)}`, "section"));
+    P.body.Add(Text(`Lonca deposu ${d.length}/${DEPO_N(l.v, c)}`, "section"));
     const kutu = (a, id) => { const w = Box("wrap", []); a.forEach((s, i) => w.Add(P.Slot(s, false, null, () => s && P.s.Request("ldep", id, i, "")))); P.body.Add(w); };
-    kutu([...d, ...Array(Math.max(0, DEPO_N(l.v) - d.length)).fill(null)], 1);
+    kutu([...d, ...Array(Math.max(0, DEPO_N(l.v, c) - d.length)).fill(null)], 1);
     P.body.Add(Text(`Çanta ${c.Bag.filter(Boolean).length}/40`, "section"));
     kutu(c.Bag, 0);
   },

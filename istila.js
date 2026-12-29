@@ -11,11 +11,14 @@ import { takip } from "./takip.js";
 import { FX } from "./efekt.js";
 import { el, sayi } from "./cuzdan.js";
 import { ISTILA_YER } from "./istila_yer.js";
+import { kesik } from "./kamera.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype, uz = E.Vec2.Distance;
 export const CANLI = [
   { id: "istila", ad: "Yaratık İstilası", ikon: "istila", devir: 2400, kay: 900, acik: 900, dalga: 4, sv: 8 },
   { id: "savunma", ad: "Sınır Savunması", ikon: "savunma", devir: 7200, kay: 2700, acik: 1200, dalga: 5, sv: 15 },
+  /* 3.7.0: lonca merkezine baskın. Saati yoktur, boruyu oyuncu çalar (merkez.js); ödülünü ve kaydını merkez tutar */
+  { id: "merkez", ad: "Merkez Baskını", ikon: "merkez", devir: 86400, kay: 10800, acik: 86400, dalga: 4, sv: 7 },
 ];
 export const isZaman = (i) => { const o = CANLI[i], t = (window.eldoria.$isSaat ?? simdi()) + o.kay, k = t % o.devir; return { no: Math.floor(t / o.devir), acik: k < o.acik, kalan: k < o.acik ? o.acik - k : o.devir - k }; };
 /** Olayın bölgesi: istila seviyene en uygun iki bölgenden birinde, savunma ilk bölgende */
@@ -90,11 +93,11 @@ W.IsDalga = function (S, p) {
       S.dus.push(m);
     }
   } else {
-    const n = 4 + Math.ceil(S.dalga * 0.8) + (kac - 1), l = kadro(this.Data).filter((o) => o.f !== S.taraf && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
+    const n = 4 + Math.ceil(S.dalga * 0.8) + (kac - 1) + (S.zor ? 2 : 0), l = kadro(this.Data).filter((o) => o.f !== S.taraf && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
     for (let i = 0; i < n && l.length; i++) {
       const bas = son && i === 0, o = l[(S.no * 5 + S.dalga * 11 + i * 7) % l.length], yl = S.yon[S.dalga % 2 ? 0 : i % 2];
-      const m = this.ErKoy(o, { yer: this.Zone.Resolve(cevre(S, yl[0] + ((i * 5) % 7) - 3, yl[1] - (i % 4) * 1.5), 0.5), taraf: o.f, sv: S.sv, ev: S.y.$c(), gor: 11, can: bas ? 2.5 * (1 + 0.2 * (kac - 1)) : 0.76, vur: bas ? 1.05 : 0.8, xp: Math.round((20 + S.sv * 9) * (bas ? 2.4 : 0.8)), boy: bas ? 1.18 : 1 });
-      Object.assign(m, { $ist: true, ExpireAt: 1e12 });
+      const m = this.ErKoy(o, { yer: this.Zone.Resolve(cevre(S, yl[0] + ((i * 5) % 7) - 3, yl[1] - (i % 4) * 1.5), 0.5), taraf: o.f, sv: S.sv, ev: S.y.$c(), gor: 11, can: (bas ? 2.5 * (1 + 0.2 * (kac - 1)) : 0.76) * (S.zor ?? 1), vur: bas ? 1.05 : 0.8, xp: Math.round((20 + S.sv * 9) * (bas ? 2.4 : 0.8)), boy: bas ? 1.18 : 1 });
+      Object.assign(m, { $ist: true, ExpireAt: 1e12, $kararli: !bas && (S.zor ? i % 2 === 1 : i % 3 === 2) }); // kararlılar yoluna çıkana bakmaz, ateşe yürür
       if (bas) S.bas = m;
       S.dus.push(m);
     }
@@ -103,8 +106,8 @@ W.IsDalga = function (S, p) {
 };
 W.IsDost = function (S) {
   S.er = canli(S.er);
-  const l = kadro(this.Data).filter((o) => o.f === S.taraf && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
-  for (let i = S.er.length; i < 4 && l.length; i++) {
+  const l = (S.dost ?? kadro(this.Data)).filter((o) => o.f === S.taraf && !this.monsters.a.some((m) => m.$er?.o === o && !m.Dead));
+  for (let i = S.er.length; i < (S.dostN ?? 4) && l.length; i++) {
     const n = (S.erN = (S.erN ?? 0) + 1), o = l[(S.no * 7 + n * 5) % l.length], k = this.ErKoy(o, { yer: this.Zone.Resolve(cevre(S, 40 + n * 83, 7), 0.45), taraf: S.taraf, sv: Math.min(100, S.sv + (n % 3) - 1), ev: cevre(S, 40 + n * 83, 4.5), gor: 16, can: 1.6, vur: S.i ? 0.6 : 0.9 });
     Object.assign(k, { $ist: true, ExpireAt: 1e12 });
     S.er.push(k);
@@ -122,7 +125,9 @@ W.IsBitir = function (S) {
   const y = yildiz(S.can);
   for (const p of this.players.Values) {
     const c = p.C, L = c.Level;
-    if (uz(p.Pos, S.y) > 60 || bitti(c, S.i, S)) continue;
+    if (uz(p.Pos, S.y) > 60) continue;
+    if (S.bitir) { if (!p.Dead) this.Dinlendir(p, 0.6, 0.6); S.bitir(p, y); continue; }
+    if (bitti(c, S.i, S)) continue;
     const e = (c.Ek.is ??= [0, 0, 0, 0, 0]);
     e[S.i] = S.no;
     e[2 + S.i]++;
@@ -183,7 +188,7 @@ yontem(E.World, "Step", function (eski, ...a) {
   S.m.Hp = Math.max(1, Math.round((S.m.MaxHp * S.can) / 100));
   if (this.Tick % 20 === 1) duyur(this, S, "can", Math.round(S.can), S.dalga);
   if (S.can <= 0) {
-    for (const q of yakin) { const e = (q.C.Ek.is ??= [0, 0, 0, 0, 0]); e[S.i] = S.no; q.Touch(); }
+    for (const q of yakin) { if (S.sondu) { S.sondu(q); continue; } const e = (q.C.Ek.is ??= [0, 0, 0, 0, 0]); e[S.i] = S.no; q.Touch(); }
     duyur(this, S, "sondu");
     return this.IsKaldir(S, 0.1);
   }
@@ -200,7 +205,7 @@ yontem(E.World, "ErHedef", function (eski, m, l) {
   const S = this.$is;
   if (!m.$ist || !S) return eski(m, l);
   const biz = S.er.includes(m), hepsi = biz ? S.dus.filter((h) => uz(h.Pos, S.y) < 24) : [...S.er, ...[...this.players.Values].filter((p) => uz(p.Pos, S.y) < 40)];
-  let en = null, u = biz ? 30 : 7;
+  let en = null, u = biz ? 30 : m.$kararli ? 1.9 : 7;
   for (const h of hepsi) { if (h.Dead || !this.ErDusman(m, h)) continue; const k = uz(h.Pos, m.Pos); if (k < u) (u = k), (en = h); }
   return en;
 });
@@ -218,11 +223,11 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
 
 /* ================================================================ Ekran */
 const YAZI = {
-  basla: (n, i) => (i ? ["Sınır Savunması", "Düşman ocağa yürüyor. Yanaştırma"] : ["Yaratık İstilası", "Ocağa yürüyorlar. Söndürmeden durdur"]),
+  basla: (n, i) => [["Yaratık İstilası", "Ocağa yürüyorlar. Söndürmeden durdur"], ["Sınır Savunması", "Düşman ocağa yürüyor. Yanaştırma"], ["Kapıdalar!", "Lonca ateşini söndürtme"]][i],
   dalga: (n) => [`${n}. dalga`, "Ocağa varan onu söndürür"],
   son: (n, i) => ["Son dalga", i ? "Komutanları geldi" : "Başları önde yürüyor"],
-  bitti: (n, i) => [i ? "Sınır tutuldu!" : "İstila durduruldu!", `${"★".repeat(n)}${"☆".repeat(3 - n)}  Ödülün çantanda`],
-  sondu: () => ["Ocak söndü", "Bir dahaki sefere daha erken yetiş"],
+  bitti: (n, i) => [["İstila durduruldu!", "Sınır tutuldu!", "Merkez ayakta!"][i], `${"★".repeat(n)}${"☆".repeat(3 - n)}  Ödülün çantanda`],
+  sondu: (n, i) => (i === 2 ? ["Lonca ateşi söndü", "Üyeler yeniden yakıyor. Yarın yine gelirler"] : ["Ocak söndü", "Bir dahaki sefere daha erken yetiş"]),
   kapandi: () => ["Dağıldılar", "Süre doldu"],
 };
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
@@ -233,7 +238,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     B.children[0].textContent = CANLI[o.Id].ad;
     B.querySelector("u").style.width = o.N + "%";
     B.querySelector("u").className = o.N >= 75 ? "" : o.N >= 40 ? "orta" : "az";
-    B.children[2].textContent = `Ocak %${o.N} · Dalga ${o.Flag}/${o.Dur}`;
+    B.children[2].textContent = `${o.Id === 2 ? "Lonca ateşi" : "Ocak"} %${o.N} · Dalga ${o.Flag}/${o.Dur}`;
     return;
   }
   if (o.S === "temiz") return h.Toast(`${o.N}. dalga bitti`, true);
@@ -260,6 +265,9 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   this.$isAlev = U.Time.time + 0.07;
   const v = this.Views.a.find((v) => v.Snap.Kind === 1 && this.session.Data.Monsters.a[v.Snap.Def].Id === "is_ocak");
   if (!v) return;
+  /* Ocak kamerayla kahraman arasında kalınca seyrelir */
+  const go = this.Find(v.Snap.Id);
+  if (go && !go.$kes) (go.$kes = true), go.gameObject.$o.traverse((q) => { if (q.isMesh && q.material && !Array.isArray(q.material)) q.material = kesik(q.material); });
   const x = -v.Pos.X, z = v.Pos.Z, y = FX.yuk(x, z), k = v.Snap.Hp / Math.max(1, v.Snap.MaxHp), a = Math.random() * 6.28, r = FX.ara(0, 0.45);
   FX.zerre(FX.S.isilti, x + Math.cos(a) * r, y + 1.5, z + Math.sin(a) * r, { ...FX.renkli([1, 0.55 + 0.25 * k, 0.2], 1.2), vy: 1.4 + 1.6 * k, om: 0.9, b0: 0.32 * (0.4 + k), b1: 0.05, gi: 0.1, ci: 0.5 });
 });

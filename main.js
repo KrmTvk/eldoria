@@ -107,6 +107,7 @@ import "./ev.js";
 import "./koleksiyon.js";
 import "./yanki.js";
 import "./bugun36.js";
+import "./merkez.js";
 import "./sayac.js";
 import "./yaratik_kitabi.js";
 import "./yukle.js";

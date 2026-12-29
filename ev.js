@@ -15,6 +15,7 @@ import { ZINDAN, zindanSayi } from "./zindan.js";
 import { bitenBolum } from "./gorev.js";
 import { cevrimici, ar } from "./arkadas.js";
 import { el, sayi, gunNo, kar } from "./cuzdan.js";
+import { kesik } from "./kamera.js";
 const { U, E, assets } = window.eldoria;
 const W = E.World.prototype, P0 = PLAN.ev, YER = EKYER.find((d) => d.id === "ev");
 const uz = (a, b, c, d) => Math.hypot(a - c, b - d);
@@ -187,6 +188,8 @@ export const boya = (g, ad, f) => {
   const l = assets.models[ad]?.parts?.filter((q) => q.yap).map((q) => q.geometry.attributes.position.count);
   if (l?.length) g.$o.traverse((x) => { if (x.isMesh && l.includes(x.geometry.attributes.position.count)) x.material = YAP[ad + f] ??= globalThis.$doku.yaprak(PAL[f], null, ad); });
 };
+/** Kamerayla kahraman arasına girince seyrelsin (kamera.js) */
+export const seyrelt = (o) => o.traverse((x) => { if (x.isMesh && x.material && !Array.isArray(x.material) && !x.material.$yaprak) x.material = kesik(x.material); });
 const dik = (w, ad, x, z, yon, s, f, yk = 0) => {
   if (!assets.models[ad]) return null;
   const g = assets.spawn(ad, w.transform), X = P0.x + x, Z = P0.z + z;
@@ -194,6 +197,7 @@ const dik = (w, ad, x, z, yon, s, f, yk = 0) => {
   g.transform.rotation = U.Quaternion.Euler(0, yon, 0);
   g.transform.localScale = new U.Vector3(s, s, s);
   boya(g, ad, f);
+  seyrelt(g.$o);
   G.l.push(g);
   return g;
 };

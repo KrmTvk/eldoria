@@ -9,7 +9,29 @@ const cevre = ({ y, r, ekle, dolu }) => (m, i, R, n, bas, s, f, atla = [], { bak
     dolu.push([x, w, 1.1 * s]);
   }
 };
+/* 3.7.0 lonca merkezi: sur, kapı ve köşe kuleleri, dışarıda orman ve dağlar. İçerideki binaları merkez.js diker */
+const lonca = (f) => ({ r, ekle, dolu }) => {
+  const V = f === 1, san = V ? "banner_ice" : "banner_shadow";
+  for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.2832 + 0.0785, d = (a * 57.2958) % 360; if (Math.abs(d - 180) < 14) continue; ekle("wall", Math.sin(a) * 38.8, 1 + Math.cos(a) * 38.8, d, 1, f); }
+  ekle("gatehouse", 0, -37.4, 0, 0.72, f);
+  for (const k of [-1, 1]) {
+    ekle("tower", k * 8.6, -37.2, 0, 0.74, f);
+    for (const d of [62, 118]) { const a = (d * k) / 57.2958; ekle("tower", Math.sin(a) * 38.4, 1 + Math.cos(a) * 38.4, 0, 0.72, f); }
+    for (const z of [-44, -52]) ekle(san, k * 4.6, z, 0, 1.05, f);
+    ekle("brazier", k * 4.4, -32.4, 0, 1, f); ekle(V ? "fener" : "kara_fener", k * 4.5, -20.4, k > 0 ? 180 : 0, 0.95, V ? 3 : f); ekle(V ? "fener" : "kara_fener", k * 4.5, -11.6, k > 0 ? 180 : 0, 0.95, V ? 3 : f);
+    dolu.push([k * 8.6, -37.2, 4]);
+  }
+  ekle("yol_tabelasi", 6.4, -47, 200, 1, 3); ekle("cart", -8, -48.6, 30, 1, 3); ekle("crate", -10.4, -47, 12, 1, 3); ekle("barrel", -10.8, -48.4, 0, 1, 3);
+  const AG = V ? ["oak", "pine_b", "pine_a", "oak", "pine_a"] : ["shadow_tree", "dead_tree", "pine_b", "shadow_tree", "lanetli_agac"];
+  for (let n = 0, i = 0; n < 60 && i < 4000; i++) { const a = r() * 6.2832, u = 46 + r() * 34, x = Math.sin(a) * u, w = Math.cos(a) * u, m = AG[n % 5]; if ((Math.abs(x) < 7 && w < 0) || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < 3.6 + t)) continue; ekle(m, x, w, r() * 360, (m === "lanetli_agac" ? 0.55 : 1.1) + r() * 0.5, V ? 1 : 2); dolu.push([x, w, 1.6]); n++; }
+  const YER_ = V ? ["grass", "flowers", "grass", "bush", "grass"] : ["grass", "mushroom", "grass", "flowers", "fern"];
+  for (let i = 0; i < 90; i++) { const a = r() * 6.2832, u = 17.5 + r() * 16, x = Math.sin(a) * u, w = 1 + Math.cos(a) * u; if ((Math.abs(x) < 14 && w > 10) || Math.hypot(x + 22, w + 12) < 9.4 || Math.hypot(x - 22, w + 12) < 9.4 || Math.hypot(Math.abs(x) - 25, w - 13) < 9.6 || (Math.abs(x) < 5 && w < 0)) continue; ekle(YER_[i % 5], x, w, r() * 360, 0.8 + r() * 0.6, f); }
+  if (!V) for (const [x, z, s] of [[-33, -1, 1.5], [33, 1, 1.3], [-14, -30, 1.1], [15, -30.6, 1.3], [-30, 27, 1.7], [31, 26, 1.5]]) ekle("crystal", x, z, r() * 360, s, 2);
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.1; ekle(V ? (i % 3 ? "mountain" : "peak") : (i % 3 ? "spire" : "peak"), Math.sin(a) * 176, Math.cos(a) * 176, r() * 360, 0.85 + r() * 0.4, f); }
+};
 export const SUS = {
+  lmv: lonca(1),
+  lmd: lonca(2),
   /* 3.6.0 kişisel ev: taş duvar, güney kapısı, dışarıda ağaçlar ve dağlar. İçerisi boş kalır, eşyayı oyuncu koyar (ev.js) */
   ev(o) {
     const { r, ekle, dolu } = o;

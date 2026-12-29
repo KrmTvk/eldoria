@@ -179,6 +179,8 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["merkez", "Lonca merkezi", "Loncanın surla çevrili arazisi: Büyük Salon ve beş bina. Malzeme getir, binaları büyüt; güçleri hep seninle. Katıldığın loncanın merkezi zaten kurulu. Lonca penceresinde Merkez'e bas."],
+  ["savunma", "Merkez baskını ve şölen", "Günde bir kez boruyu çal, lonca arkadaşlarınla kapıya dayananları kov. Günde bir şölen bir saat güç verir. Kuklada hasarını ölç, üyelerle yarış. Kupaların meydana dikilir."],
   ["kalp_kristali", "Ejderha Kalbi, son bölüm", "İki krallığın yarıları ortak topraklarda buluşuyor. Bekçiyi geçince Kalbin nerede atacağına sen karar verirsin. Kararın bir unvan ve küçük bir güç bırakır."],
   ["istila", "Yaratık istilaları", "Kırk dakikada bir yaratıklar bölgendeki ocağa yürür. Dört dalgayı durdur. Ocak ne kadar sağlam kalırsa ödülün o kadar büyür."],
   ["savunma", "Sınır savunması", "İki saatte bir düşman krallığın savaşçıları sınır ocağına dayanır. Beş dalga, sonunda komutanları gelir."],
