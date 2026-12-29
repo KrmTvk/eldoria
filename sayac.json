@@ -10,5 +10,6 @@
 {"ad":"Sağlam ve net oyun","yazi":"Kapanma, netlik, grubun binmesi, OTO ayarları","ikon":"gear","bitti":1},
 {"ad":"Işık ve malzeme","yazi":"HDRI, PBR, Normal Map, Shadow Map, Ambient Occlusion","ikon":"gunes","bitti":1},
 {"ad":"Hava ve görüntü","yazi":"Atmospheric Scattering, Particle System, Bloom, Color Grading","ikon":"isik_ozu","bitti":1},
-{"ad":"Zemin ve doğa","yazi":"Displacement, Instancing, Blender ağaçları, kayalar, su","ikon":"ore","bitti":1}
+{"ad":"Zemin ve doğa","yazi":"Displacement, Instancing, Blender ağaçları, kayalar, su","ikon":"ore","bitti":1},
+{"ad":"Kahramanlar ve yaratıklar","yazi":"Kumaş, metal, mücevher, kürk, deri ve pul","ikon":"yuz_ejder","son":"2026-12-30T06:00:00+03:00"}
 ]}
