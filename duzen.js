@@ -179,11 +179,7 @@ const satir = (x, burasi) => {
   if (x.k !== burasi) d.append(Object.assign(el("i", "sh-kanal", kad), { style: `color:${renk};border-color:${renk}66` }));
   const ad = Object.assign(el("button", "sh-ad", x.ad), { style: `color:${k ? SANCAK[k.f] : "#ffd98a"}` });
   if (k && !k.ben) ad.append(el("small", "", " Sv " + k.sv));
-  if (k?.o) ad.addEventListener("click", () => {
-    D.kanal = "fisilti";
-    D.kime = x.ad;
-    oyun().Panels.Rebuild();
-  });
+  if (k?.o) ad.addEventListener("click", () => window.eldoria.$profilAc?.(x.ad)); // profilinden mesaj yazılır, eklenir ya da engellenir
   d.append(ad, el("span", "sh-yazi", x.m));
   return d;
 };
@@ -201,7 +197,7 @@ yontem(E.Panels, "Chat", function (eski) {
     cubuk.append(b);
   }
   const l = D.log.filter((x) => gorunur(x, c.Name)).slice(-60);
-  const ust = el("div", "sh-ust", el("span", "", D.kanal === "fisilti" ? `${D.kime} ile aranızda` : "Fısıldamak için bir isme dokun"));
+  const ust = el("div", "sh-ust", el("span", "", D.kanal === "fisilti" ? `${D.kime} ile aranızda` : "Profili için bir isme dokun"));
   if (sus) sus.className = "sh-sus", ust.append(sus);
   B.replaceChildren(cubuk, ust, ...l.map((x) => satir(x, D.kanal)));
   if (!l.length) B.append(el("p", "sh-bos", D.kanal === "genel" ? "Birazdan konuşmaya başlarlar. İlk selamı sen de verebilirsin." : D.kanal === "fisilti" ? `${D.kime} ile yalnız ikiniz konuşursunuz.` : `${KANAL[D.kanal][0]} kanalında henüz yazan yok.`));

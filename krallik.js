@@ -7,7 +7,7 @@ import { SINIF_SIRA } from "./oyuncular.js";
 import { YOL, YOL_SIRA, karakteri, kuzgunTasi } from "./yol.js";
 import { DEFTER } from "./yasam.js";
 import { EK_CANAVAR } from "./diyar.js";
-import { anaId, ANA_ZINCIR, bolumGorevleri } from "./gorev.js";
+import { anaId, ANA_ZINCIR, bolumGorevleri, BOLUMLER } from "./gorev.js";
 const { U, E } = window.eldoria;
 
 /* ================================================================ Krallıklar */
@@ -370,7 +370,7 @@ sar(E.RoomHost, "Must", (eski, t) => t === "tsn" || eski(t));
 
 /* ================================================================ Zincirin akışı: her adım bir öncekinin bittiği yerde başlar */
 const OTO = /_s04$/;
-const bolumu = (k, id) => [1, 2, 3, 4, 5, 6].find((b) => bolumGorevleri(k, b).at(-1) === id) ?? 0;
+const bolumu = (k, id) => BOLUMLER.find((b) => bolumGorevleri(k, b).at(-1) === id) ?? 0;
 const serbest = (w, fn) => { const y = w.NearNpcId; w.NearNpcId = () => true; try { fn(); } finally { Object.hasOwn(w, "NearNpcId") ? delete w.NearNpcId : (w.NearNpcId = y); } };
 const siradaki = (w, p) => {
   const id = ANA_ZINCIR[p.C.Faction.Id]?.find((x) => !p.C.Completed.Contains(x)), g = id && w.Data.Quest(id);

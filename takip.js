@@ -1,7 +1,7 @@
 // ELDORIA 1.15.0: görev takibi. Göreve dokununca karakter oraya yürür (gerekirse diyar değiştirir), varınca işe başlar;
 // görev bitince teslim edeceği kişiye kendiliğinden gider. Çubuğa dokunmak ya da göreve yeniden dokunmak durdurur.
 import { yontem, Text, Btn, KOMUT, buyruklar, oyun, V } from "./yenilikler.js";
-import { DIYARLAR, KENTLER, diyar, acikMi, gecNo, kentBul, kampi } from "./diyar.js";
+import { DIYARLAR, KENTLER, KAPILAR, diyar, acikMi, gecNo, kentBul, kampi } from "./diyar.js";
 import { A } from "./sade.js";
 const { U, E } = window.eldoria;
 const GR = E.GameRoot.prototype;
@@ -81,6 +81,12 @@ yontem(E.GameRoot, "WalkToGoal", function (eski) {
 const TOPLA = { ice_s03: "bz_domuz" };
 yontem(E.GameRoot, "Goal", function (eski, t) {
   const s = this.Session, c = s?.InWorld ? s.Self : null, q = c?.Tracked(s.Data, {}), id = q && TOPLA[q.Id];
+  /* Zindan işi: kapısı kendi bölgendeyse oraya; kapıya varınca zindanın penceresi açılır */
+  if (q?.ObjectiveType === "zindan" && c.Quests.ContainsKey(q.Id) && !c.QuestReady(q)) {
+    const no = window.eldoria.$zindanNo?.(q.Target), k = KAPILAR.find((x) => x.g.zindan === no && (!x.d.k || x.d.k === c.Faction.Index));
+    t.v = null;
+    return k ? V(k.x, k.z) : null;
+  }
   if (!id || !c.Quests.ContainsKey(q.Id) || c.QuestReady(q)) return eski(t);
   let en = null, u = 1e9;
   for (const h of s.Data.Zone.Spawns.a) if (h.MonsterId === id) { const k = uz(h.Center, s.SelfPos); if (k < u) (u = k), (en = h); }
@@ -465,6 +471,7 @@ const simge = (veri, c, q) => {
     case "soldier": return "sword";
     case "spec": return "person";
     case "trial": return "whirl";
+    case "zindan": return "kalp_kristali";
     default: return "sohbet";
   }
 };

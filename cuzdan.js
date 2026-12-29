@@ -14,6 +14,8 @@ export const gunNo = () => Math.floor((simdi() + 10800) / 86400);
 export const haftaNo = () => Math.floor((gunNo() + 3) / 7);
 /** Haftanın bitmesine kaç saniye var */
 export const haftaKalan = () => ((haftaNo() + 1) * 7 - 3) * 86400 - 10800 - simdi();
+/** Uzun süre: iki günden çoksa gün, değilse saat ve dakika */
+export const uzunSure = (n) => (n >= 172800 ? `${Math.floor(n / 86400)} gün` : n >= 3600 ? `${Math.floor(n / 3600)} sa ${Math.floor((n % 3600) / 60)} dk` : `${Math.max(1, Math.ceil(n / 60))} dk`);
 export const sayi = (n) => Math.round(n ?? 0).toLocaleString("tr-TR");
 export const kar = (n) => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 

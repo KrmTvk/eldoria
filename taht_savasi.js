@@ -88,7 +88,7 @@ ETKINLIK.lonca = {
     s.bitis = this.Time + SURE;
     const p = burada[0];
     for (let i = 0; i < KISI; i++) this.TahtEr(s, false, p);
-    for (let i = 0; i < Math.max(2, KISI - 1 - (p.Grup?.length ?? 0)); i++) this.TahtEr(s, true, p);
+    for (let i = 0; i < Math.max(2, KISI - 1 - (p.Grup?.length ?? 0)) + (window.eldoria.$ittifakDost?.(p.C) ?? 0); i++) this.TahtEr(s, true, p); // müttefik loncalar da adam yollar
   },
   adim(burada, s) {
     if (s.faz !== "savas" || !burada.length) return;

@@ -60,10 +60,10 @@ export const MENU_EK = [];
 /** Rehber'de aranan eşyanın nereden geldiği: [kimlik deseni, yazı] */
 export const KAYNAK = [];
 const MENU_BOLUM = [
-  ["Savaş", ["Grup", "Zindanlar", "Dünya Bossları", "Lonca", "Kanlı Sınır", "Hâkimiyet", "Kale", "Köprü", "Kızıl Ova", "Etkinlikler", "Arena", "Gök Avı"]],
-  ["Karakter", ["Karakter", "Hikâye", "Çanta", "Beceriler", "Cüzdan", "Zindan ocağı", "Kese", "Simya", "Dönüşüm", "Kostüm", "Yoldaşlar", "Binekler", "Başarımlar"]],
-  ["Dünya", ["Harita", "Görevler", "Rehber", "Defter", "Balıkçılık", "Deniz", "Madenler", "Bilge", "Depo"]],
-  ["Topluluk", ["Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
+  ["Savaş", ["Grup", "Zindanlar", "Akınlar", "Dünya Bossları", "Kanlı Sınır", "Hâkimiyet", "Kale", "Kırık Taht", "Köprü", "Kızıl Ova", "Arena", "Gök Avı", "Etkinlikler"]],
+  ["Karakter", ["Karakter", "Profil", "Hikâye", "Çanta", "Beceriler", "Yoldaşlar", "Binekler", "Meslekler", "Kostüm", "Dönüşüm", "Simya", "Kese", "Zindan ocağı", "Cüzdan", "Başarımlar", "Koleksiyon"]],
+  ["Dünya", ["Görev Panosu", "Sezon", "Harita", "Görevler", "Evim", "Rehber", "Defter", "Balıkçılık", "Deniz", "Madenler", "Bilge", "Depo"]],
+  ["Topluluk", ["Arkadaşlar", "Lonca", "Sohbet", "Pazar", "Takas", "Evlilik", "Sıralama", "Ayarlar"]],
 ];
 export const MENU_SAAT = [];
 /* ---------- Kayıt ---------- */
@@ -495,7 +495,7 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
 sar(E.RoomHost, "Must", (eski, t) => eski(t) || ["yok", "yum", "tls", "dft", "yrk", "dev", "blk"].includes(t));
 
 /* ---------- Görünüm: yoldaş ---------- */
-const yoldasKur = (no, ust, f) => {
+export const yoldasKur = (no, ust, f) => {
   const d = YOLDASLAR[no];
   const v = E.Art.Spawn(d.model, ust).GetComponent(E.EntityVisual);
   v.Setup(d.olcek, d.model === "dragon" ? 0 : 3, d.renk ? new U.Color(...d.renk) : U.Color.white);
@@ -511,7 +511,7 @@ const yoldasKur = (no, ust, f) => {
     }
   return k;
 };
-const yoldasOyna = (k, dt, kosar) => {
+export const yoldasOyna = (k, dt, kosar) => {
   const n = U.Time.time;
   const { d, v } = k;
   v.player?.Play(kosar && !d.ucar ? "Run" : "Idle", true, false, kosar ? 1.25 : 1);
@@ -521,7 +521,7 @@ const yoldasOyna = (k, dt, kosar) => {
   if (d.model === "dragon") k.kanat.forEach(([b, q], i) => (b.quaternion.copy(q), b.rotateZ((i % 2 ? -1 : 1) * Math.sin(n * (kosar ? 13 : 9) - (i >> 1) * 0.7) * (i >> 1 ? 0.4 : 0.8))));
   else if (d.model === "baykus") k.kanat.forEach((g, i) => (g.transform.localRotation = U.Quaternion.Euler(0, 0, (i ? -1 : 1) * (8 + vur * 44))));
 };
-const yoldasSil = (k) => k && U.Object.Destroy(k.v.gameObject);
+export const yoldasSil = (k) => k && U.Object.Destroy(k.v.gameObject);
 
 /* ---------- Görünüm: takla ---------- */
 /* Gövde toplanır (dizler göğse, çene içe), kalçanın çevresinde öne doğru bir tur döner, sonra açılır. */

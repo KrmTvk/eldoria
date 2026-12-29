@@ -17,7 +17,8 @@ KAYNAK.push(
 );
 
 /* ---------- Bugün ---------- */
-/** [simge, ad, durum, bitti mi, nereye] */
+/** [simge, ad, durum, bitti mi, nereye]; sonradan gelen sistemler BUGUN listesine kendi satırını ekler (bugun36.js) */
+export const BUGUN = [];
 const liste = (c) => {
   const L = c.Level, l = [], g = c.Ek.g, sandik = g?.t === bugun() ? g.o : [0, 0, 0, 0];
   l.push(["chest", "Günün buyrukları", sandik[3] ? "Sandığını açtın" : `${sandik[0] + sandik[1] + sandik[2]}/3 ödül`, !!sandik[3], () => oyun().Menu("etkinlik")]);
@@ -50,6 +51,7 @@ const liste = (c) => {
   if (L >= 10 && c.Ek.dz?.g) { const m = c.Ek.sy?.d?.[0] === gunNo() ? c.Ek.sy.d[2] : 0, n = (m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1); l.push(["pusula", "Deniz işleri", `${n}/3 ödül`, n >= 3, () => ((oyun().Panels.$dnSekme = "isler"), oyun().Menu("deniz"))]); }
   const ev = evDurum(c);
   if (ev) l.push(["evlilik", "Hediye", `${ev[4]}/3 hediye`, ev[4] >= 3, "evlilik"]);
+  for (const f of BUGUN) { const x = f(c); if (x) l.push(x); }
   return l;
 };
 const eski = PENCERE.rehber;

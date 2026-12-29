@@ -4,8 +4,13 @@ import { TOZ, xpTaban } from "./yenilikler.js";
 import { YUMURTA } from "./yasam.js";
 import { DIYARLAR, kampi } from "./diyar.js";
 import { ANA, KISILER } from "./senaryo_metin.js";
+import { BOLUM7 } from "./bolum7.js";
 const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi", PARCA = "efsane_parcasi";
 
+/* 3.6.0: yedinci bölüm, iki krallığın hikâyesini tek yerde bitirir */
+for (const k of ["ice", "shadow"]) ANA[k][7] = BOLUM7[k];
+export const BOLUM_SAYI = 7;
+export const BOLUMLER = Array.from({ length: BOLUM_SAYI }, (_, i) => i + 1);
 export const HIKAYE_SIRA = DIYARLAR.map((d) => d.id);
 /* 3.1.0 ve 3.2.0'da iki krallığın bölümleri yeniden yazıldı; bitmiş eski görevlerle (ice_b203) karışmasın diye kimlikleri k'lidir (ice_k203) */
 export const anaId = (k, b, n) => `${k}_k${b}${String(n).padStart(2, "0")}`;
@@ -15,10 +20,10 @@ const ilkNo = (b) => (b === 1 ? 7 : 1);
 export const bolumGorevleri = (k, b) => [...(b === 1 ? [1, 2, 3, 4, 5, 6].map((n) => `${k}_s0${n}`) : []), ...(ANA[k][b] ?? []).map((_, i) => anaId(k, b, i + ilkNo(b)))];
 export const bolumIlerleme = (c, b) => { const l = bolumGorevleri(c.Faction.Id, b); let n = 0; while (n < l.length && c.Completed.Contains(l[n])) n++; return n; };
 export const bolumBitti = (c, b) => bolumIlerleme(c, b) >= bolumGorevleri(c.Faction.Id, b).length;
-/** Kaç bölüm bitti (0-6) */
-export const bitenBolum = (c) => { let b = 0; while (b < 6 && bolumBitti(c, b + 1)) b++; return b; };
+/** Kaç bölüm bitti (0-7) */
+export const bitenBolum = (c) => { let b = 0; while (b < BOLUM_SAYI && bolumBitti(c, b + 1)) b++; return b; };
 /** Zincirin tamamı: [kimlik, bölüm, sıra] */
-export const ANA_ZINCIR = Object.fromEntries(["ice", "shadow"].map((k) => [k, [1, 2, 3, 4, 5, 6].flatMap((b) => bolumGorevleri(k, b))]));
+export const ANA_ZINCIR = Object.fromEntries(["ice", "shadow"].map((k) => [k, BOLUMLER.flatMap((b) => bolumGorevleri(k, b))]));
 /* Sahnesi olan görevler: teslimde konuşma penceresi yerine sahne oynar (senaryo.js) */
 export const ANA_SAHNE = {};
 
@@ -59,15 +64,15 @@ window.eldoria.hazirla = (metin) => {
   /* Ödül: iki adım arasındaki seviyelerin istediği deneyimin beşte ikisi; gerisi av, yan iş ve günlük işlerden */
   const yeni = [];
   for (const k of ["ice", "shadow"]) {
-    const l = [1, 2, 3, 4, 5, 6].flatMap((b) => (ANA[k][b] ?? []).map((g, i) => ({ id: anaId(k, b, i + ilkNo(b)), b, g })));
+    const l = BOLUMLER.flatMap((b) => (ANA[k][b] ?? []).map((g, i) => ({ id: anaId(k, b, i + ilkNo(b)), b, g })));
     let parca = 0;
     l.forEach(({ id, b, g: [ad, veren, alan, sv, tur, hedef, adet, etiket, yazi, son, sahne] }, i) => {
-      const sonraki = l[i + 1]?.g[3] ?? sv + 1, m = mon[hedef], dunya = m?.boss && DIYARLAR.some((d) => d.dunya && d.dev[0] === hedef), iri = !!m?.boss || !!m?.title;
+      const sonraki = l[i + 1]?.g[3] ?? sv + 1, m = mon[hedef], dunya = m?.boss && DIYARLAR.some((d) => d.dunya && d.dev[0] === hedef), iri = !!m?.boss || !!m?.title || tur === "zindan";
       let ara = 0;
       for (let s = sv; s < sonraki; s++) ara += xpTaban(s);
       const xp = Math.round(Math.max(xpTaban(sv) * ({ talk: 0.05, open: 0.08 }[tur] ?? (iri ? 0.2 : 0.12)), ara * 0.4));
       const T = takim(sv), items = [];
-      if (iri) items.push({ item: T[0] + "~d", n: 1 }, { item: TOZ, n: sv > 22 ? 8 : 4 }, ...(dunya ? [{ item: PARCA, n: { 45: 3, 65: 5, 100: 12 }[m.level] ?? 3 }] : m.boss && b > 3 ? [{ item: PARCA, n: [3, 5, 12][b - 4] }] : []));
+      if (iri) items.push({ item: T[0] + "~d", n: 1 }, { item: TOZ, n: sv > 22 ? 8 : 4 }, ...(tur === "zindan" ? [{ item: PARCA, n: 20 }, { item: "kalp_kristali", n: 6 }] : dunya ? [{ item: PARCA, n: { 45: 3, 65: 5, 100: 12 }[m.level] ?? 3 }] : m?.boss && b > 3 && b < 7 ? [{ item: PARCA, n: [3, 5, 12][b - 4] }] : []));
       else if (tur === "talk") items.push({ item: "health_potion", n: 5 }, { item: "mana_potion", n: 3 });
       else items.push({ item: T[[2, 8, 9, 1, 4, 5, 3, 6, 7, 10][parca++ % 10]] + "~n", n: 1 }, tur === "open" ? { item: b % 2 ? KITAP : YUMURTA, n: 1 } : { item: EFSUN, n: 1 });
       if (sahne) ANA_SAHNE[id] = sahne;

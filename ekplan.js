@@ -108,6 +108,14 @@ export const PLAN = {
     kapi: [[-13.3, -19.3, -48.7, 1.02, 1], [-14.9, -0.3, 84.6, 1, 2], [21.8, 19.7, -30.3, 1.05, 3]],
     oda: ["Kızıl Damar", "Atan Duvarlar", "Son Eşik", "Ejderha Kalbi"],
   },
+  /* 3.6.0: kişisel ev. Duvarla çevrili bahçe; ev kuzeyde, kapı güneyde. Eşyanın yerleri ev_yer.js'te */
+  ev: {
+    x: -1200, z: -1200, tur: "tepe", h: 7, egim: 30, giris: [0, -20, 0],
+    daire: [[0, 0, 23.6, 0], [0, 0, 12, 0]],
+    yol: [[0, -33, 0, 0, 2.6, 0]],
+    kapi: [],
+    oda: ["Bahçe"],
+  },
   meclis: {
     x: -1200, z: 1200, tur: "tepe", h: 15, egim: 24, giris: [0, -40, 0],
     daire: [[0, 0, 34, 0], [0, -42, 9, 0]],

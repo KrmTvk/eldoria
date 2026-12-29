@@ -10,6 +10,17 @@ const cevre = ({ y, r, ekle, dolu }) => (m, i, R, n, bas, s, f, atla = [], { bak
   }
 };
 export const SUS = {
+  /* 3.6.0 kişisel ev: taş duvar, güney kapısı, dışarıda ağaçlar ve dağlar. İçerisi boş kalır, eşyayı oyuncu koyar (ev.js) */
+  ev(o) {
+    const { r, ekle, dolu } = o;
+    for (let i = 0; i < 44; i++) { const a = (i / 44) * 6.2832 + 0.0714, d = (a * 57.2958) % 360; if (Math.abs(d - 180) < 8.6) continue; ekle("el_duvari", Math.sin(a) * 25, Math.cos(a) * 25, d, 1, 3); }
+    for (const k of [-1, 1]) { ekle("gate_post", k * 3.5, -25.2, 0, 0.92, 3); ekle("fener", k * 4.6, -21.6, k > 0 ? 180 : 0, 0.9, 3); ekle("saman", k * 6, -29.4, k * 40, 1, 3); }
+    ekle("arch", 0, -25.2, 0, 1.2, 3); ekle("yol_tabelasi", 5.4, -31, 200, 1, 3); ekle("cart", -7.4, -31.6, 30, 1, 3);
+    for (const k of [-1, 1]) for (let i = 0; i < 9; i++) { ekle("flowers", k * 15.6 + (r() - 0.5) * 3.6, 9.4 + (r() - 0.5) * 3.6, r() * 360, 1.1 + r() * 0.6, i % 3); ekle(i % 4 ? "flowers" : "bush", k * 7.4 + (r() - 0.5) * 2.8, -17 + (r() - 0.5) * 2.8, r() * 360, 0.8 + r() * 0.5, (i + 1) % 3); }
+    for (let n = 0, i = 0; n < 62 && i < 4000; i++) { const a = r() * 6.2832, u = 30 + r() * 34, x = Math.sin(a) * u, w = Math.cos(a) * u; if ((Math.abs(x) < 6 && w < 0) || dolu.some(([p, q, t]) => Math.hypot(x - p, w - q) < 3.4 + t)) continue; ekle(["oak", "pine_b", "pine_a", "oak", "kiraz"][n % 5], x, w, r() * 360, 1.05 + r() * 0.7, 1); dolu.push([x, w, 1.2]); n++; }
+    for (let i = 0; i < 46; i++) { const a = r() * 6.2832, u = 13.8 + r() * 10, x = Math.sin(a) * u, w = Math.cos(a) * u; if (Math.abs(x) < 9 && w > 8) continue; ekle(i % 5 ? "grass" : "flowers", x, w, r() * 360, 0.8 + r() * 0.5, 1); }
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.1; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 168, Math.cos(a) * 168, r() * 360, 0.85 + r() * 0.4, 1); }
+  },
   kurt(o) {
     const { ekle, serp, dolu, r } = o, koy = (m, x, w, don, s = 1, f = 1, t = 1.4) => { ekle(m, x, w, don, s, f); dolu.push([x, w, t]); };
     koy("pence_tasi", 1, 72, 180, 1.5, 1, 3); koy("ribs", 13.4, 63, 60, 1.35, 3, 3); koy("skull", -11.8, 65.6, 150, 0.95, 3, 2); koy("ribs", 38.6, 8, 20, 1.1, 3, 3);

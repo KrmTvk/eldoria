@@ -149,7 +149,7 @@ yontem(E.World, "KillMonster", function (eski, m, ...a) {
 /* Kilitliyken yarığa vurulmaz, açılınca OTO önce ona döner */
 yontem(E.World, "StepAutoHunt", function (eski, p) {
   const S = this.$oy;
-  p.$oncelik = 0;
+  if (!p.$isHedef) p.$oncelik = 0; // istila.js kendi hedefini seçtiyse ona dokunma
   if (S?.dalga && !p.Dead && uz(p.Pos, S.y) < 34) {
     const t = this.FindMonster(p.Target), k = S.faz === "acik" ? S.m : t && !t.Dead && S.dus.includes(t) ? t : canli(S.dus).sort((a, b) => uz(a.Pos, p.Pos) - uz(b.Pos, p.Pos))[0];
     if (k && !k.Dead) p.$oncelik = k.Id;

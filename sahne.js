@@ -96,8 +96,8 @@ const kapat = (bitti) => {
 };
 
 /** İki yol arasında karar: önce seçilir, sonra onaylanır. */
-export const secimSor = ({ baslik, sec, bul, bak, son }) => {
-  sahneOynat({ satir: [{ yazi: baslik }], bul, bak, son: null });
+export const secimSor = ({ baslik, sec, bul, bak, son, kam }) => {
+  sahneOynat({ satir: [{ yazi: baslik, kam }], bul, bak, son: null });
   const { el, secim } = K.el;
   K.secili = -1;
   el.classList.add("secimde");

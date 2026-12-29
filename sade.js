@@ -15,7 +15,7 @@ const DUZEY = [
 const TANIM = {
   net: [0, 3], golge: [2, 2], cim: [2, 3], uzak: [1, 2], parla: [1, 1], hava: [1, 1], halk: [1, 2],
   dugme: [1, 2], saydam: [0, 2], isim: [1, 2], sohbet: [1, 2], kazanc: [1, 2], hasar: [1, 1], gorev: [1, 1], kilitli: [0, 1], haber: [0, 1], kare: [0, 1],
-  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1], takip: [1, 1], kalk: [1, 1],
+  otoiksir: [0, 1], iksir: [0, 1], solak: [0, 1], takip: [1, 1], kalk: [1, 1], suzgec: [1, 1],
 };
 const DUZEN = [
   { isim: 1, sohbet: 1, kazanc: 1, hasar: 1, gorev: 1, kilitli: 0, haber: 0, iksir: 0 },
@@ -59,6 +59,7 @@ function uygula(goruntu) {
   D.isim = ISIM[A.isim];
   D.hava = A.hava;
   D.halk = A.halk;
+  D.suzgec = A.suzgec;
   const h = govde();
   if (h) {
     const c = h.classList;
@@ -425,6 +426,7 @@ yontem(E.Panels, "Settings", function (eski) {
     sec("Düğme saydamlığı", ["Yok", "Az", "Çok"], A.saydam, Z("saydam"));
     sec("İsimler", ["Kapalı", "Yakın", "Hepsi"], A.isim, Z("isim"));
     sec("Sohbet satırı", ["Kapalı", "Tek", "Üç"], A.sohbet, Z("sohbet"));
+    ac("Kötü söz süzgeci", A.suzgec, Z("suzgec"), "Sohbette ve mesajlarda");
     sec("Kazanç yazıları", ["Kapalı", "Kısa", "Hepsi"], A.kazanc, Z("kazanc"));
     ac("Hasar sayıları", A.hasar, Z("hasar"));
     ac("Görev kutusu", A.gorev, Z("gorev"));

@@ -1,17 +1,17 @@
-// ELDORIA 3.2.0: ana senaryo. İki krallığın altışar bölümlük Hikâye penceresi, konuşma sahneleri, bölüm kartları, eski kahramana karşılama.
+// ELDORIA 3.6.0: ana senaryo. İki krallığın yedişer bölümlük Hikâye penceresi, konuşma sahneleri, bölüm kartları, eski kahramana karşılama.
 //   Birinci bölümün sahneleri burada, ötekiler senaryo_metin.js içinde (gorev.js toplar).
 import { yontem, Btn, KOMUT, oyun } from "./yenilikler.js";
 import { PENCERE, MENU_EK } from "./yasam.js";
 import { sahne, sahneOynat, perdeAc, sonra } from "./sahne.js";
 import { KRALLIK, bolum1 } from "./krallik.js";
-import { ANA_SAHNE, ANA_ZINCIR, bolumGorevleri, bolumIlerleme, bitenBolum, anaId } from "./gorev.js";
+import { ANA_SAHNE, ANA_ZINCIR, bolumGorevleri, bolumIlerleme, bitenBolum, bolumBitti, anaId, BOLUM_SAYI, BOLUMLER } from "./gorev.js";
 import { KISILER } from "./senaryo_metin.js";
 import { diyar, KENTLER } from "./diyar.js";
 const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
 
-/* ================================================================ Altı bölüm */
+/* ================================================================ Yedi bölüm */
 /* 3.1.0: Valtheria'nın hikâyesi bölge bölge ilerler, her bölümde Ejderha Kalbi'nden bir parça */
 const VAL_BOLUM = [
   ["İlk Parça", "Krallığının genç savaşçılarından biri olarak yola çık. Yeşilova'da toprağın altından kararmış taşlar çıkıyor.", 1],
@@ -20,6 +20,7 @@ const VAL_BOLUM = [
   ["Eldoria'nın Adı", "Ayaz Dağları'nda göl çatlıyor. Kalbin bir sahibi var ve onu hatırlayanlar hâlâ yaşıyor.", 50],
   ["Soğuk Güneş", "Güneş Tacı'nın rahipleri bir parçaya tapıyor. Işığı beslemek için insanların anılarını yakıyorlar.", 65],
   ["Düşmüş Taç", "Kraliyet Harabeleri'nde dört yüz yıldır tahtından kalkmayan bir kral, son parçayı göğsünde taşıyor.", 80],
+  ["İki Yarım, Bir Kalp", "On iki taş, iki krallık, tek oda. Karşı kıyıya bir fener yak, sonra ortak topraklardan Kalbin yanına in.", 99],
 ];
 const VAL_SOZ = [
   "İlk parça elinde. Onu gömdüren askerin miğferinde taç varmış.",
@@ -28,6 +29,7 @@ const VAL_SOZ = [
   "Eldoria bir ülkenin adı değil. Kalbin sahibinin adı.",
   "Beşinci parça da sende. Savaşın her çarpışması onları biraz daha ısıtıyor.",
   "Valtheria'nın altı parçası bir arada. Öteki yarısı Noxar'da ve ikisi aynı anda atıyor.",
+  "On iki taş bir arada. Kalp yeniden atıyor; nerede atacağına sen karar vereceksin.",
 ];
 /* 3.2.0: Drakonia'nın hikâyesi: Valtheria'nın gömdüğünü o ekti, içti, dövdü */
 const DRA_BOLUM = [
@@ -37,6 +39,7 @@ const DRA_BOLUM = [
   ["Gölgenin Adı", "Lanetli Orman'da gölgeler çalınıyor. Kör falcı Ophira, ağaçların kimi çağırdığını duyuyor.", 50],
   ["Sönmeyen Ocak", "Kızıl Çoraklık'ın ocakları iki orduya da silah döver. En dipteki dev ise bir zincir dövüyor.", 65],
   ["Ejderha Tahtı", "Tahtın altında son parçayı saklayan bir ejder, dört yüz yıldır herkese aynı soruyu soruyor.", 80],
+  ["İki Yarım, Bir Kalp", "On iki taş, iki krallık, tek oda. Karanlık bir kez de ışıkla konuşacak, sonra ortak topraklardan Kalbin yanına ineceksin.", 99],
 ];
 export const bolumleri = (k) => (k === "ice" ? VAL_BOLUM : DRA_BOLUM);
 const DRA_SOZ = [
@@ -46,6 +49,7 @@ const DRA_SOZ = [
   "Eldoria bir ülkenin adı değil. Üstünde yürüdüğün şeyin adı.",
   "Kor Devi silah değil, zincir dövüyormuş. Birinin uyandığını senden önce duymuş.",
   "Drakonia'nın altı parçası bir arada. Öteki yarısı Taçkent'te ve ikisi aynı anda atıyor.",
+  "On iki taş bir arada. Kalp yeniden atıyor; nerede atacağına sen karar vereceksin.",
 ];
 /* ================================================================ Birinci bölümün sahneleri. "ben" oyuncu, "o" karşısındaki, "" anlatıcı */
 const SAHNE = {
@@ -175,7 +179,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
         v
           ? "Krallığın yeni başkentindesin: saray, Oyuncu Pazarı, zanaat mahallesi, lonca ve görev merkezi. Güney kapısı Yeşilova'ya açılır; oradan Kraliyet Harabeleri'ne kadar altı bölge birbirine bağlı."
           : "Krallığın yeni başkentindesin: Karanlık Kale, Oyuncu Pazarı, Ustalar Meydanı, lonca merkezi ve görev komutanlığı. Güney kapısı Karaçalık'a açılır; oradan Ejderha Tahtı'na kadar altı bölge birbirine bağlı.",
-        B ? `Hikâyen yeniden yazıldı. ${b ? `Seviyenin altında kalan ${b} bölümü Hikâye penceresinde okuyabilirsin; senin` : "Senin"} sıran ${b + 1}. bölümde: ${B[0]}.` : "Hikâyen yeniden yazıldı. Altı bölümün hepsini Hikâye penceresinde okuyabilirsin.",
+        B ? `Hikâyen yeniden yazıldı. ${b ? `Seviyenin altında kalan ${b} bölümü Hikâye penceresinde okuyabilirsin; senin` : "Senin"} sıran ${b + 1}. bölümde: ${B[0]}.` : "Hikâyen yeniden yazıldı. Bitirdiğin bölümlerin hepsini Hikâye penceresinde okuyabilirsin.",
         `Eski kale, sınırda ${v ? "Sınır" : "Gece"} Kalesi adıyla duruyor. Seviyen, eşyaların ve altının seninle geldi.`,
       ],
     }));
@@ -183,7 +187,8 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
   }
   if (e.T === "blm" && c) {
     const k = c.Faction.Id, B = bolumleri(k), s = B[e.N];
-    return void sonra(1.1, () => kart({ arma: k, ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: B[e.N - 1][0], yazi: [(k === "ice" ? VAL_SOZ : DRA_SOZ)[e.N - 1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
+    const son = !s && window.eldoria.$kalpKarar && !c.Ek.kh;
+    return void sonra(1.1, () => kart({ arma: k, ...(son ? { dugme: "Kararını ver", is: () => sonra(0.35, window.eldoria.$kalpKarar) } : {}), ust: s ? `${e.N}. bölüm tamamlandı` : "Hikâye tamamlandı", baslik: B[e.N - 1][0], yazi: [(k === "ice" ? VAL_SOZ : DRA_SOZ)[e.N - 1], s ? `Sıradaki bölüm: ${s[0]}${c.Level < s[2] ? ` · ${s[2]}. seviyede` : ""}` : "Dünya bossları, Kanlı Sınır ve efsanevi eşyalar hâlâ seni bekliyor."] }));
   }
   eski(e);
 });
@@ -211,7 +216,7 @@ yontem(E.GameRoot, "Update", function (eski) {
   const n = U.Time.unscaledTime;
   if (n < (this.$bolumBak ?? 0)) return;
   this.$bolumBak = n + 1;
-  const b = [2, 3, 4, 5, 6].find((x) => c.Quests.ContainsKey(anaId(c.Faction.Id, x, 1)) && !((c.Ek.hb | 0) & (1 << (x - 1))));
+  const b = BOLUMLER.slice(1).find((x) => c.Quests.ContainsKey(anaId(c.Faction.Id, x, 1)) && !((c.Ek.hb | 0) & (1 << (x - 1))));
   if (!b || sahne.acik || this.Panels.Open || s.Latest.InCombat || s.Latest.Dead || this.Hud.$snKok?.classList.contains("acik")) return;
   s.Request("snb", 0, 1 << (b - 1), "");
   if (!testte) this.StopRoute(), bolumKarti(b - 1);
@@ -223,7 +228,7 @@ PENCERE.hikaye = function () {
   const s = this.s, c = s.Self, k = c.Faction.Id, K = KRALLIK[k], B = this.body.el, biten = bitenBolum(c), q = adimGorev(s), aktif = !!q && c.Quests.ContainsKey(q.Id);
   this.title.text = "Hikâye";
   if (this.$hkOku !== undefined) return oku.call(this, c, k, this.$hkOku);
-  this.note.text = `${biten}/6 bölüm`;
+  this.note.text = `${biten}/${BOLUM_SAYI} bölüm`;
   const kapak = el("div", "hk-kapak sn-kapak", el("div", "hk-kapak-ic", el("em", "", `${K.ad} · ${K.tur}`), el("b", "", "İki Krallığın Mirası")), el("div", "sc-arma " + k));
   kapak.style.backgroundImage = `linear-gradient(180deg, rgba(8,6,12,.05) 0%, rgba(8,6,12,.30) 50%, rgba(8,6,12,.95) 97%), url("${resim(k === "ice" ? "k_valtheria" : "k_drakonia")}")`;
   B.append(kapak);
@@ -262,5 +267,5 @@ const oku = function (c, k, b) {
 /* Menüdeki adı artık tek hikâye */
 {
   const m = MENU_EK.find((x) => x[0] === "hikaye");
-  if (m) (m[1] = "Hikâye"), (m[3] = (c) => bitenBolum(c) < 6 && c.Level < 12);
+  if (m) (m[1] = "Hikâye"), (m[3] = (c) => (bitenBolum(c) < 6 && c.Level < 12) || (bolumBitti(c, 7) && !c.Ek.kh));
 }

@@ -85,11 +85,13 @@ export const BASARIM_34 = [
   ["Zincirleri Tutan", "Loncanla Harkon'u düşür", "guild", (c) => c.Ek.lb?.s ?? 0, 1, 20000, 15, "Zincirleri Tutan"],
   ["Yaratık Bilgini", "Yaratık Kitabı'nda 60 hatıra topla", "defter", (c) => c.Ek.yk?.length ?? 0, 60, 40000, 20, "Yaratık Bilgini"],
 ];
-const alindi = (c, i) => ((c.Ek.o?.[Math.floor(i / 30)] ?? 0) >> i % 30) & 1;
+/* Kayıtta her sözcük otuz başarım taşır; dördüncü sözcük sürüm işaretidir, sonrakiler ondan sonra gelir */
+const sozcuk = (i) => { const k = Math.floor(i / 30); return k < 3 ? k : k + 1; };
+export const alindi = (c, i) => ((c.Ek.o?.[sozcuk(i)] ?? 0) >> i % 30) & 1;
 /* Sınıf hikâyeleri 2.0.0'da kalktı: onları bitirmiş olan başarımını ve unvanını korur, ötekiler listede görmez */
-const KALKAN = new Set(["Kendi Hikâyen", "Üç Kuş, Tek Yuva"]);
-const gorunur = (c, i) => !KALKAN.has(BASARIM[i][0]) || !!alindi(c, i) || hazir(c, i);
-const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];
+export const KALKAN = new Set(["Kendi Hikâyen", "Üç Kuş, Tek Yuva"]);
+export const gorunur = (c, i) => !KALKAN.has(BASARIM[i][0]) || !!alindi(c, i) || hazir(c, i);
+export const hazir = (c, i) => !alindi(c, i) && BASARIM[i][3](c) >= BASARIM[i][4];
 export const unvan = (c) => (c.Ek.v ? BASARIM[c.Ek.v - 1]?.[7] ?? "" : "");
 
 /* Kayıt: Ek.o = alınan başarımlar (30'ar bit), Ek.v = seçili unvanın başarım sırası + 1 */
@@ -102,6 +104,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
       c.Ek.o = [0, 1, 2].map((i) => tam(o.o[i], 0, 2 ** 30 - 1));
       if (o.o[3] !== 5) c.Ek.o[2] &= 255; // 3.4.0'da sıra altı kaymıştı: 68 ve sonrası o kayıtlarda güvenilir değil
       c.Ek.o[3] = 5;
+      for (let k = 4; k < 4 + Math.ceil((BASARIM.length - 90) / 30); k++) c.Ek.o[k] = tam(o.o[k], 0, 2 ** 30 - 1);
     }
     if (o.v) c.Ek.v = tam(o.v, 0, BASARIM.length);
     if (c.Ek.v && !(BASARIM[c.Ek.v - 1][7] && alindi(c, c.Ek.v - 1))) c.Ek.v = 0;
@@ -113,7 +116,8 @@ KOMUT.bsr = function (p, k) {
   const c = p.C, b = BASARIM[k.N];
   if (!b || !hazir(c, k.N)) return;
   const o = (c.Ek.o ??= [0, 0, 0, 5]);
-  o[Math.floor(k.N / 30)] |= 1 << k.N % 30;
+  while (o.length <= sozcuk(k.N)) o.push(0);
+  o[sozcuk(k.N)] |= 1 << k.N % 30;
   if (b[7] && !c.Ek.v) c.Ek.v = k.N + 1;
   this.Odullendir(p, { altin: b[5], xp: 0, esya: b[6] ? [[TOZ, b[6]]] : [] });
   this.Emit(olay({ T: "bas", N: k.N, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));

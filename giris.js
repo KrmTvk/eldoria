@@ -179,6 +179,16 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["kalp_kristali", "Ejderha Kalbi, son bölüm", "İki krallığın yarıları ortak topraklarda buluşuyor. Bekçiyi geçince Kalbin nerede atacağına sen karar verirsin. Kararın bir unvan ve küçük bir güç bırakır."],
+  ["istila", "Yaratık istilaları", "Kırk dakikada bir yaratıklar bölgendeki ocağa yürür. Dört dalgayı durdur. Ocak ne kadar sağlam kalırsa ödülün o kadar büyür."],
+  ["savunma", "Sınır savunması", "İki saatte bir düşman krallığın savaşçıları sınır ocağına dayanır. Beş dalga, sonunda komutanları gelir."],
+  ["hikaye", "Kalbin Yankıları", "Üç günde bir bölgende eski bir ses uyanır. Dinle, peşine düşen yaratığı durdur, son sözü sen seç. Sekiz ses var."],
+  ["pano", "Görev Panosu", "Haftalık, krallık, dünya, zindan ve karakterine özel görevler tek yerde. Krallık görevleri itibar kazandırır."],
+  ["sezon", "İlk sezon: Ejderha Nefesi", "Sekiz hafta, otuz basamak. Puan oynadıkça gelir, satılan bir şey yok. Yirminci basamakta yalnız bu sezonda kazanılan kostüm var."],
+  ["arkadas", "Arkadaşlar ve mesajlar", "Sohbette bir ada dokun: profiline bak, ekle, mesaj at, gruba çağır ya da engelle. Grup penceresinde Grup Bul da açıldı. Öteki oyuncular yapay zekâdır."],
+  ["ittifak", "Lonca ittifakı", "Loncan iki loncayla ittifak kurar, haftalık ortak hedefleri birlikte doldurur, Kırık Taht'ta yan yana savaşır."],
+  ["ev", "Kendi evin", "20. seviyede evini al. Otuz mobilya, depo, boss vitrini, yoldaş bahçesi ve misafirler. Ateşinin başında dinlenince bir saat fazla deneyim gelir."],
+  ["koleksiyon", "Koleksiyonlar ve profil", "Dokuz koleksiyon, yirmiden çok yeni başarım. Yarısını toplayınca küçük bir güç açılır. Hepsi profilinde görünür."],
   ["k50_halka", "On bir ekipman yuvası", "Yüzük yuvası geldi; bilek takısının adı artık Bileklik. Eski karakterine seviyesine uygun bir yüzük hediye edildi."],
   ["k80_zirh", "Takım güçleri", "Aynı takımdan 3, 6 ve 9 parça birer güç açar. On da nadir birleşim var. Karakterinin altındaki Takım düğmesinden bak."],
   ["ef_zirh", "Kadim eşya", "Beş nadirlik: Sıradan, Nadir, Destansı, Efsanevi, Kadim. +9 yaptığın Efsanevi eşyayı demircide uyandırırsan Kadim olur."],

@@ -60,6 +60,11 @@ export const KOSTUM = [
   { ad: "Dip Karanlığı", renk: [0.045, 0.028, 0.105], metal: [0.5, 0.42, 0.8], g: { Dodge: 0.015, Atk: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[3] ?? 0, 8, "Kayıp Krallık itibarı") },
   { ad: "Taht Muhafızı", renk: [0.19, 0.018, 0.018], metal: [1.25, 0.8, 0.3], g: { Hp: 0.02, Atk: 0.02 }, kosul: kosul((c) => c.Ek.bh?.n[4] ?? 0, 8, "Sisli Sınır itibarı") },
   { ad: "Yarık Gezgini", renk: [0.23, 0.15, 0.44], metal: [0.95, 0.9, 1.25], g: { Crit: 0.02, Hp: 0.01 }, kosul: kosul((c) => c.Ek.bh?.n[5] ?? 0, 8, "Mühür Yarığı itibarı") },
+  /* 3.6.0: sezon kostümleri; yalnız kendi sezonunun 20. basamağında kazanılır (sezon.js) */
+  { ad: "Ejderha Nefesi", renk: [0.26, 0.035, 0.012], metal: [1.45, 0.62, 0.2], g: { Atk: 0.02, Hp: 0.02 }, sezon: 0, kosul: kosul((c) => window.eldoria.$sezonKostum?.(c, 0) ?? 0, 1, "Ejderha Nefesi sezonu, 20. basamak") },
+  { ad: "Kan Yemini", renk: [0.19, 0.004, 0.02], metal: [0.92, 0.9, 0.98], g: { Atk: 0.03, Crit: 0.01 }, sezon: 1, kosul: kosul((c) => window.eldoria.$sezonKostum?.(c, 1) ?? 0, 1, "Kan Yemini sezonu, 20. basamak") },
+  { ad: "Buz Sessizliği", renk: [0.12, 0.24, 0.42], metal: [0.85, 1.05, 1.4], g: { Hp: 0.02, Def: 0.03 }, sezon: 2, kosul: kosul((c) => window.eldoria.$sezonKostum?.(c, 2) ?? 0, 1, "Buz Sessizliği sezonu, 20. basamak") },
+  { ad: "Sönen Taç", renk: [0.05, 0.04, 0.03], metal: [1.5, 1.08, 0.36], g: { Atk: 0.02, Def: 0.03 }, sezon: 3, kosul: kosul((c) => window.eldoria.$sezonKostum?.(c, 3) ?? 0, 1, "Sönen Taç sezonu, 20. basamak") },
 ];
 KOSTUM.forEach((k, i) => k && giysiEkle("k" + i, k.renk, k.metal));
 /* ---------- Kuşak ---------- */
@@ -214,7 +219,7 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   }
 });
 /* Yapay zekâ oyuncuların da yarısı kostümlü gezer; savaşta taraflarının rengini giyerler */
-const dolap = (no) => { const n = (Math.imul(no + 7, 2654435761) >>> 0) / 4294967296; return n < 0.5 ? "k" + (1 + Math.floor(n * 2 * (KOSTUM.length - 1))) : null; };
+const dolap = (no) => { const n = (Math.imul(no + 7, 2654435761) >>> 0) / 4294967296; return n < 0.5 ? "k" + (1 + Math.floor(n * 2 * 20)) : null; };
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   const y = diyar(this.session.SelfPos)?.id, savas = y === "kale" || y === "kopru";
