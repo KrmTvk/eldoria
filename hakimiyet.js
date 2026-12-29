@@ -155,11 +155,13 @@ yontem(E.World, "StepPlayer", function (eski, p) {
   eski(p);
   if (this.Tick % 5 === 0 && (p.$blg || this.Tick % 20 === 5)) this.BlgAdim(p);
 });
-/* OTO karakolda önce askerleri indirir, sonra sancağın halkasına girer */
+/* OTO karakolda önce askerleri indirir, sonra sancağın halkasına girer. Uzakta avlanan karakola çekilmez; iş bitince OTO kendi av yerine döner (yanki.js) */
 yontem(E.World, "StepAutoHunt", function (eski, p) {
   const h = p.$blg;
-  if (!h || this.sinama || p.Dead || p.$patron || p.$oncelik || !["dusman", "savun", "al"].includes(h.faz) || uz(p.Pos, h.y) > 46) return eski(p);
-  p.AutoAnchor = h.y.$c(); // sonrasında karakolun çevresinde avlanır
+  if (!h || this.sinama || p.Dead || p.$patron || p.$oncelik || !["dusman", "savun", "al"].includes(h.faz) || uz(p.Pos, h.y) > (h.$kat ? 46 : 22)) return eski(p);
+  h.$kat = true;
+  p.$olayAt = this.Time;
+  p.AutoAnchor = h.y.$c();
   if (h.faz === "al") {
     if (uz(p.Pos, h.y) < 2.6) return;
     E.World.ClearIntent(p);

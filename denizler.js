@@ -130,6 +130,12 @@ W.NavAdim = function (p, s) {
   this.NoktaBak(p, s, n, t);
   this.KesifBak(p, s, n, l);
 };
+/* Balık sürüsü ve yüzen enkaz zorunlu iş değildir: karaya çıkmayı, geçidi bekletmez */
+W.HafifOlay = function (s) {
+  if (!["suru", "enkaz"].includes(s.olay?.tur)) return;
+  s.olay = deniz.olay = deniz.suru = deniz.enkaz = null;
+  s.sonraki = this.Time + 40 + this.rng.Range(0, 24);
+};
 W.NoktaBak = function (p, s, n, t) {
   for (const q of [...deniz.nokta]) {
     const u = Math.hypot(q.x - n.x, q.z - n.z);
@@ -399,6 +405,7 @@ KOMUT.dnz = function (p, k) {
     if (n.savas) return this.Fail(p, "Peşinde düşman varken geçemezsin.");
     if (s.gemi < B.gemi) return this.Fail(p, `${B.ad} için ${GEMILER[B.gemi].ad} gerekir.`);
     if (c.Level < B.sv) return this.Fail(p, `${B.ad} ${B.sv}. seviyede açılır.`);
+    this.HafifOlay(s);
     if (s.olay || s.kalan.size) return this.Fail(p, "Önce güvertedeki işi bitir.");
     const eskiId = deniz.bolge, ge = SU[B.id].gecit.find((g) => g[0] === eskiId), yon = yonu(-ge[1], -ge[2]);
     s.B = B;

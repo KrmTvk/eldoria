@@ -40,6 +40,17 @@ BASARIM.push(["Sekiz Ses", "Kalbin sekiz yankısını da dinle", "hikaye", (c) =
 /* ================================================================ Dünya */
 const sil = (w, f) => w.monsters.RemoveAll((k) => { if (!k.$yk || !f(k)) return false; w.monsterById.Remove(k.Id); return true; });
 const yolla = (w, p, S, n = 0, y = p.Pos, ad = "") => w.Emit(olay({ T: "yki", S, N: n, Txt: ad, X: y.X, Z: y.Z, OnlyFor: p.Id }));
+/* OTO bir olaya katılınca (karakol, istila, gök taşı) kendi av yerini unutmaz: olay bitince oraya döner */
+yontem(E.World, "StepAutoHunt", function (eski, p) {
+  if (!p.$olayAt) p.$avYeri = p.AutoAnchor.$c();
+  eski(p);
+  if (!p.$olayAt || this.Time - p.$olayAt < 4) return;
+  p.$olayAt = 0;
+  if (p.$avYeri && uz(p.$avYeri, p.Pos) < 90) p.AutoAnchor = p.$avYeri.$c();
+});
+yontem(E.World, "SetAutoHunt", function (eski, p, ac) { if (ac) p.$olayAt = 0; eski(p, ac); });
+/* Kilitli olan (Yankı, bölge sancağı, kapalı yarık) vurulmaz: OTO ve yetenekler onu hedef seçip yanında beklemez */
+yontem(E.World, "NearestMonster", function (eski, yer, r, f) { return eski(yer, r, (m) => !m.$kilit && (!f || f(m))); });
 yontem(E.World, "Step", function (eski, ...a) {
   eski(...a);
   if (this.Tick % 20 !== 7 || this.sinama) return;

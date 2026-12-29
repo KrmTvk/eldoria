@@ -232,6 +232,7 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
   const g = this.gok;
   if (!g || g.m.Dead) return eski(p);
   const sec = p.$gokSec === g.id && E.Vec2.Distance(p.Pos, g.yer) < 30;
+  if (sec) p.$olayAt = this.Time;
   this.$tassiz = true;
   try {
     const saldiran = this.NearestMonster(p.Pos, 10, (m) => m.Target === p.Id && !m.Dead && this.CanHit(p, m));

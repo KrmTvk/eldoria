@@ -382,7 +382,7 @@ export const KOMUT = {
   gun(p, c) {
     const g = p.C.Ek.g;
     const i = c.N;
-    if (!g || !(i >= 0 && i <= 3) || g.o[i]) return;
+    if (!g || !(i >= 0 && i <= 3) || g.o[i] || (i < 3 && !buyruklar(this.Data, p.C)[i])) return;
     if (i < 3 ? g.a[i] < buyruklar(this.Data, p.C)[i].n : !(g.o[0] && g.o[1] && g.o[2])) return;
     g.o[i] = 1;
     this.Odullendir(p, i < 3 ? buyrukOdul(p.C.Level) : sandikOdul(p.C.Level));
@@ -467,6 +467,8 @@ yontem(E.World, "Submit", function (eski, id, k) {
   const p = this.FindPlayer(id);
   const eskiIstek = !p || (k.R !== 0 && p.RecentSet.Contains(k.R));
   eski(id, k);
+  /* Ağdan gelen değer her zaman tam sayı ve kısa yazıdır */
+  (k.N = k.N | 0), (k.Id = k.Id | 0), (k.S = String(k.S ?? "").slice(0, 600));
   if (!eskiIstek && (!p.Dead || is.olu)) is.call(this, p, k); // olu: yerdeyken de geçen istek
 });
 
@@ -659,6 +661,8 @@ W.SinamaAdim = function () {
     const m = this.FindMonster(id);
     if (!m || m.Dead) s.kalan.delete(id);
   }
+  /* Alanda ayakta kimse yokken (düşüp kalkarken) sıradaki dalga gelmez */
+  if (!burada.length && s.faz !== "bitti") return;
   if (s.faz === "savas" && !s.kalan.size && !tur.elle) {
     s.faz = "bekle";
     s.sonra = this.Time + (tur.ara ?? 6);
@@ -1120,7 +1124,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "At düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "3.7.0";
+U.Application.version = "3.7.1";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

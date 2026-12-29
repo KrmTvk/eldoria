@@ -172,6 +172,7 @@ W.AdaKomut = function (p, s, k) {
     const a = ADA[n.yakin];
     if (s.ada || !a) return this.Fail(p, "Adaya biraz daha yaklaş.");
     if (n.savas) return this.Fail(p, "Peşinde düşman varken demir atamazsın.");
+    this.HafifOlay(s);
     if (s.olay || s.kalan.size) return this.Fail(p, "Önce güvertedeki işi bitir.");
     const y = a.y, sv = Math.max(p.C.Level, a.sv, a.deniz ? 0 : s.B.sv);
     s.ada = { id: n.yakin, sv, son: 0, bey: 0, is: false, sandik: false, bitti: false };

@@ -521,7 +521,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .banner::before,.banner::after{width:180px;height:8px;background-size:100% 100%}
 .portrait .toast{top:208px}
 .toast-text{font-size:13px;padding:4px 26px}
-.portrait .tip{top:132px;right:8px;left:auto;max-width:186px;padding:5px 10px;font-size:13px}
+.portrait .tip{top:132px;right:8px;left:auto;max-width:160px;padding:5px 10px;font-size:13px}
 .portrait .feed{left:10px;width:190px;height:60px;bottom:calc(var(--ust) + 186px)}
 .feed-line{margin:0 0 1px;padding:0;background:none;font-size:12.5px;line-height:15px;text-shadow:0 1px 2px #000,0 0 3px #000}
 .feed-line.kazanc{display:block;white-space:pre}
@@ -571,7 +571,7 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .landscape .actions{right:4px;bottom:4px}.landscape .solak .actions{right:auto;left:4px}
 .landscape .stick{bottom:0;width:170px;height:170px}
 .landscape .soz{left:200px;right:210px;bottom:66px}
-.landscape .feed{left:200px;bottom:88px;height:60px;width:190px}
+.landscape .feed{left:214px;bottom:88px;height:60px;width:190px}
 .landscape .interact,.landscape .interact.olta{right:max(206px,calc(var(--k)*206px));bottom:70px}
 .landscape .war,.landscape .gok{left:206px;top:54px;height:28px}.landscape .yarik{left:206px;top:86px}
 .landscape .sol-ust{display:contents}
@@ -587,7 +587,7 @@ ${yer("left").map((x) => ".solak " + x).join("\n")}
 .landscape .grup-cerceve{top:108px!important;left:8px}
 .landscape .don-rozet{left:206px;right:auto;top:84px}
 .landscape .banner{top:70px}.landscape .toast{top:84px}
-.landscape .tip{left:50%;right:auto;top:76px;bottom:auto;max-width:250px;transform:translateX(-50%);padding:5px 10px;font-size:13px}
+.landscape .tip{left:50%;right:auto;top:88px;bottom:auto;max-width:250px;transform:translateX(-50%);padding:5px 10px;font-size:13px}
 .landscape .hud>.binek{left:168px;bottom:112px}.landscape .solak>.binek{left:auto;right:168px}
 
 /* Ayarlar penceresi */

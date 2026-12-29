@@ -19,6 +19,20 @@ const zorluk = (m) => {
   /* Sıradan yaratığın dişi on dördüncü seviyeye dek kademe kademe keskinleşir */
   return { hp: 1 + 0.25 * s, atk: 1 + 0.9 * ara(m.level, 5, 14) };
 };
+/* ---------- Sürü ----------
+   Sürü birden yüklenmez: aynı anda en çok bu kadarı üstüne gelir, biri düşünce sıradaki katılır. Seviyece çok altta kalan yaratıklarda sınır yoktur; vurduğun yaratık her zaman karşılık verir. */
+const suruSinir = (sv) => (sv <= 5 ? 2 : sv <= 20 ? 3 : sv <= 40 ? 4 : 5);
+yontem(E.World, "Aggro", function (eski, m, kim, n, yay) {
+  if (n === 1 && m.State === 0 && !m.Def.Boss && !m.Sinama && !m.$er && !m.$ist && !m.$yk && !this.sinama) {
+    const p = this.FindPlayer(kim);
+    if (p && p.C.Level < m.Def.Level + 8) {
+      let c = 0;
+      for (const k of this.monsters.a) if (k !== m && !k.Dead && k.State !== 0 && k.State !== 5 && k.Target === kim) c++;
+      if (c >= suruSinir(m.Def.Level)) return;
+    }
+  }
+  return eski(m, kim, n, yay);
+});
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);

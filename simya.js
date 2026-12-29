@@ -42,12 +42,17 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   return c;
 });
 const simya = (c) => (c.Ek.sm ??= { t: [0, 0, 0, 0, 0, 0], d: [] });
-const toplam = (c) => {
+/** Yalnız ejder taşlarının gücü */
+const taslar = (c) => {
   const t = {};
   for (const s of c.Ek.sm?.t ?? []) if (s) for (const [k, v] of gucu(s)) t[k] = (t[k] ?? 0) + v;
   /* Altı yuva da en az aynı kademedeyse uyum: her kademe için bütün güçler +%2 */
   const l = c.Ek.sm?.t?.filter(Boolean) ?? [];
   t.uyum = l.length === 6 ? Math.min(...l.map((s) => s[1])) : 0;
+  return t;
+};
+const toplam = (c) => {
+  const t = taslar(c);
   const ek = window.eldoria.$setGuc?.(c); // set.js: takım, birleşim ve Kadim güçleri
   for (const k in ek) t[k] = (t[k] ?? 0) + ek[k];
   return t;
@@ -185,7 +190,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   else if (o.S === "cikti") this.hud.Toast(`${KADEME[o.Flag]} ${t} çıktı`, true);
 });
 PENCERE.simya = function () {
-  const c = this.s.Self, s = c.Ek.sm ?? { t: [0, 0, 0, 0, 0, 0], d: [] }, n = c.CountOf(OZ), t = toplam(c);
+  const c = this.s.Self, s = c.Ek.sm ?? { t: [0, 0, 0, 0, 0, 0], d: [] }, n = c.CountOf(OZ), t = taslar(c);
   this.title.text = "Simya";
   this.note.text = `${n} Ejder Özü`;
   const halka = document.createElement("div");

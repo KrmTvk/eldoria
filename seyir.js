@@ -85,7 +85,7 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   eski(s, ...a);
   const kok = this.root.el, n = nav(), id = nerede(s), den = id === "deniz" && !!n && !o.Panels.Open, dm = den && dumende();
   if (!D.kap?.isConnected) kur(kok);
-  if (D.ak !== `${den}|${dm}`) (D.ak = `${den}|${dm}`), kok.classList.toggle("dumende", dm), goster(D.kap, dm), goster(D.gec, den && !dm);
+  if (D.ak !== `${den}|${dm}`) (D.ak = `${den}|${dm}`), kok.classList.toggle("dumende", dm), kok.classList.toggle("gemide", den && !s.World?.sinama?.ada), goster(D.kap, dm), goster(D.gec, den && !dm);
   radar(this, s, den);
   if (den) hedefKoy(s, n);
   if (den && !dm) goster(D.gec, !this.$balik && !s.Latest.Dead && !deniz.dev && !(deniz.korsan && !deniz.korsan.git));
@@ -254,7 +254,7 @@ dz.ek.harita = function (P) { if (!nav()) return hrt0?.call(this, P); D.hId = de
 
 /* ================================================================ Görevler sekmesi */
 const mal = (P, m) => Object.entries(m).map(([id, n]) => `${n} ${P.s.Data.Item(id).Name}`).join(", ");
-const ISIK = { batir: "arrow", is: "ors", ada: "skull", kesif: "pusula", isaret: "kadim_toz" };
+const ISIK = { batir: "arrow", is: "ors", ada: "skull", kesif: "pusula", isaret: "harita_eski" };
 const isKart = (P, id, { i, p, g }, kisa) => {
   const b = p >= g.n, d = el("div", "bk-r" + (b ? " on" : ""), Icon(ISIK[g.t], "bk-ri").el, el("div", "", el("b", "", g.ad), el("span", "", g.yazi), el("span", "bk-mal", el("u", b ? "" : "yok", `${p}/${g.n}`), kisa ? "" : `  Ödül: ${mal(P, g.mal)}, altın, deneyim`)));
   if (b) { const x = Btn("Ödülü al", "btn small primary", () => (ist(8, id), setTimeout(() => P.Open && P.Rebuild(), 120))); d.append(x.el); }
@@ -432,7 +432,13 @@ const dolasik = (d, zone, bas, son) => {
 /* ================================================================ Görev alırken, verirken ve konuşurken binekten inilir (2.7.3)
    bin N 9: in. Yürüyüşün son adımları yaya atılır; konuşma ya da sahne binekteyken açılırsa orada inilir. */
 const bin0 = KOMUT.bin;
-KOMUT.bin = function (p, k) { if (k.N !== 9) return bin0.call(this, p, k); if (p.Binek) (p.Binek = false), p.Touch(); };
+KOMUT.bin = function (p, k) {
+  if (k.N === 9) return void (p.Binek && ((p.Binek = false), p.Touch()));
+  const w = this.sinama;
+  /* Geminin üstünde binek olmaz; adada olur */
+  if (w?.tur === "sefer" && !w.ada && !p.Binek) return void (k.N === 2 || this.Fail(p, "Gemide bineğe binilmez."));
+  return bin0.call(this, p, k);
+};
 const binekte = (o) => { const id = o.Session?.Latest?.SelfId; return !!((o.world?.Views.a.find((v) => v.Snap.Id === id)?.Snap.Flags ?? 0) & 4096); };
 E.GameRoot.prototype.$binektenIn = function () { if (this.Session?.InWorld && binekte(this)) this.Session.Request("bin", 0, 9, ""); };
 yontem(E.GameRoot, "FollowRoute", function (eski) {
@@ -491,7 +497,7 @@ document.head.append(Object.assign(document.createElement("style"), { textConten
 .sy-yol { position: absolute; left: 8px; top: 186px; padding: 3px 9px; font: 13.6px 'AlegreyaSans-ExtraBold', sans-serif; color: #e9f3f7; text-shadow: 0 1px 2px #000; background: #120e10b8; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
 .sy-uyari { position: absolute; left: 0; right: 0; top: 168px; text-align: center; font: 19px 'AlegreyaSans-ExtraBold', sans-serif; color: #ffb48c; text-shadow: 0 1px 3px #000, 0 0 12px #000; opacity: 0; } .sy-uyari.ac { animation: syu 2.6s ease; } @keyframes syu { 0% { opacity: 0; transform: translateY(6px); } 12%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .sy-radar { position: absolute; inset: 0; width: 100%; height: 100%; }
-.landscape .sy-d.ates { right: 22px; bottom: 26px; } .landscape .sy-d.yel { right: 132px; bottom: 28px; } .landscape .sy-d.hrt { right: 122px; bottom: 108px; } .landscape .sy-d.ktn { right: 40px; bottom: 140px; } .landscape .sy-d.inb { right: 204px; bottom: 84px; } .landscape .sy-is { bottom: 86px; } .landscape .sy-dus { top: 30px; } .landscape .sy-uyari { top: 84px; } .landscape .sy-gec { left: 156px; top: 156px; flex-direction: row; gap: 14px; } .landscape .sy-yol { top: 198px; }
+.landscape .sy-d.ates { right: 22px; bottom: 26px; } .landscape .sy-d.yel { right: 132px; bottom: 28px; } .landscape .sy-d.hrt { right: 122px; bottom: 108px; } .landscape .sy-d.ktn { right: 58px; bottom: 140px; } .landscape .sy-d.inb { right: 204px; bottom: 84px; } .landscape .sy-is { bottom: 86px; } .landscape .sy-dus { top: 30px; } .landscape .sy-uyari { top: 84px; } .landscape .sy-gec { left: 156px; top: 156px; flex-direction: row; gap: 14px; } .landscape .sy-yol { left: calc(env(safe-area-inset-left, 0px) + 8px); top: 198px; } .gemide [data-n="binek"] { display: none !important; } @media (orientation: portrait) { .dumende .soz div { max-width: 178px; } }
 .sy-deniz { display: flex; gap: 5px; margin: 0 0 8px; overflow-x: auto; scrollbar-width: none; } .sy-deniz::-webkit-scrollbar { display: none; } .sy-deniz button { flex: none; padding: 7px 11px; border: 1px solid #3f3024; background: #161013; color: #d9caa8; font: 14px 'AlegreyaSans-ExtraBold', sans-serif; } .sy-deniz .on { border-color: #ffd98a; background: linear-gradient(180deg, #3a2c1a, #1a1316); color: #ffe7b4; }
 .sy-harita { display: block; width: 100%; aspect-ratio: 1; box-shadow: 0 0 0 1px #5b4529, 0 4px 14px #000a; } .landscape .sy-harita { max-width: 320px; margin: 0 auto; }
 .sy-kh { margin-left: auto; padding: 4px 10px; border: 1px solid #5b4529; background: #1a1316; color: #ffd98a; font: 13px 'AlegreyaSans-ExtraBold', sans-serif; letter-spacing: 0; text-transform: none; }` }));

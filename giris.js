@@ -179,6 +179,7 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["auto", "OTO ve denge düzeltmeleri", "OTO vurulamayan hedefin yanında beklemez; istila ya da karakol bitince kendi av yerine döner. Sürüler üstüne hep birden çullanmaz. Balık sürüsü varken de adaya çıkılır."],
   ["merkez", "Lonca merkezi", "Loncanın surla çevrili arazisi: Büyük Salon ve beş bina. Malzeme getir, binaları büyüt; güçleri hep seninle. Katıldığın loncanın merkezi zaten kurulu. Lonca penceresinde Merkez'e bas."],
   ["savunma", "Merkez baskını ve şölen", "Günde bir kez boruyu çal, lonca arkadaşlarınla kapıya dayananları kov. Günde bir şölen bir saat güç verir. Kuklada hasarını ölç, üyelerle yarış. Kupaların meydana dikilir."],
   ["kalp_kristali", "Ejderha Kalbi, son bölüm", "İki krallığın yarıları ortak topraklarda buluşuyor. Bekçiyi geçince Kalbin nerede atacağına sen karar verirsin. Kararın bir unvan ve küçük bir güç bırakır."],

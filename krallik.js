@@ -377,6 +377,7 @@ const siradaki = (w, p) => {
   if (g && !p.C.Quests.ContainsKey(id) && p.C.CanAccept(w.Data, g)) serbest(w, () => w.AcceptQuest(p, g));
 };
 yontem(E.World, "TurnInQuest", function (eski, p, g) {
+  if (!g) return;
   const once = p.C.Completed.Contains(g.Id);
   eski(p, g);
   const k = p.C.Faction.Id;

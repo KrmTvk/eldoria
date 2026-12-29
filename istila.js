@@ -214,6 +214,7 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
   const S = this.$is;
   p.$isHedef = 0;
   if (S && S.faz !== "bekle" && !p.Dead && uz(p.Pos, S.y) < 40) {
+    p.$olayAt = this.Time;
     p.AutoAnchor = S.y.$c(); // dalga arasında ocağın çevresinde kalır
     const t = this.FindMonster(p.Target), k = t && !t.Dead && S.dus.includes(t) ? t : canli(S.dus).sort((a, b) => uz(a.Pos, S.y) + uz(a.Pos, p.Pos) * 0.5 - uz(b.Pos, S.y) - uz(b.Pos, p.Pos) * 0.5)[0];
     if (k) p.$oncelik = p.$isHedef = k.Id;
