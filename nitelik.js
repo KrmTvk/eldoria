@@ -1,21 +1,21 @@
-// ELDORIA 2.2.0: on ekipman yuvası, beş nadirlik, altı ekipman grubu, +9 geliştirme. Aynı eşya Sıradan, Gelişmiş, Nadir ya da Destansı düşer.
+// ELDORIA 3.5.0: on bir ekipman yuvası, beş nadirlik (Sıradan, Nadir, Destansı, Efsanevi, Kadim), altı ekipman grubu, +9 geliştirme.
+//   Aynı eşya Sıradan, Nadir ya da Destansı düşer. Kadim, uyandırılmış Efsanevi eşyadır (set.js).
 // Efsanevi eşya yalnız en üst seviyenin (100) eşyasıdır: bulunur, saklanır, en üst seviyede kuşanılır.
 import { sar, yontem, olay, Text, Btn, KOMUT, AYAR, kademe, yeniKademe } from "./yenilikler.js";
 import { KAYNAK } from "./yasam.js";
 const { U, E } = window.eldoria;
 const W = E.World.prototype;
 
-/* ---------- Nadirlikler: Sıradan, Gelişmiş, Nadir, Destansı; Efsanevi ayrı eşyadır ---------- */
+/* ---------- Nadirlikler: Sıradan, Nadir, Destansı; Efsanevi ayrı eşyadır, Kadim onun uyanmışı ---------- */
 export const NITELIK = [
   { no: 0, ek: "", k: 1, kr: 1, fiyat: 1 },
-  { no: 1, ek: "~g", k: 1.07, kr: 1.08, fiyat: 1.5 },
-  { no: 2, ek: "~n", k: 1.14, kr: 1.15, fiyat: 2.2 },
-  { no: 3, ek: "~d", k: 1.3, kr: 1.3, fiyat: 5 },
+  { no: 1, ek: "~n", k: 1.14, kr: 1.15, fiyat: 2.2 },
+  { no: 2, ek: "~d", k: 1.3, kr: 1.3, fiyat: 5 },
 ];
-export const NADIRLIK = ["Sıradan", "Gelişmiş", "Nadir", "Destansı", "Efsanevi"];
-const RENK = [["common", "#C9CDD2", "•"], ["fine", "#7ED07A", "◆"], ["rare", "#5AA9FF", "◆◆"], ["epic", "#B983FF", "◆◆◆"], ["legendary", "#FFB03A", "◆◆◆◆"]];
-/* Şanslar: [sıradan, gelişmiş, nadir, epik]. Yaratığın türü ne kadar güçlüyse eşyası o kadar iyidir. Efsanevi ayrı zardır. */
-const SANS = { av: [60, 27, 11, 2], guclu: [42, 33, 19, 6], elit: [10, 32, 38, 20], patron: [0, 22, 46, 32], dunya: [0, 0, 45, 55], olay: [24, 33, 31, 12], pazar: [32, 33, 26, 9] };
+export const NADIRLIK = ["Sıradan", "Nadir", "Destansı", "Efsanevi", "Kadim"];
+const RENK = [["common", "#C9CDD2", "•"], ["rare", "#5AA9FF", "◆"], ["epic", "#B983FF", "◆◆"], ["legendary", "#FFB03A", "◆◆◆"], ["ancient", "#FF6A4A", "◆◆◆◆"]];
+/* Şanslar: [sıradan, nadir, destansı]. Yaratığın türü ne kadar güçlüyse eşyası o kadar iyidir. Efsanevi ayrı zardır. */
+const SANS = { av: [72, 26, 2], guclu: [56, 38, 6], elit: [22, 58, 20], patron: [6, 62, 32], dunya: [0, 45, 55], olay: [36, 52, 12], pazar: [44, 47, 9] };
 export const EFSANE_SV = 70; // bu seviyeden küçük yaratık efsanevi düşürmez
 const EFSANE_SANS = { av: 0.0004, guclu: 0.0006, elit: 0.004, patron: 0.035, dunya: 0.06 };
 
@@ -40,17 +40,20 @@ export const KADEME = [
   [90, "k90", "Mühür", "Bilginler dövdü, adını yazmadı.", "İçinden bakınca dünya bir an eskir.", "Mühür tutmuş, seni de tutar.", "Taşı ısınınca Yarık yakındır."],
 ];
 /* Takım adından sonra gelen söz: Kızılçelik Kılıç, ötekilerde Zehirdamar Kılıcı */
-const IYELIK = { Kılıç: "Kılıcı", Balta: "Baltası", Hançer: "Hançeri", "Çift Bıçak": "Çift Bıçağı", "Büyük Kılıç": "Büyük Kılıcı", Asa: "Asası", "Kara Asa": "Kara Asası", Yay: "Yayı", Miğfer: "Miğferi", Zırh: "Zırhı", Pantolon: "Pantolonu", Bilezik: "Bileziği", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi", Kalkan: "Kalkanı", "İkinci Hançer": "İkinci Hançeri", Tılsım: "Tılsımı" };
+const IYELIK = { Kılıç: "Kılıcı", Balta: "Baltası", Hançer: "Hançeri", "Çift Bıçak": "Çift Bıçağı", "Büyük Kılıç": "Büyük Kılıcı", Asa: "Asası", "Kara Asa": "Kara Asası", Yay: "Yayı", Miğfer: "Miğferi", Zırh: "Zırhı", Pantolon: "Pantolonu", Bileklik: "Bilekliği", Yüzük: "Yüzüğü", Eldiven: "Eldiveni", Çizme: "Çizmesi", Kolye: "Kolyesi", Küpe: "Küpesi", Kalkan: "Kalkanı", "İkinci Hançer": "İkinci Hançeri", Tılsım: "Tılsımı" };
 const adla = (takim, x, s) => `${takim} ${s === 30 ? x : IYELIK[x] ?? x}`;
 const YENI_AD = ["Eldiven", "Çizme", "Kolye", "Küpe"];
 /* Pantolonlar: ilk dördünün adı, sonra on bir kademenin sözü */
 const PANT_AD = ["Deri Pantolon", "Şövalye Pantolonu", "Ejder Pantolonu", "Gök Pantolonu"];
 const PANT_SOZ = ["Dizleri iki kez yamanmış.", "Ata binmek için dikilmiş, koşmak için de olur.", "Pulları içeriden de sıcak.", "Rüzgâr paçasından girer, yol gösterir.", "Dizindeki göçük bir baltadan kalma.", "Bağcığı sarmaşıktan, düğümü kendi atar.", "Kum girer, tuz çıkar.", "Diz boyu karda kuru kalır.", "Adımın bir an geç görünür.", "Tahta oturmak için değil, yürümek için.", "Dikişlerinde eski bir harita var."];
+/* 3.5.0: yüzükler. İlk dördünün adı, sonra on bir kademenin sözü */
+const HALKA_AD = ["Bakır Yüzük", "Sancak Yüzüğü", "Bekçi Yüzüğü", "Gök Yüzüğü"];
+const HALKA_SOZ = ["Parmağı yeşile boyar, kısmeti de açarmış.", "İçinde bir alayın numarası kazılı.", "Taşı geceleri bir kez yanıp söner.", "Havada bırakırsan yavaş düşer.", "Pası parmağa geçer, parmaktan geçmez.", "Taşın içindeki yılan bazen kıpırdar.", "Dile değince yaz gelir.", "Çıkarınca yerinde kırağı kalır.", "Işıkta görünmez, karanlıkta parlar.", "Öpülmek için değil, tutulmak için.", "Takınca eski bir el elini tutar."];
 /* 2.2.0: yeni adı ve gerekiyorsa sözü değişen eski eşyalar */
 const YENI_AD_ = {
   novice_daggers: ["Acemi Hançeri", "Ucu biraz küt. Sen de acemisin."], wolf_claws: ["Kurt Pençesi", "Kurt dişiyle keskinleştirildi."], mist_blades: ["Sis Hançeri"], night_talons: ["Gece Pençesi"], dragon_fangs: ["Ejder Dişi", "Bir diş, bir ejder."], gok_pence: ["Gök Pençesi"],
   oak_staff: ["Meşe Ruh Asası"], bone_totem: ["Kemik Ruh Asası"], elder_staff: ["Ata Ruh Asası"], wolfhead_staff: ["Kurt Başlı Ruh Asası"],
-  copper_ring: ["Bakır Bilezik", "Bileği hafifçe yeşile boyar."], ash_ring: ["Kül Bileziği", "Külden bir halka, dokununca sıcak."], frost_band: ["Donmuş Bilezik"], guardian_heart: ["Bekçi Bileziği", "Taşı, bir bekçinin göğsünden sökülmüş. Hâlâ atıyor."], ancient_seal: ["Mühürlü Bilezik"], gok_muhur: ["Gök Bileziği"], war_ring: ["Sancak Bileziği"],
+  copper_ring: ["Bakır Bileklik", "Bileği hafifçe yeşile boyar."], ash_ring: ["Kül Bilekliği", "Külden bir halka, dokununca sıcak."], frost_band: ["Donmuş Bileklik"], guardian_heart: ["Bekçi Bilekliği", "Taşı, bir bekçinin göğsünden sökülmüş. Hâlâ atıyor."], ancient_seal: ["Mühürlü Bileklik"], gok_muhur: ["Gök Bilekliği"], war_ring: ["Sancak Bilekliği"],
 };
 /* Yeni parçaların sözü: eldiven, çizme, kolye, küpe */
 const YENI_SOZ = {
@@ -113,7 +116,8 @@ const EFSANE = [
   ["ef_ninja_b", "Ay ile Gölgesi", "Biri parlar, öteki parlayanı izler.", "weapon", "silah2", 1],
   ["ef_migfer", "Boynuzlu Taç", "Takan son üç kişi kral oldu. Kısa sürdü.", "helm", "migfer"],
   ["ef_zirh", "Kırkların Zırhı", "Kırk ayrı zırhtan kalan kırk parça.", "armor", "zirh"],
-  ["ef_yuzuk", "Kağan Bileziği", "Bileğini kaldırınca söz biter.", "ring", "yuzuk"],
+  ["ef_yuzuk", "Kağan Bilekliği", "Bileğini kaldırınca söz biter.", "ring", "yuzuk"],
+  ["ef_halka", "Sözün Halkası", "Takan bir kez söz verir. İkincisine gerek kalmaz.", "band", "halka"],
   ["ef_eldiven", "Fırtına Pençesi", "Şimşeği tutmak için yapıldı. Bir kere tuttu.", "gloves", "eldiven"],
   ["ef_pantolon", "Diz Çökmeyen", "Önceki sahibi hiç eğilmedi. Kapıdan girerken bile.", "pants", "pantolon"],
   ["ef_cizme", "Yedi Fersah", "Altı fersah yürürsün, yedincisi bedava.", "boots", "cizme"],
@@ -151,6 +155,7 @@ const yeniler = (o, k) => {
     cizme: { icon: "armor", def: y(0.8 * o), hp: y(4.2 * o) },
     kolye: { icon: "ring", atk: y(0.35 * o), hp: y(5.5 * o), mp: y(3 * o) },
     kupe: { icon: "ring", atk: y(0.7 * o), crit: +(0.04 * k).toFixed(3) },
+    halka: { icon: "ring", atk: y(0.42 * o), hp: y(1.8 * o), mp: y(1.4 * o), crit: +(0.03 * k).toFixed(3) },
     pantolon: { icon: "armor", def: y(0.6 * o), hp: y(4 * o) },
     ikinci: ikinciler(o, k),
   };
@@ -162,21 +167,21 @@ const parcalar = (s) => {
     silah2: Object.entries(SILAH2).map(([cls, [, k, e, crit]]) => ({ cls, icon: cls === "ninja" ? "dagger" : "sword", atk: y(2.4 * o * k), crit, ...ek(e) })),
     migfer: { icon: "helm", def: y(1.12 * o), hp: y(7.6 * o), crit: 0.03 },
     zirh: { icon: "armor", def: y(1.32 * o), hp: y(8.8 * o) },
-    yuzuk: { icon: "ring", atk: y(0.97 * o), def: y(0.45 * o), hp: y(6.5 * o), mp: y(2.7 * o), crit: 0.06 },
+    yuzuk: { icon: "ring", atk: y(0.6 * o), def: y(0.45 * o), hp: y(5 * o), mp: y(1.4 * o), crit: 0.035 },
     ...yeniler(o, s < 20 ? s / 20 : 1),
   };
 };
-/* On yuva. 4 ve 5 numara iksirle malzemenindir. 10 pantolon, 11 sınıfın ikinci ekipmanı */
-Object.assign(E.ItemType, { Gloves: 6, Boots: 7, Necklace: 8, Earring: 9, Pants: 10, Offhand: 11 });
+/* On bir yuva. 4 ve 5 numara iksirle malzemenindir. 3 bileklik, 10 pantolon, 11 sınıfın ikinci ekipmanı, 12 yüzük */
+Object.assign(E.ItemType, { Gloves: 6, Boots: 7, Necklace: 8, Earring: 9, Pants: 10, Offhand: 11, Band: 12 });
 Object.defineProperty(E.ItemDef.prototype, "IsEquipment", { get() { return this.Type <= 3 || this.Type >= 6; }, configurable: true });
-Object.assign(E.Panels.SlotNames, { 0: "Silah", 1: "Başlık", 2: "Göğüslük", 3: "Bilezik", 6: "Eldiven", 7: "Ayakkabı", 8: "Kolye", 9: "Küpe", 10: "Pantolon", 11: "İkinci" });
-E.Panels.SlotSira = [0, 1, 2, 6, 10, 7, 8, 9, 3, 11];
-const TUR_AD = { 1: "başlık", 2: "göğüslük", 3: "bilezik", 6: "eldiven", 7: "ayakkabı", 8: "kolye", 9: "küpe", 10: "pantolon" };
+Object.assign(E.Panels.SlotNames, { 0: "Silah", 1: "Başlık", 2: "Zırh", 3: "Bileklik", 6: "Eldiven", 7: "Ayakkabı", 8: "Kolye", 9: "Küpe", 10: "Pantolon", 11: "İkinci", 12: "Yüzük" });
+E.Panels.SlotSira = [0, 1, 2, 6, 10, 7, 8, 9, 3, 11, 12];
+const TUR_AD = { 1: "başlık", 2: "zırh", 3: "bileklik", 6: "eldiven", 7: "ayakkabı", 8: "kolye", 9: "küpe", 10: "pantolon", 12: "yüzük" };
 window.eldoria.$ikinciAd = (c) => IKINCI[c.Class.Id]?.[0];
 export const SILAH_AD = { warrior: "kılıç", zihin: "büyük kılıç", ninja: "hançer", archer: "yay", rune: "rün kılıcı", mage: "kara asa", ejder: "ejder asası", shaman: "ruh asası" };
 const kucuk = (s) => s.toLocaleLowerCase("tr");
 sar(E.Panels, "TypeName", (eski, t) => (t.Type === 0 && t.ClassId ? (t.Alt ? kucuk(SILAH2[t.ClassId][0]) : SILAH_AD[t.ClassId]) : t.Type === 11 ? kucuk(IKINCI[t.ClassId]?.[0] ?? "ikinci ekipman") : TUR_AD[t.Type]) ?? eski(t));
-const TIP = ["weapon", "helm", "armor", "ring", "gloves", "boots", "necklace", "earring", "pants", "offhand"];
+const TIP = ["weapon", "helm", "armor", "ring", "gloves", "boots", "necklace", "earring", "pants", "offhand", "band"];
 const YENI = ["eldiven", "cizme", "kolye", "kupe"];
 
 /** Eski sistemdeki rengi: kayıttaki eşyalar ve sabit ödüller buna göre nitelik alır */
@@ -184,6 +189,7 @@ export const ESKI = {};
 const varyant = new Map();
 /** def'in no'uncu nadirlikteki hâli (0-3). Şeref eşyası ve malzeme değişmez. */
 export const nitelikli = (veri, def, no) => {
+  if (def?.Kadim) return def;
   const kok = def?.Kok ? veri.Items.get_Item(def.Kok) : def, n = NITELIK[no];
   if (!kok?.IsEquipment || kok.Honor || kok.Efsane || kok.Ozel || !n || !no) return kok;
   const id = kok.Id + n.ek;
@@ -191,6 +197,19 @@ export const nitelikli = (veri, def, no) => {
   if (!v) {
     const b = (x) => Math.round(x * n.k);
     v = Object.assign(Object.create(Object.getPrototypeOf(kok)), kok, { Id: id, Kok: kok.Id, Rarity: veri.Rarities.a[no], Atk: b(kok.Atk), Def: b(kok.Def), Hp: b(kok.Hp), Mp: b(kok.Mp), Crit: Math.round(kok.Crit * n.kr * 1000) / 1000, Price: Math.round(kok.Price * n.fiyat) });
+    varyant.set(id, v);
+  }
+  return v;
+};
+/** Efsanevi eşyanın uyanmış hâli */
+export const KADIM_KAT = 1.22;
+export const kadimli = (veri, def) => {
+  if (!def?.Efsane || def.Kadim) return def;
+  const id = def.Id + "~k";
+  let v = varyant.get(id);
+  if (!v) {
+    const b = (x) => Math.round(x * KADIM_KAT);
+    v = Object.assign(Object.create(Object.getPrototypeOf(def)), def, { Id: id, Kok: def.Id, Kadim: true, Name: "Kadim " + def.Name, Rarity: veri.Rarities.a[4], Atk: b(def.Atk), Def: b(def.Def), Hp: b(def.Hp), Mp: b(def.Mp), Crit: Math.round(def.Crit * 1.15 * 1000) / 1000, Price: def.Price * 3 });
     varyant.set(id, v);
   }
   return v;
@@ -215,7 +234,9 @@ yontem(E.GameData, "Item", function (eski, id) {
   const i = id.indexOf("~");
   if (i < 0) return eski(id);
   const d = eski(id.slice(0, i));
-  return d ? nitelikli(this, d, Math.max(0, NITELIK.findIndex((n) => n.ek === id.slice(i)))) : null;
+  const ek = id.slice(i);
+  if (ek === "~k") return d?.Efsane ? kadimli(this, d) : d;
+  return d ? nitelikli(this, d, ek === "~g" ? 1 : Math.max(0, NITELIK.findIndex((n) => n.ek === ek))) : null; // ~g: 3.4.0 ve öncesinin Gelişmiş eşyası artık Nadir
 });
 G.ResolveItem = function (id, sinif) {
   const i2 = /^(k\d\d|ef)_ikinci(~\w)?$/.exec(id ?? "");
@@ -274,7 +295,7 @@ window.eldoria.hazirla = (metin) => {
     const y = YENI_AD_[i.id];
     if (y) (i.name = y[0]), y[1] && (i.desc = y[1]);
     if (i.honor || (i.level ?? 1) >= 21) continue;
-    const k = i.type === "armor" && i.level > 1 ? 0.69 : i.type === "ring" ? 0.68 : 0;
+    const k = i.type === "armor" && i.level > 1 ? 0.69 : i.type === "ring" ? 0.46 : 0; // 3.5.0: bilekliğin bir bölümü yüzüğe geçti
     if (k) for (const o of ["atk", "def", "hp", "mp"]) if (i[o]) i[o] = Math.max(1, Math.round(i[o] * k));
     if (k && i.crit) i.crit = +(i.crit * k).toFixed(3);
   }
@@ -285,15 +306,17 @@ window.eldoria.hazirla = (metin) => {
     p.silah2.forEach((q, n) => koy(q.cls + "_b", "weapon", SILAH2[q.cls][0], 1, (n ? BICAK : BALTA)[i], q));
     koy("migfer", "helm", "Miğfer", 0.8, soz[1], p.migfer);
     koy("zirh", "armor", "Zırh", 1.05, soz[2], p.zirh);
-    koy("yuzuk", "ring", "Bilezik", 1.1, soz[3], p.yuzuk);
+    koy("yuzuk", "ring", "Bileklik", 1.1, soz[3], p.yuzuk);
     YENI.forEach((x, n) => koy(x, TIP[4 + n], YENI_AD[n], 0.7, YENI_SOZ[s][n], p[x]));
     koy("pantolon", "pants", "Pantolon", 0.8, PANT_SOZ[i + 4], p.pantolon);
+    koy("halka", "band", "Yüzük", 0.75, HALKA_SOZ[i + 4], p.halka);
     for (const [cls, [isim, icon, , ks]] of Object.entries(IKINCI)) koy("ikinci_" + cls, "offhand", isim, 0.9, ks[i + 4], { cls, icon, ...p.ikinci[cls] });
   }
   for (const [n, [s, id, f, ...l]] of ILK.entries()) {
     const q = yeniler(s * 0.98, s / 20);
     YENI.forEach((x, i) => ekle({ id: `${id}_${x}`, name: l[i][0], type: TIP[4 + i], level: s, price: f, desc: l[i][1], ...q[x] }));
     ekle({ id: id + "_pantolon", name: PANT_AD[n], type: "pants", level: s, price: f, desc: PANT_SOZ[n], ...q.pantolon });
+    ekle({ id: id + "_halka", name: HALKA_AD[n], type: "band", level: s, price: f, desc: HALKA_SOZ[n], ...q.halka });
     for (const [cls, [, icon, adlar, ks]] of Object.entries(IKINCI)) ekle({ id: `${id}_ikinci_${cls}`, name: adlar[n], type: "offhand", cls, icon, level: s, price: Math.round(f * 1.1), desc: ks[n], ...q.ikinci[cls] });
   }
   /* 3-19. seviyelerin baltaları ve çift bıçakları */
@@ -342,7 +365,7 @@ sar(E.GameData, "Load", (eski, oku) => {
 });
 
 /* ---------- Düşme ---------- */
-export const SINIF_EF = (c) => ["ef_" + c.Class.Id, ...(SILAH2[c.Class.Id] ? [`ef_${c.Class.Id}_b`] : []), "ef_ikinci_" + c.Class.Id, "ef_migfer", "ef_zirh", "ef_eldiven", "ef_pantolon", "ef_cizme", "ef_kolye", "ef_kupe", "ef_yuzuk"];
+export const SINIF_EF = (c) => ["ef_" + c.Class.Id, ...(SILAH2[c.Class.Id] ? [`ef_${c.Class.Id}_b`] : []), "ef_ikinci_" + c.Class.Id, "ef_migfer", "ef_zirh", "ef_eldiven", "ef_pantolon", "ef_cizme", "ef_kolye", "ef_kupe", "ef_yuzuk", "ef_halka"];
 /** Yaratığın türü: 0 normal, 1 güçlü, 2 elit, 3 boss, 4 dünya bossu (tur.js doldurur) */
 export const TUR_KEY = ["av", "guclu", "elit", "patron", "dunya"];
 const turu = (d) => TUR_KEY[d.Tur ?? (d.Boss ? 3 : 0)];
@@ -368,13 +391,13 @@ W.EfsaneVer = function (id, p) {
   return Object.assign(new E.ItemStack().$ctor(this.Data.Item(id), 1, 0), { Ef: this.EfsunAt(3, [], p) });
 };
 /* Nadirliğe göre eşyanın kaç özellikle düştüğü: [en az, bir fazlasının şansı] */
-const OZELLIK = [[0, 0], [0, 0.45], [1, 0.3], [2, 0.35]];
+const OZELLIK = [[0, 0], [1, 0.15], [2, 0.35]];
 /** Eldeki sıradan eşyaya nadirlik ve rastgele özellik verir; silahsa aynı kademenin öteki silahı da çıkabilir */
 W.Nitele = function (s, tur, p) {
   if (s.Def.Type === 0 && !s.Def.Alt && !s.Def.Efsane && this.rng.Chance(0.45)) s.Def = oteki(this.Data, s.Def);
   s.Def = nitelikSec(this.Data, s.Def, this.rng, tur);
   if (s.Def.Honor || s.Ef?.length || s.Def.Level < 6) return s;
-  const [en, sans] = OZELLIK[Math.min(3, s.Def.Rarity.Index)], adet = en + (this.rng.Chance(sans) ? 1 : 0);
+  const [en, sans] = OZELLIK[Math.min(2, s.Def.Rarity.Index)], adet = en + (this.rng.Chance(sans) ? 1 : 0);
   if (adet) s.Ef = this.EfsunAt(adet, [], p);
   return s;
 };
@@ -419,7 +442,7 @@ yontem(E.World, "Hit", function (eski, p, h, ...a) {
 let goc = false;
 sar(E.Character, "StackFrom", (eski, veri, j) => {
   const s = eski(veri, j);
-  if (goc && s?.Def.IsEquipment && !s.Def.Kok && !s.Def.Honor && !s.Def.Efsane) s.Def = nitelikli(veri, s.Def, { rare: 2, epic: 3, legendary: 3, ancient: 3 }[ESKI[s.Def.Id]] ?? 0);
+  if (goc && s?.Def.IsEquipment && !s.Def.Kok && !s.Def.Honor && !s.Def.Efsane) s.Def = nitelikli(veri, s.Def, { rare: 1, epic: 2, legendary: 2, ancient: 2 }[ESKI[s.Def.Id]] ?? 0);
   return s;
 });
 sar(E.Character, "FromJson", (eski, veri, j) => {
@@ -492,31 +515,32 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   try {
     v = +JSON.parse(j.$get$String("ek").ToString()).yv || 0;
   } catch {}
-  c.Ek.yv = 2;
+  c.Ek.yv = 3;
   for (const s of [...c.Equip, ...c.Bag]) if (s?.Plus > 9) s.Plus = 9;
-  if (v >= 2 || c.Level < 4) return c;
+  if (v >= 3 || c.Level < 4) return c;
   if (!v) YENI.forEach((x, i) => {
     const d = veri.Item(`${kademesi(c.Level)}_${x}`);
     if (d && !c.Equip[6 + i]) c.Equip[6 + i] = new E.ItemStack().$ctor(d, 1, Math.min(5, c.Equip[2]?.Plus ?? 0));
   });
-  for (const [yuva, kaynak, ek] of [[10, 2, "pantolon"], [11, 3, "ikinci_" + c.Class.Id]]) {
+  for (const [yuva, kaynak, ek] of [...(v >= 2 ? [] : [[10, 2, "pantolon"], [11, 3, "ikinci_" + c.Class.Id]]), [12, 3, "halka"]]) {
     if (c.Equip[yuva]) continue;
     const s = c.Equip[kaynak], k = s?.Def, d = veri.Item(k?.Efsane ? "ef_" + ek : `${kademesi(Math.min(c.Level, Math.max(4, k?.Level ?? c.Level)))}_${ek}`);
-    if (d) c.Equip[yuva] = new E.ItemStack().$ctor(k?.Efsane ? d : nitelikli(veri, d, k ? Math.min(3, k.Honor ? 3 : k.Rarity.Index) : 0), 1, s?.Plus ?? 0);
+    if (d) c.Equip[yuva] = new E.ItemStack().$ctor(k?.Efsane ? d : nitelikli(veri, d, k ? Math.min(2, k.Honor ? 2 : k.Rarity.Index) : 0), 1, s?.Plus ?? 0);
   }
-  c.$hediye = true;
+  c.$hediye = v >= 2 ? 2 : 1;
   return c;
 });
 sar(E.Character, "Create", (eski, ...a) => {
   const c = eski(...a);
-  if (c) c.Ek.yv = 2;
+  if (c) c.Ek.yv = 3;
   return c;
 });
 yontem(E.Hud, "Begin", function (eski, s) {
   eski(s);
   if (!s.Self?.$hediye) return;
+  const yeni = s.Self.$hediye === 2;
   s.Self.$hediye = false;
-  setTimeout(() => this.Banner?.("İki yeni yuva", `Pantolon ve ${IKINCI[s.Self.Class.Id][0]} kuşanıldı, gücün değişmedi`, 4), 2500);
+  setTimeout(() => this.Banner?.(yeni ? "Yeni yuva: Yüzük" : "Yeni yuvalar", yeni ? "Yüzüğün kuşanıldı, gücün değişmedi" : `Pantolon, ${IKINCI[s.Self.Class.Id][0]} ve yüzük kuşanıldı, gücün değişmedi`, 4), 2500);
 });
 
 /* ---------- Eşya ayrıntısı: hangi ekipman grubundan ---------- */

@@ -234,12 +234,16 @@ yontem(E.Panels, "Bag", function (eski) {
     surukle(el);
   }
   const sol = Object.assign(document.createElement("div"), { className: "kusam-yan" }), sag = Object.assign(document.createElement("div"), { className: "kusam-yan" }), orta = Object.assign(document.createElement("div"), { className: "kusam-orta " + c.Faction.Id });
-  /* Yuvalar SlotSira sırasında gelir. Sol: başlık, kolye, göğüslük, pantolon, ayakkabı. Sağ: silah, ikinci ekipman, küpe, eldiven, bilezik */
+  /* Yuvalar SlotSira sırasında gelir. Sol: başlık, kolye, zırh, eldiven, pantolon, ayakkabı. Sağ: silah, ikinci ekipman, küpe, bileklik, yüzük ve takım güçleri düğmesi */
   const sira = E.Panels.SlotSira, al = (l) => l.map((t) => yuva[sira.indexOf(t)]).filter(Boolean);
   const bos = yuva[sira.indexOf(11)]?.querySelector(".slot-empty");
   if (bos) bos.textContent = window.eldoria.$ikinciAd?.(c) ?? "İkinci";
-  sol.append(...al([1, 8, 2, 10, 7]));
-  sag.append(...al([0, 11, 9, 6, 3]));
+  sol.append(...al([1, 8, 2, 6, 10, 7]));
+  sag.append(...al([0, 11, 9, 3, 12]));
+  const tk = Object.assign(document.createElement("button"), { type: "button", className: "st-dugme" });
+  tk.innerHTML = "<span><u>◆</u>Takım</span>";
+  tk.addEventListener("click", () => (this.Clicked?.(), this.Go("set")));
+  sag.append(tk);
   orta.append(el);
   const n = Object.assign(document.createElement("div"), { className: "kusam-guc" });
   const g = c.ComputeStats();

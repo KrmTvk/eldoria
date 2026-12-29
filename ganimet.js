@@ -24,7 +24,7 @@ export const ganimetModeli = (s, id, def) => {
   if (def >= 5) return "loot_kutu";
   if (!e) return def === 0 ? "loot_altin" : "loot_bag";
   const t = e.Def.Type;
-  return t === 0 || t === 11 ? "loot_silah" : t === 1 || t === 2 || t === 10 ? "loot_zirh" : t === 3 || t === 8 || t === 9 ? "loot_tas" : t === 4 ? "loot_iksir" : TAS.test(e.Def.Name) ? "loot_tas" : "loot_bag";
+  return t === 0 || t === 11 ? "loot_silah" : t === 1 || t === 2 || t === 10 ? "loot_zirh" : t === 3 || t === 8 || t === 9 || t === 12 ? "loot_tas" : t === 4 ? "loot_iksir" : TAS.test(e.Def.Name) ? "loot_tas" : "loot_bag";
 };
 export const ganimetAdi = (s, id, def) => {
   const k = bul(s, id), e = k && bas(k);

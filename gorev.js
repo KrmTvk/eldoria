@@ -37,7 +37,7 @@ export const sandikKoy = (z, d, id, [x, y, yon]) => {
 export const takim = (sv) => {
   const s = [6, 10, 15, 19, 30, 40, 50, 60, 70, 80, 90], i = Math.max(0, s.findLastIndex((x) => sv >= x));
   const [m, z, y, k] = [["scout_helm", "ruin_plate", "ash_ring", "k04"], ["knight_helm", "knight_plate", "guardian_heart", "k09"], ["dragon_helm", "dragon_plate", "ancient_seal", "k14"], ["gok_migfer", "gok_zirh", "ancient_seal", "k19"]][i] ?? [`k${s[i]}_migfer`, `k${s[i]}_zirh`, `k${s[i]}_yuzuk`, `k${s[i]}`];
-  return [`class_weapon_${3 + i}`, m, z, y, ...["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci"].map((x) => `${k}_${x}`)];
+  return [`class_weapon_${3 + i}`, m, z, y, ...["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci", "halka"].map((x) => `${k}_${x}`)];
 };
 
 const onceki = window.eldoria.hazirla;
@@ -69,7 +69,7 @@ window.eldoria.hazirla = (metin) => {
       const T = takim(sv), items = [];
       if (iri) items.push({ item: T[0] + "~d", n: 1 }, { item: TOZ, n: sv > 22 ? 8 : 4 }, ...(dunya ? [{ item: PARCA, n: { 45: 3, 65: 5, 100: 12 }[m.level] ?? 3 }] : m.boss && b > 3 ? [{ item: PARCA, n: [3, 5, 12][b - 4] }] : []));
       else if (tur === "talk") items.push({ item: "health_potion", n: 5 }, { item: "mana_potion", n: 3 });
-      else items.push({ item: T[[2, 8, 9, 1, 4, 5, 3, 6, 7][parca++ % 9]] + "~n", n: 1 }, tur === "open" ? { item: b % 2 ? KITAP : YUMURTA, n: 1 } : { item: EFSUN, n: 1 });
+      else items.push({ item: T[[2, 8, 9, 1, 4, 5, 3, 6, 7, 10][parca++ % 10]] + "~n", n: 1 }, tur === "open" ? { item: b % 2 ? KITAP : YUMURTA, n: 1 } : { item: EFSUN, n: 1 });
       if (sahne) ANA_SAHNE[id] = sahne;
       const kapanis = son || [...sahne].reverse().find(([kim]) => kim === "o")[1].replaceAll("{ad}, ", "").replaceAll(", {ad}", "");
       yeni.push({

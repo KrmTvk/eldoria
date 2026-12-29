@@ -54,7 +54,7 @@ window.eldoria.hazirla = (metin) => {
   onceki(metin);
   metin["Data/monsters"] = JSON.stringify([...JSON.parse(metin["Data/monsters"]), ...YARATIK]);
   const i = JSON.parse(metin["Data/items"]);
-  if (!i.some((x) => x.id === NISAN)) i.push({ id: NISAN, name: "Meclis Nişanı", type: "material", level: 40, rarity: "ancient", price: 0, icon: NISAN, desc: "Akından sağ çıkanlara verilir. Akın dükkânında geçer.", stack: 999 });
+  if (!i.some((x) => x.id === NISAN)) i.push({ id: NISAN, name: "Meclis Nişanı", type: "material", level: 40, rarity: "epic", price: 0, icon: NISAN, desc: "Akından sağ çıkanlara verilir. Akın dükkânında geçer.", stack: 999 });
   metin["Data/items"] = JSON.stringify(i);
   const u = window.eldoria.assets.urls;
   u["UI/Icons/" + NISAN] ??= u["UI/Icons/ejder_ozu"];
@@ -150,11 +150,20 @@ yontem(E.World, "PickTarget", function (eski, m) {
     const l = dostlar(this, this.sinama).filter((k) => uz(k.Pos, m.Pos) < 28), on = l.filter((k) => k.$er.s.on), z = this.rng.Next(), sec = z < 0.56 && on.length ? on : z < 0.72 ? l : [];
     m.$akH = sec.length ? sec[this.rng.Int(0, sec.length - 1)].Id : 0;
   }
-  const k = m.$akH ? this.FindMonster(m.$akH) : null;
-  if (!k || k.Dead || k.$yatar) return eski(m);
+  let k = m.$akH ? this.FindMonster(m.$akH) : null;
+  if (!k || k.Dead || k.$yatar) {
+    const o = eski(m);
+    if (o) return o;
+    /* Oyuncu düşünce dev yuvasına dönüp iyileşmesin: ayakta kalan savaşçılarla dövüşü sürer */
+    k = dostlar(this, this.sinama).filter((x) => !x.$yatar && !x.Dead).sort((x, y) => uz(x.Pos, m.Pos) - uz(y.Pos, m.Pos))[0];
+    if (!k) return null;
+    m.$akH = k.Id;
+  }
   m.Target = k.Id;
   return k;
 });
+/** Akın devlerinin yakması doğrudan vuruşunu geçmesin */
+yontem(E.World, "HurtPlayer", function (eski, p, n, m, t) { return eski(p, t && m?.$akin ? n * 0.5 : n, m, t); });
 /** Kim ne kadar vurdu: büyükten küçüğe [ad, hasar, sen mi] */
 export const siralama = (s, p) => Object.entries(s.katki ?? {}).map(([k, v]) => [v.ad, Math.round(v.n), k === "p" + p.Id ? 1 : 0]).sort((a, b) => b[1] - a[1]);
 
@@ -317,21 +326,21 @@ const BARHUN = (w, s, d, burada) => {
 const YUVA = [0, 120, 240];
 const KUR = {
   akin_meclis: [
-    (w, s) => { s.dev = koy(w, "ak_pyrrax", s.sv, O(YUVA[0], 19), { can: 2.6 }); },
-    (w, s) => { s.dev = koy(w, "ak_glasir", s.sv, O(YUVA[1], 19), { can: 2.6 }); },
-    (w, s) => { s.dev = koy(w, "ak_umbrael", s.sv, O(YUVA[2], 19), { can: 2.6 }); },
-    (w, s) => { s.uclu = AKIN[0].dev.map((id, i) => koy(w, id, s.sv, O(YUVA[i], 17), { can: 1.05 }).Id); s.dev = w.FindMonster(s.uclu[0]); s.ayakta = 3; },
+    (w, s) => { s.dev = koy(w, "ak_pyrrax", s.sv, O(YUVA[0], 19), { can: 1.2 }); },
+    (w, s) => { s.dev = koy(w, "ak_glasir", s.sv, O(YUVA[1], 19), { can: 1.2 }); },
+    (w, s) => { s.dev = koy(w, "ak_umbrael", s.sv, O(YUVA[2], 19), { can: 1.2 }); },
+    (w, s) => { s.uclu = AKIN[0].dev.map((id, i) => koy(w, id, s.sv, O(YUVA[i], 17), { can: 0.55 }).Id); s.dev = w.FindMonster(s.uclu[0]); s.ayakta = 3; },
   ],
   akin_barhun: [
     (w, s) => { for (let i = 0; i < 6; i++) koy(w, "ak_muhafiz", s.sv, O(i * 60, 12), { can: 4 }); },
-    (w, s) => { const l = [O(300, 12), O(60, 12)], kur = (i) => koy(w, "ak_kol", s.sv, l[i], { can: 3.4 }), a = kur(0), b = kur(1); (s.ikiz ??= []).push({ id: [a.Id, b.Id], kur, sure: 14 }); },
-    (w, s) => { s.dev = koy(w, "ak_barhun", s.sv, O(0, 14), { can: 5 }); },
+    (w, s) => { const l = [O(300, 12), O(60, 12)], kur = (i) => koy(w, "ak_kol", s.sv, l[i], { can: 2.2 }), a = kur(0), b = kur(1); (s.ikiz ??= []).push({ id: [a.Id, b.Id], kur, sure: 14 }); },
+    (w, s) => { s.dev = koy(w, "ak_barhun", s.sv, O(0, 14), { can: 2.9 }); },
   ],
 };
 const tanim = (i) => {
   const A = AKIN[i], son = A.asama.length;
   return {
-    no: A.no, ek: "meclis", hak: 4, sabir: 30, ara: 8, akin: true, alan: { x: YER.x, z: YER.z, r: 74 },
+    no: A.no, ek: "meclis", hak: 5, sabir: 30, ara: 8, akin: true, alan: { x: YER.x, z: YER.z, r: 74 },
     yazi: {
       dalga: (n) => A.asama[Math.min(son, n) - 1]?.[0] ?? A.ad,
       basla: (n) => A.asama[n - 1],

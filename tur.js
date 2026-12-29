@@ -39,7 +39,7 @@ const OZEL_ESYA = [
   ["kc_ana", "oz_golem", "Kök Ana'nın Yüreği", "necklace", 17, { atk: 9, hp: 128, mp: 70 }, [[0, 4], [11, 5]], "Otuz iki ses, tek kalp. Bazen tartışıyorlar."],
   ["ay_han", "oz_sovalye", "Kara Şövalye'nin Miğferi", "helm", 27, { def: 40, hp: 270, crit: 0.04 }, [[2, 5], [12, 5]], "Siperliği hiç kalkmadı. İçinde kim vardı bilinmiyor."],
   ["kt_general", "oz_muhafiz", "Taçsız General'in Göğüslüğü", "armor", 28, { def: 47, hp: 315 }, [[0, 5], [12, 5]], "Tacı kayboldu. Ağırlığı kaldı."],
-  ["ks_avci", "oz_avci", "Kan Avcısı'nın Bileziği", "ring", 40, { atk: 53, def: 25, hp: 351, mp: 146, crit: 0.078 }, [[6, 2], [4, 5]], "Her av için bir çentik. Sonuncusu yarım."],
+  ["ks_avci", "oz_avci", "Kan Avcısı'nın Bilekliği", "ring", 40, { atk: 53, def: 25, hp: 351, mp: 146, crit: 0.078 }, [[6, 2], [4, 5]], "Her av için bir çentik. Sonuncusu yarım."],
 ];
 const OZEL = new Map(OZEL_ESYA.map((o) => [o[1], o]));
 const AVI = new Map(OZEL_ESYA.map((o) => [o[0], o[1]]));
@@ -57,7 +57,7 @@ const alt = (id) => {
 
 /* ---------- Veri ---------- */
 KAYNAK.push([/^boss_sandigi/, "Bosslar"], [/^yangin_otu$/, "Normal yaratıklar"]);
-const TAKI = /yuzuk|kolye|kupe|ring|seal|muhur|heart|band/, GIYIM = new Set(["weapon", "helm", "armor", "ring", "gloves", "boots", "necklace", "earring", "pants", "offhand"]);
+const TAKI = /yuzuk|halka|kolye|kupe|ring|seal|muhur|heart|band/, GIYIM = new Set(["weapon", "helm", "armor", "ring", "gloves", "boots", "necklace", "earring", "pants", "offhand", "band"]);
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
@@ -119,14 +119,14 @@ const DERILI = new Set([6, 7, 10]);
 sar(E.World, "UpgradeMaterial", (eski, d) => (d.Level >= 9 && DERILI.has(d.Type) ? DERI : eski(d)));
 
 /* ---------- Düşen eşya: takıda en az Nadir (boss), özel ekipmanda sabit özellikler ---------- */
-const TAKI_TUR = new Set([3, 8, 9]);
+const TAKI_TUR = new Set([3, 8, 9, 12]);
 yontem(E.World, "Nitele", function (eski, s, tur, p) {
   if (s.Def.Ozel) {
     s.Ef = OZEL.get(s.Def.Id)[6].map((e) => [...e]);
     return s;
   }
   eski(s, tur, p);
-  if ((tur === "patron" || tur === "dunya") && TAKI_TUR.has(s.Def.Type) && s.Def.Rarity.Index < 2) s.Def = nitelikli(this.Data, s.Def, 2);
+  if ((tur === "patron" || tur === "dunya") && TAKI_TUR.has(s.Def.Type) && s.Def.Rarity.Index < 1) s.Def = nitelikli(this.Data, s.Def, 1);
   return s;
 });
 
@@ -145,11 +145,11 @@ KOMUT.bsd = function (p, k) {
   c.Gold = E.World.AddGold(c.Gold, altin);
   /* En az Nadir bir takı */
   const t = (TAKI_AD[kd] ?? [`${kd}_yuzuk`, `${kd}_kolye`, `${kd}_kupe`])[r.Int(0, 2)], e = this.Nitele(new E.ItemStack().$ctor(this.Data.Item(t), 1, 0), "patron", p);
-  if (r.Chance(0.3)) e.Def = nitelikli(this.Data, e.Def, 3);
+  if (r.Chance(0.3)) e.Def = nitelikli(this.Data, e.Def, 2);
   koy(e);
   /* Yarı yarıya bir de silah ya da zırh */
   if (r.Chance(0.5)) {
-    const h = ["class_weapon_" + SILAH_NO[kd], `${kd}_ikinci`, ...(GERI[kd] ?? [`${kd}_migfer`, `${kd}_zirh`]), `${kd}_pantolon`, `${kd}_eldiven`, `${kd}_cizme`];
+    const h = ["class_weapon_" + SILAH_NO[kd], `${kd}_ikinci`, ...(GERI[kd] ?? [`${kd}_migfer`, `${kd}_zirh`]), `${kd}_pantolon`, `${kd}_eldiven`, `${kd}_cizme`, `${kd}_halka`];
     koy(this.Nitele(new E.ItemStack().$ctor(this.Data.ResolveItem(h[r.Int(0, h.length - 1)], c.Class), 1, 0), "patron", p));
   }
   ver(TAS, r.Int(...s.tas));

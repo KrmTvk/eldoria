@@ -75,6 +75,9 @@ export const BASARIM = [
   ["Krallık Şampiyonu", "Haftalık krallık sıralamasını birinci bitir", "kupa", (c) => (c.Ek.sn?.e === 1 ? 1 : 0), 1, 50000, 30, "Krallık Şampiyonu"],
   ["Sancak Diken", "20 bölge karakolu al ya da savun", "hakimiyet", (c) => (c.Ek.bh?.n ?? []).reduce((a, b) => a + b, 0), 20, 12000, 10, "Sancak Diken"],
   ["Söz Sahibi", "Loncanda komutan ya da lider ol, katkın 4.000 olsun", "guild", (c) => (c.Ek.l && c.Ek.l.r <= 1 ? c.Ek.l.k : 0), 4000, 10000, 10, "Söz Sahibi"],
+];
+/* 3.4.0'ın altı başarımı. Balıkçılık ve deniz başarımlarından (balikci.js, seyir.js) SONRA eklenmeli: sıra kayıtta durur. meslek.js ekler */
+export const BASARIM_34 = [
   ["Sekiz Kapı", "Sekiz zindanın hepsini bitir", "c_arachna", (c) => [1, 2, 3, 4, 5, 6, 7, 8].filter((i) => zn(c, i)).length, 8, 80000, 25, "Kapıların Efendisi"],
   ["Usta İşi", "Usta zorluğunda 8 zindan bitir", "kupa", (c) => (c.Ek.zd?.n ?? []).slice(18).reduce((n, k) => n + k, 0), 8, 90000, 30, "Zindan Ustası"],
   ["Meclisi Dağıtan", "Ejderha Meclisi'ni bitir", "c_dragon", (c) => c.Ek.ak?.n[0] ?? 0, 1, 25000, 15, "Meclisi Dağıtan"],
@@ -95,7 +98,11 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   if (!c || ham.IsNull) return c;
   try {
     const o = JSON.parse(ham.ToString());
-    if (Array.isArray(o.o)) c.Ek.o = [0, 1, 2].map((i) => tam(o.o[i], 0, 2 ** 30 - 1));
+    if (Array.isArray(o.o)) {
+      c.Ek.o = [0, 1, 2].map((i) => tam(o.o[i], 0, 2 ** 30 - 1));
+      if (o.o[3] !== 5) c.Ek.o[2] &= 255; // 3.4.0'da sıra altı kaymıştı: 68 ve sonrası o kayıtlarda güvenilir değil
+      c.Ek.o[3] = 5;
+    }
     if (o.v) c.Ek.v = tam(o.v, 0, BASARIM.length);
     if (c.Ek.v && !(BASARIM[c.Ek.v - 1][7] && alindi(c, c.Ek.v - 1))) c.Ek.v = 0;
   } catch {}
@@ -105,7 +112,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
 KOMUT.bsr = function (p, k) {
   const c = p.C, b = BASARIM[k.N];
   if (!b || !hazir(c, k.N)) return;
-  const o = (c.Ek.o ??= [0, 0, 0]);
+  const o = (c.Ek.o ??= [0, 0, 0, 5]);
   o[Math.floor(k.N / 30)] |= 1 << k.N % 30;
   if (b[7] && !c.Ek.v) c.Ek.v = k.N + 1;
   this.Odullendir(p, { altin: b[5], xp: 0, esya: b[6] ? [[TOZ, b[6]]] : [] });

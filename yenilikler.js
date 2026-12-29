@@ -1,6 +1,6 @@
 // ELDORIA 0.3.0 yenilikleri. (0.4.0'ın Okçu sınıfı okcu.js dosyasındadır.)
 // game.js derlenmiş oyundur; bu dosya onun sınıflarına (E.*) ek sistemler bağlar:
-//   1. Kurt bineği          (5. seviye)
+//   1. Binek               (5. seviye)
 //   2. Günün buyrukları     (her gün üç hedef ve sandık)
 //   3. Kadim Sınama         (8. seviye, dalga dalga arena)
 //   4. Ustalık              (20. seviyeden sonra)
@@ -63,7 +63,7 @@ export const kademe = (lv) => {
 /** Bu seviyede düşen öteki parçalar: eldiven, çizme, kolye, küpe, pantolon, sınıfın ikinci ekipmanı (nitelik.js) */
 export const yeniKademe = (lv) => {
   const k = lv < 7 ? "k04" : lv < 12 ? "k09" : lv < 17 ? "k14" : lv < 26 ? "k19" : "k" + (30 + Math.min(6, Math.floor((lv - 26) / 10)) * 10);
-  return ["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci"].map((x) => `${k}_${x}`);
+  return ["eldiven", "cizme", "kolye", "kupe", "pantolon", "ikinci", "halka"].map((x) => `${k}_${x}`);
 };
 /** Tavanda deneyim barı dolunca bir Efsane Parçası gelir (nitelik.js) */
 export const KAP_XP = 300000;
@@ -370,7 +370,7 @@ export const KOMUT = {
       if (!kendi) p.Binek = false;
       return;
     }
-    if (p.C.Level < AYAR.binekSeviye) return kendi || this.Fail(p, `Kurt bineği ${AYAR.binekSeviye}. seviyede gelir.`);
+    if (p.C.Level < AYAR.binekSeviye) return kendi || this.Fail(p, `Atın ${AYAR.binekSeviye}. seviyede gelir.`);
     if (this.Time < p.CombatUntil) return kendi || this.Fail(p, "Savaşırken bineğe binemezsin.");
     if (p.Stunned) return;
     p.AutoHunt = false;
@@ -543,7 +543,7 @@ E.World.prototype.GainXp = function (p, n) {
     if (!p.Dead) (p.Hp = p.MaxHp), (p.Mp = p.MaxMp);
     this.Emit(olay({ T: "lvl", Dst: p.Id, N: L, X: p.Pos.X, Z: p.Pos.Z }));
     if (L === 2) this.Toast(p, "Krallık gücün uyandı: " + this.Data.Skills.get_Item(c.Faction.Power).Name, 1);
-    if (L === AYAR.binekSeviye) this.Toast(p, "Kurt bineğin geldi! Kurt düğmesine dokun.", 1);
+    if (L === AYAR.binekSeviye) this.Toast(p, "Atın geldi! At düğmesine dokun.", 1);
     if (L === AYAR.sinamaSeviye) this.Toast(p, "Kadim Sınama açıldı. Buyruklar düğmesinden gir.", 1);
     if (L === AYAR.tavan) this.Toast(p, "En üst seviyedesin. Artık efsanevi eşya kuşanabilirsin.", 1);
   }
@@ -842,11 +842,16 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     const v = this.Find(g.Snap.Id);
     if (!v) continue;
     gorulen.add(g.Snap.Id);
+    const tip = window.eldoria.$yerBinek?.(this.session, g.Snap.Id) ?? { model: "wolf", olcek: 1.42, y: 0.42, geri: 0.12 };
     let k = kurtlar.get(g.Snap.Id);
+    if (k && k.tip !== tip) {
+      U.Object.Destroy(k.kurt.gameObject);
+      k = null;
+    }
     if (!k) {
-      const kurt = E.Art.Spawn("wolf", this.transform).GetComponent(E.EntityVisual);
-      kurt.Setup(1.42, g.Snap.Faction, U.Color.white);
-      kurtlar.set(g.Snap.Id, (k = { kurt, acik: false }));
+      const kurt = E.Art.Spawn(tip.model, this.transform).GetComponent(E.EntityVisual);
+      kurt.Setup(tip.olcek, g.Snap.Faction, U.Color.white);
+      kurtlar.set(g.Snap.Id, (k = { kurt, tip, acik: false, kemik: tip.kemik ? kurt.gameObject.$o.getObjectByName(tip.kemik) : null }));
     }
     if (!k.acik) {
       k.acik = true;
@@ -858,8 +863,14 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
     k.kurt.Sync(Object.assign(new E.EntityView(), { Snap: snap, Pos: g.Pos, Yaw: g.Yaw }), this.session.Data.Zone, dt);
     const p = v.transform.position;
     const ileri = v.transform.forward;
-    const sek = k.kurt.moved > 1 ? Math.abs(Math.sin(U.Time.time * 9)) * 0.09 : 0;
-    v.transform.position = new U.Vector3(p.x - ileri.x * 0.12, p.y + 0.42 + sek, p.z - ileri.z * 0.12);
+    let sek = 0;
+    if (k.kemik) {
+      // selenin gerçek yeri: kemiğin duruştaki yüksekliğinden farkı kadar iner çıkar
+      const e = (k.kemik.updateWorldMatrix(true, false), k.kemik.matrixWorld.elements), h = e[13] - p.y;
+      k.dur ??= tip.ky ? tip.ky * tip.olcek : h;
+      sek = Math.max(-0.2, Math.min(0.25, h - k.dur));
+    } else if (k.kurt.moved > 1) sek = Math.abs(Math.sin(U.Time.time * 9)) * 0.09;
+    v.transform.position = new U.Vector3(p.x - ileri.x * tip.geri, p.y + tip.y + sek, p.z - ileri.z * tip.geri);
     otur(v);
   }
   for (const [id, k] of kurtlar)
@@ -929,7 +940,7 @@ yontem(E.Hud, "$ctor", function (eski, kok) {
   const ayar = kok.Q("btn-settings");
   ayar.el.parentNode.insertBefore(dugme.el, ayar.el);
 
-  const kurt = adli(Box("act potion binek hidden", [Icon("wolf", "act-icon")]), "binek");
+  const kurt = adli(Box("act potion binek hidden", [Icon("at", "act-icon")]), "binek");
   E.Hud.Press(kurt, () => {
     const o = oyun();
     if (!o.Session?.InWorld) return;
@@ -1107,9 +1118,9 @@ P.Smith = function () {
 E.Tips.order.push("binek", "buyruk");
 sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.binekSeviye && !s.Latest.AutoHunt : ad === "buyruk" ? s.Self.Level >= 3 : eski(ad, s)));
 sar(E.Tips, "Text", (eski, ad) =>
-  ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
+  ad === "binek" ? "At düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "3.4.0";
+U.Application.version = "3.5.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

@@ -121,7 +121,7 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
   koy(this.Data.Item(PARCA), b.parca);
   const s = new E.ItemStack().$ctor(this.Data.ResolveItem(b.kesin[this.rng.Int(0, b.kesin.length - 1)], p.C.Class), 1, 0);
   this.Nitele(s, "dunya", p);
-  s.Def = nitelikli(this.Data, s.Def, 3);
+  s.Def = nitelikli(this.Data, s.Def, 2);
   k.Items.Add(s);
   if (b.efsane && this.rng.Chance(b.efsane)) {
     const l = SINIF_EF(p.C);

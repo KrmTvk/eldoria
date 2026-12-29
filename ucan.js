@@ -1,9 +1,9 @@
-// ELDORIA 1.0.0 uçan binekler: Gece Kuzgunu, Rüzgâr Kartalı, Kor Anka ve Sancak Ejderi.
+// ELDORIA 1.0.0 uçan binekler: Gece Kuzgunu, Rüzgâr Kartalı, Kor Anka ve Krallık Ejderi. 3.5.0: dört tür (At, Ejderha, Akrep, Anka Kuşu), inişte türün gücü, uçuşa kapalı yerler.
 //   Havadayken ağaçların, surların üstünden geçilir; kimse dokunamaz, sen de vuramazsın. İnince yere en yakın yürünebilir yere konulur.
 //   Her biri belli diyarlarda düşer; günde bir kez, birini denemek için kısa bir uçuş hakkı vardır.
 import { yontem, sar, V, olay, Box, Text, Btn, Icon, KOMUT, ETKINLIK, AYAR, oyun, tam, otur, kalk } from "./yenilikler.js";
 import { PENCERE, DEFTER, simdi } from "./yasam.js";
-import { diyar, kentBul } from "./diyar.js";
+import { diyar, kentBul, devi } from "./diyar.js";
 import { krokiAna } from "./sehir.js";
 import { kadro, hal } from "./oyuncular.js";
 import { modelAdi } from "./kadin.js";
@@ -16,30 +16,46 @@ const H = 11; // yerden yükseklik
 /* omuz: kanadın gövdeye bağlandığı yer; bilek: dış kanadın iç kanada bağlandığı yer; sele: binicinin yeri */
 const KUS = { omuz: [0.36, 0.62, 0.3], bilek: [1.42, 0.02, 0.12], sele: [0.0, -0.14], cirp: 7.2, ic: 30, dis: 30 };
 export const BINEKLER = [
-  { ad: "Boz Kurt", ikon: "wolf", hiz: AYAR.binekHiz, yazi: "Koşar" },
+  { ad: "Doru At", ikon: "at", yer3: "at", hiz: AYAR.binekHiz, yazi: "Koşar" },
   { ad: "Gece Kuzgunu", ikon: "kuzgun", model: "kuzgun", esya: "kuzgun_tuyu", hiz: 1.8, olcek: 0.95, ...KUS, yer: "Yeşilova ve Karaçalık", tur: ["bz_", "kc_"], garanti: 120, dev: 0.2 },
   { ad: "Rüzgâr Kartalı", ikon: "kartal", model: "kartal", esya: "kartal_tuyu", hiz: 2, olcek: 1, ...KUS, yer: "Kuzey Geçidi ve Kırık Taç Havzası", tur: ["ay_", "kt_"], garanti: 180, dev: 0.18 },
   { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Ejderha Vadisi ve Kadim Tapınak", tur: ["ev_", "km_", "yy_"], garanti: 250, dev: 0.16 },
   { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Mühür Yarığı ve Kayıp Krallık", tur: ["my_", "kk_", "gk_", "bt_"], garanti: 300, dev: 0.15 },
+  /* 3.5.0: yer binekleri. Sıra kayıtta durur, hep sona eklenir */
+  { ad: "Savaş Akrebi", ikon: "akrep_binek", yer3: "akrep_binek", esya: "akrep_dizgini", hiz: 1.68, yer: "Karaçalık, Güneş Tacı, Ejderha Vadisi ve Kızıl Çoraklık akrepleri", garanti: 160, dev: 0 },
+  { ad: "Boz Kurt", ikon: "kurt_yavru", yer3: "wolf", hiz: AYAR.binekHiz, yazi: "Koşar" },
 ];
+export const ucarMi = (no) => no >= 1 && no <= 4;
+/** Dört binek türü. l: o türün görünüşleri (BINEKLER sırası), guc: inerken çalışan gücü */
+export const AILE = [
+  { ad: "At", ikon: "at", l: [0, 6], yol: "Karada", guc: (s) => `Hücum: attan inerek ilk vuruşun +%${Math.round(s * 4.5)}` },
+  { ad: "Ejderha", ikon: "ejder", l: [4], yol: "Uçar", guc: (s) => `Ateş halkası: inişte çevrendeki düşmanlara saldırının %${100 + s * 4}'i` },
+  { ad: "Akrep", ikon: "akrep_binek", l: [5], yol: "Karada, her zeminde", guc: (s) => `Zehirli iğne: inerken yakındaki düşmanları 6 sn zehirler, saldırının %${120 + s * 5}'i` },
+  { ad: "Anka Kuşu", ikon: "anka", l: [3, 2, 1], yol: "Uçar", guc: (s) => `Küllerinden doğuş: inişte canının %${(8 + s * 0.4).toLocaleString("tr-TR")}'i geri gelir` },
+];
+export const ailesi = (no) => AILE.findIndex((a) => a.l.includes(no));
+const GUC_BEKLE = 45; // sn
+/* gelisim.js sonra yüklenir: sıra değişmesin diye buradan çağrılır */
+const binekSv = (x) => window.eldoria.$bnk.sv(x), binekEgitimi = (P) => window.eldoria.$bnk.egitim(P);
 const SANS = 0.006;
-const turu = (id) => BINEKLER.findIndex((b) => b.tur?.some((t) => id.startsWith(t)));
+const turu = (id) => (/_akrep$/.test(id) ? 5 : BINEKLER.findIndex((b) => b.tur?.some((t) => id.startsWith(t))));
 
 /* ---------- Veri: tüyler ve pullar ---------- */
 const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const oku = (ad) => JSON.parse(metin["Data/" + ad]), yaz = (ad, x) => (metin["Data/" + ad] = JSON.stringify(x));
-  const ESYA = [["Kuzgun Tüyü", 6, "epic", 2600], ["Kartal Tüyü", 18, "epic", 3600], ["Anka Tüyü", 42, "legendary", 5200], ["Ejder Dizgini", 60, "ancient", 8000]];
+  const ESYA = [["Kuzgun Tüyü", 6, "epic", 2600], ["Kartal Tüyü", 18, "epic", 3600], ["Anka Tüyü", 42, "legendary", 5200], ["Ejder Dizgini", 60, "ancient", 8000], ["Akrep Dizgini", 30, "legendary", 4800]];
   yaz("items", [...oku("items"), ...ESYA.map(([name, level, rarity, price], i) => ({ id: BINEKLER[i + 1].esya, name, type: "material", level, rarity, price, icon: BINEKLER[i + 1].ikon, desc: `${BINEKLER[i + 1].ad} bununla çağrılır. ${BINEKLER[i + 1].yer} yaratıklarından düşer.`, stack: 9 }))]);
   yaz("monsters", oku("monsters").map((m) => {
     const no = turu(m.id);
-    return no < 1 ? m : { ...m, drops: [...(m.drops ?? []), { item: BINEKLER[no].esya, chance: m.boss ? BINEKLER[no].dev : SANS, min: 1, max: 1 }] };
+    return no < 1 ? m : { ...m, drops: [...(m.drops ?? []), { item: BINEKLER[no].esya, chance: m.boss ? BINEKLER[no].dev : no === 5 ? SANS * 1.6 : SANS, min: 1, max: 1 }] };
   }));
 };
 
 /* ---------- Kayıt: Ek.n = [sahip olunanlar, seçili, deneme günü] ---------- */
-const bos = () => [1, 0, 0];
+const HEP = 1 | 64; // At ve Boz Kurt herkesindir
+const bos = () => [HEP, 0, 0];
 const gunNo = () => Math.floor((simdi() - new Date().getTimezoneOffset() * 60) / 86400);
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j);
@@ -48,7 +64,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
   try {
     const n = JSON.parse(ham.ToString()).n;
     if (Array.isArray(n)) {
-      c.Ek.n = [tam(n[0], 0, 31) | 1, tam(n[1], 0, 4), tam(n[2], 0, 1e6)];
+      c.Ek.n = [tam(n[0], 0, 127) | HEP, tam(n[1], 0, 6), tam(n[2], 0, 1e6)];
       if (!(c.Ek.n[0] & (1 << c.Ek.n[1]))) c.Ek.n[1] = 0;
     }
   } catch {}
@@ -111,20 +127,31 @@ W.Kondur = function (p) {
   p.Pos = y;
 };
 const ucuyor = (p) => !!p.Binek && p.$bt > 0 && !p.Dead && !p.$gok;
+/** Uçuş yalnız açık alanlarda: bölgeler ve başkent çevresi. Zindan, savaş alanı ve boss meydanı kapalıdır. Boş yazı: serbest */
+export const ucusKapali = (yer) => {
+  if (gokte(yer)) return "";
+  const d = diyar(yer);
+  if (!d) return kentBul(yer) ? "" : "Burası uçuşa kapalı. Bölgelerde ve başkent çevresinde uçabilirsin.";
+  const v = d.b ? devi(d) : null;
+  return v && Math.hypot(yer.X - d.x - v.x, yer.Z - d.z - v.z) < v.r + 2 ? "Boss meydanı uçuşa kapalı." : "";
+};
 const kurtBin = KOMUT.bin;
 /** N 1: bin ya da in, 2: uzun yolda kendiliğinden, 11-14: günün deneme uçuşu. */
 KOMUT.bin = function (p, k) {
   const kendi = k.N === 2;
   if (p.$gok) return;
-  if (p.Binek) return void (kendi || (p.Binek = false));
+  if (p.Binek) return void (kendi || ((p.Binek = false), this.BinekGucu(p)));
   const dene = k.N >= 11 && k.N <= 14 ? k.N - 10 : 0, no = dene || secili(p.C);
   p.$bt = 0;
   p.$bson = 0;
-  if (!no) return kurtBin.call(this, p, k);
+  p.$yb = ucarMi(no) ? 0 : no;
+  if (!ucarMi(no)) return kurtBin.call(this, p, k);
   if (dene && p.C.Ek.n[2] === gunNo()) return this.Fail(p, "Bugünkü deneme uçuşunu yaptın, yarın yine gel.");
   if (this.Time < p.CombatUntil) return kendi || this.Fail(p, "Savaşırken havalanamazsın.");
   if (p.Stunned) return;
   if (this.sinama && Object.values(ETKINLIK).some((e) => e.alan && Math.hypot(p.Pos.X - e.alan.x, p.Pos.Z - e.alan.z) < e.alan.r + 2)) return kendi || this.Fail(p, "Bu meydanda uçamazsın.");
+  const kapali = ucusKapali(p.Pos);
+  if (kapali) return kendi || this.Fail(p, kapali);
   p.AutoHunt = false;
   E.World.ClearIntent(p);
   p.Binek = true;
@@ -137,7 +164,49 @@ KOMUT.bin = function (p, k) {
   }
   this.Emit(olay({ T: "bnk", Src: p.Id, N: no, X: p.Pos.X, Z: p.Pos.Z }));
 };
-/** N 0-4: bineği seç. */
+/** Binekten kendi isteğinle inince türünün gücü çalışır; 45 saniyede bir */
+W.BinekGucu = function (p) {
+  const no = p.$bt > 0 ? p.$bt : p.$yb ?? 0, a = ailesi(no), sv = binekSv(p.C.Ek.be ?? 0), t = this.Time;
+  if (p.Dead || p.$gok || t < (p.$bgBekle ?? 0) || p.C.Level < AYAR.binekSeviye) return;
+  const yakin = (r) => this.monsters.a.filter((m) => !m.Dead && m.Side !== p.Side && Math.hypot(m.Pos.X - p.Pos.X, m.Pos.Z - p.Pos.Z) < r + m.Def.Radius && this.CanHit(p, m));
+  if (a === 1 || a === 2) {
+    const l = yakin(a === 1 ? 7 : 6);
+    if (!l.length) return;
+    p.$bgBekle = t + GUC_BEKLE;
+    if (a === 1) for (const m of l) this.DamageMonster(p, m, Math.max(1, Math.round((p.Stats.Atk * (1 + sv * 0.04) * 60) / (60 + m.Def.Def))), 0);
+    else (p.$igne = { l: l.map((m) => m.Id), n: 6, t: t + 1, g: (p.Stats.Atk * (1.2 + sv * 0.05)) / 6 });
+  } else if (a === 3) {
+    if (p.Hp >= p.MaxHp) return;
+    p.$bgBekle = t + GUC_BEKLE;
+    this.HealPlayer(p, Math.max(1, Math.round(p.MaxHp * (0.08 + sv * 0.004))));
+  } else return; // at: hücum gelisim.js'te, ilk vuruşta
+  this.Emit(olay({ T: "bgc", N: a, X: p.Pos.X, Z: p.Pos.Z }));
+};
+yontem(E.World, "StepPlayer", function (eski, p) {
+  eski(p);
+  const g = p.$igne;
+  if (!g || this.Time < g.t) return;
+  g.t += 1;
+  for (const id of g.l) { const m = this.FindMonster(id); if (m && !m.Dead) this.DamageMonster(p, m, Math.max(1, Math.round((g.g * 60) / (60 + m.Def.Def))), 0); }
+  if (--g.n <= 0) p.$igne = null;
+});
+/** Seyisten Akrep Dizgini: 30. seviye, altın ve kitin */
+export const AKREP_FIYAT = { sv: 30, altin: 60000, mal: ["kitin_plaka", 30] };
+KOMUT.aka = function (p) {
+  const f = AKREP_FIYAT;
+  if (this.NearNpc(p, "seyis") == null) return this.Fail(p, "Dizgini başkentteki Seyis'ten alırsın.");
+  if (p.C.Ek.n[0] & 32 || p.C.CountOf("akrep_dizgini")) return this.Fail(p, "Savaş Akrebi zaten senin.");
+  if (p.C.Level < f.sv) return this.Fail(p, `${f.sv}. seviye gerekir.`);
+  if (p.C.Gold < f.altin || p.C.CountOf(f.mal[0]) < f.mal[1]) return this.Fail(p, "Altının ya da kitin plakan yetmiyor.");
+  p.C.Gold -= f.altin;
+  p.C.RemoveItem(...f.mal);
+  p.C.Ek.n[0] |= 32;
+  p.C.Ek.n[1] = 5;
+  p.Binek = false;
+  p.Touch();
+  this.Emit(olay({ T: "bng", N: 5, X: p.Pos.X, Z: p.Pos.Z, OnlyFor: p.Id }));
+};
+/** N 0-6: bineği seç. */
 KOMUT.bns = function (p, k) {
   if (p.$gok) return;
   const n = p.C.Ek.n;
@@ -146,7 +215,7 @@ KOMUT.bns = function (p, k) {
   p.Binek = false;
   p.Touch();
 };
-/** N 1-4: tüyle ya da pulla çağır. */
+/** N 1-5: tüyle, pulla ya da dizginle çağır. */
 KOMUT.bnc = function (p, k) {
   if (p.$gok) return;
   const n = p.C.Ek.n, b = BINEKLER[k.N];
@@ -163,13 +232,16 @@ sar(E.RoomHost, "Must", (eski, t) => eski(t) || t === "bng");
 yontem(E.World, "StepPlayer", function (eski, p) {
   if (ucuyor(p)) {
     p.SafeUntil = Math.max(p.SafeUntil, this.Time + 0.3);
-    if (p.$bson && this.Time > p.$bson) {
+    if (this.Tick % 5 === 0 && ucusKapali(p.Pos)) {
+      p.Binek = false;
+      this.Toast(p, "Uçuşa kapalı bir yere geldin, indin.", 0);
+    } else if (p.$bson && this.Time > p.$bson) {
       p.Binek = false;
       this.Toast(p, "Deneme uçuşu bitti. Beğendiysen düşür, senin olsun!", 0);
     }
   }
   const once = ucuyor(p);
-  p.$bhiz = once ? BINEKLER[p.$bt].hiz : 0;
+  p.$bhiz = once ? BINEKLER[p.$bt].hiz : p.Binek && p.$yb ? BINEKLER[p.$yb].hiz : 0;
   UC.on = once;
   try {
     eski(p);
@@ -211,7 +283,7 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
 /* ---------- Kim neye biniyor? ---------- */
 yontem(E.World, "BuildSnapshot", function (eski, p) {
   const s = eski(p);
-  for (const e of s.Entities.a) if (e.Kind === 0 && e.Flags & BINEK) e.$bt = this.FindPlayer(e.Id)?.$bt ?? 0;
+  for (const e of s.Entities.a) if (e.Kind === 0 && e.Flags & BINEK) { const q = this.FindPlayer(e.Id); e.$bt = q?.$bt ?? 0; e.$yb = q?.$yb ?? 0; }
   return s;
 });
 yontem(E.GameSession, "Receive", function (eski, s) {
@@ -221,6 +293,8 @@ yontem(E.GameSession, "Receive", function (eski, s) {
     const no = e.$bt ?? 0;
     if (no) l.set(e.Id, no);
     else l.delete(e.Id);
+    if (e.$yb) (this.$yerler ??= new Map()).set(e.Id, e.$yb);
+    else this.$yerler?.delete(e.Id);
     if (e.Id === s.SelfId) this.$ucuyorum = no > 0;
   }
   UC.on = !!this.$ucuyorum;
@@ -440,6 +514,14 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
     this.sound.Play(o.N === 4 ? "growl" : "swing", 0.8, E.Vec2.Distance(V(o.X, o.Z), this.session.SelfPos), o.N === 4 ? 0.7 : 0.5);
     return;
   }
+  if (o.T === "bgc") {
+    const y = yer(), R = [null, new U.Color(1, 0.42, 0.12), new U.Color(0.45, 0.95, 0.3), new U.Color(1, 0.72, 0.35)][o.N];
+    this.fx.Column(y, R);
+    this.fx.Sparks(U.Vector3.op_Addition(y, U.Vector3.up), R, 26, 4.2);
+    this.fx.Puff(y, new U.Color(R.r, R.g, R.b, 0.55), 1.6, o.N === 3 ? 3 : 6.4, 0.6, false);
+    this.sound.Play(o.N === 1 ? "growl" : o.N === 2 ? "shadow" : "heal", 0.8, E.Vec2.Distance(V(o.X, o.Z), this.session.SelfPos), o.N === 1 ? 0.75 : 1);
+    return;
+  }
   if (o.T === "bnd") {
     this.fx.Column(yer(), new U.Color(1, 0.72, 0.3));
     this.hud.Banner(this.session.Data.Item(BINEKLER[o.N].esya).Name + " düştü!", "Al ve çantandan bineğini çağır", 3.4);
@@ -448,7 +530,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   }
   if (o.T === "bng") {
     this.fx.Column(yer(), new U.Color(0.6, 0.85, 1));
-    this.hud.Banner(BINEKLER[o.N].ad, "Artık senin! Binek düğmesine dokun ve havalan", 3.4);
+    this.hud.Banner(BINEKLER[o.N].ad, ucarMi(o.N) ? "Artık senin! Binek düğmesine dokun ve havalan" : "Artık senin! Binek düğmesine dokun ve bin", 3.4);
     this.sound.Play("levelup", 1, 0, 1.1);
     return;
   }
@@ -477,30 +559,60 @@ yontem(E.Hud, "Refresh", function (eski, s, ...a) {
   if (havada(s)) kurt.RemoveFromClassList("hidden");
   if (this.$binekIkon !== no) {
     this.$binekIkon = no;
-    kurt.el.querySelector(".act-icon")?.replaceWith(Icon(BINEKLER[no].ikon, "act-icon" + (no ? " renkli" : "")).el);
+    kurt.el.querySelector(".act-icon")?.replaceWith(Icon(BINEKLER[no].ikon, "act-icon renkli").el);
   }
 });
 
+/* ---------- Yerde giden binekler: model, ölçek, selenin yeri ---------- */
+export const YERDE = {
+  0: { model: "at", olcek: 1.05, y: 0.75, sirt: 1.376, geri: 0.17, kemik: "chest", ky: 1.32, renk: [1, 1, 1] },
+  5: { model: "akrep_binek", olcek: 1.42, y: 0.25, geri: 0.13, kemik: "body", ky: null, renk: [1, 1, 1] },
+  6: { model: "wolf", olcek: 1.42, y: 0.42, sirt: 1.02, geri: 0.12, kemik: null, renk: [1, 1, 1] },
+};
+window.eldoria.$yerBinek = (s, id) => YERDE[s.$yerler?.get(id) ?? 0] ?? YERDE[0];
+
 /* ---------- Pencere: Binekler ---------- */
 PENCERE.binek = function () {
-  const c = this.s.Self, n = c.Ek.n ?? bos(), dene = n[2] !== gunNo();
+  const c = this.s.Self, n = c.Ek.n ?? bos(), dene = n[2] !== gunNo(), xp = c.Ek.be ?? 0, sv = binekSv(xp);
   this.title.text = "Binekler";
-  this.note.text = dene ? "1 deneme uçuşu" : "";
-  this.body.Add(Text("Uçan binekle ağaçların, surların üstünden geçersin; havadayken kimse sana dokunamaz.", "text muted"));
-  BINEKLER.forEach((b, i) => {
-    const var_ = (n[0] & (1 << i)) !== 0 && (i > 0 || c.Level >= AYAR.binekSeviye), sec = n[1] === i, esya = b.esya ? c.CountOf(b.esya) : 0;
-    const kac = b.garanti ? b.garanti - (binekAvi(c, i) % b.garanti) : 0;
-    const alt = var_ ? (sec ? "Seçili bineğin" : "Seçmek için dokun") : esya ? `${this.s.Data.Item(b.esya).Name} çantanda!` : i ? `${b.yer} · en geç ${kac} avda düşer` : `${AYAR.binekSeviye}. seviyede gelir`;
-    const d = var_
-      ? sec ? Btn("Bin", "btn small", () => (this.Close(), this.s.Request("bin", 0, 1, ""))) : Btn("Seç", "btn small primary", () => this.s.Request("bns", 0, i, ""))
-      : esya ? Btn("Çağır", "btn small primary", () => this.s.Request("bnc", 0, i, ""))
-      : i && dene ? Btn("Dene", "btn small", () => (this.Close(), this.s.Request("bin", 0, 10 + i, "")))
-      : Text("", "text");
-    this.body.Add(Box("item-row yoldas-satir" + (sec && var_ ? " secili" : "") + (var_ || esya ? "" : " yok"), [Icon(b.ikon, "yoldas-ikon"), Box("item-row-body", [Text(b.ad, "item-row-title"), Text(`${i ? "Uçar" : "Koşar"} · hız +%${Math.round((b.hiz - 1) * 100)}`, "item-row-sub"), Text(alt, "item-row-sub")]), d]));
+  this.note.text = `Seviye ${sv} / 30`;
+  const kapali = ucusKapali(this.s.SelfPos);
+  AILE.forEach((a) => {
+    const ba = Box("bnk-bas", [Icon(a.ikon, "bnk-ikon renkli"), Box("bnk-yazi", [Text(a.ad, "bnk-ad"), Text(a.yol, "bnk-yol")])]);
+    this.body.Add(ba);
+    this.body.Add(Text(a.guc(sv), "text bnk-guc"));
+    for (const i of a.l) {
+      const b = BINEKLER[i], var_ = (n[0] & (1 << i)) !== 0 && c.Level >= AYAR.binekSeviye, sec = n[1] === i, esya = b.esya ? c.CountOf(b.esya) : 0;
+      const kac = b.garanti ? b.garanti - (binekAvi(c, i) % b.garanti) : 0;
+      const alt = var_ ? (sec ? "Seçili bineğin" : "Senin") : esya ? `${this.s.Data.Item(b.esya).Name} çantanda!` : b.esya ? `${b.yer}. En geç ${kac} avda düşer.` : `${AYAR.binekSeviye}. seviyede gelir`;
+      const d = var_
+        ? sec ? Btn("Bin", "btn small", () => (this.Close(), this.s.Request("bin", 0, 1, ""))) : Btn("Seç", "btn small primary", () => this.s.Request("bns", 0, i, ""))
+        : esya ? Btn("Çağır", "btn small primary", () => this.s.Request("bnc", 0, i, ""))
+        : ucarMi(i) && dene ? Btn("Dene", "btn small", () => (this.Close(), this.s.Request("bin", 0, 10 + i, "")))
+        : Text("", "text");
+      this.body.Add(Box("item-row yoldas-satir" + (sec && var_ ? " secili" : "") + (var_ || esya ? "" : " yok"), [Icon(b.ikon, "yoldas-ikon"), Box("item-row-body", [Text(b.ad, "item-row-title"), Text(`Hız +%${Math.round((b.hiz - 1) * 100)}`, "item-row-sub"), Text(alt, "item-row-sub")]), d]));
+      if (i === 5 && !var_ && !esya) {
+        const f = AKREP_FIYAT, ok = c.Level >= f.sv && c.Gold >= f.altin && c.CountOf(f.mal[0]) >= f.mal[1], al = Btn("Satın al", "btn small" + (ok ? " primary" : ""), () => this.s.Request("aka", 0, 0, ""));
+        al.SetEnabled(ok);
+        this.body.Add(Box("item-row", [Icon("coin", "yoldas-ikon"), Box("item-row-body", [Text("Seyisin ahırından", "item-row-title"), Text(`${f.altin.toLocaleString("tr-TR")} altın, ${f.mal[1]} ${this.s.Data.Item(f.mal[0]).Name} (sende ${c.CountOf(f.mal[0])})`, "item-row-sub"), Text(`${f.sv}. seviye, başkentteki Seyis'in yanında`, "item-row-sub")]), al]));
+      }
+    }
   });
-  this.body.Add(Text(dene ? "Her gün birini bir kez deneyebilirsin." : "Bugünkü deneme uçuşunu yaptın, yarın yenilenir.", "text muted"));
+  binekEgitimi(this);
+  this.body.Add(Text("Uçuş", "section"));
+  this.body.Add(Text(kapali || "Bulunduğun yerde uçabilirsin.", "text"));
+  this.body.Add(Text(`Bölgelerin göğü ve başkent çevresi serbesttir; zindanlar, savaş alanları ve boss meydanları kapalıdır.${dene ? " Sende olmayan bir uçan bineği günde bir kez deneyebilirsin." : ""}`, "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
 };
+document.head.append(Object.assign(document.createElement("style"), { textContent: `
+.bnk-bas { display: flex; flex-direction: row !important; align-items: center; gap: 10px; margin: 12px 0 2px; padding-bottom: 5px; border-bottom: 1px solid rgba(200,146,63,.35); }
+.bnk-bas:first-child { margin-top: 0; }
+.bnk-ikon { width: 44px; height: 44px; flex: 0 0 44px; }
+.bnk-yazi { display: flex; flex-direction: row !important; align-items: baseline; gap: 8px; flex: 1; }
+.bnk-ad { font: 19px/1.2 'AlegreyaSans-ExtraBold'; color: #ffe2ab; }
+.bnk-yol { font-size: 14px; color: #a89a86; }
+.bnk-guc { color: #d8c39a; margin: 2px 0 6px; }
+` }));
 yontem(E.Panels, "Bag", function (eski) {
   eski();
   const s = this.bagSlot >= 0 && this.equipSlot < 0 ? this.s.Self.Bag[this.bagSlot] : null;

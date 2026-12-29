@@ -166,11 +166,11 @@ yontem(E.Character, "ComputeStats", function (eski) {
   s.Crit += etki(this, "krit");
   return s;
 });
-yontem(E.World, "GainXp", function (eski, p, n) { const e = p?.C?.$yemek ? etki(p.C, "xp") : 0; return eski(p, e ? Math.round(n * (1 + e)) : n); });
+yontem(E.World, "GainXp", function (eski, p, n) { const e = p?.C?.$yemek || p?.C?.$iksir ? etki(p.C, "xp") : 0; return eski(p, e ? Math.round(n * (1 + e)) : n); });
 yontem(E.World, "RollLoot", function (eski, p, m) {
   const once = this.loot.Count;
   eski(p, m);
-  const e = p?.C.$yemek && !m.Sinama ? etki(p.C, "altin") : 0;
+  const e = (p?.C.$yemek || p?.C.$iksir) && !m.Sinama ? etki(p.C, "altin") : 0;
   if (e) for (let i = once; i < this.loot.Count; i++) { const l = this.loot.a[i]; if (l?.Owner === p.Id && l.Gold) l.Gold = Math.round(l.Gold * (1 + e)); }
 });
 yontem(E.World, "StepPlayer", function (eski, p) {

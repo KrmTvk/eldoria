@@ -8,7 +8,7 @@ const { U, E } = window.eldoria;
 const W = E.World.prototype;
 const EFSUN = "efsun_tasi";
 const BLOK = 1800;
-const VERGI = 0.05;
+export const VERGI = 0.05;
 export const KISILER = ["Alper", "Ceren", "Kutlu", "Defne", "Toprak", "Ayça", "Sarp", "Mira", "Çağan", "Nil", "Ilgaz", "Ece", "Şirin", "Atlas", "Pelin", "Gökçe", "Baran", "Umay", "Selcen", "Yaman", "Doruk"];
 
 /* ---------- Mallar: aynı yarım saatte aynı oyuncuya hep aynı liste ---------- */
@@ -94,12 +94,13 @@ KOMUT.pzr = function (p, k) {
   const s = new E.ItemStack().$ctor(m.d, m.n, m.arti);
   if (m.ef) s.Ef = m.ef.map((e) => [...e]);
   cantayaKoy(this, p, s);
+  window.eldoria.$pzYaz?.(c, 0, (m.arti ? `+${m.arti} ` : "") + m.d.Name, m.n, m.fiyat, m.kim);
   p.Touch();
   if (m.d.IsEquipment) this.Emit(olay({ T: "loot", S: m.d.Id, N: 1, OnlyFor: p.Id }));
 };
 
 /* ---------- Kendi tezgâhın ---------- */
-export const YER = (c) => (c.Level >= 15 ? 6 : 4);
+export const YER = (c) => (c.Level >= 70 ? 10 : c.Level >= 40 ? 8 : c.Level >= 15 ? 6 : 4);
 export const FIYATLAR = [
   { ad: "Ucuz", kat: 0.8, dk: 5 },
   { ad: "Normal", kat: 1.15, dk: 25 },
@@ -107,15 +108,19 @@ export const FIYATLAR = [
 ];
 export const deger = (s) => Math.max(1, s.Def.Price * 0.5 * s.Count * (s.Def.IsEquipment ? 1 + 0.3 * s.Plus + (s.Ef?.length ?? 0) * 0.12 : 1));
 export const satisFiyati = (s, i) => Math.max(2, Math.round(deger(s) * FIYATLAR[i].kat));
+/** Fiyat değerinin kaç katıysa satış o kadar sürer (saniye): 0,8 kat 5 dk, 1,15 kat 20 dk, 1,6 kat 2 sa, 2 kat 9 sa, 2,5 kat 2,6 gün */
+export const satisBekle = (kat) => 60 * 5 * Math.exp((kat - 0.8) * 3.9);
+export const satisSuresi = (kat, rng) => Math.round(satisBekle(kat) * rng.Range(0.6, 1.4));
+export const tezgahDefteri = (c) => defter(c);
 const yaz = (s) => JSON.parse(E.Character.StackJson(s).ToString());
 const oku = (veri, o) => E.Character.StackFrom(veri, E.Json.Parse(JSON.stringify(o)));
-/** Id: fiyat sınıfı, N: çanta yeri. */
+/** Id: fiyat, değerin yüzdesi (50–250), N: çanta yeri. */
 KOMUT.tzk = function (p, k) {
-  const z = defter(p.C), s = p.C.Bag[k.N], f = FIYATLAR[k.Id];
-  if (!s || !f) return;
+  const z = defter(p.C), s = p.C.Bag[k.N], kat = tam(k.Id, 0, 250) / 100;
+  if (!s || kat < 0.5) return;
   if (z.s.length >= YER(p.C)) return this.Fail(p, "Tezgâhında yer kalmadı.");
   p.C.Bag[k.N] = null;
-  z.s.push({ e: yaz(s), c: satisFiyati(s, k.Id), t: simdi() + Math.round(f.dk * 60 * this.rng.Range(0.6, 1.4)) });
+  z.s.push({ e: yaz(s), c: Math.max(2, Math.round(deger(s) * kat)), t: simdi() + satisSuresi(kat, this.rng) });
   p.Touch();
 };
 KOMUT.tza = function (p, k) {
@@ -135,6 +140,7 @@ W.TezgahSat = function (p) {
     const altin = Math.max(1, Math.round(x.c * (1 - VERGI)));
     p.C.Gold = E.World.AddGold(p.C.Gold, altin);
     l.push({ kim: KISILER[(x.t + x.c) % KISILER.length], ad: s ? s.Title + (s.Count > 1 ? " ×" + s.Count : "") : "eşya", altin });
+    window.eldoria.$pzSatis?.(p.C, l.at(-1), x.c);
     return false;
   });
   if (l.length) p.Touch();
@@ -157,7 +163,7 @@ sar(E.Character, "FromJson", (eski, veri, j) => {
     const z = JSON.parse(ham.ToString()).z;
     if (z)
       c.Ek.z = {
-        s: (Array.isArray(z.s) ? z.s : []).slice(0, 6).filter((x) => x?.e && oku(veri, x.e)).map((x) => ({ e: x.e, c: tam(x.c, 1, 2e5), t: tam(x.t, 0, 4e9) })),
+        s: (Array.isArray(z.s) ? z.s : []).slice(0, 10).filter((x) => x?.e && oku(veri, x.e)).map((x) => ({ e: x.e, c: tam(x.c, 1, 1e9), t: tam(x.t, 0, 4e9) })),
         b: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => tam(z.b?.[i], 0, 1e7)),
       };
   } catch {}
@@ -176,10 +182,6 @@ PENCERE.pazar = function () {
     const ucuz = kalan.filter((m) => m.ucuz).length;
     this.Satir(t.ikon, t.ad, `${t.satici} · ${kalan.length} mal${ucuz ? ` · ${ucuz} ucuz` : ""}`, Btn("Bak", "btn small primary", () => ((this.$tezgah = i), this.Go("tezgah"))));
   });
-  this.body.Add(Text("Senin tezgâhın", "section"));
-  const l = z.s;
-  this.Satir("pazar", `${l.length}/${YER(c)} mal satışta`, l.length ? "Sen yokken de satılır" : "Eşyanı koy, gerisini pazara bırak", Btn("Aç", "btn small primary", () => this.Go("benim")));
-  this.body.Add(Text("Pazardaki satıcılar ve alıcılar yapay zekâdır.", "text muted"));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
 };
 PENCERE.tezgah = function () {
@@ -200,40 +202,63 @@ PENCERE.tezgah = function () {
   });
   this.foot.Add(Btn("Pazar", "btn", () => this.Go("pazar")));
 };
+const sureSoz = (kat) => { const d = satisBekle(kat); return d < 900 ? "çabuk satılır" : d < 3600 ? "yarım saat kadar" : d < 14400 ? "birkaç saat" : d < 72000 ? "yarım gün kadar" : "günler sürebilir"; };
+/** Fiyat seçici: sürgü ve üç kısa yol. koy(yüzde) */
+const fiyatSec = (P, s, koy) => {
+  const kap = document.createElement("div"), n = P.$satK ?? 115, ust = document.createElement("div"), g = Object.assign(document.createElement("input"), { type: "range", min: 50, max: 250, step: 5, value: n });
+  kap.className = "fy-sec";
+  ust.className = "fy-ust";
+  const ciz = () => { const k = P.$satK ?? 115, f = Math.max(2, Math.round((deger(s) * k) / 100)); ust.innerHTML = `<b>${P.Num(f)} altın</b><span>eline ${P.Num(Math.max(1, Math.round(f * (1 - VERGI))))} geçer · ${sureSoz(k / 100)}</span>`; };
+  g.addEventListener("input", () => ((P.$satK = +g.value), ciz()));
+  g.addEventListener("pointerdown", (e) => e.stopPropagation());
+  ciz();
+  kap.append(ust, g);
+  P.body.el.append(kap);
+  const k = Box("fiyat-sec", []);
+  FIYATLAR.forEach((f, i) => {
+    const b = Btn("", "fiyat", () => ((P.$satK = Math.round(f.kat * 100)), (g.value = P.$satK), ciz()));
+    b.Add(Text(f.ad, "fiyat-ad"));
+    b.Add(Text(P.Num(satisFiyati(s, i)), "fiyat-altin"));
+    b.Add(Text(["hızlı", "yarım saat", "sabırla"][i], "fiyat-sure"));
+    k.Add(b);
+  });
+  P.body.Add(k);
+  const z = defter(P.s.Self), dolu = z.s.length >= YER(P.s.Self), d = Btn(dolu ? "Tezgâhın dolu" : "Tezgâha koy", "btn primary dn-genis", () => (koy(P.$satK ?? 115), (P.$sat = -1), (P.$satM = null)));
+  d.SetEnabled(!dolu);
+  P.body.Add(d);
+};
 PENCERE.benim = function () {
   const c = this.s.Self, z = defter(c), n = simdi();
-  this.title.text = "Tezgâhın";
-  this.note.text = `${z.s.length}/${YER(c)}`;
-  this.body.Add(Text("Fiyatı seç, malın satılınca altın kendiliğinden gelir. Oyunu kapatsan da satış sürer. Pazar vergisi %5.", "text muted"));
+  this.body.Add(Text(`Tezgâhında ${z.s.length}/${YER(c)} mal var. Oyunu kapatsan da satış sürer; satılınca altın kendiliğinden gelir. Satış komisyonu %${Math.round(VERGI * 100)}.`, "text muted"));
   z.s.forEach((x, i) => {
     const s = oku(this.s.Data, x.e);
     if (!s) return;
     const k = x.t - n;
-    this.body.Add(this.Row(s.Def, s.Title + (s.Count > 1 ? " ×" + s.Count : ""), `${this.Num(x.c)} altın · ${k < 420 ? "alıcı bakıyor" : k < 2700 ? "yakında satılır" : "biraz bekler"}`, Btn("Geri al", "btn small", () => this.s.Request("tza", 0, i, ""))));
+    this.body.Add(this.Row(s.Def, s.Title + (s.Count > 1 ? " ×" + s.Count : ""), `${this.Num(x.c)} altın · ${k < 420 ? "alıcı bakıyor" : k < 2700 ? "yakında satılır" : k < 20000 ? "biraz bekler" : "uzun bekler"}`, Btn("Geri al", "btn small", () => this.s.Request("tza", 0, i, ""))));
   });
-  const secim = this.$sat ?? -1, s = c.Bag[secim];
-  this.body.Add(Text(s ? "Fiyatını seç" : "Çantandan seç", "section"));
+  const secim = this.$sat ?? -1, s = c.Bag[secim], km = this.$satM, kd = km && c.CountOf(km[0]) ? this.s.Data.Item(km[0]) : null;
+  this.body.Add(Text(s || kd ? "Fiyatını seç" : "Çantandan seç", "section"));
   if (s) {
     this.body.Add(this.Row(s.Def, s.Title + (s.Count > 1 ? " ×" + s.Count : ""), `Tüccar ${this.Num(s.Def.SellPrice * s.Count)} altın verir`, Btn("Vazgeç", "btn small", () => ((this.$sat = -1), this.Rebuild()))));
-    const k = Box("fiyat-sec", []);
-    FIYATLAR.forEach((f, i) => {
-      const b = Btn("", "fiyat", () => {
-        this.$sat = -1;
-        this.s.Request("tzk", i, secim, "");
-      });
-      b.Add(Text(f.ad, "fiyat-ad"));
-      b.Add(Text(this.Num(satisFiyati(s, i)), "fiyat-altin"));
-      b.Add(Text(["hızlı", "yarım saat", "sabırla"][i], "fiyat-sure"));
-      b.SetEnabled(z.s.length < YER(c));
-      k.Add(b);
-    });
-    this.body.Add(k);
+    fiyatSec(this, s, (k) => this.s.Request("tzk", k, secim, ""));
+  } else if (kd) {
+    const v = c.CountOf(kd.Id), a = Math.min(km[1], v), st = new E.ItemStack().$ctor(kd, a, 0), sec = Box("fiyat-sec", []);
+    this.body.Add(this.Row(kd, `${kd.Name} ×${a}`, `Kesende ${this.Num(v)} tane var`, Btn("Vazgeç", "btn small", () => ((this.$satM = null), this.Rebuild()))));
+    [...new Set([Math.min(10, v), Math.min(50, v), Math.min(200, v), v])].forEach((q) => sec.Add(Btn(q === v ? `Hepsi (${this.Num(v)})` : String(q), "btn small" + (q === a ? " primary" : ""), () => ((this.$satM = [kd.Id, q]), this.Rebuild()))));
+    this.body.Add(sec);
+    fiyatSec(this, st, (k) => this.s.Request("tzm", k, a, kd.Id));
   }
   const w = Box("wrap", []);
-  c.Bag.forEach((x, i) => x && w.Add(this.Slot(x, i === secim, null, () => ((this.$sat = i), this.Rebuild()))));
+  c.Bag.forEach((x, i) => x && w.Add(this.Slot(x, i === secim, null, () => ((this.$sat = i), (this.$satM = null), this.Rebuild()))));
   if (c.Bag.some(Boolean)) this.body.Add(w);
   else this.body.Add(Text("Çantan boş.", "text muted"));
-  this.foot.Add(Btn("Pazar", "btn", () => this.Go("pazar")));
+  const mal = Object.entries(c.Ek.ks ?? {}).filter(([id, n]) => n > 0 && this.s.Data.Item(id)?.Price > 0);
+  if (mal.length) {
+    this.body.Add(Text("Kesenden seç", "section"));
+    const k = Box("wrap", []);
+    for (const [id, n] of mal) k.Add(this.Slot(new E.ItemStack().$ctor(this.s.Data.Item(id), n, 0), kd?.Id === id, null, () => ((this.$satM = [id, Math.min(10, n)]), (this.$sat = -1), this.Rebuild())));
+    this.body.Add(k);
+  }
 };
 
 /* Tezgâh levhasına dokunmak: yakınsan açılır, uzaksan oraya yürürsün. */

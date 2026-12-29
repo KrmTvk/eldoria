@@ -48,11 +48,13 @@ const toplam = (c) => {
   /* Altı yuva da en az aynı kademedeyse uyum: her kademe için bütün güçler +%2 */
   const l = c.Ek.sm?.t?.filter(Boolean) ?? [];
   t.uyum = l.length === 6 ? Math.min(...l.map((s) => s[1])) : 0;
+  const ek = window.eldoria.$setGuc?.(c); // set.js: takım, birleşim ve Kadim güçleri
+  for (const k in ek) t[k] = (t[k] ?? 0) + ek[k];
   return t;
 };
 yontem(E.Character, "ComputeStats", function (eski) {
   const s = eski();
-  if (!this.Ek.sm) return (this.$sm = null), s;
+  if (!this.Ek.sm && !window.eldoria.$setGuc?.(this)) return (this.$sm = null), s;
   const t = (this.$sm = toplam(this)), u = t.uyum * 2, y = (k) => (t[k] ?? 0) / 100;
   s.Atk = Math.round(s.Atk * (1 + y("Atk") + u / 100));
   s.Hp = Math.trunc(s.Hp * (1 + y("Hp") + u / 100));

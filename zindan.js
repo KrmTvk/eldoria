@@ -599,7 +599,7 @@ const aglar = (w, s, d, burada) => {
 /* ================================================================ Ödüller */
 const TURLER = Object.keys(RUH);
 const buyu = (L) => 1 + Math.max(0, L - 20) / 18;
-const ZIRH = [["migfer", 1], ["zirh", 2], ["eldiven", 6], ["pantolon", 10], ["cizme", 7]], TAKI = [["yuzuk", 3], ["kolye", 8], ["kupe", 9]];
+const ZIRH = [["migfer", 1], ["zirh", 2], ["eldiven", 6], ["pantolon", 10], ["cizme", 7]], TAKI = [["yuzuk", 3], ["halka", 12], ["kolye", 8], ["kupe", 9]];
 const ESKI_AD = { k09_migfer: "knight_helm", k09_zirh: "knight_plate", k09_yuzuk: "guardian_heart", k14_migfer: "dragon_helm", k14_zirh: "dragon_plate", k14_yuzuk: "ancient_seal", k19_migfer: "gok_migfer", k19_zirh: "gok_zirh", k19_yuzuk: "gok_muhur" };
 export const parcaId = (k, ad) => ESKI_AD[`${k}_${ad}`] ?? `${k}_${ad}`;
 /** Bir listeden kahramanın en zayıf yuvasına gidecek parça */

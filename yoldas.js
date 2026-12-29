@@ -83,10 +83,10 @@ const CIKIS = {
 export const ASAMA = [
   null,
   { ad: "Yavru", sv: 1 },
-  { ad: "Genç", sv: 15, oz: 6, altin: 2000 },
-  { ad: "Olgun", sv: 35, oz: 18, altin: 12000 },
-  { ad: "Kadim", sv: 60, oz: 40, altin: 60000, mal: [TOZ, 20] },
-  { ad: "Efsanevi", sv: 85, oz: 80, altin: 250000, mal: ["efsane_parcasi", 6] },
+  { ad: "Genç", sv: 8, oz: 6, altin: 2000 },
+  { ad: "Olgun", sv: 18, oz: 18, altin: 12000 },
+  { ad: "Kadim", sv: 30, oz: 40, altin: 60000, mal: [TOZ, 20] },
+  { ad: "Efsanevi", sv: 43, oz: 80, altin: 250000, mal: ["efsane_parcasi", 6] },
 ];
 const GIZLE = [null, "mks", "mks", "ks", "s", ""];
 /* Yem: [tokluk, neşe, bağ] */
@@ -101,7 +101,10 @@ const GEZI = [[1, "Yakın çevre", 1], [4, "Bölge turu", 3.4], [8, "Uzak diyar"
 const BAG_SV = [0, 20, 60, 130, 240, 400, 620, 900, 1250, 1700];
 export const bagSv = (n) => { let s = 1; while (s < 10 && n >= BAG_SV[s]) s++; return s; };
 const RENK_BAG = [1, 3, 5, 7, 9];
-export const petGerek = (l) => Math.round(xpTaban(l) * 0.8);
+/** 3.5.0: yoldaş 1–50. seviye; her seviyesi sahibinin iki seviyesine denk gelir */
+export const PET_EN = 50;
+export const petTavan = (c) => Math.min(PET_EN, Math.ceil(c.Level / 2));
+export const petGerek = (l) => Math.round((xpTaban(l * 2 - 1) + xpTaban(l * 2)) * 0.8);
 
 /* ================================================================ Veri: eşyalar ve bakıcılar */
 const BAKICI = [4.6, 18.6];
@@ -130,13 +133,13 @@ window.eldoria.hazirla = (metin) => {
 KAYNAK.push([/^yoldas_ozu$/, "Bosslar, zindanlar, yarıklar, yoldaşının gezileri"], [/^yoldas_mamasi$/, "Yoldaşlar penceresinden alınır"]);
 
 /* ================================================================ Kayıt */
-const bos = () => ({ d: 0, k: 0, l: 1, x: 0, as: 1, t: 80, n: 80, s: simdi(), b: 0, g: 0, gs: 0, a: "", y: 1, z: [0, 0], c: [0, 0] });
+const bos = () => ({ d: 0, k: 0, l: 1, x: 0, as: 1, t: 80, n: 80, s: simdi(), b: 0, g: 0, gs: 0, a: "", y: 1, z: [0, 0], c: [0, 0], v: 5 });
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j), ham = j.$get$String("ek");
   if (!c || ham.IsNull) return c;
   try {
     const o = JSON.parse(ham.ToString()).pt;
-    if (o) c.Ek.pt = { d: tam(o.d, 0, 2), k: tam(o.k, 0, KULUCKA), l: tam(o.l, 1, 100), x: tam(o.x, 0, 1e9), as: tam(o.as, 1, 5), t: Math.max(0, Math.min(100, +o.t || 0)), n: Math.max(0, Math.min(100, +o.n || 0)), s: tam(o.s, 0, 4e9), b: tam(o.b, 0, 1e7), g: tam(o.g, 0, 4), gs: tam(o.gs, 0, 5), a: E.Character.ValidName(o.a ?? "") ? o.a : "", y: tam(o.y, 0, 1), z: [tam(o.z?.[0], 0, 4e9), tam(o.z?.[1], 0, 8)], c: [tam(o.c?.[0], 0, 4e9), tam(o.c?.[1], 0, 4e9)] };
+    if (o) c.Ek.pt = { d: tam(o.d, 0, 2), k: tam(o.k, 0, KULUCKA), l: o.v === 5 ? tam(o.l, 1, PET_EN) : Math.ceil(tam(o.l, 1, 100) / 2), x: tam(o.x, 0, 1e9), as: tam(o.as, 1, 5), t: Math.max(0, Math.min(100, +o.t || 0)), n: Math.max(0, Math.min(100, +o.n || 0)), s: tam(o.s, 0, 4e9), b: tam(o.b, 0, 1e7), g: tam(o.g, 0, 4), gs: tam(o.gs, 0, 5), a: E.Character.ValidName(o.a ?? "") ? o.a : "", y: tam(o.y, 0, 1), z: [tam(o.z?.[0], 0, 4e9), tam(o.z?.[1], 0, 8)], c: [tam(o.c?.[0], 0, 4e9), tam(o.c?.[1], 0, 4e9)], v: 5 };
   } catch {}
   return c;
 });
@@ -155,7 +158,9 @@ window.eldoria.$petVar = petVar;
 export const verim = (y) => 0.6 + 0.4 * Math.min(1, (y.t + y.n) / 140);
 export const petAd = (c) => c.Ek.pt?.a || petTanim(c).ad;
 /** no'uncu yeteneğin şu anki değeri; açılmadıysa 0 */
-const guc = (c, no) => { const y = c.Ek.pt; return petVar(c) ? (petTanim(c).yt[no][2][y.as - 1] * verim(y)) / 100 : 0; };
+/** Her seviyesi yeteneklerini biraz daha güçlendirir: 50. seviyede +%14,7 */
+export const petSvGuc = (y) => 1 + (y.l - 1) * 0.003;
+const guc = (c, no) => { const y = c.Ek.pt; return petVar(c) ? (petTanim(c).yt[no][2][y.as - 1] * verim(y) * petSvGuc(y)) / 100 : 0; };
 export const petDurum = (c) => { // menüdeki uyarı
   const y = c.Ek.pt;
   if (c.Level < ACILIS) return false;
@@ -259,7 +264,7 @@ yontem(E.World, "UseSkill", function (eski, p, i, h) {
 W.PetXp = function (p, n) {
   const c = p.C, y = pet(c);
   if (y.d !== 2 || gezide(y) || n <= 0) return;
-  const tavan = Math.min(100, c.Level);
+  const tavan = petTavan(c);
   if (y.l >= tavan) return void (y.x = 0);
   y.x += Math.round(n * (0.75 + 0.55 * verim(y)));
   let cikti = 0;
@@ -662,8 +667,8 @@ const SEKME = [
       nokta.append(n);
     });
     B.append(el("div", "pt-vitrin", vitrinTuval(AY, "pt-tuval"), el("div", "pt-ad", el("b", "", y.a || d.ad), el("span", "", bakilan === y.as ? `${ASAMA[y.as].ad} · Seviye ${y.l}` : bakilan > y.as ? `${ASAMA[bakilan].ad} hâli, ${ASAMA[bakilan].sv}. seviyede` : `${ASAMA[bakilan].ad} hâli`))), nokta);
-    const tavan = y.l >= Math.min(100, c.Level), g = petGerek(y.l);
-    B.append(el("div", "pt-sv", cubuk(tavan ? 1 : y.x, tavan ? 1 : g, "xp"), el("span", "", tavan ? (y.l >= 100 ? "En üst seviyede" : "Senin seviyene yetişti, birlikte büyüyecek") : `Deneyim ${sayi(y.x)} / ${sayi(g)}`)));
+    const tavan = y.l >= petTavan(c), g = petGerek(y.l);
+    B.append(el("div", "pt-sv", cubuk(tavan ? 1 : y.x, tavan ? 1 : g, "xp"), el("span", "", tavan ? (y.l >= PET_EN ? "En üst seviyede" : "Senin seviyene yetişti, birlikte büyüyecek") : `Deneyim ${sayi(y.x)} / ${sayi(g)}`)));
     if (gezide(y)) {
       const kalan = y.z[0] - simdi();
       B.append(el("div", "pt-kutu", el("div", "", el("b", "", kalan > 0 ? "Gezide" : "Geri döndü"), el("span", "", kalan > 0 ? `${sureYaz(kalan)} sonra döner. Gezideyken yetenekleri çalışmaz.` : "Getirdikleri seni bekliyor")), dugme(this, "Karşıla", () => ist(this, 12), true, kalan <= 0)));

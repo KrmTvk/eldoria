@@ -1325,18 +1325,18 @@ yontem(E.EntityVisual, "Sync", function (eski, g, zemin, dt) {
   const f = i.t < 0.07 ? i.t / 0.07 : 1 - yum(0.07, 0.5, i.t), p = this.transform.position;
   this.transform.position = new U.Vector3(p.x + i.x * f, p.y, p.z + i.z * f);
 });
-/* Binici, kurdun sırtıyla birlikte inip kalkar */
+/* Binici, bineğinin sırtıyla birlikte inip kalkar (tip: ucan.js YERDE) */
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
   eski(dt);
   for (const [id, k] of this.$kurtlar ?? []) {
     const v = k.acik && this.Find(id);
     if (!v || U.$dead(v) || v.$ucta) continue;
     const o = k.kurt.gameObject.$o, g = (k.$gogus ??= o.getObjectByName("chest")), b = (k.$bel ??= o.getObjectByName("body"));
-    if (!g || !b) continue;
+    if (!g || !b || !k.tip?.sirt) continue;
     g.updateWorldMatrix(true, false);
     const p = v.transform.position, q = k.kurt.transform.position, y = (g.matrixWorld.elements[13] + b.matrixWorld.elements[13]) / 2 - q.y;
     k.$sirt = (k.$sirt ?? y) + (y - (k.$sirt ?? y)) * (1 - Math.exp(-24 * dt));
-    v.transform.position = new U.Vector3(p.x, q.y + 0.42 + (k.$sirt - 1.02), p.z);
+    v.transform.position = new U.Vector3(p.x, q.y + k.tip.y + (k.$sirt - k.tip.sirt), p.z);
   }
 });
 /* Ayak yere değdiği an: adım sesi ve kalkan toz */

@@ -28,13 +28,15 @@ export const RUH = {
 };
 const KADEME = ["Çatlak", "Parlak", "Kusursuz"];
 export const ruhId = (tur, k) => `ruh_${tur}_${k}`;
-const YUVA = [1, 1, 1, 2, 3]; // nadirliğe göre yuva: sıradan, gelişmiş, nadir, epik, efsanevi
+const YUVA = [1, 1, 2, 3, 3]; // nadirliğe göre yuva: sıradan, nadir, destansı, efsanevi, kadim
 const SOKME = [0, 150, 500, 1500];
-const CEVHER = [
+export const CEVHER = [
   { id: "cevher_demir", ad: "Demir Cevheri", r: "common", f: 18, sv: 1, m: "maden_demir", desc: "Demircide Geliştirme Taşı'na dönüşür." },
   { id: "cevher_gumus", ad: "Gümüş Cevheri", r: "rare", f: 45, sv: 2, m: "maden_gumus", desc: "Demircide Kadim Kristal'e dönüşür." },
   { id: "cevher_altin", ad: "Altın Cevheri", r: "epic", f: 110, sv: 4, m: "maden_altin", desc: "Demircide Efsun Taşı'na dönüşür." },
   { id: "cevher_ay", ad: "Ay Cevheri", r: "legendary", f: 260, sv: 6, m: "maden_ay", desc: "Geceleri kendi kendine parlar. Demircide Parlak ruh taşına dönüşür." },
+  { id: "cevher_kor", ad: "Kor Demiri", r: "legendary", f: 420, sv: 16, m: "maden_kor", desc: "Damardan çıktığı günkü kadar sıcak. Yüksek seviyeli silah ve zırhın demiri." },
+  { id: "cevher_ejder", ad: "Ejder Çeliği Cevheri", r: "ancient", f: 900, sv: 26, m: "maden_ejder", desc: "Eski ejderhaların ateşinde pişmiş. Ondan dövülen silah kolay körelmez." },
 ];
 /* [x, z, yön, tür] */
 export const DAMAR = [
@@ -65,12 +67,16 @@ export const DAMAR = [
   [56, -697, 330, 2], // kor
   [530, 699, 150, 3], [503, 532, 60, 2], [702, 659, 240, 3], // gok
   [1238, 704, 200, 2], [1304, 540, 300, 3], [1080, 621, 100, 2], [1139, 706, 150, 3], [1311, 641, 250, 3], [1108, 536, 60, 2], // yayla
+  /* 3.5.0: Kor Demiri ve Ejder Çeliği (tools/damar_bul35.mjs) */
+  [3029, -490, 200, 4], [2968, -720, 20, 4], [3114, -630, 290, 4], [2443, -1082, 200, 4], [2379, -1320, 10, 4], [2289, -1160, 110, 4], [3011, 726, 190, 4], [3033, 478, 350, 4], [2886, 580, 80, 4], [3050, -1092, 210, 4], [2937, -1310, 30, 4], [3094, -1266, 310, 4], [1254, 694, 210, 4], [1179, 481, 10, 4], [1087, 641, 110, 4], [3630, 112, 200, 5], [3557, -117, 20, 5], [3717, -42, 290, 5], [3648, -497, 210, 5], [3512, -688, 50, 5], [3695, -680, 310, 5], [648, 702, 210, 5], [590, 480, 10, 5], [485, 642, 110, 5], [52, 711, 210, 5], [-52, 488, 30, 5], [103, 552, 300, 5], [1293, 522, 310, 5], [3117, 590, 280, 5], [2906, -1134, 130, 5],
 ];
 const OCAK = [
   { al: "cevher_demir", n: 4, ver: "dark_ore", m: 1 },
   { al: "cevher_gumus", n: 4, ver: TOZ, m: 1 },
   { al: "cevher_altin", n: 4, ver: EFSUN, m: 1 },
   { al: "cevher_ay", n: 3, ver: "ruh", m: 1 },
+  { al: "cevher_kor", n: 4, ver: EFSUN, m: 3 },
+  { al: "cevher_ejder", n: 5, ver: "efsane_parcasi", m: 1 },
 ];
 /** Bilge'nin araştırmaları: hangi yaratıktan, kaç örnek, kaçıncı seviyede; g: kalıcı güç [can, saldırı, savunma, kritik] */
 const ARASTIRMA = [
@@ -245,7 +251,7 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   if (t) n *= 1 + (m.Def.Faction >= 0 || /^(rakip_|arena_|baskin_|ova_|er_|kale_)/.test(m.Def.Id) ? t.er : t.avci) / 100;
   if (p.$akin) {
     if (this.Time < p.$akin) {
-      n *= 1 + 0.03 * binekSv(p.C.Ek.be ?? 0);
+      n *= 1 + (p.$akinAt ? 0.045 : 0.03) * binekSv(p.C.Ek.be ?? 0);
       this.Emit(olay({ T: "akn", X: m.Pos.X, Z: m.Pos.Z, OnlyFor: p.Id }));
     }
     p.$akin = 0;
@@ -266,7 +272,10 @@ yontem(E.World, "RollLoot", function (eski, p, m) {
 });
 
 /* ---------- Madencilik ---------- */
-const madenSv = (xp) => Math.min(10, 1 + Math.floor(Math.sqrt(xp / 25)));
+/** Bütün mesleklerin ortak eğrisi: s. seviye için 25·(s−1)² tecrübe, en çok 50 */
+export const MESLEK_EN = 50;
+export const madenSv = (xp) => Math.min(MESLEK_EN, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 25)));
+const DAMAR_XP = [0, 3, 9, 16, 38, 62];
 export const damarYakin = (pos, pay = 3.1) => DAMAR.findIndex(([x, z]) => Math.hypot(x - pos.X, z - pos.Z) < pay);
 const DINLEN = 240;
 /** Tek kazma darbesi: görüntü ve ses */
@@ -287,11 +296,11 @@ KOMUT.kaz = function (p, k) {
   p.$kaz = this.Time + 1.5;
   m.set(k.N, this.Time + DINLEN);
   const e = (p.C.Ek.md ??= [0, 0]);
-  const n = 1 + Math.floor(is / 2) + (this.rng.Chance(0.06 * sv) ? 1 : 0);
-  e[0] = Math.min(1e6, e[0] + 3 + is + d[3] * 2);
+  const n = 1 + Math.floor(is / 2) + Math.floor((sv - c.sv) / 18) + (this.rng.Chance(Math.min(0.6, 0.06 * (sv - c.sv + 1))) ? 1 : 0);
+  e[0] = Math.min(1e6, e[0] + 3 + is + DAMAR_XP[d[3]]);
   e[1] = Math.min(1e6, e[1] + n);
   this.Ver(p, c.id, n);
-  if (this.rng.Chance(0.05 + 0.02 * is)) this.Ver(p, this.RuhAt(d[3] === 3 && this.rng.Chance(0.4) ? 2 : 1), 1);
+  if (this.rng.Chance(0.05 + 0.02 * is)) this.Ver(p, this.RuhAt(d[3] >= 3 && this.rng.Chance(0.4) ? 2 : 1), 1);
   this.GainXp(p, Math.round(6 + p.C.Level * 2.2));
   p.Touch();
   const yeni = madenSv(e[0]);
@@ -363,15 +372,18 @@ KOMUT.byo = function (p) {
 
 /* ---------- Binek eğitimi ---------- */
 const binekUst = (s) => 40 * s * (s + 1); // s. seviyeyi bitirmek için toplam
+export const BINEK_EN = 30; // 3.5.0
 export function binekSv(xp) {
   let s = 1;
-  while (s < 20 && xp >= binekUst(s)) s++;
+  while (s < BINEK_EN && xp >= binekUst(s)) s++;
   return s;
 }
 const YEM = [20, 60, 180];
+/** Yirmiye kadar seviye başına %1, sonra %0,5 */
+export const binekHizi = (sv) => Math.min(19, sv - 1) + Math.max(0, sv - 20) * 0.5;
 W.BinekXp = function (p, n) {
   const e = p.C.Ek, once = binekSv(e.be ?? 0);
-  e.be = Math.min(binekUst(19), (e.be ?? 0) + n);
+  e.be = Math.min(binekUst(BINEK_EN - 1), (e.be ?? 0) + n);
   const sv = binekSv(e.be);
   if (sv > once) {
     p.RefreshStats();
@@ -381,7 +393,7 @@ W.BinekXp = function (p, n) {
 };
 /** N 0-2: bineği balıkla besle */
 KOMUT.yem = function (p, k) {
-  if (!(k.N >= 0 && k.N <= 2) || binekSv(p.C.Ek.be ?? 0) >= 20 || !p.C.RemoveItem(BALIKLAR[k.N], 1)) return;
+  if (!(k.N >= 0 && k.N <= 2) || binekSv(p.C.Ek.be ?? 0) >= BINEK_EN || !p.C.RemoveItem(BALIKLAR[k.N], 1)) return;
   this.BinekXp(p, YEM[k.N]);
   p.Touch();
 };
@@ -393,18 +405,18 @@ yontem(E.World, "StepPlayer", function (eski, p) {
     const u = Math.hypot(p.Pos.X - x, p.Pos.Z - z);
     if (u < 3) p.$byol = (p.$byol ?? 0) + u;
     if (p.$byol > 100) (p.$byol -= 100), this.BinekXp(p, 10);
-  } else if (this.Time < p.CombatUntil && !p.Dead) p.$akin = this.Time + 4;
+  } else if (this.Time < p.CombatUntil && !p.Dead) (p.$akin = this.Time + 4), (p.$akinAt = !(p.$bt > 0) && p.$yb !== 5);
 });
 yontem(E.World, "Spend", function (eski, p, n, y) {
   const b = p.Binek && !p.$gok;
   eski(p, n, y);
-  if (b) p.$akin = this.Time + 4;
+  if (b) (p.$akin = this.Time + 4), (p.$akinAt = !(p.$bt > 0) && p.$yb !== 5);
 });
 const hiz = Object.getOwnPropertyDescriptor(E.Player.prototype, "Speed").get;
 Object.defineProperty(E.Player.prototype, "Speed", {
   configurable: true,
   get() {
-    return hiz.call(this) * (this.Binek ? 1 + 0.01 * (binekSv(this.C.Ek.be ?? 0) - 1) : 1);
+    return hiz.call(this) * (this.Binek ? 1 + binekHizi(binekSv(this.C.Ek.be ?? 0)) / 100 : 1);
   },
 });
 
@@ -651,15 +663,16 @@ PENCERE.maden = function () {
   const c = this.s.Self, [xp, top] = c.Ek.md ?? [0, 0], sv = madenSv(xp), alt = 25 * (sv - 1) ** 2, ust = 25 * sv ** 2, h = oyun().Hud, n0 = U.Time.unscaledTime, ben = this.s.SelfPos;
   this.title.text = "Madencilik";
   this.note.text = "Seviye " + sv;
-  this.body.Add(E.Panels.Stat("Sonraki seviye", sv >= 10 ? "en üst" : `${xp - alt}/${ust - alt}`, ""));
-  this.body.Add(cubuk(sv >= 10 ? 1 : xp - alt, sv >= 10 ? 1 : ust - alt));
+  this.body.Add(E.Panels.Stat("Sonraki seviye", sv >= MESLEK_EN ? "en üst" : `${xp - alt}/${ust - alt}`, ""));
+  this.body.Add(cubuk(sv >= MESLEK_EN ? 1 : xp - alt, sv >= MESLEK_EN ? 1 : ust - alt));
   this.body.Add(Text(`Şimdiye kadar ${sayi(top)} cevher çıkardın. Damar dört dakikada dolar.`, "text muted"));
   this.body.Add(Text("Yakındaki damarlar", "section"));
   DAMAR.map((d, i) => ({ d, i, u: Math.hypot(d[0] - ben.X, d[1] - ben.Z) })).filter((q) => q.u < 260).sort((a, b) => a.u - b.u).slice(0, 6).forEach(({ d, i, u }) => {
     const q = CEVHER[d[3]], k = (h.$mdn?.get(i) ?? 0) - n0, b = Btn("Git", "btn small" + (k > 0 || sv < q.sv ? "" : " primary"), () => (this.Close(), oyun().WalkTo(V(d[0] + Math.sin((d[2] * Math.PI) / 180) * 1.7, d[1] + Math.cos((d[2] * Math.PI) / 180) * 1.7), 0)));
     this.Satir(q.id, `${q.ad.replace(" Cevheri", "")} damarı · ${Math.round(u)} m`, k > 0 ? `${Math.ceil(k / 60)} dakikada dolar` : sv < q.sv ? `Madencilik ${q.sv} gerekir` : "Hazır", b);
   });
-  this.body.Add(Text("Cevherini demircide erit: demir Geliştirme Taşı, gümüş Kadim Kristal, altın Efsun Taşı, ay cevheri Parlak ruh taşı olur.", "text muted"));
+  this.body.Add(Text("Cevherini demircide erit: demir Geliştirme Taşı, gümüş Kadim Kristal, altın Efsun Taşı, ay cevheri Parlak ruh taşı olur. Hepsi silah, zırh ve mücevher üretiminde de kullanılır.", "text muted"));
+  this.foot.Add(Btn("Meslekler", "btn", () => this.Go("meslek")));
   menuye(this);
 };
 yontem(E.Panels, "Smith", function (eski) {
@@ -673,22 +686,22 @@ yontem(E.Panels, "Smith", function (eski) {
     this.body.Add(this.Row(d, `${o.n} ${d.Name}`, `${o.m} ${v} olur (sende ${n})`, b));
   });
 });
-const eskiBinek = PENCERE.binek;
-PENCERE.binek = function () {
-  eskiBinek.call(this);
-  const c = this.s.Self, xp = c.Ek.be ?? 0, sv = binekSv(xp), alt = sv > 1 ? binekUst(sv - 1) : 0, ust = binekUst(sv);
-  this.body.Add(Text(`Binek eğitimi · Seviye ${sv}`, "section"));
-  this.body.Add(Text(`Bütün bineklerin için geçerli. Hız +%${sv - 1}, can +%${sayi(+((sv - 1) * 0.3).toFixed(1))}, inerek ilk vuruş +%${sv * 3}.`, "text"));
-  this.body.Add(E.Panels.Stat("Sonraki seviye", sv >= 20 ? "en üst" : `${xp - alt}/${ust - alt}`, ""));
-  this.body.Add(cubuk(sv >= 20 ? 1 : xp - alt, sv >= 20 ? 1 : ust - alt));
-  if (sv < 20)
+/** Binekler penceresinin eğitim bölümü (ucan.js çağırır) */
+export const binekEgitimi = function (P) {
+  const c = P.s.Self, xp = c.Ek.be ?? 0, sv = binekSv(xp), alt = sv > 1 ? binekUst(sv - 1) : 0, ust = binekUst(sv), son = sv >= BINEK_EN;
+  P.body.Add(Text(`Binek eğitimi · Seviye ${sv} / ${BINEK_EN}`, "section"));
+  P.body.Add(Text(`Bütün bineklerin için geçerli. Hız +%${sayi(binekHizi(sv))}, can +%${sayi(+((sv - 1) * 0.3).toFixed(1))}, inerek ilk vuruş +%${sv * 3}.`, "text"));
+  P.body.Add(E.Panels.Stat("Sonraki seviye", son ? "en üst" : `${sayi(xp - alt)}/${sayi(ust - alt)}`, ""));
+  P.body.Add(cubuk(son ? 1 : xp - alt, son ? 1 : ust - alt));
+  if (!son)
     BALIKLAR.forEach((id, i) => {
-      const n = c.CountOf(id), b = Btn("Besle", "btn small" + (n ? " primary" : ""), () => this.s.Request("yem", 0, i, ""));
+      const n = c.CountOf(id), b = Btn("Besle", "btn small" + (n ? " primary" : ""), () => P.s.Request("yem", 0, i, ""));
       b.SetEnabled(n > 0);
-      this.body.Add(this.Row(this.s.Data.Item(id), `${this.s.Data.Item(id).Name} ×${n}`, `+${YEM[i]} eğitim`, b));
+      P.body.Add(P.Row(P.s.Data.Item(id), `${P.s.Data.Item(id).Name} ×${n}`, `+${YEM[i]} eğitim`, b));
     });
-  this.body.Add(Text("Bindikçe de gelişir: her 100 metre 10 eğitim.", "text muted"));
+  P.body.Add(Text("Bindikçe de gelişir: her 100 metre 10 eğitim.", "text muted"));
 };
+window.eldoria.$bnk = { sv: binekSv, egitim: binekEgitimi };
 yontem(E.Panels, "Npc", function (eski) {
   eski();
   const r = this.npc.Role;

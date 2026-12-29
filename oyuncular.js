@@ -51,7 +51,7 @@ export const yzDurum = (veri, o, h = hal(o)) => {
   if (!gucKap.has(k)) {
     const c = E.Character.Create(veri, "x", ["fire", "ice", "shadow"][o.f], o.sinif.Id);
     c.Level = h.sv;
-    const nit = o.kalite > 0.8 ? 3 : o.kalite > 0.55 ? 2 : o.kalite > 0.45 ? 1 : 0;
+    const nit = o.kalite > 0.8 ? 2 : o.kalite > 0.5 ? 1 : 0; // Destansı, Nadir, Sıradan
     for (const d of veri.Items.Values)
       if (d.IsEquipment && !d.Honor && !d.Efsane && !d.Ozel && !d.Alt && d.Level <= h.sv && (!d.ClassId || d.ClassId === o.sinif.Id) && (!c.Equip[d.Type] || d.Level > c.Equip[d.Type].Def.Level)) c.Equip[d.Type] = new E.ItemStack().$ctor(window.eldoria.nitelikli(veri, d, nit), 1, arti);
     window.eldoria.$becDagit?.(c); // beceri ve pasif puanları önerilen biçimde
@@ -231,7 +231,7 @@ const sirala = (x) => x;
 /* Konuşan oyuncular senin krallığından: kendi bölgeleri ve ortak topraklar */
 const YER = { get l() { return oyun().Session?.Self?.Faction.Index === 2 ? ["Karaçalık", "Kırık Taç Havzası", "Kanlı Vadi", "Lanetli Orman", "Kızıl Çoraklık", "Ejderha Tahtı"] : ["Yeşilova", "Kuzey Geçidi", "Gümüşhisar", "Ayaz Dağları", "Güneş Tacı", "Kraliyet Harabeleri"]; } };
 const drak = () => oyun().Session?.Self?.Faction.Index === 2;
-const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu bilezik", "Kurt Tılsımı", "10 Geliştirme Taşı", "+6 asa", "Ejder Miğferi"];
+const ESYA = ["+7 Ejder Kıran", "+5 Şövalye Zırhı", "2 efsunlu bileklik", "Kurt Tılsımı", "10 Geliştirme Taşı", "+6 asa", "Ejder Miğferi"];
 /* Tek satır ya da soru cevap; her biri bir işlev, o anki dünyaya göre konuşur. */
 export const KONU = [
   () => [`Pazara ${sec(ESYA)} koydum, bakan var mı?`],
@@ -251,7 +251,7 @@ export const KONU = [
   () => (drak() ? ["Nyra'nın sandığını bulan var mı?", "Halka yolun kıyısında, Kemikli Açıklık tarafında"] : ["Muhtar Harlan'ın sandığını bulan var mı?", "Halka yolun kıyısında, Değirmen Yolu tarafında"]),
   () => ["Gece olunca yarık daha çok açılıyor sanki", "Evet, ben de hep gece avlanıyorum"],
   () => ["Yağmurda balık tutun, Ay Balığı yağıyor resmen"],
-  () => ["Kartalla surların üstünden geçtim, manzara müthiş", sec(["Ben hâlâ kurda biniyorum", "Tüyünü nereden düşürdün?", "Gördüm seni yukarıda!"])],
+  () => ["Kartalla surların üstünden geçtim, manzara müthiş", sec(["Ben hâlâ atla geziyorum", "Tüyünü nereden düşürdün?", "Gördüm seni yukarıda!"])],
   () => ["Ejder Dizgini düşmedi hâlâ, Mühür Yarığı'ndayım", sec(["Üç yüz avda kesin veriyor, sabret", "Azhur'u dene, şansı yüksek"])],
   () => ["Anka mı ejder mi?", "Ejder daha hızlı ama ankanın kuyruğu bir başka"],
   () => ["Mühür Yarığı'na giden var mı? Azhur çok sert vuruyor", sec(["Halkaların arasında durmadan olmuyor", "+9 zırhla ancak dayandım", "Gökyüzü için bile gidilir"])],
@@ -262,7 +262,7 @@ export const KONU = [
   () => ["Kadim Tapınak'ta palmiyelerin gölgesinde mola verdim, ne güzel yer"],
   () => ["Yarık açıldı, Cam Savaşı çıktı. Zor ama hızlı bitti"],
   () => [`${sec(["Kor Taşı", "Rüzgâr Taşı", "Ay Taşı"])} elimizden gidiyor, yardım!`, "Yoldayım"],
-  () => ["Pahalıya koyduğum bilezik gece satılmış"],
+  () => ["Pahalıya koyduğum bileklik gece satılmış"],
   () => ["Kurt yavrusu mu tilki mi?", "Altın için tilki, vuruş için kurt"],
   () => ["Kor Kulesi'nde kaçıncı kattasınız?", sec(["Yedideyim", "Azgar'da takıldım", "Dörtte dönüyorum"])],
 ];
@@ -295,7 +295,7 @@ export const CEVAP = [
   [/patron|boss|dev\b|dünya patron/, () => [patronZaman().acik ? `${patronZaman().kim[1]} şu an meydanda, Buyruklar'dan katıl` : `${patronZaman().kim[1]} ${sureYaz(patronZaman().kalan)} sonra iner. 8. seviye gerekiyor`]],
   [/baskın/, () => [baskinZaman().acik ? "Baskın sürüyor, Buyruklar'dan savunmaya katıl" : `Sıradaki baskın ${sureYaz(baskinZaman().kalan)} sonra`]],
   [/balık|olta|göl/, () => ["Menüde Deniz'e bak, seni limana götürür. Her su kıyısında Olta düğmesi çıkar; şamandıra batınca çek, misina gerilince bırak"]],
-  [/nadir|epik|destansı|efsanevi|gelişmiş/, () => ["Beş nadirlik var: Sıradan, Gelişmiş, Nadir, Destansı, Efsanevi. Güçlü yaratıktan ve bosstan iyisi düşüyor", "Efsanevi yalnız 100. seviyede kuşanılır"]],
+  [/nadir|epik|destansı|efsanevi|gelişmiş/, () => ["Beş nadirlik var: Sıradan, Nadir, Destansı, Efsanevi, Kadim. Güçlü yaratıktan ve bosstan iyisi düşüyor", "Efsanevi yalnız 100. seviyede kuşanılır. Kadim onun uyanmışı, demircide uyandırılıyor"]],
   [/kristal/, () => ["Kadim Kristal'i elitler, bosslar, Kadim Sınama ve buyruklar verir. +5'ten sonra lazım"]],
   [/geliştirme taş|taş nerede|malzeme/, () => ["Geliştirme Taşı güçlü yaratıklardan düşüyor, golem ve şövalye gibilerden. Eldiven, ayakkabı ve pantolon için deri yetiyor"]],
   [/sandık|sandığ/, () => ["Boss Sandığı'nı çantandan aç, içinden en az Nadir bir takı çıkıyor"]],

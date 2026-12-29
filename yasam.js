@@ -843,7 +843,7 @@ export const PENCERE = {
     ekle("person", "Karakter", git("char"));
     ekle("scroll", "Görevler", git("quest"));
     ekle("map", "Harita", git("map"));
-    ekle("binek", "Binekler", git("binek"), [1, 2, 3, 4].some((i) => c.CountOf(["kuzgun_tuyu", "kartal_tuyu", "anka_tuyu", "ejder_pulu"][i - 1]) && !((c.Ek.n?.[0] ?? 1) & (1 << i))));
+    ekle("binek", "Binekler", git("binek"), [1, 2, 3, 4, 5].some((i) => c.CountOf(["kuzgun_tuyu", "kartal_tuyu", "anka_tuyu", "ejder_pulu", "akrep_dizgini"][i - 1]) && !((c.Ek.n?.[0] ?? 1) & (1 << i))));
     ekle("guild", "Lonca", menu("lonca"));
     for (const [ikon, ad, is, uyari] of MENU_EK) ekle(ikon, ad, typeof is === "string" ? git(is) : () => (this.Close(), is(o)), !!uyari?.(c, this.s));
     ekle("gear", "Ayarlar", git("settings"));
