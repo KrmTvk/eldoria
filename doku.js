@@ -69,6 +69,7 @@ async function yukle(urls) {
 
 /* 0 kuru, 1 sırılsıklam: yağmurda hava.js artırır */
 const islak = { value: 0 };
+const karli = { value: 0 }; // karlı bölgede yapıların, kayaların üstü kar tutar (hava.js)
 /* Gece ışıkları: en yakın sekiz meşale, mangal, fener ya da kristal çevresini aydınlatır (yerlerini hava.js seçer) */
 const LN = 8;
 const lamba = { uLamba: { value: Array.from({ length: LN }, () => new T.Vector4()) }, uLambaR: { value: Array.from({ length: LN }, () => new T.Vector3()) }, uLambaN: { value: 0 } };
@@ -118,7 +119,7 @@ function palet(r, o = {}) {
   R.patch(m, {
     ...o,
     rim: Math.min(o.rim ?? 0.9, 0.45) * 0.5,
-    uniforms: { uRenk: renk, uNorm: norm, uIslak: islak, ...lamba, uDunya: { value: dunyaPalet(r) }, uKar: { value: 0 } },
+    uniforms: { uRenk: renk, uNorm: norm, uIslak: islak, ...lamba, uDunya: { value: dunyaPalet(r) }, uKar: karli },
     extraV: (s) =>
       s
         .replace("#include <common>", "#include <common>\nattribute vec2 uv1; attribute vec4 _mal; varying vec3 vWN; varying vec2 vU1; varying vec4 vMal; varying vec3 vDP, vDN;")
@@ -345,9 +346,14 @@ const ZEMIN = {
   taht: { kaya: [0.125, 0.105, 0.105], kat: ["cim", "cakil", "kaya", "kesme"], boy: [2.6, 3.4, 3.4, 3.2], d: [[0, -100, 14.4], [0, 101, 21.4]], a: [0.205, 0.18, 0.19], b: [0.28, 0.075, 0.035] },
   noxar: { kaya: [0.15, 0.14, 0.175], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.0, 2.9], kent: 2, d: [[0, 0, 22.4], [0, -46, 14.9], [-28, 68, 9.5]], a: [0.235, 0.225, 0.245], b: [0.155, 0.06, 0.13], c: [0.30, 0.288, 0.315] },
   tackent: { kaya: [0.30, 0.28, 0.24], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.0, 2.9], kent: 1, d: [[0, 0, 22.4], [0, -46, 14.9], [28, 68, 9.5]], a: [0.46, 0.43, 0.37], b: [0.10, 0.155, 0.30], c: [0.56, 0.525, 0.45] },
-  batak: { kaya: [0.075, 0.068, 0.105], kat: ["cim", "cakil", "kaya", "kar"], a: [0.15, 0.135, 0.20], b: [0.20, 0.07, 0.36], lav: 2 },
-  col: { kaya: [0.36, 0.19, 0.115], kat: ["cim", "kum", "kaya", "kar"], a: [0.43, 0.345, 0.24], b: [0.26, 0.13, 0.085] },
-  kor: { kaya: [0.10, 0.085, 0.08], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.165, 0.16], b: [0.24, 0.10, 0.055] },
+  /* 3.3.0 ortak dünya ve savaş yerleri */
+  kor: { kaya: [0.20, 0.205, 0.19], kat: ["cim", "toprak", "cakil", "kar"], d: [[0, -98, 14.4], [-6, 100, 18.4]], a: [0.30, 0.30, 0.285], b: [0.14, 0.165, 0.175] },
+  batak: { kaya: [0.20, 0.225, 0.22], kat: ["cim", "toprak", "kesme", "kar"], boy: [2.6, 3.2, 3.2, 3.4], d: [[0, -100, 14.4], [0, 102, 19.4]], a: [0.34, 0.355, 0.34], b: [0.10, 0.145, 0.23] },
+  yayla: { kaya: [0.31, 0.205, 0.14], kat: ["cim", "toprak", "kaya", "cakil"], d: [[0, -98, 14.4], [8, 101, 19.4]], a: [0.37, 0.305, 0.245], b: [0.28, 0.12, 0.06] },
+  col: { kaya: [0.42, 0.315, 0.205], kat: ["cim", "kum", "kesme", "kum"], boy: [2.6, 3.4, 3.2, 3.6], d: [[0, -100, 14.4], [0, 103, 19.4]], a: [0.47, 0.42, 0.32], b: [0.14, 0.20, 0.34] },
+  gok: { kaya: [0.15, 0.14, 0.21], kat: ["cim", "cakil", "tas", "kar"], d: [[0, -98, 14.4], [0, 101, 21.4]], a: [0.30, 0.28, 0.38], b: [0.20, 0.10, 0.38], lav: 2 },
+  stadyum: { kaya: [0.30, 0.265, 0.215], kat: ["cim", "kum", "kesme", "kum"], boy: [2.6, 3.4, 3.2, 3.6], mey: [[-600, 1200, 2.9, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.45, 0.40, 0.31], b: [0.30, 0.11, 0.08] },
+  kirik: { kaya: [0.235, 0.185, 0.165], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3.2, 3.4], mey: [[0, 1200, 14.2, 0], [0, 1158, 8.2, 0], [0, 1242, 8.2, 0]], a: [0.32, 0.295, 0.28], b: [0.25, 0.09, 0.075] },
   magara: { kaya: [0.165, 0.155, 0.185], kat: ["cim", "toprak", "kaya", "cakil"], mey: [], a: [0.24, 0.23, 0.25], b: [0.16, 0.14, 0.17] },
   in: { kaya: [0.135, 0.105, 0.10], kat: ["cim", "cakil", "kaya", "tas"], mey: [[-602, -543, 13.3, 0], [-633, -599, 8.4, 0], [0, 0, -99, 0]], a: [0.24, 0.20, 0.19], b: [0.26, 0.11, 0.06], lav: 1 },
   mahzen: { kaya: [0.115, 0.125, 0.12], kat: ["cim", "toprak", "kesme", "cakil"], boy: [2.6, 3.2, 3, 5], mey: [[1200, 657, 10.6, 0], [1200, 568, 6.6, 0], [1188, 614, 7, 0]], a: [0.27, 0.275, 0.25], b: [0.25, 0.165, 0.07] },
@@ -364,13 +370,8 @@ const ZEMIN = {
   ada_koz: { kaya: [0.12, 0.10, 0.105], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.2, 0.17, 0.165], b: [0.26, 0.11, 0.06], lav: 1 },
   ada_kadim: { kaya: [0.19, 0.255, 0.265], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.3, 0.36, 0.36], b: [0.08, 0.24, 0.23], lav: 3 },
   ada_gizli: { kaya: [0.30, 0.28, 0.23], kat: ["cim", "toprak", "kaya", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
-  liman: { kaya: [0.30, 0.27, 0.22], kat: ["cim", "toprak", "kesme", "kum"], boy: [2.6, 3.2, 3.3, 3.6], mey: [[-1200, -613, 8.9, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.35, 0.325, 0.285], b: [0.12, 0.17, 0.22] },
-  yayla: { kaya: [0.12, 0.075, 0.062], kat: ["cim", "cakil", "kaya", "kar"], a: [0.21, 0.155, 0.14], b: [0.30, 0.10, 0.05], lav: 1 },
-  kuf: { kaya: [0.12, 0.115, 0.145], kat: ["cim", "toprak", "cakil", "kar"], a: [0.21, 0.195, 0.24], b: [0.14, 0.08, 0.23] },
-  tuz: { kaya: [0.44, 0.40, 0.345], kat: ["cim", "kum", "kaya", "kar"], boy: [2.6, 3.6, 3.6, 5], a: [0.46, 0.43, 0.385], b: [0.30, 0.215, 0.155] },
+  liman: { kaya: [0.27, 0.30, 0.35], kat: ["cim", "toprak", "kesme", "kar"], boy: [2.6, 3.2, 3.3, 5], mey: [[-1200, -613, 8.9, 0], [0, 0, -99, 0], [0, 0, -99, 0]], a: [0.38, 0.41, 0.46], b: [0.13, 0.20, 0.31] },
   ayaz: { kaya: [0.27, 0.30, 0.35], kat: ["cim", "toprak", "kaya", "kar"], d: [[0, -98, 14.4], [10, 98, 16.4]], a: [0.39, 0.42, 0.47], b: [0.17, 0.245, 0.35] },
-  gunes: { kaya: [0.085, 0.077, 0.098], kat: ["cim", "cakil", "kaya", "kar"], a: [0.185, 0.17, 0.205], b: [0.19, 0.09, 0.34], lav: 2 },
-  gok: { kaya: [0.15, 0.14, 0.21], kat: ["cim", "cakil", "tas", "kar"], a: [0.34, 0.32, 0.42], b: [0.20, 0.10, 0.38], lav: 2 },
 };
 const bekle = new Set(); // resmi henüz inmemiş zeminler: siyah değil, düz toprak rengi görünsün
 R.hooks.push(() => {
@@ -396,7 +397,7 @@ function zemin(ad) {
       uA: { value: uc(z.a) }, uB: { value: uc(z.b) }, uC: { value: uc(z.c ?? z.a.map((v) => v * 1.22)) },
       uKol: { value: z.kol ?? 0 },
       uKaya: { value: new T.Vector3(...(z.kaya ?? [0.235, 0.215, 0.19])) },
-      uLav: { value: id === "kor" ? 1 : (z.lav ?? 0) },
+      uLav: { value: z.lav ?? 0 },
     },
     extraF: (s) =>
       parilti(s)
@@ -528,4 +529,4 @@ R.hooks.unshift(() => {
   const c = R.cim();
   if (c && !c.$doku) tutamKur(c);
 });
-globalThis.$doku = { islak, lamba, LAMBA, palet, isiyan, gun, suRenk, yaprak, zemin, yukle, yer, renk, norm, cimsiz };
+globalThis.$doku = { islak, karli, lamba, LAMBA, palet, isiyan, gun, suRenk, yaprak, zemin, yukle, yer, renk, norm, cimsiz };

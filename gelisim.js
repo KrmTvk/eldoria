@@ -43,10 +43,10 @@ export const DAMAR = [
   [125.6, 4.7, 0, 0], [104.1, -7.4, 157, 0], [60.3, 77.7, 67, 1], [46.8, 68.5, 247, 0],
   [-60.4, -37.1, 90, 1], [-78.5, -39.3, 337, 2], [78.9, -68.8, 202, 1], [115.6, -53.5, 112, 2], [8.4, 121, 292, 2], [-4.9, 113.7, 315, 1],
   [503, -24, 60, 1], [540, 92, 337, 1], [701, -26, 202, 2], [650, 78, 0, 1], [524, -66, 112, 0],
-  [-590, 12, 60, 2], [-568, 20, 200, 1], [-628, 6, 100, 2], [-604, 34, 300, 1],
-  [19.2, 610.9, 45, 2], [43, 636.5, 0, 2], [27.5, 633.5, 225, 1], [-38.4, 644.8, 0, 3], [51, 580.2, 180, 2], [-49.5, 595.7, 0, 2],
-  [10, -595, 135, 2], [22.3, -558.6, 67, 3], [-57.7, -574, 292, 2], [47.3, -600.4, 0, 3], [-32.9, -607.6, 337, 2],
-  [574, 612, 90, 3], [628, 596, 270, 3], [590, 632, 200, 3],
+  [-724, 11, 100, 2], [-478, -21, 280, 1], [-499, 71, 240, 2], [-692, -78, 50, 1], // 3.3.0: ortak bölgeler büyüdü, damarları kenarlara taşındı (sıra aynı)
+  [31, 717, 200, 2], [113, 570, 290, 2], [-113, 620, 100, 1], [105, 661, 240, 3], [-69, 698, 150, 2], [-98, 531, 60, 2],
+  [20, -488, 190, 2], [111, -630, 290, 3], [-117, -579, 100, 2], [108, -538, 240, 3], [-66, -506, 150, 2],
+  [630, 710, 200, 3], [481, 621, 100, 3], [721, 579, 280, 3],
   /* 3.1.0: Valtheria'nın bölgeleri. Yeni damar hep sona eklenir */
   [1703, -646, 60, 0], [1900, -594, 200, 1], [1710, -534, 100, 1], [1842, -510, 300, 1], [1862, -678, 20, 0], // ayaz
   [3102, 18, 90, 1], [3097, 56, 200, 1], [3062, 66, 30, 1], [2899, -6, 140, 1], [2948, 86, 10, 2], [3100, -50, 260, 2], // gumus
@@ -60,6 +60,11 @@ export const DAMAR = [
   [2421, -1079, 190, 3], [2288, -1180, 100, 2], [2493, -1254, 300, 2], [2504, -1151, 250, 2], [2332, -1104, 150, 3], // lanet
   [3030, -1086, 200, 3], [3115, -1242, 290, 2], [2901, -1154, 120, 3], [2889, -1252, 70, 2], [3078, -1108, 220, 3], [2956, -1320, 20, 2], // kizil
   [3630, -489, 200, 3], [3538, -707, 30, 2], [3715, -642, 290, 3], [3489, -560, 110, 3], [3638, -705, 340, 2], [3711, -548, 250, 3], // taht
+  /* 3.3.0: ortak bölgeler */
+  [-523, -91, 320, 2], [-579, 117, 190, 2], // batak
+  [56, -697, 330, 2], // kor
+  [530, 699, 150, 3], [503, 532, 60, 2], [702, 659, 240, 3], // gok
+  [1238, 704, 200, 2], [1304, 540, 300, 3], [1080, 621, 100, 2], [1139, 706, 150, 3], [1311, 641, 250, 3], [1108, 536, 60, 2], // yayla
 ];
 const OCAK = [
   { al: "cevher_demir", n: 4, ver: "dark_ore", m: 1 },
@@ -78,9 +83,9 @@ const ARASTIRMA = [
   { ad: "Lanetli Mühür", kim: ["cursed_knight", "bone_knight", "obsidian_golem", "bz_muhafiz", "kc_cadi", "kc_agac", "kt_muhafiz"], n: 15, sv: 15, g: [0, 0, 0, 1], soz: "Mühürlerin hepsinde aynı el var. Bu şövalyeleri biri çağırdı." },
   { ad: "Yol Taşı Tozu", kim: ["bz_muhafiz", "bz_haydut", "bz_okcu", "kc_agac", "kc_goblin", "kc_orumcek"], n: 16, sv: 16, g: [4, 0, 0, 0], soz: "Eski yolların taşları konuşurmuş. Tozunu suya katınca ne dediklerini duyacağım." },
   { ad: "Donmuş Kan", kim: ["ay_kurt", "ay_sirtlan", "ay_orumcek", "ay_nobetci", "ay_dev", "kt_er", "kt_tazi", "kt_okcu", "kt_muhafiz", "kt_golem"], n: 16, sv: 22, g: [0, 2, 0, 0], soz: "Dağdan inenlerin kanı donmuyor, ışıldıyor. Mühür zayıfladığından beri böyle." },
-  { ad: "Gömülü Sikke", kim: ["cl_iskelet", "cl_okcu", "cl_golem", "cl_orumcek", "gm_iskelet", "gm_hortlak", "gm_okcu", "gm_muhafiz", "kv_minotor", "kv_buyucu", "kv_golem", "kv_orumcek"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin tarihi yok. Kadim Tapınak iki krallıktan da eski." },
-  { ad: "Kor Damlası", kim: ["kr_goblin", "kr_golem", "kr_ork", "kr_okcu", "kr_kurt", "bu_dev", "bu_golem", "ta_akrep", "ta_golem", "lo_agac", "lo_cadi", "kz_tazi", "kz_akrep", "kz_golem"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
-  { ad: "Yarık Kırığı", kim: ["gk_kurt", "gk_golem", "gk_iskelet", "gk_okcu", "gk_orumcek", "ha_piyade", "ha_okcu", "ha_hayalet", "et_muhafiz", "et_okcu", "et_sovalye", "et_savasci"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
+  { ad: "Gömülü Sikke", kim: ["ss_trol", "ss_cadi", "kk_asker", "kk_yengec", "kk_tazi", "gm_iskelet", "gm_hortlak", "gm_okcu", "gm_muhafiz", "kv_minotor", "kv_buyucu", "kv_golem", "kv_orumcek"], n: 18, sv: 44, g: [0, 0, 5, 0], soz: "Sikkelerin bir yüzünde Valtheria, öbür yüzünde Drakonia var. Bir zamanlar tek krallıkmışız." },
+  { ad: "Kor Damlası", kim: ["ev_yavru", "ev_kertenkele", "ev_akrep", "ev_golem", "ev_rahip", "bu_dev", "bu_golem", "ta_akrep", "ta_golem", "lo_agac", "lo_cadi", "kz_tazi", "kz_akrep", "kz_golem"], n: 18, sv: 62, g: [0, 3, 0, 1], soz: "Kor damlası sönmüyor. Eski ejderhaların soluğu hâlâ içinde." },
+  { ad: "Yarık Kırığı", kim: ["km_golem", "km_buyucu", "my_goz", "my_tazi", "my_yanki", "my_muhafiz", "ha_piyade", "ha_okcu", "ha_hayalet", "et_muhafiz", "et_okcu", "et_sovalye", "et_savasci"], n: 20, sv: 82, g: [5, 2, 3, 1], soz: "Son parça bu. Bütün izler Mühür Yarığı'na çıkıyordu." },
 ];
 const ORNEK_SANS = 0.45;
 

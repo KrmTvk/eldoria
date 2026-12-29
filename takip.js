@@ -391,7 +391,12 @@ yontem(E.World, "StepAutoHunt", function (eski, p) {
       return;
     }
   }
-  if (this.Time <= p.AutoUntil) {
+  /* Süren olayın öncelikli hedefi (ortak_yarik.js) */
+  if (p.$oncelik && !this.sinama && this.Time <= p.AutoUntil) {
+    const m = this.FindMonster(p.$oncelik);
+    if (m && !m.Dead && this.CanHit(p, m)) b = m;
+  }
+  if (!b && this.Time <= p.AutoUntil) {
     if (this.sinama) {
       /* Sınama ve kulede patron tek başına kalınca OTO ona da vurur (ek yerlerin kendi kuralı var) */
       if (!diyar(p.Pos)?.ek) {

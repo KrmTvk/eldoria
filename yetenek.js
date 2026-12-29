@@ -646,7 +646,7 @@ yontem(E.World, "DamageMonster", function (eski, p, m, n, i) {
   return eski(p, m, n, i);
 });
 /* Alınan hasar: korunma, zırh pasifi, lanetli düşman, element direnci */
-const ELEMENT = /^(ay_|bu_|ta_|ha_|kc_|kt_|kv_|lo_|kz_|et_|bt_|gk_|yy_|kr_|sc_|crystal_|void_|ash_|ember_|magma_)/;
+const ELEMENT = /^(ay_|bu_|ta_|ha_|kc_|kt_|kv_|lo_|kz_|et_|ss_|kk_|ev_|km_|my_|bt_|gk_|yy_|sc_|crystal_|void_|ash_|ember_|magma_)/;
 yontem(E.World, "DamagePlayer", function (eski, p, m, n) {
   if (m.$lanet?.t > this.Time) n *= 1 - m.$lanet.a;
   if (m.Def && ELEMENT.test(m.Def.Id)) n *= 1 - Math.min(0.6, p.Stats.Diren ?? 0) * 0.7;

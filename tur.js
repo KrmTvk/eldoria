@@ -15,8 +15,8 @@ const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.class
 export const TUR_AD = ["Normal", "Güçlü", "Elit", "Boss", "Dünya bossu"];
 const TUR_YAZI = ["Yangın Otu, deri ve bir alt kademenin ekipmanını düşürür", "Silah, zırh ve Geliştirme Taşı düşürür", "Nadir malzeme ve yalnız onda bulunan bir ekipman düşürür", "Boss Sandığı ve en az Nadir takı düşürür", "Efsanevi malzeme ve özel ganimet düşürür"];
 /* Her bölgenin ağır ve zırhlı yaratıkları */
-const GUCLU = new Set("bz_ayi ay_muhafiz gm_muhafiz gm_golem gm_hortlak bu_dev bu_yeti bu_golem ta_muhafiz ta_golem ta_olu ha_hayalet ha_sovalye ha_gargoyl glacier_orc cursed_knight stone_golem obsidian_golem bone_knight void_spider bz_muhafiz bz_domuz kc_agac kc_akrep kt_muhafiz kt_golem kt_parali kv_minotor kv_golem kv_savasci lo_agac lo_bocek kz_muhafiz kz_golem kz_olu et_muhafiz et_sovalye et_savasci et_obsidyen ay_dev ay_bekci ks_yagmaci ks_hortlak ks_golem yy_nine yy_domuz cl_golem cl_iskelet bt_ork bt_golem kr_golem kr_ork gk_golem gk_iskelet".split(" "));
-const DUNYA = new Set(["yy_bork", "bt_ana", "gk_ejder"]);
+const GUCLU = new Set("bz_ayi ay_muhafiz gm_muhafiz gm_golem gm_hortlak bu_dev bu_yeti bu_golem ta_muhafiz ta_golem ta_olu ha_hayalet ha_sovalye ha_gargoyl glacier_orc cursed_knight stone_golem obsidian_golem bone_knight void_spider bz_muhafiz bz_domuz kc_agac kc_akrep kt_muhafiz kt_golem kt_parali kv_minotor kv_golem kv_savasci lo_agac lo_bocek kz_muhafiz kz_golem kz_olu et_muhafiz et_sovalye et_savasci et_obsidyen ay_dev ay_bekci ks_yagmaci ks_hortlak ks_golem ss_agac ss_trol kk_golem kk_asker ev_pars ev_golem km_golem km_cakal my_muhafiz my_savasci".split(" "));
+const DUNYA = new Set(["yy_bork", "bt_ana", "gk_ejder", "ss_nerath", "km_zaruk"]);
 const turBul = (m) => (DUNYA.has(m.id) ? 4 : /^(Elit|Seçkin)$/.test(m.title ?? "") ? 2 : m.boss ? 3 : GUCLU.has(m.id) ? 1 : 0);
 const TURLER = {};
 
@@ -226,7 +226,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
   else g.Panels.Open ? g.Panels.Go("sandik") : g.Panels.Begin("sandik");
 });
 /* Türün adı: hedef çerçevesinde, ganimet penceresinde */
-globalThis.$turYazi = (d) => (d?.Tur ? " · " + TUR_AD[d.Tur] : "");
+globalThis.$turYazi = (d) => (d?.Id.startsWith("nd_") ? " · Nadir" : d?.Tur ? " · " + TUR_AD[d.Tur] : "");
 yontem(E.Panels, "Drops", function (eski) {
   eski();
   const t = this.monster.Tur ?? 0;

@@ -233,7 +233,7 @@ yontem(E.World, "SinamaBitir", function (eski, kazanildi) {
 });
 
 /* ================================================================ Görünüm: halkalar */
-const RENK = [[1.0, 0.86, 0.50], [1.0, 0.46, 0.14], [0.74, 0.45, 1.0], [0.40, 1.0, 0.66]];
+const RENK = [[1.0, 0.86, 0.50], [1.0, 0.46, 0.14], [0.74, 0.45, 1.0], [0.40, 1.0, 0.66], [0.32, 0.74, 1.0], [1.0, 0.24, 0.16], [0.80, 0.78, 0.70]];
 const halkaMal = () => new T.ShaderMaterial({
   transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false, uniforms: { uT: { value: 0 }, uD: { value: 0 }, uC: { value: new T.Vector3(1, 1, 1) }, uA: { value: 0 } },
   vertexShader: "varying vec2 vU; void main(){ vU = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1. ); }",
@@ -325,9 +325,9 @@ yontem(E.WorldRenderer, "Sync", function (eski, dt) {
       g.position.set(-x, y, z);
       g.add(a, b);
       R.scene.add(g);
-      for (const m of [a, b]) m.material.uniforms.uC.value.set(...RENK[tur]);
       G.l.set(no, (k = { g, a: 0, d: 0 }));
     }
+    if (k.tur !== tur) { k.tur = tur; for (const m of k.g.children) m.material.uniforms.uC.value.set(...RENK[tur]); }
     k.a = Math.min(1, k.a + dt * 3);
     k.d += (dolu / 100 - k.d) * (1 - Math.exp(-9 * dt));
     const yan = kalan > 0 && kalan < 2.5 ? 0.6 + 0.4 * Math.sin(n * 16) : 1;

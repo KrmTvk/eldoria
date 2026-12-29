@@ -179,6 +179,15 @@ yontem(E.GameRoot, "StartSession", function (eski, s) {
 
 /* ---------- Ekran ---------- */
 export const HABERLER = [
+  ["map", "Ortak Dünya", "İki krallığın da girebildiği beş büyük bölge: Sisli Sınır (30–45), Kayıp Krallık (45–60), Ejderha Vadisi (60–75), Kadim Tapınak (75–90) ve Mühür Yarığı (90–100). Her birinde dokuz av yeri ve yeni yan görevler var."],
+  ["c_dragon", "Elli yeni yaratık, beş dünya bossu", "Nerath, Morvax, Ignar, Zaruk ve Azhur kendi bölgelerinde bekliyor. Sisin Efendisi Nerath ile Kum Hükümdarı Zaruk yeni; malzemelerinden Epik silah ve zırh dövülür."],
+  ["yarik", "Ortak Yarık", "Yarım saatte bir, seviyene uygun ortak bölgede bir yarık açılır. İki krallığın savaşçılarıyla üç dalgayı yen, savunmasız kalınca yarığa vur."],
+  ["defter", "Nadir yaratıklar", "Küçük haritadaki yıldız, adı bilinen bir nadiri gösterir; yarım saatte bir değişir. Sürü avlarken de seyrek çıkarlar. Ganimetleri her zaman bir eşya verir."],
+  ["gemi", "Ayaz Limanı", "İki krallığın ortak limanı karlar içinde. Gemiler, tersane, balıkçılık ve deniz görevleri burada."],
+  ["arena", "Savaş Arenası", "Arena kendi yerine taşındı. Bire birin yanına üçe üç geldi: yanında grubundan ya da krallığından iki savaşçı dövüşür, puanı ayrıdır."],
+  ["kupa", "Kırık Taht", "Yediye yedi lonca savaşı, iki saatte bir. Tahtı ve iki mührü tut. Tahta oturan lonca bölge kaynaklarını yarı katı fazla toplar."],
+  ["kale", "Kuşatma Alanı", "Ona on krallık savaşı, üç saatte bir. Karşı ordunun iki mancınığını yık, kalkanı düşen komutanı devir. Lonca kuşatması da burada."],
+  ["shield", "PVP dengesi", "Oyunculara karşı hasar, savunma, iyileştirme ve sersemletme ayrı ölçülür. Kural iki taraf için aynıdır."],
   ["arma_shadow", "Noxar", "Drakonia'nın yeni başkenti. Karanlık Kale, Oyuncu Pazarı, Ustalar Meydanı, lonca merkezi, görev komutanlığı, depo, ruh evi, ahır ve ışınlanma noktası. Ortasında eski bir ejder anıtı yükseliyor."],
   ["harita_eski", "Drakonia'nın altı bölgesi", "Karaçalık, Kırık Taç Havzası, Kanlı Vadi, Lanetli Orman, Kızıl Çoraklık ve Ejderha Tahtı. 1'den 100. seviyeye kapılarla birbirine bağlı; her birinde dokuz av yeri ve bir bölge lideri var."],
   ["hikaye", "Kalbin öteki yarısı", "Valtheria parçaları gömüp unuttu, Drakonia onlarla başka bir şey yaptı. Drakonia'nın hikâyesi baştan yazıldı: altı bölüm, elliden fazla görev, yeni kişiler. Kahramanın seviyesine uyan bölümden başlar."],
@@ -207,7 +216,7 @@ export const HABERLER = [
   ["ors", "Tersane", "Yelken, gövde, ambar, balık donanımı ve balista beşer kademe gelişir. Gemin denizde yıpranır, limanda tamir edersin. Yelkeninin rengini ve bayrağını sen seçersin."],
   ["dn_dumen", "Mürettebat", "Kaptan, balıkçı, tamirci, gözcü, denizci. Güvertede çalışırken görürsün. Kaptanın varsa gemin sen yokken de sefere çıkar."],
   ["depo", "Ticaret ve ambar", "Altı saatte bir üç yük. Alışını öde, yolda koru, varışta sat. Ambarın eşyanı da saklar."],
-  ["arma_shadow", "İki krallığın limanı", "Valtheria Mavi Liman'dan, Drakonia mor göğün altındaki Kara Liman'dan denize açılır."],
+  ["arma_shadow", "İki krallığın limanı", "Valtheria da Drakonia da Ayaz Limanı'ndan denize açılır."],
   ["altin_koi", "Balıkçılık bir meslek oldu", "Yetmiş beş seviye, beş rütbe: Acemi, Çırak, Usta, Uzman, Efsanevi. Yaratık kesmeden de seviye atlarsın. Her gün üç sipariş altın ve malzeme verir."],
   ["yem_parlak", "Takım, yem, nokta", "Beş takım, altı yem, üç nokta. Su nerede kaynıyorsa oraya at. Doğru yem doğru balığı çağırır, vuruşu tam zamanında yakalarsan balık yarı yola gelir."],
   ["kadim_ejder", "Yirmi balık", "Altın Koi, Mavi Ruh Balığı, Ateş Balığı ve Kadim Ejderha Balığı geldi. Yeşilova'dan lav göllerine beş yeni av yeri, altmış yıldızlık koleksiyon."],
@@ -250,7 +259,7 @@ export const HABERLER = [
   ["depo", "Kaydın yedekte", "Oyun her gün kendiliğinden yedek alıyor. Ayarlar, Kayıt'tan eski bir güne dön ya da kaydını dosya olarak sakla."],
   ["kum", "Çabuk açılış", "Giriş ekranı eskisinin yarısı kadar dosyayla açılıyor, gerisi sen oynarken iniyor. Hepsi inince ana ekrandaki oyun internetsiz de çalışıyor."],
   ["ef_warrior", "Efsanevi eşyalar", "Yalnız en yüksek seviyede kuşanılır. Dünya bosslarından ve 70. seviyenin üstündeki bosslardan düşer ya da 60 Efsane Parçası'yla demircide dövülür."],
-  ["gemi", "Mavi Liman ve Yakamoz", "Yirmi beş kişilik ortak gemi her saat başı ve buçukta kalkar. Açık denizde sürü, enkaz, korsan, fırtına ve dipte bir şey seni bekler."],
+  ["gemi", "Ayaz Limanı ve Yakamoz", "Yirmi beş kişilik ortak gemi her saat başı ve buçukta kalkar. Açık denizde sürü, enkaz, korsan, fırtına ve dipte bir şey seni bekler."],
   ["dn_dumen", "Kendi gemin", "10. seviyede limandaki gemi ustasından ilk teknen, sonra daha büyükleri. Partini, loncanı ya da davet ettiklerini yanına al."],
   ["bl_kilic", "Büyük balığa büyük olta", "On üç balık türü, on balık seviyesi, on olta. Balığın seviyesi boyundan gelir, oltan yetmezse misina kopar."],
   ["scroll", "Göreve dokun, gitsin", "Görev kutusuna ya da Görevler penceresindeki bir göreve dokun: karakterin oraya yürür, gerekirse diyar değiştirir, varınca işe başlar."],

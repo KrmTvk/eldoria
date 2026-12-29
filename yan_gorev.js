@@ -6,7 +6,8 @@ import { HIKAYE_SIRA, SANDIK2, sandikKoy, takim } from "./gorev.js";
 import { SECKIN, YAN } from "./senaryo_metin.js";
 const { E } = window.eldoria;
 const EFSUN = "efsun_tasi", KITAP = "beceri_kitabi";
-export const yanNo = (f, id, n) => `${f}_x${HIKAYE_SIRA.indexOf(id)}${n}`;
+const YENI_YAN = new Set(["kor", "batak", "yayla", "col", "gok"]); // 3.3.0: bu bölgelerin işleri baştan yazıldı, eski kayıttaki bitmiş işlerle karışmasın
+export const yanNo = (f, id, n) => `${f}_${YENI_YAN.has(id) ? "y" : "x"}${HIKAYE_SIRA.indexOf(id)}${n}`;
 const seckinNo = (id) => "sc_" + id;
 /* "bul" görevlerinde yaratık her zaman aradığını taşımaz */
 const SANS = new Map();

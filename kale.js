@@ -333,7 +333,7 @@ ETKINLIK.kale = {
       if (s.secim.includes(0) && h.length && s.dalga < 6) {
         const m = h[this.rng.Int(0, h.length - 1)], o = m.Pos;
         if (s.mod === "savun") { for (const k of h) if (k.Pos.Z - Y.z < -5 && k.Pos.Z - Y.z > -16) this.DamageMonster(p, k, Math.round(k.MaxHp * 0.09), 2); this.Emit(olay({ T: "imp", Src: p.Id, S: "burst", X: Y.x, Z: Y.z - 10, R: 4 })); }
-        else { this.Emit(olay({ T: "man", X: Y.x + (this.rng.Chance(0.5) ? 15.5 : -15.5), Z: Y.z - 44, X2: o.X, Z2: o.Z, Dur: 1.5 })); for (const k of h) if (uz(k.Pos, o) < 3.4) this.DamageMonster(p, k, Math.round(k.MaxHp * 0.09), 2); if (s.dalga === 3 && !s.kapi.Dead) this.DamageMonster(p, s.kapi, Math.round(s.kapi.MaxHp * 0.03), 2); }
+        else { this.Emit(olay({ T: "man", X: Y.x + (this.rng.Chance(0.5) ? 21.5 : -21.5), Z: Y.z - 47, X2: o.X, Z2: o.Z, Dur: 1.5 })); for (const k of h) if (uz(k.Pos, o) < 3.4) this.DamageMonster(p, k, Math.round(k.MaxHp * 0.09), 2); if (s.dalga === 3 && !s.kapi.Dead) this.DamageMonster(p, s.kapi, Math.round(s.kapi.MaxHp * 0.03), 2); }
       }
     }
     if (s.kuyruk.length && canlilar(this, s).length <= s.kuyruk[0][0]) s.kuyruk.shift()[1]();

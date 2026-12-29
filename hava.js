@@ -26,7 +26,7 @@ const kar = (n) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 /* Bölge: [hava, hava, ...]; uzun listede sık geçen daha olasıdır */
-const BOLGE = { 0: ["kul", "kul", "yagmur"], 1: ["yagmur"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], ayaz: ["kar", "kar", "sis"], gumus: ["yagmur"], buz: ["kar", "kar", "sis"], tac: ["sis"], harabe: ["sis", "yagmur"], kuf: ["sis", "yagmur"], gunes: ["sis", "yagmur"], kanli: ["sis"], lanet: ["sis", "yagmur"], kizil: ["kul"], taht: ["kul", "sis"], yayla: ["kul"], col: ["kum"], batak: ["sis"], kor: ["kul"], gok: ["yildiz"] };
+const BOLGE = { 0: ["kul", "kul", "yagmur"], 1: ["yagmur"], 2: ["sis", "yagmur"], 3: ["yagmur"], bozkir: ["yagmur"], ayaz: ["kar", "kar", "sis"], gumus: ["yagmur"], buz: ["kar", "kar", "sis"], tac: ["sis"], harabe: ["sis", "yagmur"], kuf: ["sis", "yagmur"], gunes: ["sis", "yagmur"], kanli: ["sis"], lanet: ["sis", "yagmur"], kizil: ["kul"], taht: ["kul", "sis"], yayla: ["yagmur"], col: ["kum"], batak: ["sis", "yagmur"], kor: ["sis", "yagmur"], kirik: ["kul"], gok: ["yildiz"] };
 const AD = { yagmur: "Yağmurlu", kar: "Kar yağıyor", sis: "Sisli", kul: "Kül yağıyor", kum: "Kum fırtınası", yildiz: "Yıldız tozu", yaprak: "Yaprak dökümü", firtina: "Fırtına", "": "Açık" };
 /** Şenlik sürerken dünyanın havası (konsept.js): hava(bölge, zar) → ad ya da undefined; isik(diyar, oyunda) → {gece, aksam, sis, k, uzak, ortam, lamba}; lamba: ek ışıklar */
 export const MEVSIM = { hava: null, isik: null, lamba: [], giris: "" };
@@ -69,8 +69,9 @@ yontem(E.Atmosphere, "Tick", function (eski, yer, zone, fx, odak, dt) {
   const S = U.RenderSettings, { gece: g0, alaca: a0 } = saat(), I = R.isik();
   const ne0 = gokte(yer);
   const oyunda = !!window.eldoria.root?.Session?.InWorld;
-  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : diyar(yer)?.id === "kor" ? 0.55 : 1, yr = oyunda && !ne0 ? diyar(yer) : null, mi = ne0 || (yr?.ek && !yr.gokRenk) ? null : MEVSIM.isik?.(yr, oyunda, yer, zone) ?? null, g = Math.max(g0 * ic, yr?.karanlik ?? 0, mi?.gece ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
-  const alaca = Math.max(a0, Math.max(yr?.aksam ?? 0, mi?.aksam ?? 0) * (1 - g0)); // Ateş Dağı'nda gün hep batıyor
+  const ic = !oyunda ? 0.6 : ne0 ? 0.35 : diyar(yer)?.ek ? diyar(yer).ek.gece : 1, yr = oyunda && !ne0 ? diyar(yer) : null, mi = ne0 || (yr?.ek && !yr.gokRenk) ? null : MEVSIM.isik?.(yr, oyunda, yer, zone) ?? null, g = Math.max(g0 * ic, yr?.karanlik ?? 0, mi?.gece ?? 0); // lav geceyi aydınlatır; giriş ekranı loş kalır ama kararmaz
+  globalThis.$doku.karli.value = oyunda && !ne0 && diyar(yer)?.kar ? 1 : 0;
+  const alaca = Math.max(a0, Math.max(yr?.aksam ?? 0, mi?.aksam ?? 0) * (1 - g0));
   const ne = oyunda ? havaNe(zone, yer) : MEVSIM.giris;
   const simsek = window.eldoria.$simsek ?? 0;
   if (ne === "firtina" && H.tur !== ne) (H.tur = ne), (H.e = ETKI[ne]), (H.k = 1);

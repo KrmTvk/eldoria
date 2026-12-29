@@ -479,7 +479,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, o) {
       return void this.sound.Play("levelup", 1, 0, 0.9);
     }
     case "adim":
-      if (o.N < 9) h.Toast(["", "Kumsaldan sağlam tahta topla", "Limanda ya da denizde beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][o.N], true);
+      if (o.N < 9) h.Toast(["", "Batı kıyısından sağlam tahta topla", "Limanda ya da denizde beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][o.N], true);
       return;
     case "tahta": {
       const i = D.tahta.findIndex((q) => q.i === o.N);
@@ -527,7 +527,7 @@ export const ICERIK = {
   gemim() {
     const c = this.s.Self, h = denizHal(c), g = GEMILER[h.g], B = this.body.el, u = ustalik(h.x).n;
     if (!g) {
-      B.append(kart("balikci", "Balıkçı Teknesi", "2 kişi", el("p", "", "Dülger ustasının kızağın arkasında bekleyen eski bir balıkçı teknesi var. Onarırsan senin olur."), el("strong", "", c.Level < 10 ? "10. seviyede açılır" : ["Nuri'yle konuş", "Kumsaldan sekiz tahta topla", "Beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][h.q[0]] + (h.q[0] === 1 ? `  ${h.q[1]}/8` : h.q[0] === 2 ? `  ${h.q[1]}/5` : ""))));
+      B.append(kart("balikci", "Balıkçı Teknesi", "2 kişi", el("p", "", "Dülger ustasının kızağın arkasında bekleyen eski bir balıkçı teknesi var. Onarırsan senin olur."), el("strong", "", c.Level < 10 ? "10. seviyede açılır" : ["Nuri'yle konuş", "Kıyıdan sekiz tahta topla", "Beş balık tut", "Kürekleri geri al", "Yakamoz'la bir sefere çık"][h.q[0]] + (h.q[0] === 1 ? `  ${h.q[1]}/8` : h.q[0] === 2 ? `  ${h.q[1]}/5` : ""))));
       this.body.Add(Text("Sonraki gemiler", "section"));
       for (let i = 2; i <= 4; i++) this.Satir("gemi", GEMILER[i].ad, `${GEMILER[i].kisi} kişi · ${YAPIM[i].sv}. seviye · ${GEMILER[i].yazi}`, Text("", "text"));
       return void this.foot.Add(limanda(this) ? Btn("Gemi ustasına git", "btn primary", () => (this.Close(), sandalGit())) : limanaGit(this));
@@ -654,15 +654,15 @@ const konus = (l, son) => {
   sahneOynat({ satir: l.map((x) => { const m = /^(\w+): (.*)$/.exec(x), k = m && m[1], y = (m ? m[2] : x.replace(/^- /, "")).replaceAll("{ad}", c.Name); return { kim: k ?? "", ad: k === "ben" ? c.Name : k ? KISILER[k][1] : "", unvan: k && k !== "ben" ? KISILER[k][2] : "", yazi: y }; }), bul, bak: { x: o.x, z: o.z }, son });
 };
 const NURI = [
-  ["nuri: Dur bakayım ellerine. Kılıç tutmuş, hiç halat tutmamış.", "ben: Bir tekne istiyorum.", "nuri: Herkes ister. Kızağın arkasında eski bir balıkçı teknesi yatıyor. Kardeşim Kadir'indi. Bir sabah tekne döndü, o dönmedi.", "nuri: On iki yıldır kimseye vermedim. Onarırsan senin olsun. Ama benden kolay iş bekleme.", "nuri: Kumsala vuran tahtalardan sekiz sağlam parça getir. Çürüğünü getirme, anlarım."],
+  ["nuri: Dur bakayım ellerine. Kılıç tutmuş, hiç halat tutmamış.", "ben: Bir tekne istiyorum.", "nuri: Herkes ister. Kızağın arkasında eski bir balıkçı teknesi yatıyor. Kardeşim Kadir'indi. Bir sabah tekne döndü, o dönmedi.", "nuri: On iki yıldır kimseye vermedim. Onarırsan senin olsun. Ama benden kolay iş bekleme.", "nuri: Kıyıya vuran tahtalardan sekiz sağlam parça getir. Çürüğünü getirme, anlarım."],
   ["nuri: İkisi çürük ama fena değil.", "nuri: Zift, çivi, kalafat ipi beş bin altın tutar. Malzeme parası bu, ben almıyorum.", "ben: Al.", "nuri: Şimdi oltanı at, beş balık tut. Denizden ekmek çıkaramayanın teknede işi yok."],
-  ["nuri: Kokundan belli, tutmuşsun.", "nuri: Kürekler yok. Dün gece korsanlar götürmüş, kumsaldaki çadırdalar. Kabzasında Kadir'in adı kazılıdır.", "nuri: Küreği alan tekneyi de ister. Geri getir."],
+  ["nuri: Kokundan belli, tutmuşsun.", "nuri: Kürekler yok. Dün gece korsanlar götürmüş, kıyıdaki çadırdalar. Kabzasında Kadir'in adı kazılıdır.", "nuri: Küreği alan tekneyi de ister. Geri getir."],
   ["- Nuri kürekleri aldı, başparmağını kazınmış adın üstünde gezdirdi.", "nuri: Sağ ol.", "nuri: Son bir şey kaldı. Açık denizi görmedin daha. Yakamoz'a bin, bir sefere çık, geri gel.", "nuri: Geri gel, duydun mu?"],
   ["nuri: Döndün.", "- Başka bir şey demeden işinin başına geçti. Teknenin adını taze boyayla yazmıştı.", "nuri: Adı Kadir, değiştirme. Fırtınada adıyla çağır, seni duyar.", "ben: Ya ben de dönmezsem?", "nuri: Tekne döner, ben yine beklerim. Sen de dön."],
 ];
 const BEKLE = [
   ["nuri: On olmadan sana tekne vermem. Deniz çocuğu ayırmaz."],
-  ["nuri: Sekiz tahta dedim. Kumsal batıda, ışık vuran yerlere bak."],
+  ["nuri: Sekiz tahta dedim. Kıyı batıda, ışık vuran yerlere bak."],
   ["nuri: Beş balık. İskelede de olur, Yakamoz'da da."],
   ["nuri: Kürekler çadırda. Korsanlar da."],
   ["nuri: Yakamoz saat başı ve buçukta kalkar. Sefer bitmeden dönme."],
@@ -687,7 +687,7 @@ const hedef = (s) => {
   if (nerede(s) !== "liman" || h.g || s.Self.Level < 10) return null;
   const nuri = { yazi: "Gemi ustasıyla konuş", x: L.x - 25.6, z: L.z - 3.4, npc: "dulger_nuri" };
   if (a === 0) return nuri;
-  if (a === 1 && i < 8) { const p = s.SelfPos, q = [...D.tahta].sort((m, n) => Math.hypot(m.X - p.X, m.Z - p.Z) - Math.hypot(n.X - p.X, n.Z - p.Z))[0]; return { yazi: `Kumsaldan tahta topla  ${i}/8`, x: q?.X ?? L.x - 56, z: q?.Z ?? L.z - 7 }; }
+  if (a === 1 && i < 8) { const p = s.SelfPos, q = [...D.tahta].sort((m, n) => Math.hypot(m.X - p.X, m.Z - p.Z) - Math.hypot(n.X - p.X, n.Z - p.Z))[0]; return { yazi: `Kıyıdan tahta topla  ${i}/8`, x: q?.X ?? L.x - 56, z: q?.Z ?? L.z - 7 }; }
   if (a === 2 && i < 5) return { yazi: `Balık tut  ${i}/5`, x: L.x + 28.6, z: L.z + 22 };
   if (a === 3 && !i) return { yazi: "Kürekleri korsanlardan al", x: L.x - 57, z: L.z - 10 };
   if (a === 4 && !i) { const y = yakamoz(); return { yazi: `Yakamoz'la sefere çık · ${y.binis ? "biniş açık" : y.saat}`, x: L.x - 1.4, z: L.z + 24 }; }

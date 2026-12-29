@@ -23,9 +23,9 @@ void main(){
   vec3 c = mix( vec3( .20, .13, .36 ), vec3( .070, .045, .165 ), smoothstep( .0, .28, y ) );
   c = mix( c, vec3( .018, .012, .050 ), smoothstep( .2, .85, y ) );
   /* yarığa doğru çekilen bulutsu */
-  float ac = atan( q.y, q.x ) * .5; vec2 b = on > 0. ? vec2( ac * 2.6 + r * 1.6 - uT * .006, r * 3.2 + uT * .012 ) : d.xz * 3.;
-  float bu = smoothstep( .36, .80, fb( b * 1.5 ) ) * smoothstep( .0, .12, y );
-  c += mix( vec3( .20, .07, .42 ), vec3( .06, .16, .46 ), n( b * .8 + 4. ) ) * bu * ( .35 + 1.1 * exp( - r * 2.1 ) );
+  float ac = atan( q.y, q.x ) * .5, wo = smoothstep( .04, .42, on ); vec2 b = vec2( ac * 2.6 + r * 1.6 - uT * .006, r * 3.2 + uT * .012 ), b2 = d.xz * 3.;
+  float bu = mix( smoothstep( .36, .80, fb( b2 * 1.5 ) ), smoothstep( .36, .80, fb( b * 1.5 ) ), wo ) * smoothstep( .0, .12, y );
+  c += mix( vec3( .20, .07, .42 ), vec3( .06, .16, .46 ), mix( n( b2 * .8 + 4. ), n( b * .8 + 4. ), wo ) ) * bu * ( .35 + 1.1 * exp( - r * 2.1 ) );
   c += vec3( .42, .14, .80 ) * exp( - r * 3.1 ) * .55;
   /* yıldızlar */
   vec3 s = d * 110., k = floor( s ); float z = fract( sin( dot( k, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 );

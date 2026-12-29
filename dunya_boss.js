@@ -1,6 +1,6 @@
-// ELDORIA 2.0.0: üç dünya bossu. Ignar Ateş Dağı'nda, Morvax Gölge Derinlikleri'nde, Azhur Mühür Yarığı'nda bekler.
+// ELDORIA 3.3.0: ortak dünyanın beş bossu. Nerath Sisli Sınır'da, Morvax Kayıp Krallık'ta, Ignar Ejderha Vadisi'nde, Zaruk Kadim Tapınak'ta, Azhur Mühür Yarığı'nda bekler.
 //   Yenilen boss yarım saat sonra döner; dövüş başlayınca çevredeki yapay zekâ oyuncular yardıma koşar.
-//   Kayıt: Ek.db = { y: [son yenilme anı (saniye) x3], n: [kaç kez yenildi x3] }
+//   Kayıt: Ek.db = { y: [son yenilme anı (saniye) x5], n: [kaç kez yenildi x5] }
 import { yontem, sar, olay, tam, Text, Btn, KOMUT, oyun } from "./yenilikler.js";
 import { PENCERE, MENU_EK, MENU_SAAT, sureYaz, simdi, KAYNAK } from "./yasam.js";
 import { DIYARLAR, diyar } from "./diyar.js";
@@ -13,27 +13,42 @@ const SURE = 1800, PARCA = "efsane_parcasi";
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 const resim = (ad) => new URL(`./assets/ui/${ad}.webp`, import.meta.url).href;
 
-/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, nadirliği Epik) */
+/* takas: beş malzeme karşılığı verilen eşya (demirci dövmüş gibi, nadirliği Epik). Kayıtlar bu sırayla tutulur: yeni boss sona eklenir */
+const EN_ZAYIF = (k) => (c) => ["zirh", "migfer", "eldiven", "pantolon", "cizme"].map((x, i) => [`${k}_${x}~d`, c.Equip[[2, 1, 6, 10, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0];
 export const BOSSLAR = [
   {
-    id: "yy_bork", yer: "yayla", ad: "Ignar", unvan: "Ateş Ejderhası", sv: 45, ac: 40, resim: "boss_ignar",
-    yazi: "Ateş Dağı'nda ortaya çıkar. Yerdeki kızıl halkadan çık, soluğu oraya iner.",
-    dusen: "Ejderha pulları ve nadir silah malzemeleri", malzeme: "ejderha_pulu", adet: [2, 3], parca: 2, yardim: 4, cagri: [["kr_goblin", 2, 0.66], ["kr_goblin", 3, 0.33]],
-    takas: ["Silah döv", () => "class_weapon_8~d"], kesin: ["class_weapon_8", "k40_ikinci", "k40_eldiven", "k40_cizme"], renk: [1, 0.42, 0.12],
+    id: "yy_bork", yer: "yayla", ad: "Ignar", unvan: "Ateş Ejderhası", sv: 75, ac: 60, resim: "boss_ignar",
+    yazi: "Ejderha Vadisi'nin ucundaki yuvasında uyur. Yerdeki kızıl halkadan çık, soluğu oraya iner.",
+    dusen: "Ejderha pulları ve nadir silah malzemeleri", malzeme: "ejderha_pulu", adet: [2, 3], parca: 5, yardim: 5, cagri: [["ev_yavru", 2, 0.66], ["ev_yavru", 3, 0.33]],
+    takas: ["Silah döv", () => "class_weapon_11~d"], kesin: ["class_weapon_11", "k70_ikinci", "k70_eldiven", "k70_cizme"], renk: [1, 0.42, 0.12],
   },
   {
-    id: "bt_ana", yer: "batak", ad: "Morvax", unvan: "Gölge Efendisi", sv: 65, ac: 58, resim: "boss_morvax",
-    yazi: "Gölge Derinlikleri'nde bulunur. Çağırdığı gölgeleri önce temizle.",
-    dusen: "Karanlık zırh ve özel aksesuarlar", malzeme: "karanlik_plaka", adet: [2, 3], parca: 4, yardim: 5, cagri: [["bt_goblin", 3, 0.7], ["bt_goblin", 4, 0.4]],
-    takas: ["Zırh döv", (c) => ["zirh", "migfer", "eldiven", "pantolon", "cizme"].map((x, i) => ["k60_" + x + "~d", c.Equip[[2, 1, 6, 10, 7][i]]?.Power ?? 0]).sort((a, b) => a[1] - b[1])[0][0]], kesin: ["k60_zirh", "k60_pantolon", "k60_yuzuk", "k60_kolye", "k60_kupe"], renk: [0.7, 0.25, 1],
+    id: "bt_ana", yer: "batak", ad: "Morvax", unvan: "Gölge Efendisi", sv: 60, ac: 45, resim: "boss_morvax",
+    yazi: "Batık başkentin kara kulesinde bekler. Çağırdığı gölgeleri önce temizle.",
+    dusen: "Karanlık zırh ve özel aksesuarlar", malzeme: "karanlik_plaka", adet: [2, 3], parca: 4, yardim: 5, cagri: [["kk_hayalet", 3, 0.7], ["kk_hayalet", 4, 0.4]],
+    takas: ["Zırh döv", EN_ZAYIF("k60")], kesin: ["k50_zirh", "k50_pantolon", "k60_yuzuk", "k60_kolye", "k60_kupe"], renk: [0.7, 0.25, 1],
   },
   {
-    id: "gk_ejder", yer: "gok", ad: "Azhur", unvan: "Kadim Varlık", sv: 100, ac: 80, resim: "boss_azhur",
+    id: "gk_ejder", yer: "gok", ad: "Azhur", unvan: "Kadim Varlık", sv: 100, ac: 90, resim: "boss_azhur",
     yazi: "Mühür Yarığı'nın son bossu. Halkalar açılınca aralarında dur, sonra vur.",
-    dusen: "Efsanevi ekipman ve efsanevi malzeme", malzeme: "", adet: [0, 0], parca: 10, yardim: 6, cagri: [["gk_orumcek", 2, 0.75], ["gk_kurt", 3, 0.5], ["gk_orumcek", 3, 0.25]], efsane: 0.15,
+    dusen: "Efsanevi ekipman ve efsanevi malzeme", malzeme: "", adet: [0, 0], parca: 10, yardim: 6, cagri: [["my_goz", 2, 0.75], ["my_tazi", 3, 0.5], ["my_goz", 3, 0.25]], efsane: 0.15,
     kesin: ["class_weapon_13", "k90_zirh", "k90_migfer", "k90_yuzuk"], renk: [0.85, 0.6, 1],
   },
+  {
+    id: "ss_nerath", yer: "kor", ad: "Nerath", unvan: "Sisin Efendisi", sv: 45, ac: 30, resim: "boss_nerath",
+    yazi: "Sisli Sınır'ın bittiği yerde fenerini yakmış bekler. Sis dalga dalga gelir, dalganın yanına kaç.",
+    dusen: "Sis Özü ve ilk Epik silahın malzemesi", malzeme: "sis_ozu", adet: [2, 3], parca: 2, yardim: 4, cagri: [["ss_hayalet", 2, 0.66], ["ss_hayalet", 3, 0.33]],
+    takas: ["Silah döv", () => "class_weapon_8~d"], kesin: ["class_weapon_8", "k40_ikinci", "k40_eldiven", "k40_cizme"], renk: [0.55, 0.95, 1],
+  },
+  {
+    id: "km_zaruk", yer: "col", ad: "Zaruk", unvan: "Kum Hükümdarı", sv: 90, ac: 75, resim: "boss_zaruk",
+    yazi: "Kadim Tapınak'ın son hükümdarı. Kum halkaları dıştan içe kapanır; halka geçince ardına çık.",
+    dusen: "Hükümdar Mührü ve tapınak zırhı", malzeme: "hukumdar_muhru", adet: [2, 3], parca: 7, yardim: 6, cagri: [["km_mumya", 3, 0.7], ["km_mumya", 4, 0.4]], efsane: 0.05,
+    takas: ["Zırh döv", EN_ZAYIF("k80")], kesin: ["class_weapon_12", "k80_zirh", "k80_migfer", "k80_yuzuk"], renk: [1, 0.78, 0.3],
+  },
 ];
+/** Ekranda gösterme sırası: seviyeye göre */
+export const BOSS_SIRA = BOSSLAR.map((_, i) => i).sort((a, b) => BOSSLAR[a].sv - BOSSLAR[b].sv);
 const NO = new Map(BOSSLAR.map((b, i) => [b.id, i]));
 const TAKAS_ADET = 5;
 
@@ -43,21 +58,23 @@ window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const l = JSON.parse(metin["Data/items"]);
   l.push(
-    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 40, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 40. seviyenin Epik silahı dövülür.` },
+    { id: "ejderha_pulu", name: "Ejderha Pulu", type: "material", level: 70, rarity: "epic", price: 900, icon: "ejder_ozu", stack: 99, desc: `Ignar'ın sırtından. ${TAKAS_ADET} tanesinden 70. seviyenin Epik silahı dövülür.` },
+    { id: "sis_ozu", name: "Sis Özü", type: "material", level: 40, rarity: "epic", price: 900, icon: "mavi_ruh", stack: 99, desc: `Nerath'ın fenerinden. ${TAKAS_ADET} tanesinden 40. seviyenin Epik silahı dövülür.` },
+    { id: "hukumdar_muhru", name: "Hükümdar Mührü", type: "material", level: 80, rarity: "epic", price: 2600, icon: "ancient_seal", stack: 99, desc: `Zaruk'un asasından koptu. ${TAKAS_ADET} tanesinden 80. seviyenin Epik zırh parçası dövülür.` },
     { id: "karanlik_plaka", name: "Karanlık Zırh Parçası", type: "material", level: 60, rarity: "epic", price: 1600, icon: "dark_ore", stack: 99, desc: `Morvax'ın zırhından koptu, hâlâ soğuk. ${TAKAS_ADET} tanesinden 60. seviyenin Epik zırh parçası dövülür.` },
   );
   metin["Data/items"] = JSON.stringify(l);
 };
-KAYNAK.push([/^ejderha_pulu$/, "Ignar, Ateş Dağı"], [/^karanlik_plaka$/, "Morvax, Gölge Derinlikleri"]);
+KAYNAK.push([/^ejderha_pulu$/, "Ignar, Ejderha Vadisi"], [/^karanlik_plaka$/, "Morvax, Kayıp Krallık"], [/^sis_ozu$/, "Nerath, Sisli Sınır"], [/^hukumdar_muhru$/, "Zaruk, Kadim Tapınak"]);
 
 /* ================================================================ Kayıt ve durum */
-const kayit = (c) => (c.Ek.db ??= { y: [0, 0, 0], n: [0, 0, 0] });
+const kayit = (c) => (c.Ek.db ??= { y: BOSSLAR.map(() => 0), n: BOSSLAR.map(() => 0) });
 sar(E.Character, "FromJson", (eski, veri, j) => {
   const c = eski(veri, j), ham = j.$get$String("ek");
   if (!c || ham.IsNull) return c;
   try {
     const o = JSON.parse(ham.ToString()).db;
-    if (o) c.Ek.db = { y: [0, 1, 2].map((i) => tam(o.y?.[i], 0, 4e9)), n: [0, 1, 2].map((i) => tam(o.n?.[i], 0, 1e6)) };
+    if (o) c.Ek.db = { y: BOSSLAR.map((_, i) => tam(o.y?.[i], 0, 4e9)), n: BOSSLAR.map((_, i) => tam(o.n?.[i], 0, 1e6)) };
   } catch {}
   return c;
 });
@@ -170,7 +187,7 @@ yontem(E.World, "Step", function (eski) {
     for (const k of this.monsters.a) if (k.$boss === m.Id && k.$er) k.$er.gor = 40;
     /* Yardım birer birer gelir */
     if (S.sira < b.yardim && this.Time > S.bas + 2.2 + S.sira * 1.6) {
-      const l = kadro(this.Data).filter((o) => i === 2 || o.f === p.Side), n = S.sira++;
+      const l = kadro(this.Data).filter((o) => o.f !== 0), n = S.sira++;
       const o = l[(Math.floor(simdi() / 1800) * 7 + n * 5 + i * 3) % l.length], a = 150 + n * (60 / b.yardim) * 1.6;
       const y = this.Zone.Resolve(E.Vec2.op_Addition(m.Home ?? m.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(a), 13)), 0.45);
       const k = this.ErKoy(o, { yer: y, taraf: p.Side, sv: Math.min(100, b.sv + (n % 3) - 1), ev: y, gor: 40, can: 2.4, vur: 0.55 });
@@ -186,9 +203,13 @@ yontem(E.World, "Step", function (eski) {
     }
     /* Morvax gölge halkası, Azhur mühür halkası açar; Ignar'ın soluğu ve taş yağmuru motordan gelir */
     if (i && this.Time > S.halka && m.State !== 2) {
-      S.halka = this.Time + (i === 2 ? 11 : 14) * (m.Enraged ? 0.75 : 1);
+      S.halka = this.Time + (i === 2 ? 11 : i === 3 ? 10 : 14) * (m.Enraged ? 0.75 : 1);
       S.tek ^= 1;
       if (i === 1) for (const q of saldiran) for (let j = 0; j < 3; j++) { const y = j ? E.Vec2.op_Addition(q.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(this.rng.Range(0, 360)), 3.4)) : q.Pos.$c(), t = 1.25 + j * 0.3; this.TeleCircle(m, y, 2.4, t); this.delayed.Add(Object.assign(new E.World_DelayedArea(), { At: this.Time + t, MonsterId: m.Id, Center: y.$c(), Radius: 2.4, Power: 1.1 })); }
+      else if (i === 3) { // Nerath: sis üç koldan dalga dalga ilerler
+        const q = saldiran[this.rng.Int(0, saldiran.length - 1)], y0 = (Math.atan2(q.Pos.X - m.Pos.X, q.Pos.Z - m.Pos.Z) * 180) / Math.PI;
+        for (const a of S.tek ? [0, 34, -34] : [17, -17, 180]) for (let j = 0; j < 5; j++) { const y = this.Zone.Resolve(E.Vec2.op_Addition(m.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(y0 + a), 3.2 + j * 2.9)), 0.2), t = 1.1 + j * 0.3; this.TeleCircle(m, y, 1.9, t); this.delayed.Add(Object.assign(new E.World_DelayedArea(), { At: this.Time + t, MonsterId: m.Id, Center: y.$c(), Radius: 1.9, Power: 1.05 })); }
+      } else if (i === 4) HALKA(this, m, 13, 11, 1.4, 2.7, 1.1, S.tek * 14), HALKA(this, m, 9, 7.2, 2.5, 2.5, 1.1, 20), HALKA(this, m, 5, 3.6, 3.5, 2.3, 1.1, S.tek * 36); // Zaruk: kum halkaları dıştan içe kapanır
       else HALKA(this, m, 9, S.tek ? 5.2 : 8.8, 1.5, 2.5, 1.1, this.rng.Range(0, 40));
     }
   });
@@ -217,7 +238,7 @@ yontem(E.WorldRenderer, "Handle", function (eski, e) {
   else if (e.S === "cagir") {
     const m = this.Views.a.find((v) => v.Snap.Kind === 1 && this.session.Data.Monsters.a[v.Snap.Def].Id === b.id);
     if (m) this.fx.Column(this.fx.Ground(m.Pos), renk(b.renk));
-    h.Toast(["Ignar yavrularını çağırdı", "Morvax gölgelerini çağırdı", "Azhur yarığı genişletti"][e.N], false);
+    h.Toast(["Ignar yavrularını çağırdı", "Morvax gölgelerini çağırdı", "Azhur yarığı genişletti", "Nerath sisin içinden çağırdı", "Zaruk mumyalarını uyandırdı"][e.N], false);
   }
 });
 /* Bossların çevresi: Ignar'dan kor, Morvax'tan gölge, Azhur'dan ışık yükselir */
@@ -235,6 +256,16 @@ const AURA = [
     const a = Math.random() * 6.28, r = FX.ara(0.8, 2.6);
     FX.zerre(FX.S.isilti, x + Math.cos(a) * r, y + FX.ara(0.2, 4.6), z + Math.sin(a) * r, { ...FX.renkli([0.86, 0.62, 1], 1.1), vx: -Math.sin(a) * 0.8, vz: Math.cos(a) * 0.8, vy: 0.5, om: 1.6, b0: 0.2, b1: 0.04, gi: 0.2, ci: 0.4 });
     if (Math.random() < 0.12) FX.simsek(x + Math.cos(a) * r, y, z + Math.sin(a) * r, FX.ara(2, 3.6), [0.75, 0.45, 1], 0.22, 0, 1);
+  },
+  (x, y, z) => { // Nerath: yerden sürünen sis, içinde soluk ışıklar
+    const a = Math.random() * 6.28, r = FX.ara(0.4, 2.8);
+    FX.zerre(FX.S.duman, x + Math.cos(a) * r, y + FX.ara(0, 0.5), z + Math.sin(a) * r, { ...FX.dumanli([0.62, 0.72, 0.74], 0.42), vx: Math.cos(a) * 0.5, vz: Math.sin(a) * 0.5, vy: FX.ara(0.1, 0.5), om: FX.ara(1.3, 2.2), b0: 1, b1: 2.6, a, da: FX.ara(-0.4, 0.4), gi: 0.3, ci: 0.5 });
+    if (Math.random() < 0.5) FX.zerre(FX.S.isilti, x + Math.cos(a) * r, y + FX.ara(0.4, 3.4), z + Math.sin(a) * r, { ...FX.renkli([0.5, 0.95, 1], 0.9), vy: FX.ara(0.3, 0.9), om: 1.3, b0: 0.15, b1: 0.04, gi: 0.2, ci: 0.4 });
+  },
+  (x, y, z) => { // Zaruk: çevresinde dönen kum ve altın tozu
+    const a = Math.random() * 6.28, r = FX.ara(0.9, 2.4);
+    FX.zerre(FX.S.duman, x + Math.cos(a) * r, y + FX.ara(0.1, 1.2), z + Math.sin(a) * r, { ...FX.dumanli([0.72, 0.56, 0.34], 0.36), vx: -Math.sin(a) * 2.2, vz: Math.cos(a) * 2.2, vy: FX.ara(0.4, 1.1), om: FX.ara(0.7, 1.2), b0: 0.6, b1: 1.5, a, da: FX.ara(-0.8, 0.8), gi: 0.25, ci: 0.5 });
+    FX.zerre(FX.S.isilti, x + Math.cos(a) * r, y + FX.ara(0.2, 3.6), z + Math.sin(a) * r, { ...FX.renkli([1, 0.8, 0.36], 1), vx: -Math.sin(a) * 1.4, vz: Math.cos(a) * 1.4, vy: 0.6, om: 1.2, b0: 0.12, b1: 0.03, gi: 0.15, ci: 0.4 });
   },
 ];
 yontem(E.WorldRenderer, "Sync", function (eski, dt) {
@@ -324,14 +355,14 @@ PENCERE.boss = function () {
   this.title.text = "Dünya Bossları";
   this.note.text = "";
   this.body.Add(Text("Yenilen boss yarım saat sonra döner. Dövüş başlayınca çevredeki yapay zekâ savaşçılar yardımına gelir.", "text muted"));
-  BOSSLAR.forEach((_, i) => kart(this, i));
+  BOSS_SIRA.forEach((i) => kart(this, i));
   this.foot.Add(Btn("Menü", "btn", () => this.Go("menu")));
   this.foot.Add(Btn("Harita", "btn", () => this.Go("map")));
 };
 MENU_EK.push(["ejder_ini", "Dünya Bossları", "boss", (c) => BOSSLAR.some((b, i) => c.Level >= b.ac && c.Level <= b.sv + 12 && bossDurum(c, i).var && !bossSayi(c, i))]);
 MENU_SAAT.push(function () {
-  const c = this.s.Self, i = BOSSLAR.findLastIndex((b) => c.Level >= b.ac);
-  if (i < 0) return;
+  const c = this.s.Self, i = BOSS_SIRA.findLast((n) => c.Level >= BOSSLAR[n].ac);
+  if (i === undefined) return;
   const b = BOSSLAR[i], d = bossDurum(c, i);
   this.Satir("ejder_ini", b.ad, d.var ? "Yerinde bekliyor" : `${sureYaz(d.kalan)} sonra uyanır`, Btn("Git", "btn small" + (d.var ? " primary" : ""), () => oyun().$bossaGit(i)));
 });

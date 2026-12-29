@@ -394,14 +394,8 @@ window.eldoria.hazirla = (metin) => {
   z.props.push(...ek);
   metin["Data/zone"] = JSON.stringify(z);
 };
-const AD = { 1: ["Mavi Liman", "Dülger Nuri", "Oltacı Defne"], 2: ["Kara Liman", "Dülger Boran", "Oltacı Selvi"] };
+const AD = { 1: ["Ayaz Limanı", "Dülger Nuri", "Oltacı Defne"], 2: ["Ayaz Limanı", "Dülger Boran", "Oltacı Selvi"] }; // 3.3.0: iki krallığın ortak limanı
 export const limanAdi = (c) => (AD[c?.Faction.Index] ?? AD[1])[0];
-const lim = EKYER.find((d) => d.id === "liman"), HAVA = { 1: lim.hava, 2: [[0.36, 0.3, 0.5], [0.5, 0.43, 0.72], [0.31, 0.27, 0.36], [0.86, 0.76, 1], 46, 280] };
-const benF = () => (oyun()?.Session?.Self?.Faction.Index === 2 ? 2 : 1);
-Object.defineProperty(lim, "hava", { get: () => HAVA[benF()] });
-Object.defineProperty(lim, "ad", { get: () => AD[benF()][0] });
-Object.defineProperty(lim, "gokRenk", { get: () => (benF() === 2 ? [0.62, 0.42, 0.78] : undefined) });
-Object.defineProperty(lim, "bulut", { get: () => (benF() === 2 ? 0.5 : undefined) });
 const temaKur = (s) => {
   const f = s.Self.Faction.Index === 2 ? 2 : 1, D = s.Data;
   for (const r of D.Zone.Regions.a) if (r.Name === AD[1][0] || r.Name === AD[2][0]) r.Name = AD[f][0];

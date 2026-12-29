@@ -83,16 +83,18 @@ const harita = (ad, id, noktalar) => function (P) {
   P.body.el.append(h);
   P.foot.Add(Btn("Krallığına dön", "btn primary", () => (P.s.Request("zcik", 0, 0, ""), P.Close())));
 };
+/** Ayaz Limanı'nda arada kar yağar: yedi dakikalık dilimlerin yarısı kadarında, herkes için aynı */
+const karYagar = () => { const n = Math.floor(Date.now() / 420000); return ((n * 7919) % 97) % 9 < 4; };
 const ortakEk = { gunes: 1, lamba: 0, gok: null, gece: 1 };
 EKYER.push(
   {
-    id: "liman", ad: "Mavi Liman", x: LIMAN.x, z: LIMAN.z, pal: 3, sv: [1, 80], ac: 1, yerler: PL.oda,
-    hava: [[0.72, 0.79, 0.84], [0.60, 0.68, 0.80], [0.46, 0.45, 0.42], [1, 0.92, 0.78], 60, 360],
+    id: "liman", ad: "Ayaz Limanı", x: LIMAN.x, z: LIMAN.z, pal: 3, sv: [1, 80], ac: 1, yerler: PL.oda, kar: true,
+    hava: [[0.72, 0.80, 0.90], [0.58, 0.67, 0.84], [0.47, 0.51, 0.58], [0.96, 0.95, 0.96], 46, 330],
     ek: {
-      ...ortakEk, plan: PL, giris: PL.giris, zerre: [0, 0, 0, 0.2], get yagis() { return ""; },
+      ...ortakEk, plan: PL, giris: PL.giris, zerre: [0, 0, 0, 0.5], get yagis() { return karYagar() ? "kar" : ""; }, su: { dip: [0.016, 0.060, 0.092], sig: [0.05, 0.19, 0.25], kopuk: [0.84, 0.9, 0.95] },
       yuk: (x, z) => (iskelede(x, z) ? 0.02 : limanYer(x, z)),
       canlan: () => true,
-      ot: (x, z) => alan(PL, x, z) > 1 && alan(PL, x, z) < 34 && z < 2 && x > -46,
+      ot: () => false,
       coz(zone, t, e) {
         const l = (this.$engel ??= zone.colliders.a.filter((c) => (c.X - LIMAN.x) ** 2 + (c.Z - LIMAN.z) ** 2 < 14400));
         t = engelden(this, zone, t.$c(), e, l);
@@ -108,7 +110,7 @@ EKYER.push(
         return oldu ? V(LIMAN.x + x, LIMAN.z + z) : t;
       },
       zemin: (d) => izgara(d),
-      harita: harita("Mavi Liman", "liman", [[0, 40, "Yakamoz İskelesi"], [-26, 26, "Tersane İskelesi"], [27, 26, "Balıkçı İskelesi"], [-57, -8, "Kumsal"]]),
+      harita: harita("Ayaz Limanı", "liman", [[0, 40, "Yakamoz İskelesi"], [-26, 26, "Tersane İskelesi"], [27, 26, "Balıkçı İskelesi"], [-57, -8, "Buzlu Kıyı"]]),
     },
   },
   {
@@ -176,21 +178,21 @@ window.eldoria.hazirla = (metin) => {
   for (const [m, x, y, don, s, f] of [["house_a", -39, -27, 0, 1.12, 1], ["house_b", -29.6, -28.4, 0, 1.15, 3], ["house_a", -20.4, -27.6, 0, 1.08, 0], ["house_b", -11, -28.6, 0, 1.1, 2], ["house_b", 11, -28.6, 0, 1.1, 1], ["house_a", 20.4, -27.6, 0, 1.12, 2], ["house_b", 30, -28.2, 0, 1.15, 0], ["house_a", 39.4, -26.8, 0, 1.1, 3], ["house_b", 41.6, -15, 270, 1.1, 1], ["house_a", -42, -16.6, 90, 1.05, 0]]) k(m, x, y, don, s, f);
   k("tower", 5.4, -31.6, 0, 0.62, 3); k("tower", -5.4, -31.6, 0, 0.62, 3); k("bayrak_ip", 0, -21.4, 0, 1.1, 1); k("cart", 36.4, -10.6, 200, 1, 3); k("saman", 37.6, -22.4, 0, 1, 3);
   /* Kumsal */
-  k("palmiye", -52, -16, 10, 1.05, 3); k("palmiye", -63.5, -15, 120, 1.2, 3); k("palmiye", -67, -5.6, 220, 1, 3); k("palmiye", -48.6, -19.4, 40, 0.9, 3); k("log", -60.6, -4, 20, 1, 0); k("rock_c", -65.4, 0.4, 0, 1.2, 3); k("rock_b", -71, 1.4, 60, 1.1, 3); k("tent", -56.4, -18.2, 10, 0.9, 3); k("ag_aski", -50.4, -9.6, 70, 0.95, 3); k("bones", -66.4, -9.4, 30, 0.8, 3);
+  k("pine_snow", -52, -16.4, 10, 1.15, 3); k("pine_snow", -63.5, -15.6, 120, 1.3, 3); k("ice_spike", -67.4, -5.6, 220, 1.1, 1); k("pine_snow", -48.6, -20, 40, 1, 3); k("log", -60.6, -4, 20, 1, 0); k("rock_snow", -65.4, 0.4, 0, 0.8, 3); k("rock_snow", -71, 1.4, 60, 1.1, 3); k("ice_spike", -69.4, 3.2, 40, 0.8, 1); k("tent", -56.4, -18.2, 10, 0.9, 3); k("ag_aski", -50.4, -9.6, 70, 0.95, 3); k("bones", -66.4, -9.4, 30, 0.8, 3);
   /* Fener kayalığı, çevre yamaç */
-  k("deniz_feneri", 63.5, 13.5, 220, 1, 3); for (const [x, y, s] of [[57.6, 17, 2.1], [69.4, 18, 2.4], [66, 6.6, 2], [59, 8.8, 1.7], [72.6, 10.4, 1.9], [62.6, 20.6, 1.8], [54.4, 12.4, 1.4]]) k("rock_b", x, y, r() * 360, s, 3);
+  k("deniz_feneri", 63.5, 13.5, 220, 1, 3); for (const [x, y, s] of [[57.6, 17, 2.1], [69.4, 18, 2.4], [66, 6.6, 2], [59, 8.8, 1.7], [72.6, 10.4, 1.9], [62.6, 20.6, 1.8], [54.4, 12.4, 1.4]]) k("rock_snow", x, y, r() * 360, s, 3);
   for (const [x, y] of [[-38, 44], [15, 55], [42, 40], [-60, 34]]) k("samandira", x, y, 0, 1, 3, 0);
   const dolu = [[0, -31, 6]];
   for (let n = 0, i = 0; n < 92 && i < 4000; i++) {
     const x = r() * 180 - 90, y = r() * 66 - 96, u = alan(PL, x, y);
     if (u < 4.6 || u > 42 || dolu.some(([p, q, w]) => Math.hypot(x - p, y - q) < w + 1.8)) continue;
-    const m = ["pine_a", "oak", "pine_b", "rock_b", "bush", "oak"][Math.floor(r() * 6)];
-    k(m, x, y, r() * 360, (m === "rock_b" ? 0.9 : 0.95) + r() * 0.6, 0);
+    const m = ["pine_snow", "pine_snow", "pine_b", "rock_snow", "pine_snow", "dead_tree"][Math.floor(r() * 6)];
+    k(m, x, y, r() * 360, (m === "rock_snow" ? 0.9 : 1) + r() * 0.7, 3);
     dolu.push([x, y, 2]);
     n++;
   }
   for (let i = 0; i < 11; i++) { const a = 2.1 + (i / 10) * 2.1; k(i % 3 ? "mountain" : "peak", Math.sin(a) * 176, Math.cos(a) * 176, r() * 360, 0.8 + r() * 0.4, 0); }
-  z.regions.push({ name: "Yakamoz İskelesi", x: LIMAN.x, z: LIMAN.z + 30, r: 18 }, { name: "Kumsal", x: LIMAN.x - 58, z: LIMAN.z - 8, r: 14 }, { name: "Mavi Liman", x: LIMAN.x, z: LIMAN.z, r: 95 }, { name: "Açık Deniz", x: DENIZ.x, z: DENIZ.z, r: 95 });
+  z.regions.push({ name: "Yakamoz İskelesi", x: LIMAN.x, z: LIMAN.z + 30, r: 18 }, { name: "Buzlu Kıyı", x: LIMAN.x - 58, z: LIMAN.z - 8, r: 14 }, { name: "Ayaz Limanı", x: LIMAN.x, z: LIMAN.z, r: 95 }, { name: "Açık Deniz", x: DENIZ.x, z: DENIZ.z, r: 95 });
   z.npcs.push({ id: "poyraz_reis", x: LIMAN.x + 3.7, z: LIMAN.z + 3.2, yaw: 200 }, { id: "dulger_nuri", x: LIMAN.x - 25.6, z: LIMAN.z - 3.4, yaw: 150 }, { id: "oltaci_defne", x: LIMAN.x + 26, z: LIMAN.z + 1.8, yaw: 190 });
   yaz("zone", z);
   const koy = oku("npcs"), kok = (id) => koy.find((n) => n.id === id);
@@ -258,12 +260,16 @@ void main(){
   float yk = 1. / ( 1. + uz * .012 ), gu = mix( .34, .62, min( uGen * 1.6, 1. ) );
   vec2 dt = ( ( a.xy - .5 ) * 1.15 + ( b.xy - .5 ) * .8 * yk + ( c.xy - .5 ) * 1.1 ) * gu * mix( .45, 1., yk ); dt = vec2( uDon.x * dt.x + uDon.y * dt.y, - uDon.y * dt.x + uDon.x * dt.y );
   vec3 n = normalize( vec3( vN.x + dt.x, vN.y, vN.z + dt.y ) );
-  float sahil = 0., sig = 0.;
+  float sahil = 0., sig = 0., buz = 0., buzR = 0.;
   if( uLiman > .5 ){ vec2 q = vec2( - vY.x - ${LIMAN.x.toFixed(1)}, vY.z - ${LIMAN.z.toFixed(1)} );
     float kz = .6 + 1.3 * sin( q.x * .21 ) + .6 * sin( q.x * .53 + 1. ), d = q.y - kz, kum = smoothstep( -44.5, -47., q.x );
     sig = kum * smoothstep( 20., 0., d ); float dl = d - .35 - .5 * sin( uT * .75 + q.x * .12 ); sahil = kum * ( smoothstep( .8, 0., abs( dl ) + a.b * .9 - .3 ) + .55 * smoothstep( .5, 0., abs( d - 3.4 - .9 * sin( uT * .5 + q.x * .07 ) ) + gur * 1.2 - .35 ) );
     if( abs( q.x ) < 45.7 ) sahil += smoothstep( 1., 0., q.y - 6.25 + a.b * 1.1 - .35 ) * .6;
-    float fk = length( ( q - vec2( 63.5, 13.5 ) ) * vec2( 1., 1.12 ) ) - 11.5; sahil += smoothstep( 1.4, 0., fk + a.b * 1.6 - .5 ) * step( 47., q.x ) * .7; }
+    float fk = length( ( q - vec2( 63.5, 13.5 ) ) * vec2( 1., 1.12 ) ) - 11.5; sahil += smoothstep( 1.4, 0., fk + a.b * 1.6 - .5 ) * step( 47., q.x ) * .7;
+    /* Buz: kırık levhalar iskelelerden uzakta, batı kıyısında sıkışır */
+    float yo = max( smoothstep( 2., 26., max( abs( q.x ) - 40., q.y - 50. ) ), kum * smoothstep( 24., 5., d ) ) * smoothstep( 150., 90., q.y );
+    if( yo > .02 ){ vec2 bz = q * .155 + vec2( uT * .003, uT * .0045 ) + ( c.xy - .5 ) * .35, hi = floor( bz ), fr2 = bz - hi; float m1 = 9., m2 = 9., kim = 0.; for( int i = -1; i <= 1; i ++ ) for( int j = -1; j <= 1; j ++ ){ vec2 g = vec2( float( i ), float( j ) ), h = fract( sin( vec2( dot( hi + g, vec2( 127.1, 311.7 ) ), dot( hi + g, vec2( 269.5, 183.3 ) ) ) ) * 43758.5 ); float w = length( g + h - fr2 ); if( w < m1 ){ m2 = m1; m1 = w; kim = h.x; } else if( w < m2 ) m2 = w; }
+      float k2 = m2 - m1; buz = smoothstep( .09, .13, k2 ) * step( 1. - yo * .72, kim ); buzR = mix( .62, 1., smoothstep( .09, .3, k2 ) ) * ( .86 + .2 * a.b ) * ( .9 + .16 * kim ); } }
   if( uAdaO.z > .5 ){ vec2 q = vec2( - vY.x, vY.z ) - uAdaO.xy; float L = 99.; for( int i = 0; i < 8; i ++ ) L = min( L, length( q - uAda[ i ].xy ) - uAda[ i ].z );
     L += .8 * sin( q.x * .31 + 1. ) * cos( q.y * .27 ) + .4 * sin( q.x * .7 - q.y * .5 ); sig = smoothstep( 24., 4., L ); float dl = L - 5.2 - .7 * sin( uT * .7 + q.x * .11 + q.y * .09 ); sahil = smoothstep( .9, 0., abs( dl ) + a.b * .9 - .3 ) + .5 * smoothstep( .6, 0., abs( L - 9. - 1.1 * sin( uT * .45 + q.x * .06 ) ) + gur * 1.2 - .35 ); }
   float nv = clamp( dot( n, bak ), .001, 1. ), fr = .02 + .98 * pow( 1. - nv, 5. ); fr = min( fr, .86 );
@@ -275,6 +281,7 @@ void main(){
   float par = pow( max( dot( r, gd ), 0. ), 420. ) * 5. + pow( max( dot( r, gd ), 0. ), 60. ) * .22; renk += uGunes * par * uParla;
   float cr = smoothstep( .62, 1.25, vH + ( gur - .5 ) * 1.6 ) * smoothstep( .16, .5, uGen ) * smoothstep( .48, .70, gur + a.b * .2 ); kopuk = clamp( kopuk + cr * .75 + sahil, 0., 1. ); kopuk *= .55 + .45 * smoothstep( .25, .75, a.b * .6 + b.b * .5 );
   renk = mix( renk, uKop * ( uOrtam * .8 + uIsik * .55 ), kopuk ); renk += vec3( .02, .5, .46 ) * uBio * ( kopuk * .9 + smoothstep( .55, .95, vH * .5 + gur * .7 ) * .35 );
+  renk = mix( renk, vec3( .70, .80, .88 ) * buzR * ( uOrtam * .72 + uIsik * .62 ), buz * .96 );
   float s = clamp( ( uz - uSisY ) / max( uSisU - uSisY, 1. ), 0., 1. ); renk = mix( renk, uSis, s * s * ( 3. - 2. * s ) );
   gl_FragColor = vec4( renk, 1. );
 #include <tonemapping_fragment>
@@ -507,5 +514,5 @@ kes.genis = () => (D.gemi && diyar(oyun().Session.SelfPos)?.id === "deniz" ? 2.1
 const onceKapali = kes.kapali;
 kes.kapali = () => onceKapali?.() || (D.gemi && deniz.kesYok);
 
-/* Haritada Mavi Liman, geçitte liman */
-sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Mavi Liman" || ad === "Kara Liman" ? "Gemiler, tersane, ticaret, olta" : ad === "Yakamoz İskelesi" ? "Ortak gemi buradan kalkar" : ad === "Kumsal" ? "Kıyıya vuran tahtaları topla" : eski(veri, ad)));
+/* Haritada Ayaz Limanı, geçitte liman */
+sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Ayaz Limanı" ? "Gemiler, tersane, ticaret, olta" : ad === "Yakamoz İskelesi" ? "Ortak gemi buradan kalkar" : ad === "Buzlu Kıyı" ? "Kıyıya vuran tahtaları topla" : eski(veri, ad)));

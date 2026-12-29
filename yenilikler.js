@@ -30,7 +30,7 @@ export const AYAR = {
 };
 export const TOZ = "kadim_toz";
 /** Sınama ve yarıkların rastgele düşmanı olamayacak yaratıklar */
-export const OZEL = /^(rakip_|baskin_|gok_|dev_|arena_|er_|zn_|mz_|uc_|mu_|hk_|kale_|kopru_|ova_)/;
+export const OZEL = /^(nd_|oy_|rakip_|baskin_|gok_|dev_|arena_|er_|zn_|mz_|uc_|mu_|hk_|kale_|kopru_|ova_)/;
 
 /* ---------- Seviye ölçeği ----------
    20. seviyeye kadar her şey eskisi gibi. Ondan sonra oyuncunun, eşyanın ve yaratığın sayıları aynı oranla büyür: 80'de yaklaşık dört buçuk, 100'de altı kat. */
@@ -978,7 +978,7 @@ yontem(E.Hud, "Track", function (eski, s) {
   if (q?.ObjectiveType === "trial" && s.Self.Quests.ContainsKey(q.Id) && !s.Self.QuestReady(q)) this.trackHint.text = "Dokun: Kadim Sınama'yı aç";
   if (!q && s.Self.Completed.Contains(s.Self.Faction.Id + "_21")) this.trackText.text = "Dünya bossları, zindanlar ve cephe seni bekliyor";
 });
-const MEYDAN_YAZI = { sinama: "Dalga dalga gelirler, ayakta kal", arena: "Bire bir maç, son ayakta kalan kazanır", lonca: "Lonca savaşı" };
+const MEYDAN_YAZI = { sinama: "Dalga dalga gelirler, ayakta kal" };
 sar(E.Hud, "RegionNote", (eski, veri, ad) => (ad === "Kadim Meydan" ? MEYDAN_YAZI[oyun()?.Session?.World?.sinama?.tur] ?? "Eski savaşçıların meydanı" : eski(veri, ad)));
 
 yontem(E.GameRoot, "Menu", function (eski, ad) {
@@ -1109,7 +1109,7 @@ sar(E.Tips, "Ready", (eski, ad, s) => (ad === "binek" ? s.Self.Level >= AYAR.bin
 sar(E.Tips, "Text", (eski, ad) =>
   ad === "binek" ? "Kurt düğmesine dokun ve bineğine bin" : ad === "buyruk" ? "Sandık düğmesinde günün buyrukları seni bekliyor" : eski(ad),
 );
-U.Application.version = "3.2.0";
+U.Application.version = "3.3.0";
 
 yontem(E.WorldRenderer, "Handle", function (eski, o) {
   if (o.T !== "kam") return eski(o);

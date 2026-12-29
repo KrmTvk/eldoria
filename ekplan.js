@@ -62,6 +62,21 @@ export const PLAN = {
     kapi: [],
     oda: [],
   },
+  /* 3.3.0: PVP dünyasının iki yeri. Savaş Arenası: on bir tribün dilimi, güneyde kapı. Kırık Taht: ortada yarık taht, iki yanda birer mühür */
+  stadyum: {
+    x: 600, z: 1200, tur: "tepe", h: 7, egim: 40, giris: [0, -15, 0],
+    daire: [[0, 0, 22.4, 0]],
+    yol: [[0, -33, 0, 0, 3.1, 0]],
+    kapi: [],
+    oda: [],
+  },
+  kirik: {
+    x: 0, z: 1200, tur: "tepe", h: 10, egim: 26, giris: [0, -42, 0],
+    daire: [[0, 0, 36, 0], [0, -42, 11, 0], [0, 42, 11, 0]],
+    yol: [[0, -42, 0, 42, 7, 0]],
+    kapi: [],
+    oda: [],
+  },
   /* 1.16.0: sınıf hikâyelerinin altı yeri. Aralarında yol yoktur, hikâye götürür. */
   ani: {
     x: 0, z: -1200, tur: "tepe", h: 9, egim: 15, giris: [0, 0, 0],

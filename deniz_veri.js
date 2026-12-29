@@ -132,12 +132,12 @@ export const kaynayan = (k, sn) => { let h = 2166136261; for (const c of k + Mat
 /* Avlanma bölgeleri: balıkçılık seviyesiyle açılır; denizdekilere geminin yeter */
 export const AVLAK = {
   gol: { ad: "Kır gölleri", yer: "Başkentlerin çevresi", sv: 1 },
-  liman: { ad: "Liman", yer: "İskeleler ve kumsal", sv: 1 },
-  yesil: { ad: "Yeşilova göletleri", yer: "Yeşilova", sv: 5 },
+  liman: { ad: "Ayaz Limanı", yer: "İskeleler ve buzlu kıyı", sv: 1 },
+  yesil: { ad: "Yeşilova göletleri", yer: "Yeşilova, Gümüşhisar, Ejderha Vadisi", sv: 5 },
   kuzey: { ad: "Buzlu gölcükler", yer: "Kuzey Geçidi", sv: 11 },
-  orman: { ad: "Karanlık göletler", yer: "Karaçalık, Kırık Taç Havzası, Lanetli Orman", sv: 16 },
-  havuz: { ad: "Kutsal Havuz", yer: "Kadim Tapınak", sv: 24 },
-  lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Ateş Dağı, Kızıl Çoraklık, Ejderha Tahtı", sv: 32 },
+  orman: { ad: "Karanlık göletler", yer: "Karaçalık, Kırık Taç Havzası, Lanetli Orman, Sisli Sınır", sv: 16 },
+  havuz: { ad: "Kadim havuzlar", yer: "Kadim Tapınak, Kayıp Krallık", sv: 24 },
+  lav: { ad: "Lav gölleri", yer: "Kanlı Sınır, Kızıl Çoraklık, Ejderha Tahtı", sv: 32 },
   kiyi: { ad: "Körfez", yer: "Balıkçı Teknesi'yle", gemi: 1 },
   acik: { ad: "Kuzey Rotası", yer: "Yakamoz'la", gemi: 0 },
   mercan: { ad: "Sisli Deniz", yer: "Tüccar Gemisi'yle", gemi: 2 },
@@ -145,7 +145,7 @@ export const AVLAK = {
   firtina: { ad: "Ejderha Denizi", yer: "Savaş Gemisi'yle", gemi: 3 },
   kadim: { ad: "Kadim Derinlikler", yer: "Kadim Gemi'yle", gemi: 4 },
 };
-const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", gumus: "yesil", buz: "kuzey", tac: "havuz", harabe: "orman", kuf: "orman", gunes: "orman", lanet: "orman", kizil: "lav", taht: "lav", col: "havuz", yayla: "lav", kor: "lav" };
+const DIYAR_SU = { bozkir: "yesil", ayaz: "kuzey", gumus: "yesil", buz: "kuzey", tac: "havuz", harabe: "orman", kuf: "orman", gunes: "orman", lanet: "orman", kizil: "lav", taht: "lav", col: "havuz", batak: "havuz", yayla: "yesil", kor: "orman" };
 export const diyarSuyu = (id) => (id ? DIYAR_SU[id] ?? null : "gol");
 
 /* ---------- Gemi yapımı: kolay değil ---------- */

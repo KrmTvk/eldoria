@@ -19,8 +19,8 @@ export const BINEKLER = [
   { ad: "Boz Kurt", ikon: "wolf", hiz: AYAR.binekHiz, yazi: "Koşar" },
   { ad: "Gece Kuzgunu", ikon: "kuzgun", model: "kuzgun", esya: "kuzgun_tuyu", hiz: 1.8, olcek: 0.95, ...KUS, yer: "Yeşilova ve Karaçalık", tur: ["bz_", "kc_"], garanti: 120, dev: 0.2 },
   { ad: "Rüzgâr Kartalı", ikon: "kartal", model: "kartal", esya: "kartal_tuyu", hiz: 2, olcek: 1, ...KUS, yer: "Kuzey Geçidi ve Kırık Taç Havzası", tur: ["ay_", "kt_"], garanti: 180, dev: 0.18 },
-  { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Ateş Dağı, Kadim Tapınak ve Kor Yuvası", tur: ["yy_", "cl_", "kr_"], garanti: 250, dev: 0.16 },
-  { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Mühür Yarığı ve Gölge Derinlikleri", tur: ["gk_", "bt_"], garanti: 300, dev: 0.15 },
+  { ad: "Kor Anka", ikon: "anka", model: "anka", esya: "anka_tuyu", hiz: 2.2, olcek: 1.05, ...KUS, yer: "Ejderha Vadisi ve Kadim Tapınak", tur: ["ev_", "km_", "yy_"], garanti: 250, dev: 0.16 },
+  { ad: "Krallık Ejderi", ikon: "ejder", model: "ejder_binek", esya: "ejder_pulu", hiz: 2.4, olcek: 0.86, omuz: [0.42, 0.78, 0.55], bilek: [1.7, 0.26, 0.34], sele: [0.02, -0.1], sirt: 0.98, cirp: 4.6, ic: 30, dis: 26, yer: "Mühür Yarığı ve Kayıp Krallık", tur: ["my_", "kk_", "gk_", "bt_"], garanti: 300, dev: 0.15 },
 ];
 const SANS = 0.006;
 const turu = (id) => BINEKLER.findIndex((b) => b.tur?.some((t) => id.startsWith(t)));
@@ -63,7 +63,7 @@ const secili = (c) => c.Ek.n?.[1] ?? 0;
 /* ---------- Uçuş kuralları ---------- */
 const UC = { on: false };
 /** Gök Avı'nın geçtiği yer (gokavi.js): zemini olmayan gök. */
-export const GOK = { x: 0, z: 1200, r: 31 };
+export const GOK = { x: 600, z: -1200, r: 31 }; // 3.3.0: eski yeri Kırık Taht oldu
 export const gokte = (p) => Math.hypot(p.X - GOK.x, p.Z - GOK.z) < 120;
 const kaleler = (zone) =>
   (zone.$kale ??= zone.Props.a.filter((q) => /^castle_/.test(q.Model)).flatMap((q) => zone.colliders.a.filter((c) => Math.hypot(c.X - q.X, c.Z - q.Z) < 9 && c.Bound > 8)));

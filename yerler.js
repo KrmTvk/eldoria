@@ -50,8 +50,10 @@ const yukseklik = (y) => (x, z) => {
 const YER = {
   magara: { ad: "Örümcek Yuvası", hava: [[0.055, 0.06, 0.08], [0.40, 0.44, 0.56], [0.22, 0.21, 0.27], [0.62, 0.70, 0.95], 13, 62], gunes: 0.42, lamba: 1.25, gok: [0.002, 0.0025, 0.004], zerre: [0, 0, 1, 0] },
   in: { ad: "Ejderha Tapınağı", hava: [[0.10, 0.045, 0.035], [0.50, 0.40, 0.40], [0.36, 0.20, 0.14], [1, 0.74, 0.58], 15, 78], gunes: 0.4, lamba: 1.25, gok: [0.006, 0.002, 0.0016], zerre: [1, 0, 0, 0] },
-  kale: { ad: "Kara Hisar", hava: [[0.62, 0.58, 0.56], [0.62, 0.66, 0.78], [0.44, 0.40, 0.33], [1, 0.86, 0.66], 34, 260], gunes: 0.95, lamba: 0.35, gok: null, zerre: [0.25, 0, 0, 0.5], gece: 0.8 },
+  kale: { ad: "Kuşatma Alanı", hava: [[0.62, 0.58, 0.56], [0.62, 0.66, 0.78], [0.44, 0.40, 0.33], [1, 0.86, 0.66], 34, 260], gunes: 0.95, lamba: 0.35, gok: null, zerre: [0.25, 0, 0, 0.5], gece: 0.8 },
   ova: { ad: "Kızıl Ova", hava: [[0.52, 0.32, 0.27], [0.60, 0.50, 0.54], [0.48, 0.30, 0.22], [1, 0.72, 0.50], 30, 210], gunes: 0.9, lamba: 0.6, gok: [0.95, 0.52, 0.42], zerre: [0.6, 0, 0, 0.3], gece: 0.6 },
+  stadyum: { ad: "Savaş Arenası", hava: [[0.70, 0.60, 0.48], [0.66, 0.66, 0.74], [0.54, 0.46, 0.36], [1.06, 0.90, 0.68], 44, 270], gunes: 1, lamba: 0.5, gok: [1.05, 0.86, 0.66], zerre: [0.15, 0, 0, 0.5], gece: 0.8 },
+  kirik: { ad: "Kırık Taht", hava: [[0.44, 0.31, 0.34], [0.60, 0.50, 0.60], [0.42, 0.31, 0.30], [1, 0.76, 0.66], 34, 240], gunes: 0.9, lamba: 0.7, gok: [0.78, 0.40, 0.46], zerre: [0.5, 0, 0.3, 0], gece: 0.6 },
   ani: { ad: "Sönen Gece", hava: [[0.05, 0.065, 0.1], [0.34, 0.42, 0.6], [0.17, 0.19, 0.25], [0.55, 0.66, 0.95], 16, 92], gunes: 0.4, lamba: 1.25, gok: [0.013, 0.019, 0.036], zerre: [0.25, 0, 0, 0.5] },
   mahzen: { ad: "Unutulmuş Mahzen", hava: [[0.042, 0.062, 0.060], [0.38, 0.48, 0.47], [0.24, 0.25, 0.23], [0.78, 0.92, 0.86], 15, 74], gunes: 0.44, lamba: 1.3, gok: [0.0016, 0.003, 0.0028], zerre: [0, 0, 0.6, 0] },
   ucurum: { ad: "Karanlık Uçurum", hava: [[0.085, 0.055, 0.150], [0.46, 0.40, 0.68], [0.24, 0.19, 0.36], [0.76, 0.64, 1.0], 18, 128], gunes: 0.5, lamba: 1.2, gok: [0.045, 0.026, 0.095], zerre: [0, 0, 1, 0] },
@@ -76,7 +78,7 @@ for (const [id, o] of Object.entries(YER)) {
       if (hak < 99) w.Toast(p, n === hak ? "Son canlanma hakkını kullandın" : `Girişte kalktın. Kalan hakkın: ${hak - n}`, 0);
       return true;
     },
-    ot: (x, z) => (id === "kale" ? alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9) : (id === "ova" && alan(y, x, z) < 14) || (id === "ani" && alan(y, x, z) < 13)),
+    ot: (x, z) => (id === "kale" ? alan(y, x, z) < 30 && !(Math.abs(x) < 25 && z > -9) : ((id === "ova" || id === "kirik") && alan(y, x, z) < 14) || (id === "ani" && alan(y, x, z) < 13)),
     coz(zone, t, e) {
       const k = zone.$asama?.[id] ?? 99, l = (d.$engel ??= zone.colliders.a.filter((c) => (c.X - y.x) ** 2 + (c.Z - y.z) ** 2 < 14400));
       t = t.$c();
@@ -201,10 +203,11 @@ const onceki = window.eldoria.hazirla;
 window.eldoria.hazirla = (metin) => {
   onceki(metin);
   const z = JSON.parse(metin["Data/zone"]), c = (a) => ({ t: "c", a, b: 0 });
-  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35), lahit: { t: "b", a: 0.86, b: 1.42 }, enerji: c(1.0), ruh_feneri: c(0.45), kitaplik: { t: "b", a: 1.25, b: 0.34 }, davul: c(1.05), ocak: c(3.45), pervaz: { t: "b2", a: 0.78, b: 0.2 }, kapi_kanat: { t: "b", a: 1.1, b: 0.2 }, el_duvari: { t: "b", a: 1.75, b: 0.35 } });
+  Object.assign(z.colliders, { ag: null, yumurta: c(0.95), koza: c(0.5), dikit: c(1.05), ejder_yuva: c(1.5), hazine: c(1.35), muhur_tasi: c(0.75), mancinik: { t: "b", a: 1.0, b: 1.7 }, kocbasi: { t: "b", a: 1.15, b: 2.3 }, kale_kapi: null, sancak_diregi: c(1.35), arena_tribun: null, kirik_taht: c(8.4), kusatma_kulesi: { t: "b", a: 1.9, b: 2.1 }, lahit: { t: "b", a: 0.86, b: 1.42 }, enerji: c(1.0), ruh_feneri: c(0.45), kitaplik: { t: "b", a: 1.25, b: 0.34 }, davul: c(1.05), ocak: c(3.45), pervaz: { t: "b2", a: 0.78, b: 0.2 }, kapi_kanat: { t: "b", a: 1.1, b: 0.2 }, el_duvari: { t: "b", a: 1.75, b: 0.35 } });
   for (const id of Object.keys(YER)) {
     const y = PLAN[id], r = tohum(y.x * 3 + y.z * 7 + 11), dolu = [];
     const ekle = (m, x, w, don = r() * 360, s = 1, f = 3, yuk) => z.props.push({ m, x: +(y.x + x).toFixed(2), z: +(y.z + w).toFixed(2), r: +don.toFixed(1), s: +s.toFixed(2), f, ...(yuk !== undefined ? { y: +yuk.toFixed(2) } : {}) });
+    if (id === "kale") z.regions.unshift({ name: "Kara Hisar", x: y.x, z: y.z + 34, r: 40 });
     y.oda.forEach((ad, i) => { const q = odaYeri(y, i); z.regions.unshift({ name: ad, x: y.x + q[0], z: y.z + q[1], r: (id === "kale" ? 16 : q[2]) + 2 }); });
     z.regions.push({ name: YER[id].ad, x: y.x, z: y.z, r: 90 });
     /** Duvar dibine (ic: iç uzaklık aralığı) ya da duvarın içine saç; bakis: duvara dik dursun */
@@ -331,7 +334,7 @@ window.eldoria.hazirla = (metin) => {
         for (let i = 0; i < 4; i++) { ekle("column", k * 10.6, 44.5 + i * 6.4, 0, 1, 3); }
         ekle("brazier", k * 6.2, 62.8, 0, 1.1, 3); ekle("brazier", k * 15.6, 6, 0, 1.1, 3); ekle("brazier", k * 15.6, 28, 0, 1.1, 3); ekle("banner_shadow", k * 3.6, 66.6, 180, 1.2, 2);
         ekle("torch", k * 3.6, -10.4, 0); ekle("tower", k * 8.8, -6, 0, 0.9, 3);
-        ekle("mancinik", k * 15.5, -44, k * -8, 1.05, 3); ekle("tent", k * 17, -63, k * -30, 1.1, 3); ekle("tent", k * 9.6, -68.5, k * -16, 1, 3); ekle("torch", k * 6, -61, 0); ekle("palisade", k * 13.4, -57.4, 0, 1.1, 3); ekle("palisade", k * 17, -57.4, 0, 1.1, 3);
+        ekle("mancinik", k * 21.5, -47, k * -14, 1.05, 3); ekle("kusatma_kulesi", k * 29.5, -27 - (k > 0 ? 5 : 0), k * -9, 1.05, 3); dolu.push([k * 29.5, -29, 5.5]); ekle("tent", k * 17, -63, k * -30, 1.1, 3); ekle("tent", k * 9.6, -68.5, k * -16, 1, 3); ekle("torch", k * 6, -61, 0); ekle("palisade", k * 13.4, -57.4, 0, 1.1, 3); ekle("palisade", k * 17, -57.4, 0, 1.1, 3);
         for (const [x, w, don] of [[7.5, -32, 14], [15, -25, -20], [20, -36, 30], [10.5, -19, 8]]) ekle("barricade", k * x, w, k * don, 1, 3);
         ekle("crate", k * 18.8, 12, 20, 1, 3); ekle("barrel", k * 19.4, 14, 0, 1, 3); ekle("cart", k * 17.2, 22, k * 70, 1, 3); ekle("saman", k * 18.5, 27, 0, 1, 3);
       }
@@ -342,6 +345,34 @@ window.eldoria.hazirla = (metin) => {
       for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 178, Math.cos(a) * 178, r() * 360, 0.85 + r() * 0.35, 2); }
     } else if (id === "ani") {
       aniYeri(y, r, ekle, dolu);
+    } else if (id === "stadyum") {
+      /* Savaş Arenası: seyircili tribünler, güneyde iki kuleli kapı */
+      for (let i = 0; i < 12; i++) if (i !== 6) ekle("arena_tribun", Math.sin(i * 0.5236) * 24, Math.cos(i * 0.5236) * 24, i * 30, 1, 3);
+      for (const k of [-1, 1]) {
+        ekle("tower", k * 9.2, -27.2, 0, 0.92, 3); ekle("gate_post", k * 4.1, -25.4, 0, 1.2, 3); ekle("wall", k * 6.6, -31.4, 90, 0.7, 3);
+        ekle(k > 0 ? "banner_shadow" : "banner_ice", k * 5.6, -24.2, 180, 1.35, k > 0 ? 2 : 1); ekle("brazier", k * 3.6, -21.4, 0, 1.15, 3);
+        for (const w of [-9, 9]) ekle("brazier", k * 20.6, w, 0, 1.1, 3);
+        ekle("statue", k * 5.4, -36.4, 180, 1.6, 3); ekle("tent", k * 15, -39, k * 40, 1.2, 3); ekle("sancak_diregi", k * 9, -42, 0, 0.9, 3);
+      }
+      ekle("arch", 0, -25.2, 0, 1.75, 3); ekle("davul", 0, 21.2, 180, 1, 3);
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.283 + 0.2, u = 44 + r() * 12; if (Math.abs(a - 3.14) < 0.45) continue; ekle(i % 3 ? "pine_b" : "oak", Math.sin(a) * u, Math.cos(a) * u, r() * 360, 1.1 + r() * 0.6, 3); }
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.1; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 168, Math.cos(a) * 168, r() * 360, 0.85 + r() * 0.4, 3); }
+    } else if (id === "kirik") {
+      /* Kırık Taht: ortada iki krallığın yarılmış tahtı, çevresinde son savaşın enkazı */
+      const cev = (m, n, R, s, f, kay = 0.2, bak) => { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + kay, x = Math.sin(a) * R, w = Math.cos(a) * R; if (Math.abs(x) < 9.5) continue; ekle(m, x, w, bak === undefined ? r() * 360 : (a * 57.2958 + bak) % 360, s * (0.9 + r() * 0.2), f); dolu.push([x, w, 1.6 * s]); } };
+      ekle("kirik_taht", 0, 0, 180, 1.12, 3); dolu.push([0, 0, 11]);
+      cev("column_broken", 14, 33.4, 1.9, 3); cev("statue", 8, 31, 1.8, 3, 0.55, 180); cev("brazier", 10, 28.6, 1.4, 3, 0.3);
+      for (const k of [-1, 1]) {
+        const f = k > 0 ? "banner_shadow" : "banner_ice", n = k > 0 ? 2 : 1;
+        for (const [x, w] of [[7, 50], [12, 44], [7.6, 33]]) { ekle(n === 1 ? "banner_ice" : "banner_shadow", x, k * w, 0, 1.5, n); ekle(f, -x, k * w, 0, 1.5, n); }
+        ekle("tent", k * 13, -49, k * 60, 1.3, 3); ekle("tent", k * 13, 49, k * 120, 1.3, 3); ekle("mancinik", k * 16.5, 40, 180 - k * 12, 1, 3); ekle("mancinik", k * 16.5, -40, k * 12, 1, 3);
+        ekle("muhur_tasi", k * 24, 5.6, 180, 1.25, k > 0 ? 2 : 1); ekle("muhur_tasi", k * 24, -5.6, 0, 1.25, k > 0 ? 2 : 1); dolu.push([k * 24, 0, 6]);
+        ekle("kale_harabe", k * 46, k * 14, k * -80, 1.2, 3);
+      }
+      ekle("kale_harabe", 0, 62, 180, 1.35, 3); ekle("kusatma_kulesi", -30, 47, 200, 1.05, 3); ekle("kusatma_kulesi", 31, -46, 20, 1.05, 3);
+      serp("savas_enkaz", 13, { a: -26, b: -2, s: [0.8, 1.15], ara: 5, f: 3 }); serp("rubble", 30, { a: -30, b: -1, ara: 1.4, f: 3, s: [1, 1.8] }); serp("bones", 24, { a: -30, b: -1, ara: 1.3, f: 3 });
+      serp("wall_ruin", 10, { a: 0.5, b: 6, s: [1.3, 1.9], ara: 4, f: 3 }); serp("dead_tree", 26, { a: 3, b: 24, s: [1.3, 2.2], ara: 4, f: 3 }); serp("rock_b", 22, { a: 1, b: 18, s: [1.2, 2.4], ara: 3, f: 3 });
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283 + 0.1; ekle(i % 3 ? "mountain" : "peak", Math.sin(a) * 170, Math.cos(a) * 170, r() * 360, 0.85 + r() * 0.4, i % 3); }
     } else if (id === "ova") {
       ekle("monument", 0, 0, 20, 1.15, 3); dolu.push([0, 0, 4]);
       for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283 + 0.4, u = 12.4; ekle(i % 3 ? "column" : "column_broken", Math.sin(a) * u, Math.cos(a) * u, 0, 1, 3); dolu.push([Math.sin(a) * u, Math.cos(a) * u, 1]); }

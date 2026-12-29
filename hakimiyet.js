@@ -19,10 +19,10 @@ const TARAF = ["", "ice", "shadow"], AV = 30, ITIBAR = 8, EN_COK = 12;
 /* kaynak: [eşya, saatte kaç] */
 const BOLGE = [
   { yer: [20, 38], kaynak: ["dark_ore", 3], ek: "Geliştirme Taşı ocağı" }, // sınır boyu: kendi krallığının kuzeyi ya da vadisi
-  { id: "yayla", yer: [20, 38], kaynak: ["boar_hide", 4], ek: "Deri ve kor ocağı" },
-  { id: "col", yer: [-18, 38], kaynak: ["kadim_toz", 0.5], ek: "Kadim Kristal damarı" },
+  { id: "yayla", yer: [20, 38], kaynak: ["boar_hide", 4], ek: "Pul ve deri ocağı" },
+  { id: "col", yer: [-18, 38], kaynak: ["kadim_toz", 0.5], ek: "Tapınak hazinesi" },
   { id: "batak", yer: [0, -29], kaynak: ["beceri_kitabi", 0.25], ek: "Unutulmuş kitaplık" },
-  { id: "kor", yer: [0, -26], kaynak: ["kadim_toz", 1], ek: "Kristal damarı" },
+  { id: "kor", yer: [0, -26], kaynak: ["kadim_toz", 1], ek: "Sınır taşları" },
   { id: "gok", yer: [0, -29], kaynak: ["efsane_parcasi", 0.25], ek: "Mühür kırıkları" },
 ];
 const SINIR_BOYU = ["", "ayaz", "gunes"];
@@ -54,7 +54,7 @@ const kendi = (f, i, devir) => { const z = kar(devir * 131 + i * 17 + 5); return
 const sahip_ = (c, b, i) => ((b.a[0] >> i) & 1 ? c.Faction.Index : kendi(c.Faction.Index, i, b.d));
 export const bolgeDurum = (c) => {
   const b = (c.Ek.bh ??= bos()), n = simdi(), f = c.Faction.Index;
-  const say = (son) => { for (let i = 0; i < 6; i++) { if (sahip_(c, b, i) === f && acik(c, i)) b.b[i] = Math.min(EN_COK, b.b[i] + Math.max(0, son - b.k[i]) / 3600); b.k[i] = Math.floor(son); } };
+  const say = (son) => { for (let i = 0; i < 6; i++) { if (sahip_(c, b, i) === f && acik(c, i)) b.b[i] = Math.min(EN_COK, b.b[i] + (Math.max(0, son - b.k[i]) / 3600) * (window.eldoria.$tahtBizde?.(c) ? 1.5 : 1)); b.k[i] = Math.floor(son); } };
   if (b.d !== devirNo()) {
     say(Math.min(n, (b.d + 1) * DEVIR)); // eski devrin sonuna kadar biriken
     b.d = devirNo();
@@ -158,7 +158,7 @@ yontem(E.World, "StepPlayer", function (eski, p) {
 /* OTO karakolda önce askerleri indirir, sonra sancağın halkasına girer */
 yontem(E.World, "StepAutoHunt", function (eski, p) {
   const h = p.$blg;
-  if (!h || this.sinama || p.Dead || !["dusman", "savun", "al"].includes(h.faz) || uz(p.Pos, h.y) > 46) return eski(p);
+  if (!h || this.sinama || p.Dead || p.$patron || p.$oncelik || !["dusman", "savun", "al"].includes(h.faz) || uz(p.Pos, h.y) > 46) return eski(p);
   p.AutoAnchor = h.y.$c(); // sonrasında karakolun çevresinde avlanır
   if (h.faz === "al") {
     if (uz(p.Pos, h.y) < 2.6) return;
@@ -241,6 +241,7 @@ PENCERE.hakimiyet = function () {
   this.title.text = "Bölge hâkimiyeti";
   this.note.text = `${hakimOzet(c)}/6 bizde`;
   B.append(el("div", "hm-sure", el("span", "", "Mücadele yeniden başlar"), el("b", "", sureYaz(Math.round(kacDk())))));
+  if (window.eldoria.$tahtBizde?.(c)) this.body.Add(Text("Kırık Taht loncanda: bölge kaynakları yarı katı fazla birikiyor.", "text gold"));
   for (let i = 0; i < 6; i++) {
     const id = bolgeId(f, i), d = D_(id), s = sahip_(c, b, i), biz = s === f, a = acik(c, i), n = birikmis(b, i), [esya] = BOLGE[i].kaynak, m = D.Item(esya), qn = Math.min(AV, b.q[i + 1]), qa = (b.q[7] >> i) & 1;
     const k = el("div", `hm-kart ${TARAF[s]}${a ? "" : " kapali"}`, el("div", "hm-bas", el("i", "sc-arma " + TARAF[s]), el("div", "", el("b", "", d.ad), el("span", "", a ? `${KRALLIK[TARAF[s]].ad} elinde · Sv ${d.sv.join("–")}` : `${d.ac}. seviyede açılır`)), a ? Btn(biz ? "Git" : "Ele geçir", "btn small" + (biz ? "" : " primary"), () => oyun().$hakimiyetGit(i)).el : ""));
@@ -258,7 +259,7 @@ PENCERE.hakimiyet = function () {
     B.append(k);
   }
   this.body.Add(Text("Karakolu almak için askerleri yen, sonra sancağın dibinde dur. Elimizdeki bölgede deneyimin %5 artar. Her fetih loncana prestij kazandırır. Askerler yapay zekâ oyunculardır.", "text muted"));
-  this.foot.Add(Btn("Kanlı Sınır", "btn", () => this.Go("sinir")));
+  this.foot.Add(Btn("Kırık Taht", "btn", () => this.Go("taht")));
   this.foot.Add(Btn("Harita", "btn", () => this.Go("map")));
 };
 MENU_EK.push(["hakimiyet", "Hâkimiyet", "hakimiyet", (c) => c.Level >= 15 && toplanir(c)]);

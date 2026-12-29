@@ -1,4 +1,4 @@
-// ELDORIA 2.0.0: dünya haritası. On bölge, dünya bosslarının inleri ve liman tek resimde; dokununca bilgisi açılır, "Git" deyince yola çıkılır.
+// ELDORIA 3.3.0: dört dünyanın haritası: Valtheria, Drakonia, ortak dünya, PVP dünyası. Yere dokununca bilgisi açılır, "Git" deyince yola çıkılır.
 import { yontem, Btn, V, oyun } from "./yenilikler.js";
 import { sureYaz } from "./yasam.js";
 import { DIYARLAR, EKYER, KENTLER, diyar, kentBul, svAralik, acikMi, evde_, gecNo } from "./diyar.js";
@@ -9,18 +9,23 @@ import { takip } from "./takip.js";
 const { U, E } = window.eldoria;
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; e.append(...i); return e; };
 
-/* 3.1.0: belgedeki dört dünya. İki krallığın kendi haritası var; ötekiler eski dünya resminde, kendi noktalarıyla görünür */
-const YER = { gok: [50, 28], col: [23.5, 85], kor: [76.5, 85.6] };
+/* Belgedeki dört dünya: iki krallık, ortak dünya ve PVP dünyası. Her birinin kendi haritası var (gorsel/krallik_harita.py) */
+const YER = { kor: [33, 73.6], batak: [67, 64.4], yayla: [33, 52.6], col: [67, 42.2], gok: [42, 23.4] };
 const VAL_YER = { bozkir: [33, 70.6], ayaz: [73.5, 67.6], gumus: [27, 50.4], buz: [73.5, 42.4], tac: [26.5, 28.2], harabe: [66, 20.2] };
 const DRA_YER = { kuf: [67, 70.6], gunes: [26.5, 67.6], kanli: [73, 50.4], lanet: [26.5, 42.4], kizil: [73.5, 28.2], taht: [34, 20.2] };
 const DUNYALAR = [["valtheria", "Valtheria"], ["drakonia", "Drakonia"], ["ortak", "Ortak Dünya"], ["pvp", "PVP"]];
 const ANA = [
   { id: "asteron", w: "valtheria", x: 50, y: 87.4, ad: "Taçkent", k: 1, f: 1, yazi: "Valtheria'nın başkenti. Kraliyet kalesi, Oyuncu Pazarı, zanaat ustaları, lonca ve görev merkezi, depo ve ışınlanma noktası." },
   { id: "noxar", w: "drakonia", x: 50, y: 87.4, ad: "Noxar", k: 2, f: 2, yazi: "Drakonia'nın karanlık başkenti. Karanlık Kale, Oyuncu Pazarı, ustalar, lonca merkezi, görev komutanlığı, depo ve ışınlanma noktası." },
-  { id: "sinir", w: "pvp", x: 50, y: 49.6, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "İki krallığın karşılaştığı savaş bölgesi. Savaş görevleri, kaynaklar ve bölge hâkimiyeti." },
+  { id: "sinir", w: "pvp", x: 50, y: 61.5, ad: "Kanlı Sınır", sv: [25, 50], f: 0, ac: 1, yazi: "Krallıklar arası açık alan mücadelesi. Üç Kan Taşı'nı tut, karşı krallığın askerlerini durdur." },
+  { id: "stadyum", w: "pvp", x: 23.5, y: 42.4, ad: "Savaş Arenası", ac: 6, pencere: "arena", yazi: "Bire bir ve üçe üç düellolar. Kazandıkça ligin yükselir, haftada bir lig sandığı açılır." },
+  { id: "kirik", w: "pvp", x: 50, y: 23.4, ad: "Kırık Taht", ac: 15, pencere: "taht", yazi: "Loncalar yarılmış tahtın çevresindeki mühürler için savaşır. Kazanan lonca bölge hâkimiyetinden daha çok pay alır." },
+  { id: "kale", w: "pvp", x: 76.5, y: 42.4, ad: "Kuşatma Alanı", ac: 12, pencere: "kale", yazi: "Kara Hisar'ın önündeki büyük savaş alanı. Lonca kuşatması ve krallık savaşı burada yapılır." },
+  { id: "ova", w: "pvp", x: 24, y: 87.4, ad: "Kızıl Ova", ac: 10, pencere: "ova", yazi: "Serbest dövüş. Dost yok, seri yaptıkça başına ödül konur." },
+  { id: "kopru", w: "pvp", x: 76, y: 87.4, ad: "Kızıl Köprü", ac: 8, pencere: "kopru", yazi: "Altıya altı köprü savaşı. Her saat başı yirmi dakika açık kalır." },
 ];
-const NOKTA = [...ANA, ...DIYARLAR.filter((d) => VAL_YER[d.id] || DRA_YER[d.id] || YER[d.id]).map((d) => { const [x, y] = VAL_YER[d.id] ?? DRA_YER[d.id] ?? YER[d.id]; return { id: d.id, w: d.k === 1 ? "valtheria" : d.k === 2 ? "drakonia" : "ortak", x, y, ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." }; }), { id: "liman", w: "ortak", x: 9.4, y: 67.4, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Gemiler, tersane, olta ve kumsal. Burada kimse kimseye saldırmaz." }];
-const BOSS_YER = [[50, 70.6], [92.4, 9.4], [50, 14.5]];
+const NOKTA = [...ANA, ...DIYARLAR.filter((d) => VAL_YER[d.id] || DRA_YER[d.id] || YER[d.id]).map((d) => { const [x, y] = VAL_YER[d.id] ?? DRA_YER[d.id] ?? YER[d.id]; return { id: d.id, w: d.k === 1 ? "valtheria" : d.k === 2 ? "drakonia" : "ortak", x, y, ad: d.ad, sv: d.sv, k: d.k, ac: d.ac, d, yazi: d.yazi + "." }; }), { id: "liman", w: "ortak", x: 74, y: 88.6, get ad() { return EKYER.find((d) => d.id === "liman").ad; }, liman: true, yazi: "Deniz keşfinin, balıkçılığın ve gemi görevlerinin merkezi. Donmayan tek koy; burada kimse kimseye saldırmaz." }];
+const BOSS_YER = [[12.5, 43.6], [89, 56], [64, 13.6], [12.5, 64.4], [89, 32.6]]; // dunya_boss.js sırasıyla: Ignar, Morvax, Azhur, Nerath, Zaruk
 const dunyasi = (id) => NOKTA.find((n) => n.id === id)?.w ?? (BOSSLAR.some((b) => b.yer === id || "boss_" + b.id === id) ? "ortak" : null);
 
 /** Dünyadaki bir noktanın haritadaki bölgesi */
@@ -51,6 +56,7 @@ const durum = (c, n) => {
   if (n.liman) return ["uygun", "Barış bölgesi"];
   if (n.k && n.k !== c.Faction.Index) return ["dusman", `${KRALLIK[n.k === 1 ? "ice" : "shadow"].ad} toprağı`];
   if (n.ac && L < n.ac) return ["kilitli", `${n.ac}. seviyede açılır`];
+  if (n.pencere) return ["zor", "PVP alanı"];
   if (!n.sv) return ["uygun", "Güvenli bölge"];
   return L < n.sv[0] - 1 ? ["zor", "Tehlikeli"] : L > n.sv[1] + 1 ? ["kolay", "Senin için kolay"] : ["uygun", "Sana göre"];
 };
@@ -68,6 +74,7 @@ GR.$sinirGit = function () {
 const git = (P, n) => {
   const s = P.s, i = n.d ? DIYARLAR.indexOf(n.d) + 1 : 0;
   const kentli = KENTLER.some((k) => k.f === s.Self.Faction.Index);
+  if (n.pencere) return P.Go(n.pencere);
   if (n.liman) s.Request("sfr", 0, 4, "");
   else if (n.d) s.Request("gec", 0, i, "");
   else if (n.id === "sinir") { if (!kentli || diyar(s.SelfPos) === null) return oyun().$sinirGit(); s.Request("gec", 0, -1, ""); }
@@ -78,14 +85,18 @@ const git = (P, n) => {
 /* ================================================================ Çizim */
 const kart = (P, n, su) => {
   const s = P.s, c = s.Self, [k, yazi] = durum(c, n), burada = su === n.id;
-  const olur = k !== "dusman" && k !== "kilitli" && !burada, b = Btn(burada ? "Buradasın" : "Git", "btn" + (olur ? " primary" : ""), () => git(P, n));
+  const olur = k !== "dusman" && k !== "kilitli" && !burada, b = Btn(burada ? "Buradasın" : n.pencere ? "Aç" : "Git", "btn" + (olur ? " primary" : ""), () => git(P, n));
   b.SetEnabled(olur);
   const K = el("div", "dh-kart", el("div", "dh-bas", el("b", "", n.ad), n.sv ? el("em", "", svAralik(n.sv)) : ""), el("div", "dh-alt", el("span", "dh-durum " + k, burada && k !== "zor" ? "Şu an buradasın" : yazi), b.el), el("p", "", n.yazi));
-  if (!n.liman) {
+  if (!n.liman && !n.pencere) {
     const l = el("div", "dh-yaratik");
     for (const m of yaratiklar(s, n)) l.append(el("span", ["", "guclu", "elit", "elit", "elit"][m.Tur ?? 0], m.Name, el("i", "", String(m.Level))));
     if (n.d && !n.d.dunya) { const m = s.Data.Monster(n.d.dev[0]); l.append(el("span", "elit", `${m.Name}${/Elit/.test(m.Title) ? "" : " · boss"}`, el("i", "", String(m.Level)))); }
     K.append(l);
+  }
+  for (const f of window.eldoria.$haritaEk ?? []) {
+    const x = f(n, c);
+    if (x) K.append(el("div", "dh-ek", el("div", "", el("b", "", x[0]), el("span", "", x[1])), Btn("Git", "btn small", () => (P.Close(), x[2]())).el));
   }
   if (n.id === "sinir" && c.Level < SINIR_SV) K.append(el("p", "dh-uyari", `Savaş ${SINIR_SV}. seviyeye göre. Ondan önce tek başına gidersen geri dönemeyebilirsin.`));
   return K;
@@ -127,7 +138,7 @@ const dunya = (P) => {
   P.note.text = NOKTA.find((n) => n.id === su)?.ad ?? DIYARLAR.find((d) => d.id === su)?.ad ?? s.Data.Zone.RegionName(s.SelfPos);
   if (!P.$hrSecili || P.$hrOturum !== P.$acilis) (P.$hrSecili = buDunya.some((n) => n.id === gv) ? gv : buDunya.some((n) => n.id === su) ? su : (buDunya.filter((n) => n.sv && c.Level >= n.sv[0]).at(-1) ?? buDunya[0]).id), (P.$hrOturum = P.$acilis);
   const harita = el("div", "dh-harita"), govde = el("div", "dh-govde", harita), yan = el("div", "dh-yan");
-  harita.style.backgroundImage = `url("${new URL(dn === "valtheria" || dn === "drakonia" ? `./assets/ui/harita_${dn}.webp` : "./assets/ui/dunya.webp", import.meta.url).href}")`;
+  harita.style.backgroundImage = `url("${new URL(`./assets/ui/harita_${dn}.webp`, import.meta.url).href}")`;
   const sec = (id) => {
     P.$hrSecili = id;
     for (const x of harita.children) x.classList.toggle("secili", x.dataset.id === id);
@@ -136,7 +147,8 @@ const dunya = (P) => {
     yan.append(i >= 0 ? bossKart(P, i) : kart(P, n, su));
   };
   for (const n of buDunya) {
-    const [k] = durum(c, n), b = el("button", `dh-nokta ${k}${n.id === su ? " burada" : ""}${n.id === gv ? " gorev" : ""}`, el("b", "", n.ad), n.sv ? el("i", "", n.sv.join("–")) : "");
+    const olay = (window.eldoria.$haritaEk ?? []).some((f) => f(n, c));
+    const [k] = durum(c, n), b = el("button", `dh-nokta ${olay ? "olay " : ""}${k}${n.id === su ? " burada" : ""}${n.id === gv ? " gorev" : ""}`, el("b", "", n.ad), n.sv ? el("i", "", n.sv.join("–")) : "");
     b.type = "button";
     b.dataset.id = n.id;
     b.style.left = n.x + "%";
@@ -145,7 +157,7 @@ const dunya = (P) => {
     harita.append(b);
   }
   if (dn === "ortak") BOSSLAR.forEach((b, i) => {
-    const d = bossDurum(c, i), r = el("i", ""), p = el("button", `dh-boss${c.Level < b.ac ? " kilitli" : d.var ? "" : " uyuyor"}${gv === b.yer ? " gorev" : ""}${su === b.yer && i < 2 ? " burada" : ""}`, r, el("b", "", b.ad));
+    const d = bossDurum(c, i), r = el("i", ""), p = el("button", `dh-boss${c.Level < b.ac ? " kilitli" : d.var ? "" : " uyuyor"}${gv === b.yer ? " gorev" : ""}`, r, el("b", "", b.ad));
     r.style.backgroundImage = `url("${new URL(`./assets/ui/${b.resim}_k.webp`, import.meta.url).href}")`;
     p.type = "button";
     p.dataset.id = "boss_" + b.id;

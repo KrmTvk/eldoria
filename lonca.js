@@ -12,7 +12,7 @@ const { U, E } = window.eldoria;
 const W = E.World.prototype;
 
 const sandikNo = (sv) => (sv < 25 ? 0 : sv < 40 ? 1 : sv < 61 ? 2 : sv < 80 ? 3 : 4), KRALLIK_AD = ["", "Valtheria", "Drakonia"];
-const LONCA_SEVIYE = 7, SAVAS_SEVIYE = 10, KURMA = 500, TAVAN = 10;
+const LONCA_SEVIYE = 7, SAVAS_SEVIYE = 15, KURMA = 500, TAVAN = 10;
 const gerek = (v) => 150 + 130 * v;
 export const RUTBE = ["Lonca lideri", "Komutan", "Subay", "Üye", "Aday"];
 /* Katıldığın loncada rütben katkınla yükselir */
@@ -403,19 +403,6 @@ KOMUT.lsr = function (p) {
   this.Odullendir(p, { altin: 0, xp: 0, seref: o[1] / 2, esya: [[TOZ, o[2]]] });
   this.Toast(p, `${l.a} haftayı ${y}. sırada bitirdi`, 1);
 };
-KOMUT.lsavas = function (p, k) {
-  const l = p.C.Ek.l;
-  if (!l) return;
-  if (p.C.Level < SAVAS_SEVIYE) return this.Fail(p, `Lonca savaşı ${SAVAS_SEVIYE}. seviyede açılır.`);
-  if (!this.sinama && l.r > 3) return this.Fail(p, "Adaylar savaş açamaz. Katkın 250 olunca Üye olursun.");
-  const suren = this.sinama?.tur === "lonca";
-  this.EtkinligeGir(p, "lonca");
-  if (this.sinama?.tur !== "lonca" || suren) return;
-  const f = 3 - p.Side, i = k.N >= 1 && k.N <= 5 ? k.N - 1 : this.rng.Int(0, 4);
-  Object.assign(this.sinama, { rakip: LONCA[f][i], taraf: f, rno: i });
-  this.Toast(p, "Rakibin: " + LONCA[f][i], 1);
-};
-
 /* ================================================================ Muhafız */
 yontem(E.World, "StepPlayer", function (eski, p) {
   eski(p);
@@ -466,56 +453,6 @@ yontem(E.World, "StepPet", function (eski, m) {
   }
   eski(m);
 });
-
-/* ================================================================ Lonca savaşı: rakip loncanın üyelerine karşı üç tur, üyelerin yanında */
-const KADRO = [[4, 0], [5, 0], [4, 1]];
-ETKINLIK.lonca = {
-  no: 2, alan: AYAR.meydan,
-  yazi: {
-    dalga: (n) => n + ". tur",
-    basla: (n) => [n === 3 ? "Son tur" : n + ". tur", n === 3 ? "Rakip loncanın lideri meydana indi" : "Rakip lonca saldırıyor"],
-    gecti: (n) => [n === 3 ? "Zafer!" : n + ". tur senin", n === 3 ? "Rakip lonca dağıldı" : "Rakip yeniden toplanıyor"],
-    son: (n, kazandi) => (kazandi ? ["Lonca savaşı kazanıldı", "Sancağın meydanda dalgalanıyor"] : ["Lonca savaşı kaybedildi", n ? n + " tur aldın" : "Üyelerin seni bekliyor"]),
-  },
-  kur(burada, s) {
-    const L = Math.max(...burada.map((p) => p.C.Level)), p = burada[0], m = AYAR.meydan, [er, bey] = KADRO[s.dalga - 1], n = p.Grup?.length ?? 0;
-    const yok = (o) => this.monsters.a.some((x) => x.$er?.o === o && !x.Dead);
-    const uye = kadro(this.Data).filter((o) => o.f === s.taraf && !yok(o)).sort((a, b) => (a.lonca === s.rakip ? 0 : 1) - (b.lonca === s.rakip ? 0 : 1) || hal(b).sv - hal(a).sv);
-    const koy = (o, i, kac, bas) => { const a = ((-50 + i * (100 / Math.max(1, kac - 1))) * Math.PI) / 180, k = this.ErKoy(o, { yer: E.Vec2.op_Addition(new E.Vec2().$ctor(m.x, m.z), new E.Vec2().$ctor(Math.sin(a) * 9, Math.cos(a) * 9)), taraf: s.taraf, sv: L + s.dalga - 1, gor: 40, can: (bas ? 4.2 : 1.3) * (1 + 0.2 * n) * (1 + 0.4 * (burada.length - 1)), vur: bas ? 1.25 : 0.85, xp: Math.round((20 + L * 9) * (bas ? 3 : 0.7)), boy: bas ? 1.25 : 1, sinama: true, yaw: 180 }); k.$er.oy = 3.4; s.kalan.add(k.Id); };
-    if (bey) koy(uye.shift(), 1.5, 4, true);
-    for (let i = 0; i < er; i++) koy(uye[(i * 2 + s.dalga) % Math.min(10, uye.length)], i, er);
-    /* Üyelerinden üçü yanında savaşır */
-    const l = p.C.Ek.l;
-    if (l) for (const [no] of l.u.filter(([no]) => !yok(kadro(this.Data)[no])).slice(0, 3 - (s.dost ?? []).filter((id) => { const k = this.FindMonster(id); return k && !k.Dead; }).length)) {
-      const k = this.ErKoy(kadro(this.Data)[no], { yer: E.Vec2.op_Addition(p.Pos, E.Vec2.op_Multiply(E.Vec2.FromYaw(p.Yaw + 120 + no * 40), 3)), taraf: p.Side, sv: L, ev: new E.Vec2().$ctor(m.x, m.z), gor: 40, can: 0.8, vur: 0.6, sinama: true });
-      k.$er.dost = true;
-      (s.dost ??= []).push(k.Id);
-    }
-    return s.dalga === 3;
-  },
-  gecti(burada, s) {
-    const son = s.dalga === 3;
-    for (const p of burada) {
-      const c = p.C, l = c.Ek.l;
-      this.Dinlendir(p, 0.4, 0.6);
-      let pay = 1;
-      if (son && l) {
-        const t = gunNo();
-        if (l.g[0] !== t) l.g = [t, 0];
-        pay = l.g[1]++ < 3 ? 1 : 0.4; // günde üç savaş tam ödül
-        l.z++;
-        this.LoncaPrestij(p, Math.round(45 * pay));
-      }
-      this.Odullendir(p, { altin: Math.round((son ? 60 + c.Level * 14 : 20 + c.Level * 4) * pay), xp: Math.round(xpTaban(c.Level) * (son ? 0.05 : 0.015) * pay), seref: son ? Math.round(40 * pay) : 5, esya: son && pay === 1 ? [[TOZ, 2]] : [] });
-      if (son) this.LoncaKazan(p, Math.round(130 * pay));
-    }
-    return s.dalga < 3;
-  },
-  bitti(s, kazanildi) {
-    if (kazanildi) return;
-    for (const id of s.kimler) { const p = this.FindPlayer(id); if (p) this.LoncaKazan(p, 15), this.LoncaPrestij(p, -10); }
-  },
-};
 
 /* ================================================================ Ekran */
 const SOZ = { katildi: ["Aramıza hoş geldin", "Bir şeye ihtiyacın olursa lonca kanalına yaz"], geldi: ["Kabul için sağ olun, hazırım", "Geldim, ilk ava ne zaman çıkıyoruz?"], gitti: ["Yolunuz açık olsun", "Peki, kendime başka ocak bulurum"], yukseldi: ["Bu rütbeyi hak etmeye çalışacağım", "Teşekkür ederim, yüzünüzü kara çıkarmam"] };
@@ -656,12 +593,13 @@ const BOLUM = [
   },
   function savas(P, c, l) {
     const B = P.body.el, kalan = l.g[0] === gunNo() ? Math.max(0, 3 - l.g[1]) : 3, f = 3 - c.Faction.Index;
-    P.body.Add(Text(`Kadim Meydan'da rakip loncanın üyelerine karşı üç tur. Üç üyen yanında savaşır. Tam ödüllü kalan savaş: ${kalan}/3.`, "text"));
+    P.body.Add(Text(`Kırık Taht'ta yediye yedi. Tahtı ve iki mührü tutan lonca puan toplar. Üyelerin yanında savaşır. Tam ödüllü kalan savaş: ${kalan}/3.`, "text"));
     if (c.Level < SAVAS_SEVIYE) return P.body.Add(Text(SAVAS_SEVIYE + ". seviyede açılır.", "text gold"));
     P.body.Add(Text(`${KRALLIK_AD[f]} loncaları`, "section"));
     for (const x of loncalar(P.s.Data, f).sort((a, b) => b.pr - a.pr)) B.append(satir(amblem(x.e), x.ad, `${x.sv}. seviye · ${x.uye.length} üye · prestij ${sayi(x.pr)}`, Btn("Savaş", "btn small primary", () => (P.Close(), P.s.Request("lsavas", 0, x.no, ""))).el));
     P.body.Add(Text("Kazanınca prestij +45, yenilince −10. Rakipler yapay zekâdır.", "text muted"));
-    P.foot.Add(Btn("Kale savaşı", "btn", () => P.Go("kale")));
+    P.foot.Add(Btn("Taht savaşı", "btn", () => P.Go("taht")));
+    P.foot.Add(Btn("Kuşatma", "btn", () => P.Go("kale")));
   },
   function siralama(P, c, l) {
     const B = P.body.el, s = loncaSira(P.s.Data, c), yer = s.findIndex((x) => x.ben) + 1, o = SIRA_ODUL.find((x) => yer <= x[0]);

@@ -304,7 +304,7 @@ BASARIM.push(
 const sec = (l) => l[Math.floor(Math.random() * l.length)];
 KONU.push(
   () => ["Kutsal Havuz'da Altın Koi tuttum, parlak kaşıkla", sec(["Ne ettin, sattın mı?", "Çorbasını yap, altın bereketi verir", "Ben üç saattir turna çekiyorum"])],
-  () => ["Lavda balık varmış, gerçek mi bu?", sec(["Kor Yemi'yle tutuluyor, eldiven giy", "Ateş Dağı'nda, seviyen yetiyorsa"])],
+  () => ["Lavda balık varmış, gerçek mi bu?", sec(["Kor Yemi'yle tutuluyor, eldiven giy", "Kızıl Çoraklık'ta, seviyen yetiyorsa"])],
   () => ["Su kaynıyorsa oraya at, nadir balık orada", sec(["Beş dakikada bir yer değiştiriyor", "Dün oradan Mavi Ruh çıktı"])],
 );
 CEVAP.unshift([/yem|kaynayan|koi|ruh balığı|ateş balığı|sipariş|balıkçılık/, () => ["Balıkçılık penceresinde her balığın yeri ve yemi yazıyor", "Günün üç siparişini kaçırma, altını iyi", "Otuz ikinci seviyede lav gölleri açılıyor"]]);

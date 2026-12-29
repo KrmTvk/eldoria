@@ -18,10 +18,10 @@ export const KISILER = {
   lanet: ["Ophira", "Kör Falcı", "npc_healer", ["Karanlıktan şikâyet edene inanma. Işığı kim söndürdü, onu sor.", "Gölgen bugün sağında duruyor. Dikkat et."]],
   kizil: ["Toren", "Kaçak Usta", "npc_smith", ["Ocak adını öğrenirse seni çağırır. Adını söyleme.", "Burada demir bile terler."]],
   taht: ["Kessa", "Ejder Avcısı", "npc_zirhci_k", ["Ejderhanın uykusu, uyanıklığından tehlikelidir.", "Pul toplayan çok, geri dönen az."]],
-  yayla: ["Dagan", "Ateş Dağı Nöbetçisi", "npc_smith", ["Dağ nefes alıyor. Say, sen de duyarsın.", "İki krallığa da su veririm. Ateşin tarafı olmaz."]],
+  yayla: ["Dagan", "Vadinin Bekçisi", "npc_smith", ["Vadi nefes alıyor. Say, sen de duyarsın.", "İki krallığa da su veririm. Kemiklerin tarafı olmaz."]],
   col: ["Kâtip Alaric", "Tapınağın Son Kâtibi", "mage", ["Yazı kazınınca kaybolmaz, derinleşir.", "Burada iki krallığın da adı aynı elle yazılmış."]],
-  batak: ["Maera", "Derinliklerin Nöbetçisi", "npc_healer", ["Işığını söndürme. Onu sevmezler ama ondan çekinirler.", "Aşağıda zaman ağır akar."]],
-  kor: ["Ragna", "Kor Toplayıcısı", "npc_trainer_k", ["Sönmüş kor yalan söyler, dokunma.", "Bu yuvada benden başka üşüyen yok."]],
+  batak: ["Maera", "Batık Şehrin Nöbetçisi", "npc_healer", ["Işığını söndürme. Onu sevmezler ama ondan çekinirler.", "Bu sokaklarda iki halk aynı çeşmeden içerdi."]],
+  kor: ["Ragna", "Sisin Fenercisi", "npc_trainer_k", ["Sis sesi saklar, ayak izini değil.", "Karşı kıyıda da bir fenerci var. Yirmi yıldır selamlaşırız, hiç tanışmadık."]],
   gok: ["Ilyra", "Son Bilgin", "npc_healer", ["Mühür her gece biraz daha inceliyor.", "Adını söyleme. Duymasa bile dinliyor."]],
 };
 
@@ -284,7 +284,7 @@ export const ANA = { ice, shadow };
    [tür, hedef, adet, seviye, ad, verirken, bitince, hedef yazısı]; av: yen, bul: yenince her seferinde çıkmaz, ac: ikinci sandık, sec: seçkin yaratık */
 export const SECKIN = {
   bozkir: ["Kurtbaşı", "bz_kurt", 5], ayaz: ["Beyaz Suskun", "ay_dev", 34], gumus: ["Gümüş Dişli", "gm_tazi", 41], buz: ["Tipi Gözlü", "bu_kaplan", 56], tac: ["Yeleli Alev", "ta_aslan", 74], harabe: ["Adsız Süvari", "ha_hayalet", 93], kuf: ["Gece Dişi", "kc_kurt", 5], gunes: ["Son Borazan", "kt_er", 27], kanli: ["Uyumayan", "kv_tazi", 41], lanet: ["Sahipsiz Gölge", "lo_pars", 56], kizil: ["Akkor İğne", "kz_akrep", 74], taht: ["Yeminsiz", "et_sovalye", 93],
-  yayla: ["Kor Yeleli", "yy_kurt", 47], col: ["Yürüyen Kumul", "cl_golem", 59], batak: ["Yankı", "bt_ruh", 68], kor: ["Kömür Gözlü", "kr_kurt", 68], gok: ["Adsız", "gk_okcu", 97],
+  kor: ["Ak Suskun", "ss_kurt", 38], batak: ["Taçsız Tazı", "kk_tazi", 54], yayla: ["Altın Pul", "ev_kertenkele", 69], col: ["Kırık Sargı", "km_mumya", 84], gok: ["Göz Kapağı Olmayan", "my_goz", 96],
 };
 export const YAN = {
   bozkir: [
@@ -370,31 +370,38 @@ export const YAN = {
     ["av", "et_obsidyen", 12, 94, "Obsidyen Sıra", "Obsidyen muhafızlar yalnız birisi baktığında durur. On ikisini kır, gözünü kırpma.", "Kırpmışsın. Biri yer değiştirmiş.", "Obsidyen Muhafız yen"],
   ],
   yayla: [
-    ["bul", "yy_nine", 6, 45, "Sönmeyen Kor", "Lav golemlerinin göğsündeki kor sönmez. Altı tane getir, ocağım onunla yanar.", "Bir ömür yeter. İki ömür belki.", "Sönmeyen kor bul"],
-    ["av", "yy_domuz", 12, 44, "Alev Domuzları", "Domuzlar kaynağın başını tuttu, suyum kesildi. On ikisini uzaklaştır.", "Su geldi. Kaynar ama geldi.", "Alev Domuzu yen"],
-    ["sec", 0, 1, 47, "Kor Yeleli", "Sırtlanların başında biri var, yelesi gündüz de yanıyor.", "Yelesi hâlâ sıcak. Elini sürme.", "Kor Yeleli'yi yen"],
+    ["av", "ev_yavru", 12, 62, "Erken Uçanlar", "Yavrular uçmayı öğrenmeden avlanmayı öğrendi. On ikisini yuvaya döndür.", "Döndüler. Biri kanadını çırptı, iki karış havalandı.", "Vadi Ejderciği yen"],
+    ["bul", "ev_kertenkele", 8, 64, "Kaya Pulu", "Kertenkelenin pulu ejderhanınkinden incedir ama ateş geçirmez. Sekiz tane getir, önlük dikeceğim.", "Bir önlük, bir çift eldiven. Artanı senindi ama yaktım.", "Kaya pulu bul"],
+    ["ac", 0, 1, 67, "İlk Kemik", "Dedem iskeletin altında bir sandık bulmuş, açmaya kıyamamış. Yola yakın bir yere gömmüş.", "Bir ejderha dişi ve bir beşik çıngırağı. İkisi aynı sandıkta. Düşün.", "Dagan'ın dedesinin sandığını bul"],
+    ["sec", 0, 1, 69, "Altın Pul", "Kertenkelelerden biri güneşte altın gibi parlıyor. Avcılar yıllardır kovalar, yakalayan yok.", "Altın değilmiş, yaş almış. En eskileri böyle parlarmış.", "Altın Pul'u yen"],
+    ["av", "ev_golem", 12, 71, "Kemik Devleri", "Vadinin kemikleri geceleri birleşip yürüyor. On ikisini dağıt, sabaha yerlerine koyarım.", "Bir parmak kemiği eksik. Neyse, ayakta durmasın yeter.", "Kemik Devi yen"],
   ],
   col: [
-    ["av", "cl_kurt", 12, 43, "Tapınak Çakalları", "Çakallar mezarları kazıyor. On ikisini durdur.", "Ölüler sana borçlu. Merak etme, istemezler.", "Tapınak Çakalı avla"],
-    ["bul", "cl_okcu", 8, 53, "Mühür Okları", "Okçuların okunda bilginlerin yazısı var. Sekiz ok bul, kalanını ben tamamlarım.", "Yazı bir uyarıymış: Geri dön.", "Yazılı ok bul"],
-    ["ac", 0, 1, 50, "Rahibin Sandığı", "Son rahibin eşyası yol kıyısında bir sandıkta. Kimse açmadı.", "İçinden iki yüzük çıktı. Biri mavi, biri mor.", "Rahibin sandığını bul"],
-    ["sec", 0, 1, 59, "Yürüyen Kumul", "Kumullardan biri yer değiştiriyor. Kumul yürümez.", "Altından golem çıktı demek. Şaşırmadım.", "Yürüyen Kumul'u yen"],
+    ["av", "km_bocek", 12, 77, "Kutsal Çukur", "Böcekler yazıları yiyor. On ikisini durdur, dört satır kurtarayım.", "Beş satır kurtuldu. Beşincisi bir ad, okuyamadım.", "Kutsal Böcek yen"],
+    ["bul", "km_okcu", 8, 82, "Mühür Okları", "Okçuların okunda bilginlerin yazısı var. Sekiz ok bul, kalanını ben tamamlarım.", "Yazı bir uyarıymış: Geri dön.", "Yazılı ok bul"],
+    ["ac", 0, 1, 80, "Rahibin Sandığı", "Son rahibin eşyası yol kıyısında bir sandıkta. Kimse açmadı.", "İçinden iki yüzük çıktı. Biri mavi, biri mor.", "Rahibin sandığını bul"],
+    ["sec", 0, 1, 84, "Kırık Sargı", "Mumyalardan biri sargısını kendi çözüyor. Altında ne sakladığını merak ediyorum.", "Altında bir sargı daha varmış. Sabırlı bir ölü.", "Kırık Sargı'yı yen"],
+    ["av", "km_golem", 12, 86, "Kum Devleri", "Kumullar yer değiştiriyor. Kumul yürümez, dev yürür. On ikisini indir.", "Haritam yine doğru. Bir haftalığına.", "Kum Devi yen"],
   ],
   batak: [
-    ["av", "bt_orumcek", 14, 61, "Karanlık Dokuyanlar", "Ağları ışığı tutuyor. On dördünü temizle.", "Fenerim iki adım daha uzağı gösteriyor.", "Karanlık Dokuyan yen"],
-    ["bul", "bt_golem", 8, 66, "Suskun Taş", "Uçurum golemlerinin içindeki taş ses yutar. Sekiz tane getir, uyuyacağım yere dizeceğim.", "Bu gece ilk kez kendi nefesimi duydum.", "Suskun taş bul"],
-    ["sec", 0, 1, 68, "Yankı", "Ruh avcılarından biri çalmıyor, tekrarlıyor. Ne söylersen geri söylüyor.", "Son sözü neydi? Dur, söyleme.", "Yankı'yı yen"],
+    ["av", "kk_yengec", 10, 47, "Çeşme Başı", "Yengeçler eski çeşmenin başını tuttu. Onunu uzaklaştır, su yine şehre aksın.", "Aktı. Dört yüz yıllık su, tadı hâlâ aynı.", "Batık Yengeç yen"],
+    ["bul", "kk_asker", 8, 49, "Çift Yüzlü Sikke", "Boğulan askerlerin kesesinde eski para var. Bir yüzünde kral, öbür yüzünde hükümdar. Sekiz tane bul.", "İkisi aynı madenden dökülmüş. Kalıbı kıran unutmuş, para unutmamış.", "Çift yüzlü sikke bul"],
+    ["ac", 0, 1, 52, "Kraliçenin Mektupları", "Son kraliçe mektuplarını bir sandığa koydurmuş. Yol kıyısında kaldığını söylerler.", "Hepsi kız kardeşine yazılmış. Kardeşi karşı kıyının ilk hükümdarıymış.", "Kraliçenin sandığını bul"],
+    ["sec", 0, 1, 54, "Taçsız Tazı", "Saray köpeklerinden biri boynunda boş bir tasma taşıyor. Sahibini hâlâ arıyor.", "Tasmada ad yazmıyormuş. Bundan sonra bir adı olsun: Sadık.", "Taçsız Tazı'yı yen"],
+    ["av", "kk_sarmasik", 12, 57, "Batık Bahçe", "Sarmaşıklar bahçeyi yuttu. On ikisini sök, altından gül çıkarsa sakın basma.", "Çıkmış, değil mi? Bir tane. Bir tane yeter.", "Batık Sarmaşık yen"],
   ],
   kor: [
-    ["av", "kr_golem", 14, 69, "Magma Golemleri", "Golemler yolu kapatıyor. On dördünü kır.", "Yol açık. Soğumasını bekle, sonra yürü.", "Magma Golemi yen"],
-    ["bul", "kr_goblin", 8, 66, "Ejder Pulu", "Yavruların dökülen pulundan kalkan olur. Sekiz tane bul, yavruları boşuna incitme.", "İnce ama sağlam. Büyüyünce böyle olmuyorlar.", "Dökülmüş pul bul"],
-    ["ac", 0, 1, 72, "Avcının Emaneti", "Ustam son avına çıkmadan sandığını yol kıyısına bırakmış.", "Bıçağı duruyor. Demek geri dönmeyi düşünmemiş.", "Ustanın sandığını bul"],
-    ["sec", 0, 1, 68, "Kömür Gözlü", "Köpeklerin hepsi ateşe koşar, biri ateşten kaçıyor. Kaçanı daha tehlikelidir.", "Bir gözü körmüş. Yine de seni görmüş.", "Kömür Gözlü'yü yen"],
+    ["av", "ss_bocek", 10, 33, "Sazlıktaki Uğultu", "Böcekler fenerin ışığına geliyor, camı kararttılar. Onunu temizle, karşı kıyı beni görsün.", "Karşıdaki fener üç kez yandı. Teşekkür demek bu.", "Bataklık Böceği yen"],
+    ["bul", "ss_kacak", 6, 35, "Kaçakların Mührü", "Sınır kaçakları iki ordudan da kaçmış. Künyelerini topla, aileleri aramayı bıraksın. Altı tane yeter.", "Üçü mavi, üçü mor. Yan yana durunca pek de farklı değiller.", "Kaçak künyesi bul"],
+    ["ac", 0, 1, 38, "Karşı Kıyının Sandığı", "Köprü yıkılmadan önce karşı fenerci bana bir sandık yollamış. Sis çökünce yolda kalmış.", "İçinde bir fener camı ve bir not: Seninki çatlamıştı.", "Fenercinin sandığını bul"],
+    ["sec", 0, 1, 38, "Ak Suskun", "Kurtlardan biri hiç ulumaz. Sis nereye giderse o da oraya gider.", "Susması korkudan değilmiş. Dinliyormuş.", "Ak Suskun'u yen"],
+    ["av", "ss_hayalet", 12, 41, "Kayıp Siper", "Siperdekiler savaşın bittiğini bilmiyor. On ikisini dinlendir, haber sana düşsün.", "Fenerlerini söndürmüşler. Demek inandılar.", "Sis Hayaleti yen"],
   ],
   gok: [
-    ["av", "gk_okcu", 14, 93, "Mühür Gözcüleri", "Gözcüler kimi gördüyse ona haber veriyor. On dördünü indir.", "Artık bizi yalnız duyuyor.", "Mühür Gözcüsü yen"],
-    ["bul", "gk_iskelet", 8, 90, "Kadim Nişan", "Muhafızların göğsünde bilginlerin nişanı var. Sekizini getir, adları unutulmasın.", "Sekiz ad daha yazdım. Teşekkür ederim.", "Kadim nişan bul"],
-    ["ac", 0, 1, 88, "Kırık Ayna", "Mührün ikinci aynası kırılmış, parçaları bir sandıkta.", "Her parçada başka bir gün görünüyor. Hiçbiri bugün değil.", "Aynanın sandığını bul"],
-    ["sec", 0, 1, 97, "Adsız", "Gözcülerin başında biri var. Adını sordum, senin adını söyledi.", "Adını geri aldın mı? Güzel. Kimseye verme.", "Adsız'ı yen"],
+    ["av", "my_goz", 14, 91, "Gözler Bahçesi", "Gözler kimi gördüyse ona haber veriyor. On dördünü kapat.", "Artık bizi yalnız duyuyor.", "Boşluk Gözü yen"],
+    ["bul", "my_muhafiz", 8, 94, "Kadim Nişan", "Muhafızların göğsünde bilginlerin nişanı var. Sekizini getir, adları unutulmasın.", "Sekiz ad daha yazdım. Teşekkür ederim.", "Kadim nişan bul"],
+    ["ac", 0, 1, 93, "Kırık Ayna", "Mührün ikinci aynası kırılmış, parçaları bir sandıkta.", "Her parçada başka bir gün görünüyor. Hiçbiri bugün değil.", "Aynanın sandığını bul"],
+    ["sec", 0, 1, 96, "Göz Kapağı Olmayan", "Gözlerden biri hiç kapanmadı. Adımı sordu, ben de senin adını söyledim.", "Adını geri aldın mı? Güzel. Kimseye verme.", "Göz Kapağı Olmayan'ı yen"],
+    ["av", "my_yanki", 12, 97, "Yankı Merdiveni", "Merdivende konuşma, Yankılar sesini alıp kendine ağız yapıyor. On ikisini sustur.", "İçlerinden biri benim sesimle konuşmuş. Ne dediğini söyleme.", "Yankı yen"],
   ],
 };
